@@ -334,7 +334,7 @@ a:focus-visible{outline:2px solid var(--source);outline-offset:2px}
 </style>
 </head>
 <body>
-<!-- Public project update through Day 076, Friday 23 October 2026. Day 074 CP018 and CP019 remain the last T-accepted and locally Git-banked engineering checkpoints: 100/100 native tests, Rustfmt and WebAssembly library compilation PASS as last measured on Day 074. Day 075 was research-only, and Day 076 documentation/site maintenance; both have zero new coding checkpoints. Total remains 19 accepted checkpoints; frozen WASM-002 requirements: 15 PARTIAL, 387 NOT_STARTED, zero fully accepted. Days 063-076 span 14 calendar days, with four non-work/time-out days (069-072), one research day (075) and one maintenance day (076). Day 076 generated local candidate HTML for a product explainer, portfolio and separate Development Log. These are not confirmation of production deployment or subsequent tests, and this homepage HTML is a candidate for user publication. Independent implementation QA, browser-runtime acceptance, remote Drive readback and public deployment are not claimed. -->
+<!-- Public project update through Day 112, Saturday 28 November 2026. CP022 and CP023 accepted and banked in the private engineering repository as experimental components; no complete governed execution or release claimed. Historical requirements coverage not recalculated. -->
 
 <header class="masthead">
   <div class="wrap">
@@ -345,7 +345,7 @@ a:focus-visible{outline:2px solid var(--source);outline-offset:2px}
   <rect x="4"  y="17" width="11" height="11" fill="#E7EAEE"/>
   <rect x="17" y="17" width="11" height="11" fill="#AE2F26"/>
 </svg><span class="brand-name">Red<span>5</span>Sorcery</span></div>
-    <div class="mh-status"><b>DAY 076</b><i>·</i>In development<i>·</i>Not open to contributions<button class="theme-btn" id="themeBtn" type="button" aria-live="polite">Dark</button></div>
+    <div class="mh-status"><b>DAY 112</b><i>·</i>In development<i>·</i>Not open to contributions<button class="theme-btn" id="themeBtn" type="button" aria-live="polite">Dark</button></div>
   </div>
 </header>
 
@@ -451,16 +451,15 @@ a:focus-visible{outline:2px solid var(--source);outline-offset:2px}
     </div>
 
     <div class="state">
-      <div class="state-top">Record through Day 076 · Fri 23 October 2026 · Maintenance (no coding)</div>
+      <div class="state-top">Record through Day 112 · Sat 28 November 2026 · Landed / experimental browser proof</div>
       <dl>
-        <dt>Last build</dt><dd><strong>Day 074: CP018 and CP019 accepted and locally Git-banked.</strong> Receipt serialization now enforces an exact ten-field core envelope, mandatory field order and expected value categories. This is a tested component, not a complete execution Receipt.</dd>
-        <dt>Verification</dt><dd><strong>100/100 native tests PASS</strong> at the Day 074 CP019 checkpoint, with Rustfmt and WebAssembly library compilation PASS. Local commits: <code>75620f17</code> (CP018), <code>8f7460ce</code> (CP019). No new Rust/WASM tests are claimed for Days 075–076.</dd>
-        <dt>Progress</dt><dd><strong>19 accepted checkpoints</strong> through Day 076. Of 402 frozen WASM-002 requirements: 15 PARTIAL, 387 NOT_STARTED, none fully accepted. Days 063–076: <strong>1.36 checkpoints per calendar day</strong> (19/14), including zero-checkpoint days. Days 069–072 were time-out days; Day 075 was research; Day 076 was maintenance.</dd>
-        <dt>Day 076</dt><dd><strong>Maintenance / no coding checkpoints.</strong> Local publication candidates were prepared: a <a href="DataSculptor_What_Is_It_2026-10-23.html">plain-language Data Sculptor explainer</a>, a revised founder portfolio and a separately maintained Development Log. Two after-hours PDFs recorded professional standards and PLDD governance. No deployment, changed Git HEAD, new engine feature or newly passed test is claimed.</dd>
-        <dt>Research</dt><dd><strong>Day 075: zero coding checkpoints.</strong> Product-vision research explored seven audiences, creative digital asset management and clean-data handoffs to other tools. These are future directions, not completed product capabilities.</dd>
-        <dt>Evidence</dt><dd>The Day 076 maintenance record, documentation candidates, governance notes and performance snapshot are preserved in the project Suitcase. The linked <a href="DataSculptor_WASM002_Development_Log.html">Development Log</a> is a separate publication and may lag this home page; its Day 076 candidate was prepared locally, but no live deployment is claimed. Independent implementation QA and browser-runtime acceptance remain pending.</dd>
-        <dt>Public reach</dt><dd>Day 076 LinkedIn snapshot (23 October): <strong>2,985 rolling seven-day post impressions</strong> (+237% displayed), <strong>777 followers</strong> (+1%), <strong>44 rolling 90-day profile viewers</strong> (+450%), and <strong>2 search appearances</strong> for October 13–19 (0% change). Reporting windows differ; public reach is not engineering progress.</dd>
-        <dt>Released</dt><dd>Nothing. Data Sculptor V1 remains in development.</dd>
+        <dt>Last build</dt><dd><strong>Day 112: CP022 and CP023 accepted and Git-banked.</strong> A redesigned browser workbench now demonstrates real source selection, streaming UTF-8 validation, CSV header inspection and experimental single-column materialization to local disk.</dd>
+        <dt>Verification</dt><dd><strong>29,014,718 data rows</strong> materialized from a 7,250,808,204-byte Statistics Canada CSV on the baseline Windows laptop in Microsoft Edge. The materialization took 67.289 seconds (102.76 MiB/s), including output close, with 57.19 MiB of WebAssembly linear memory (not total browser memory). The separate UTF-8 validation stage took 37.356 seconds in its best measured run. Native and WASM fixture tests passed in CI.</dd>
+        <dt>Output evidence</dt><dd>The 90,839,356-byte output matched its SHA-256 fingerprint across two environments. Explicit quotation of 14,286,495 empty values accounts for the historical output-size difference; normalization to the earlier empty-field representation matched the recorded historical CLI SHA-256. A fresh independent full-source reconstruction was discontinued for runtime; it is not claimed as completed.</dd>
+        <dt>Progress</dt><dd><strong>Checkpoint 023 banked.</strong> Today's two experimental checkpoints and ten GUI iterations are preserved in the private engineering repository. Timed engineering: 43 minutes 7 seconds, excluding administration and verification waiting. Frozen requirement coverage and historical checkpoint velocity have not been recalculated; experimental acceptance does not establish full WASM-002 compliance.</dd>
+        <dt>Day 112</dt><dd>Development resumed after the Day 087 engineering session. Benchmark custody was strengthened, a private source repository and remote Rust/WASM build-and-test workflow were established, and the workbench was redesigned around Suitcases, Transformations, Work Orders, Directory, Catalog &amp; MAP, Receipts and Help. These workspaces are not all operational.</dd>
+        <dt>Next</dt><dd>Governed Store integration, record and column identities, MAP, execution Receipts, independent adversarial QA and broader acceptance remain outstanding. The <a href="DataSculptor_WASM002_Development_Log.html">Development Log</a> is maintained separately and may lag this homepage.</dd>
+        <dt>Released</dt><dd>Nothing. Data Sculptor remains in development; December 5 is a target for a limited LABS preview, not a release commitment.</dd>
       </dl>
     </div>
     </section>
@@ -1355,6 +1354,23 @@ a:focus-visible{outline:2px solid var(--source);outline-offset:2px}
           <p>Day 076 was a planned, no-code maintenance day: <strong>zero Rust/WASM checkpoints</strong> and no new implementation tests or Git banking. A standalone plain-language <a href="DataSculptor_What_Is_It_2026-10-23.html">Data Sculptor explainer</a> was prepared, alongside a revised professional portfolio and a separate Day 076 Development Log candidate. The explainer describes Work Orders, Receipts, verification, the Suitcase and the product's proposed audiences without claiming those future capabilities have shipped.</p>
           <p class="log-after"><b>After hours / governance</b>Two research and decision PDFs recorded professional red flags and PLDD engineering governance. The governing principle is that cost and schedule can change scope or timing, but never the meaning of PASS. These notes are not added to the frozen WASM-002 contract.</p>
           <p class="log-after"><b>Evidence and limits</b>The Day 076 Suitcase preserves the local HTML candidates, the LinkedIn snapshot (2,985 seven-day impressions; 777 followers; 44 ninety-day profile viewers; 2 search appearances), and the maintenance record. Nineteen accepted checkpoints and the Day 074 100/100 test baseline remain unchanged. Publication and independent QA are not claimed.</p>
+        </div>
+      </li>
+      <li>
+        <div class="log-day">Day 077–111<span class="log-date">24 Oct–27 Nov</span><span class="log-tag">Record gap</span></div>
+        <div class="log-entry">
+          <h3>Intervening Records Await Reconciliation</h3>
+          <p>The public narrative has not yet been reconciled day by day for this interval. Day 087 was the previous engineering landing, at CP021. No daily checkpoint counts or requirement-state changes are inferred from missing public entries.</p>
+        </div>
+      </li>
+      <li>
+        <div class="log-day">Day 112<span class="log-date">Sat 28 Nov</span><span class="log-tag">Build / Landed</span></div>
+        <div class="log-entry">
+          <h3>Data Sculptor Returns: From Browser Workbench to Real Data</h3>
+          <p>After returning to the project, we recovered the engineering baseline, backed up the MusicBrainz benchmark and built a new purple-and-black browser workbench. Ten GUI versions explored Suitcase certification, visual transformation chains, readable Work Orders and real source preparation. A private engineering repository now supports remote Rust and WebAssembly builds and regression testing while the public project continues to document the reasoning and evidence.</p>
+          <p>Two experimental checkpoints were accepted and banked. CP022 streams strict UTF-8 validation before source header inspection; its best full-file browser run was 37.356 seconds. CP023 materialized column 12 (VALUE) from a 7.25 GB Statistics Canada CSV to a real local file: <strong>29,014,718 data rows in 67.289 seconds</strong>, including output close, with 57.19 MiB of WASM linear memory. Native and WASM fixture tests passed.</p>
+          <p class="log-after"><b>Evidence and limits</b>The output was 90,839,356 bytes, with matching SHA-256 across the Windows machine and an independent environment. Explicit quotation of empty values accounts for the difference from the historical output; normalized output matched the historical CLI fingerprint. A new full-source independent reconstruction was stopped for runtime. The earlier and current performance measurements are not identical workloads. Governed Store, MAP and execution Receipt integration are not yet implemented in this experiment. No complete product release or full requirement acceptance is claimed.</p>
+          <p class="log-after"><b>Landing</b>43 minutes 7 seconds of timed development; administration and waiting were excluded. Both checkpoints, engineering receipts and the GUI/build archive were banked privately. The next objective is a limited LABS preview, targeted for December 5 subject to readiness.</p>
         </div>
       </li>
     </ol>
