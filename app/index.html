@@ -7,6 +7,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b091
 #status.error{color:#ffb5bb}
 noscript{max-width:32rem;margin:24px;color:#ffb5bb;text-align:center}
 </style></head><body><p id="status" role="status" hidden></p><noscript>Data Sculptor LABS requires JavaScript to start.</noscript><script>
+(()=>{
 const statusEl=document.getElementById('status');
 const loadingTimer=setTimeout(()=>{statusEl.textContent='Opening Data Sculptorâ€¦';statusEl.hidden=false;},650);
 (async()=>{
@@ -21,4 +22,5 @@ const loadingTimer=setTimeout(()=>{statusEl.textContent='Opening Data Sculptorâ€
  for(const [a,b] of pairs){if(html.split(a).length!==2)throw Error('Application patch anchor mismatch: '+a.slice(0,100));html=html.replace(a,b);}
  clearTimeout(loadingTimer);
  document.open();document.write(html);document.close();
-})().catch(err=>{clearTimeout(loadingTimer);const el=document.getElementById('status')||document.body.appendChild(document.createElement('p'));el.id='status';el.className='error';el.setAttribute('role','alert');el.textContent='Application refused to start: '+err.message;el.hidden=false;});</script></body></html>
+})().catch(err=>{clearTimeout(loadingTimer);const el=document.getElementById('status')||document.body.appendChild(document.createElement('p'));el.id='status';el.className='error';el.setAttribute('role','alert');el.textContent='Application refused to start: '+err.message;el.hidden=false;});
+})();</script></body></html>
