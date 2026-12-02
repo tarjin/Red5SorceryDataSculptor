@@ -1,0 +1,32 @@
+name: Assemble approved LABS release
+on:
+  push:
+    branches: [publish-labs-cp033-build-6]
+    paths: ['.github/workflows/assemble-labs-cp033-build-6.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and install exact tested artifact
+        run: |
+          set -euo pipefail
+          test "$(find .labs-transfer -name 'part-*.bin' | wc -l)" -eq 12
+          cat .labs-transfer/part-*.bin > /tmp/cp033-b6.zip
+          echo "10172745c13b0f32a0d16de9ea6e08f372589b343840d2516ae40466f5ab7e14  /tmp/cp033-b6.zip" | sha256sum -c -
+          mkdir -p app
+          test ! -e app/index.html
+          unzip -p /tmp/cp033-b6.zip Data_Sculptor_CP033_Build_CSV_Review.html > app/index.html
+          printf '%s  %s\n' '87d66712b2196e96c05af80829d3894f7b0f477ddfa3a7595e51791548e153f9' index.html > app/SHA256SUMS.txt
+          (cd app && sha256sum -c SHA256SUMS.txt)
+          test "$(git hash-object app/index.html)" = 'e237eafa6fe8ced64c890ec538acd0e72d57116c'
+          test "$(wc -c < app/index.html)" = 10910400
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/index.html app/SHA256SUMS.txt
+          git rm -r .labs-transfer
+          git commit -m "Install byte-identical verified CP033 Build 6 LABS application"
+          git push origin HEAD:refs/heads/publish-labs-cp033-build-6

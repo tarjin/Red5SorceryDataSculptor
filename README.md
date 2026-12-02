@@ -1,50 +1,23 @@
-# Data Sculptor — public site
+# Data Sculptor — public site and LABS app
 
-The public-facing site for **Data Sculptor**, a local-first, deterministic tool for
-transforming messy tabular data, built by Red5Sorcery.
+The public-facing site for **Data Sculptor**, a local-first browser-based analytical workbench built by Red5Sorcery.
 
-**This repository contains the website only.** The engine is in development and is not
-published here yet.
+## Public development preview
 
-## What Data Sculptor is
+The site is served by GitHub Pages at https://red5sorcerydatasculptor.com/. The LABS app is served from `app/index.html`, a self-contained, tested browser application. The private source repository is not published here. The preview is free to use; desktop Chrome or Edge is recommended for local folder access.
 
-A local-first analytical workbench for office analysts — the people who receive a CSV,
-small enough to open in Excel or far too large for it, and have to turn it into an answer
-somebody else can trust. Not a tool for data engineers, and not a programming environment.
+Current supported workflow: select a local Suitcase, prepare selected CSV columns in a Store, create text selection masks, combine masks and build CSV output, review Work Orders and Receipts, and export workspace HTML documentation. Getting Started and Glossary are available without a Suitcase.
 
-CSV in. Excel and CSV out.
-
-The premise is that human analytical judgment is the scarce resource in data work, and
-that most tools throw it away: once a file is cleaned, nothing distinguishes a measured
-value from a value somebody guessed.
-
-Data Sculptor keeps that distinction. Every cell carries its origin, source identity
-survives combination operations, and fabricated values are marked permanently — with the
-mark propagating into anything computed from them.
-
-## Status
-
-Prototype 001 is in development. There is no release, no installer, and no beta.
-The recipe format — how a sequence of decisions is stored and replayed — is deliberately
-unsettled and is not documented here.
+LABS is not a stable production release or independent certification. Some visible procedures are design previews. Keep backups and independently verify important results. Future capabilities and licensing terms will be announced as development proceeds.
 
 ## Running locally
 
-No build step, no dependencies. Open `index.html` in a browser, or:
-
-```
-python3 -m http.server 8000
-```
+Open the self-contained `app/index.html` in a compatible desktop browser, or serve the website root with a local HTTP server. No analytical cloud service is required.
 
 ## Publishing
 
-Served by GitHub Pages from the default branch, repository root.
-`.nojekyll` disables Jekyll processing, which this site doesn't need.
-
-To use a custom domain, add a `CNAME` file containing the bare hostname and point a
-DNS record at GitHub Pages.
+GitHub Pages serves the default branch, repository root. `.nojekyll` disables Jekyll processing; `CNAME` preserves the custom domain. The app's SHA-256 checksum is recorded in `app/SHA256SUMS.txt`.
 
 ## Licence
 
-Not yet licensed. All rights reserved pending a deliberate decision on the engine's
-licence.
+Free-to-use proprietary software. Public-interest institutional source-code licensing and separate commercial source-code licensing remain planned, subject to finalized terms.
