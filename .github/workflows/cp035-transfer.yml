@@ -1,0 +1,97 @@
+name: Assemble exact CP035 benchmark
+on:
+  push:
+    branches: [benchmark-transfer-cp035-b1]
+    paths: ['.github/workflows/cp035-transfer.yml']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble and verify CI-identical HTML
+        run: |
+          set -euo pipefail
+          echo '12442abdbcf4e996a45e629d5b1b023d4f51eaf112818d4911872f45d30a2bbe  benchmark/cp034-b2/index.html' | sha256sum -c -
+          mkdir -p /tmp/cp035 benchmark/cp035-b1
+          cat > /tmp/cp035/snapshot-reuse.js <<'CP035_HELPER'
+          // CP035: trust only the exact File object fully validated in Select.
+          const cp035Evidence=new WeakMap();
+          function cp035Remember(p,target,handle,file){
+           if(p.utf8?.kind!=='pass'||p.file!==file||p.fileHandle!==handle||p.target!==target)return;
+           cp035Evidence.set(file,Object.freeze({target,handle,source:file.name,size:file.size,modified:file.lastModified,seq:p.seq,validatedUtc:new Date().toISOString()}));
+          }
+          async function cp035Reuse(p,target,handle,fresh,source,guard){
+           guard();
+           const file=p.file,ev=file&&cp035Evidence.get(file);
+           if(!ev||p.utf8?.kind!=='pass'||p.target!==target||ev.target!==target||p.seq!==ev.seq||p.fileHandle!==ev.handle||source!==p.source||source!==ev.source||fresh.name!==source||file.name!==source||fresh.size!==ev.size||fresh.lastModified!==ev.modified||file.size!==ev.size||file.lastModified!==ev.modified||p.snapshot?.size!==ev.size||p.snapshot?.modified!==ev.modified)return null;
+           let same=false;
+           try{same=handle===ev.handle||typeof handle.isSameEntry==='function'&&await handle.isSameEntry(ev.handle);}catch(_){}
+           guard();
+           if(!same||p.file!==file||p.seq!==ev.seq||p.utf8?.kind!=='pass'||p.target!==target||p.fileHandle!==ev.handle)return null;
+           return {file,ev};
+          }
+          async function cp035Stage1(p,target,handle,fresh,source,f,guard,mark,progress){
+           const reuse=await cp035Reuse(p,target,handle,fresh,source,guard);
+           if(reuse){
+            mark('Run Stage 1 UTF-8 (reused snapshot)');
+            f.stage1='PASS';f.certified=reuse.file.size;f.stage1ms=0;
+            f.invalid=CP030_NA;f.stop=CP030_NA;
+            f.stage1Mode='REUSED_VALIDATED_SNAPSHOT';f.stage1Utc=reuse.ev.validatedUtc;
+            progress(reuse.file.size,reuse.file.size);
+            guard();return reuse.file;
+           }
+           mark('Run Stage 1 UTF-8');
+           f.stage1Mode='FULL_SCAN';
+           await cp030Stage1(fresh,f,guard,progress);
+           guard();f.stage1Utc=new Date().toISOString();return fresh;
+          }
+          CP035_HELPER
+          cat > /tmp/cp035/patch_html.py <<'CP035_PATCH'
+          #!/usr/bin/env python3
+          """Patch the CP034 generated HTML; exact anchors fail closed."""
+          from pathlib import Path
+          import sys,hashlib
+          def patch(html,helper):
+           def replace(a,b):
+            nonlocal html
+            if html.count(a)!=1:raise SystemExit('CP035 anchor mismatch: '+a[:140]+' count='+str(html.count(a)))
+            html=html.replace(a,b,1)
+           replace('async function cp030Stage1(',helper+'\nasync function cp030Stage1(')
+           replace('p.snapshot={size,modified};p.file=file;p.fileHandle=handle;','p.snapshot={size,modified};p.file=file;p.fileHandle=handle;cp035Remember(p,job.target,handle,file);')
+           replace('stage1:CP030_NR,certified:CP030_NR,','stage1:CP030_NR,stage1Mode:CP030_NR,stage1Utc:CP030_NR,certified:CP030_NR,')
+           replace("['STAGE1_UTF8_OUTCOME',f.stage1],","['STAGE1_UTF8_OUTCOME',f.stage1],['STAGE1_UTF8_VALIDATION_MODE',f.stage1Mode??CP030_NR],['STAGE1_UTF8_VALIDATED_UTC',f.stage1Utc??CP030_NR],")
+           replace("perf.mark('Run Stage 1 UTF-8');await cp030Stage1(file,facts,guard,","file=await cp035Stage1(p,target,handle,file,auth.parsed.source,facts,guard,phase=>perf.mark(phase),")
+           replace("text:'Run UTF-8 validation · '+formatSize(pos)+' / '+formatSize(total)","text:facts.stage1Mode==='REUSED_VALIDATED_SNAPSHOT'?'Run UTF-8 PASS · reused validated source snapshot':'Run UTF-8 validation · '+formatSize(pos)+' / '+formatSize(total)")
+           start=html.index('async function materialize(r,auth){')
+           end=html.index(' dsPerfBind();',start)
+           part=html[start:end]
+           a="'Source bytes':dsPerfNum(file.size)"
+           b="'Stage 1 UTF-8 validation mode':facts.stage1Mode,'Stage 1 UTF-8 scan seconds':typeof facts.stage1ms==='number'?(facts.stage1ms/1000).toFixed(3):facts.stage1ms,'Source bytes':dsPerfNum(file.size)"
+           if part.count(a)!=2:raise SystemExit('CP035 performance anchor mismatch: '+str(part.count(a)))
+           html=html[:start]+part.replace(a,b)+html[end:]
+           return html
+          if __name__=='__main__':
+           source,target=map(Path,sys.argv[1:3])
+           data=patch(source.read_text(encoding='utf-8'),Path(__file__).with_name('snapshot-reuse.js').read_text(encoding='utf-8')).encode('utf-8')
+           if target.exists() and target.read_bytes()!=data:raise SystemExit('Existing CP035 output differs')
+           target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
+           print('CP035 review:',target.name,len(data),hashlib.sha256(data).hexdigest())
+          CP035_PATCH
+          python3 /tmp/cp035/patch_html.py benchmark/cp034-b2/index.html benchmark/cp035-b1/index.html
+          echo '55fa4a168cf376e3154309d95b7557e24d752c4b88c217c7a83fd1db859f665b  benchmark/cp035-b1/index.html' | sha256sum -c -
+          cd benchmark/cp035-b1
+          sha256sum index.html > SHA256SUMS.txt
+          cat > README.md <<'CP035_README'
+          # CP035 Build 1 experimental benchmark
+          
+          Isolated review-only build; official LABS and CP034 benchmarks unchanged. Source revision 1b197b827f82b28ddd0a358cd512f9ce7279531a. Source Actions run 46836569815 passed both Slice and BYOB browser tests; HTML must match its SHA-256 exactly. Reuses the exact previously validated File snapshot only when all eligibility checks pass; otherwise performs a full UTF-8 scan. Governed receipts and Tier 2 readback remain. No native 7.25 GB acceptance yet. Use separate test Suitcase copies with identical source and RID state.
+          CP035_README
+          cd ../..
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add benchmark/cp035-b1
+          git commit -m 'Assemble verified CP035 Build 1 benchmark'
+          git push origin HEAD:benchmark-transfer-cp035-b1
