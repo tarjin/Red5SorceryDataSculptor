@@ -1,0 +1,33 @@
+name: Assemble exact CP034 benchmark
+on:
+  push:
+    branches: [publish-cp034-benchmark]
+    paths: ['.github/workflows/assemble-cp034-benchmark.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and install tested benchmark artifact
+        run: |
+          set -euo pipefail
+          test "$(find .labs-transfer -name 'part-*.bin' | wc -l)" -eq 12
+          cat .labs-transfer/part-*.bin > /tmp/cp034-b1.zip
+          echo "f93cd9aa90a6432077c962747bfdf94d1b2d4d5db2d8270617e67c3f70c034d9  /tmp/cp034-b1.zip" | sha256sum -c -
+          test "$(git hash-object app/index.html)" = '40c16ee9cbe2a5c93729c623f138e3ff15e759c1'
+          mkdir -p benchmark/cp034
+          test ! -e benchmark/cp034/index.html
+          unzip -p /tmp/cp034-b1.zip Data_Sculptor_CP034_Bounded_Reader_Review.html > benchmark/cp034/index.html
+          printf '%s  %s\n' '1a1ff755705a2788dc4e35aa8ead868594f5da671f035d1d54defa6f2a0f1e1e' index.html > benchmark/cp034/SHA256SUMS.txt
+          (cd benchmark/cp034 && sha256sum -c SHA256SUMS.txt)
+          test "$(wc -c < benchmark/cp034/index.html)" = 10913251
+          test "$(git hash-object app/index.html)" = '40c16ee9cbe2a5c93729c623f138e3ff15e759c1'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add benchmark/cp034/index.html benchmark/cp034/SHA256SUMS.txt
+          git rm -r .labs-transfer
+          git commit -m "Install byte-identical CP034 review artifact at isolated benchmark path"
+          git push origin HEAD:refs/heads/publish-cp034-benchmark
