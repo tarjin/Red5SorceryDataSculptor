@@ -59,6 +59,27 @@ function cp037PhysicalClass(c){if(!cp026Registered.has(c))throw Error('Unregiste
   replace("__DS__MSK__","__DS__MASK__",1);
   for(const [old,modern] of Object.entries({RID:'SRID',COL:'COLM',MSK:'MASK',MAP:'SMAP',CAT:'CATL',CVT:'CVRT',WKO:'WORK',RCP:'RCPT',HLP:'HELP',INV:'INVT',DGN:'DIAG',RCV:'RECV',BRD:'BRND',LCK:'LOCK',SCR:'SCRT'}))
     replace("['"+old+"','"+old+" —","['"+old+"','"+modern+" —",1);
+  // CP037 directory presentation: retain physical filenames, schema fields and aliases verbatim.
+  replace("['CER','Certification Files']","['CER','CERT — Certification Files']",1);
+  replace("'|rid','RID — Row Identity · '","'|rid','SRID — Source Row Identity · '",1);
+  replace("'|col','COL — Materialized Columns · '","'|col','COLM — Materialized Columns · '",1);
+  replace("'|msk','MSK — Selection Masks · '","'|msk','MASK — Selection Masks · '",1);
+  replace("'|raw','MAP CSV — all eight columns'","'|raw','SMAP CSV — all eight columns'",1);
+  replace("f.mapDetails?'Current MAP':f.historical?'Historical MAP':'Unresolved MAP'","f.mapDetails?'Current SMAP':f.historical?'Historical SMAP':'Unresolved SMAP'",1);
+  replace("Live Store hierarchy is derived from current MAPs. CAT snapshots are immutable orientation evidence, not routing authority. Shared artifacts may appear in multiple MAPs; physical file totals count each filename once.","Live Store hierarchy is derived from current SMAPs. CATL snapshots are immutable orientation evidence, not routing authority. Shared artifacts may appear in multiple SMAPs; physical file totals count each filename once.",1);
+  replace("'|history','Historical MAPs · '","'|history','Historical SMAPs · '",1);
+  replace("'unresolved-maps','Unresolved / other MAPs · '","'unresolved-maps','Unresolved / other SMAPs · '",1);
+  replace("Newest structurally valid CAT timestamp is tied; no unique latest snapshot is inferred.","Newest structurally valid CATL timestamp is tied; no unique latest snapshot is inferred.",1);
+  replace("'cat-snapshots','CAT snapshot files · '","'cat-snapshots','CATL snapshot files · '",1);
+  replace("No matching CAT snapshots.","No matching CATL snapshots.",1);
+  replace("Not a governed INV, not content certification, not a live filesystem view. CAT health is snapshot evidence; source, RID and COL data contents are not included.","Not a governed INVT, not content certification, not a live filesystem view. CATL health is snapshot evidence; source, SRID and COLM data contents are not included. Class headings use current terminology; legacy physical filenames and recorded aliases are shown unchanged.",1);
+  replace("WKO MAP registry snapshots · separate from Store MAPs","WORK registry SMAP snapshots · separate from Store SMAPs",1);
+  replace("'Current structurally valid MAP; referenced content not certified'","'Current structurally valid SMAP; referenced content not certified'",1);
+  replace("'Historical MAP — retained immutable snapshot; current mapping is under the latest MAP'","'Historical SMAP — retained immutable snapshot; current mapping is under the latest SMAP'",1);
+  replace("'Current WKO registry'","'Current WORK registry'",1);
+  replace("'Historical WKO registry'","'Historical WORK registry'",1);
+  replace("Aliases are resolved from current structurally valid MAPs in this review profile.","Aliases are resolved from current structurally valid SMAPs in this review profile.",1);
+  replace("Historical references show aliases from that MAP; current aliases are not overwritten.","Historical references show aliases from that SMAP; current aliases are not overwritten.",1);
   return html;
 }
  html=cp037Patch(html);
