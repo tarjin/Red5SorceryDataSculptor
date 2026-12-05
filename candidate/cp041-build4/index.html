@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Sculptor · CP041 Build 4 · Final context usability candidate</title><meta name="theme-color" content="#0b0910"><style>
+:root{color-scheme:dark;background:#0b0910;color:#eee8f4;font:14px/1.5 'Segoe UI',system-ui,sans-serif}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0910}
+#status{max-width:min(36rem,calc(100vw - 48px));margin:24px;color:#a69ab6;overflow-wrap:anywhere;text-align:center}
+#status[hidden]{display:none}
+#status.error{color:#ffb5bb}
+noscript{max-width:32rem;margin:24px;color:#ffb5bb;text-align:center}
+</style></head><body><p id="status" role="status" hidden></p><noscript>Data Sculptor LABS requires JavaScript to start.</noscript><script>
+(()=>{
+const statusEl=document.getElementById('status');
+const loadingTimer=setTimeout(()=>{statusEl.textContent='Opening Data Sculptor…';statusEl.hidden=false;},650);
+(async()=>{
+ const expected='55fa4a168cf376e3154309d95b7557e24d752c4b88c217c7a83fd1db859f665b';
+ const response=await fetch('/app/engine-cp036-base.html',{cache:'no-store'});
+ if(!response.ok)throw Error('Application asset fetch failed: '+response.status);
+ const bytes=await response.arrayBuffer();
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ if(hash!==expected)throw Error('Application asset fingerprint mismatch: '+hash);
+ let html=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
+ const pairs=[["  observe('Tier 2 new COL/RID readback validation');\n  for(let i=0;i<files.length;i++){progress('Validating COL '+(i+1)+' / '+files.length,i,files.length,stats.rows);await cp025VerifyCol(engine,files[i],columns[i].header,stats.rows,guard);}\n  const rf=inherited?inherited.rf:await rid.item.h.getFile();if(!inherited)await cp025VerifyChunks(rf,cp025RidChunks(stats.rows),guard);else await inherited.check();","  // CP036 experiment: no full content readback of newly generated COL/RID files.\n  const rf=inherited?inherited.rf:await rid.item.h.getFile();if(!inherited){if(BigInt(rf.size)!==cp027RidLength(stats.rows))throw Error('RID byte count mismatch');}else await inherited.check();\n  if(facts)facts.outputReadback='SKIPPED_SIZE_CHECKS_ONLY';"],["stage2ms:CP030_NR,csv:","stage2ms:CP030_NR,outputReadback:CP030_NR,csv:"],["['STAGE2_ELAPSED_MS',f.stage2ms],","['STAGE2_ELAPSED_MS',f.stage2ms],['NEW_COL_RID_CONTENT_READBACK',f.outputReadback??CP030_NR],"],["Inherited artifacts: Tier 1 only. New candidates: Tier 2 readback; MAP rename was the commit point.","Inherited artifacts: Tier 1 only. New COL/RID: size checks only; content readback skipped (CP036). MAP rename was the commit point."],["'Reader logical chunks (includes COL parse readback)'","'Reader logical chunks'"],["'Reader bytes (includes COL parse readback)'","'Reader bytes'"],["'Materialization seconds':x.elapsed.toFixed(3)","'New COL/RID content readback':facts.outputReadback,'Materialization seconds':x.elapsed.toFixed(3)"],["const fx=[\n {id:\"filtertext\",name:\"Filter as Text\",group:\"Data shaping\",icon:\"▧\",sub:\"Create a selection mask\",status:\"Available\",desc:\"Evaluate a text proposition for every permanent RID; preserve all rows.\"},\n {id:'buildcsv',name:'Build CSV',group:'Data shaping',icon:'▤',sub:'Order columns and apply selection masks',status:'Available',desc:'Export selected columns and rows in permanent RID order.'},\n {id:'select',name:'Select',group:'Data shaping',icon:'▥',sub:'Choose columns',status:'H-31 scope · not connected',token:'SOURCE / KEEP / MATERIALIZE',ref:'W002-WKO-006; W002-MAT',desc:'Choose source columns to materialize into a governed Store. This is column materialization, not row filtering or general SQL SELECT.'},\n {id:'filter',name:'Filter',group:'Data shaping',icon:'▽',sub:'Choose matching rows',status:'Deferred · design only',ref:'W002-UI-002; Store/RID compatibility rule',desc:'Explore selection by conditions. The frozen design preserves row identity for aligned Boolean selection; executable filtering is outside WASM-002. The eventual editor and syntax need approval.'},\n","const fx=[\n {id:'select',name:'Select Columns',group:'Data shaping',icon:'▥',sub:'Choose and materialize columns',status:'Available',token:'SOURCE / KEEP / MATERIALIZE',ref:'W002-WKO-006; W002-MAT',desc:'Choose source columns to materialize into a governed Store. This is column materialization, not row filtering or general SQL SELECT.'},\n {id:'buildcsv',name:'Build CSV',group:'Data shaping',icon:'▤',sub:'Order columns and apply selection masks',status:'Available',desc:'Export selected columns and rows in permanent RID order.'},\n {id:\"filtertext\",name:\"Filter as Text\",group:\"Data shaping\",icon:\"▧\",sub:\"Create a text-based selection mask\",status:\"Available\",desc:\"Evaluate a text proposition for every permanent RID; preserve all rows.\"},\n {id:'filternumeric',name:'Filter as Numeric',group:'Data shaping',icon:'#',sub:'Create a numeric selection mask',status:'Deferred · design only',desc:'Future numeric filtering. Numeric parsing, comparison and missing-value policies require approval.'},\n {id:'filterdate',name:'Filter as Date',group:'Data shaping',icon:'▦',sub:'Create a date-based selection mask',status:'Deferred · design only',desc:'Future date filtering. Date parsing, formats and comparison policies require approval.'},\n"]];
+ for(const [a,b] of pairs){if(html.split(a).length!==2)throw Error('Application patch anchor mismatch: '+a.slice(0,100));html=html.replace(a,b);}
+ // DS usage telemetry: best effort; verified engine bytes remain unchanged.
+ const usagePairs=[["updateSuitcaseChrome();render();\n\x3c/script></body></html>","function dsSendUsage(event){\n try{\n  if(location.origin!=='https://red5sorcerydatasculptor.com'||!['/app','/app/','/app/index.html'].includes(location.pathname))return;\n  if(event!=='app_loaded'&&event!=='suitcase_validated')return;\n  void fetch('https://ds-usage.tarjin.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event}),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true}).catch(()=>{});\n }catch(_){}\n}\nupdateSuitcaseChrome();render();\ndsSendUsage('app_loaded');\n\x3c/script></body></html>"],["  noticeText='Certification successful. One new HTML certificate was retained.';noticeKind='cert-status';","  noticeText='Certification successful. One new HTML certificate was retained.';noticeKind='cert-status';\n  dsSendUsage('suitcase_validated');"]];
+ // Telemetry is optional: never block application startup on an injection mismatch.
+ try{let instrumented=html;for(const [a,b] of usagePairs){if(instrumented.split(a).length!==2)throw Error('Usage patch anchor mismatch: '+a.slice(0,100));instrumented=instrumented.replace(a,b);}html=instrumented;}catch(err){console.warn('Data Sculptor telemetry disabled:',err);}
+ // Announcement list: presentation only; preserve verified engine bytes and Suitcase badge.
+ const announcementAnchor="<div class=\"notice\"><details><summary>Announcements · Welcome to Data Sculptor LABS</summary><p class=\"muted small\">Explore, shape and transform your data directly in your browser. Create Stores, select columns, filter millions of records and build custom CSV files while preserving your original data.</p><p class=\"muted small\">Your Suitcase keeps your analytical artifacts, Work Orders and Receipts together, making your work transparent and reproducible.</p><p class=\"muted small\">Free to use. Local by design. Built for analysts.</p><p class=\"muted small\"><strong>More features coming soon.</strong></p></details><span class=\"pill\" id=\"suitcaseBadge\" role=\"status\">No Suitcase validated</span></div>";
+ const announcementList="<div class=\"notice\"><div style=\"flex:1;min-width:0\"><div class=\"eyebrow\" style=\"margin-bottom:6px\">Announcements</div><details style=\"padding:5px 0\"><summary>Preliminary benchmarks · December 3, 2026</summary><p class=\"muted small\">Data Sculptor CP036 validated and materialized all 16 columns of a 7.25 GB Statistics Canada CSV (29,014,718 rows) in approximately 3 minutes 26 seconds on an Intel N100 computer with 16 GB RAM. Preliminary comparison with native Polars found a substantially lower sampled incremental private resident memory footprint for the Edge process group, while Polars completed the workload faster. These are workload-specific findings; further validation is ongoing. <a href=\"/investors/#benchmarks\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#c4a0ff;text-decoration:underline\">View preliminary benchmark results and methodology notes</a>.</p></details><details style=\"padding:5px 0;border-top:1px solid var(--line)\"><summary>Open to investor conversations · December 3, 2026</summary><p class=\"muted small\">Red5Sorcery welcomes conversations with prospective investors who share our vision for multidisciplinary analytics and public good. <a href=\"/investors/\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#c4a0ff;text-decoration:underline\">Read our investor vision</a>.</p></details><details style=\"padding:5px 0;border-top:1px solid var(--line)\"><summary>Welcome to Data Sculptor LABS</summary><p class=\"muted small\">Explore, shape and transform your data directly in your browser. Create Stores, select columns, filter millions of records and build custom CSV files while preserving your original data.</p><p class=\"muted small\">Your Suitcase keeps your analytical artifacts, Work Orders and Receipts together, making your work transparent and reproducible.</p><p class=\"muted small\">Free to use. Local by design. Built for analysts.</p><p class=\"muted small\"><strong>More features coming soon.</strong></p></details></div><span class=\"pill\" id=\"suitcaseBadge\" role=\"status\">No Suitcase validated</span></div>";
+ if(html.split(announcementAnchor).length===2){html=html.replace(announcementAnchor,announcementList);}else{console.warn('Announcement list anchor unavailable');}
+ // CP037 candidate: retain verified CP036 engine; fail closed on naming patch mismatch.
+ function cp037Patch(html){
+  const replace=(from,to,n)=>{const actual=html.split(from).length-1;if(actual!==n)throw Error("CP037 patch anchor count "+actual+" != "+n+": "+from.slice(0,100));html=html.split(from).join(to);};
+  const reg="const cp026Registered=new Set(cp026Classes.map(x=>x[0]).filter(x=>/^[A-Z]{3}$/.test(x)));";
+  replace(reg,reg+`\n// CP037: physical filename classes; logical class identifiers and stored artifact content schemas remain unchanged.
+const CP037_CLASSES=Object.freeze({CER:'CERT',RID:'SRID',COL:'COLM',MSK:'MASK',MAP:'SMAP',CAT:'CATL',CVT:'CVRT',WKO:'WORK',RCP:'RCPT',HLP:'HELP',INV:'INVT',DGN:'DIAG',RCV:'RECV',BRD:'BRND',LCK:'LOCK',SCR:'SCRT'});
+const CP037_LOGICAL=new Map(Object.entries(CP037_CLASSES).map(([legacy,physical])=>[physical,legacy]));
+if(cp026Registered.size!==Object.keys(CP037_CLASSES).length||[...cp026Registered].some(c=>!Object.hasOwn(CP037_CLASSES,c))||CP037_LOGICAL.size!==cp026Registered.size||[...CP037_LOGICAL.keys()].some(c=>!/^[A-Z]{4}$/.test(c)))throw Error('CP037 class registry mismatch');
+function cp037LogicalClass(c){return cp026Registered.has(c)?c:CP037_LOGICAL.get(c)||null;}
+function cp037PhysicalClass(c){if(!cp026Registered.has(c))throw Error('Unregistered governed class: '+c);return CP037_CLASSES[c];}`,1);
+  replace("const typeOf=n=>{if(n.startsWith('CP023_EXPERIMENT_'))return 'EXPERIMENT';const m=n.match(/^__DS__([A-Z]{3})__/);return m?m[1]:(/\\.csv$/i.test(n)?'SOURCE':'OTHER')};","const typeOf=n=>cp026Class(n);",1);
+  replace("const m=/^__DS__([A-Z]{3})__(.+)$/.exec(name);return m&&cp026Registered.has(m[1])?m[1]:'UNKNOWN';","const m=/^__DS__([A-Z]{3,4})__(.+)$/.exec(name);return m?(cp037LogicalClass(m[1])||'UNKNOWN'):'UNKNOWN';",1);
+  replace("const m=/^__DS__([A-Z]{3})__(\\d{8}T\\d{9}Z)__","const m=/^__DS__([A-Z]{3,4})__(\\d{8}T\\d{9}Z)__",1);
+  replace("if(!m||!cp026Registered.has(m[1]))return null;","if(!m||!cp037LogicalClass(m[1]))return null;",1);
+  replace("return {cls:m[1],utc:t,uuid:m[3],ext:m[4],ms,iso};","return {cls:cp037LogicalClass(m[1]),utc:t,uuid:m[3],ext:m[4],ms,iso};",1);
+  replace("target.certificate.match(/^__DS__CER__","target.certificate.match(/^__DS__(?:CER|CERT)__",1);
+  replace("__DS__CER__","__DS__CERT__",2);
+  replace("/^__DS__MAP__/i","/^__DS__(?:MAP|SMAP)__/i",6);
+  replace("/^__DS__SCR__/i","/^__DS__(?:SCR|SCRT)__/i",7);
+  replace("/^__DS__(?:RID|COL|MAP|SCR)__/i","/^__DS__(?:RID|SRID|COL|COLM|MAP|SMAP|SCR|SCRT)__/i",2);
+  replace("/^__DS__(RID|COL|MSK)__/i","/^__DS__(?:RID|SRID|COL|COLM|MSK|MASK)__/i",2);
+  replace("/^__DS__(MAP|RID|COL|MSK|SCR)__/i","/^__DS__(?:MAP|SMAP|RID|SRID|COL|COLM|MSK|MASK|SCR|SCRT)__/i",1);
+  replace("'__DS__'+cls+'__'","'__DS__'+cp037PhysicalClass(cls)+'__'",4);
+  replace("__DS__SCR__","__DS__SCRT__",4);
+  replace("__DS__MAP__","__DS__SMAP__",1);
+  replace("__DS__CAT__","__DS__CATL__",1);
+  replace("__DS__RCP__","__DS__RCPT__",2);
+  replace("__DS__COL__","__DS__COLM__",1);
+  replace("__DS__MSK__","__DS__MASK__",1);
+  for(const [old,modern] of Object.entries({RID:'SRID',COL:'COLM',MSK:'MASK',MAP:'SMAP',CAT:'CATL',CVT:'CVRT',WKO:'WORK',RCP:'RCPT',HLP:'HELP',INV:'INVT',DGN:'DIAG',RCV:'RECV',BRD:'BRND',LCK:'LOCK',SCR:'SCRT'}))
+    replace("['"+old+"','"+old+" —","['"+old+"','"+modern+" —",1);
+  // CP037 directory presentation: retain physical filenames, schema fields and aliases verbatim.
+  replace("['CER','Certification Files']","['CER','CERT — Certification Files']",1);
+  replace("'|rid','RID — Row Identity · '","'|rid','SRID — Source Row Identity · '",1);
+  replace("'|col','COL — Materialized Columns · '","'|col','COLM — Materialized Columns · '",1);
+  replace("'|msk','MSK — Selection Masks · '","'|msk','MASK — Selection Masks · '",1);
+  replace("'|raw','MAP CSV — all eight columns'","'|raw','SMAP CSV — all eight columns'",1);
+  replace("f.mapDetails?'Current MAP':f.historical?'Historical MAP':'Unresolved MAP'","f.mapDetails?'Current SMAP':f.historical?'Historical SMAP':'Unresolved SMAP'",1);
+  replace("Live Store hierarchy is derived from current MAPs. CAT snapshots are immutable orientation evidence, not routing authority. Shared artifacts may appear in multiple MAPs; physical file totals count each filename once.","Live Store hierarchy is derived from current SMAPs. CATL snapshots are immutable orientation evidence, not routing authority. Shared artifacts may appear in multiple SMAPs; physical file totals count each filename once.",1);
+  replace("'|history','Historical MAPs · '","'|history','Historical SMAPs · '",1);
+  replace("'unresolved-maps','Unresolved / other MAPs · '","'unresolved-maps','Unresolved / other SMAPs · '",1);
+  replace("Newest structurally valid CAT timestamp is tied; no unique latest snapshot is inferred.","Newest structurally valid CATL timestamp is tied; no unique latest snapshot is inferred.",1);
+  replace("'cat-snapshots','CAT snapshot files · '","'cat-snapshots','CATL snapshot files · '",1);
+  replace("No matching CAT snapshots.","No matching CATL snapshots.",1);
+  replace("Not a governed INV, not content certification, not a live filesystem view. CAT health is snapshot evidence; source, RID and COL data contents are not included.","Not a governed INVT, not content certification, not a live filesystem view. CATL health is snapshot evidence; source, SRID and COLM data contents are not included. Class headings use current terminology; legacy physical filenames and recorded aliases are shown unchanged.",1);
+  replace("WKO MAP registry snapshots · separate from Store MAPs","WORK registry SMAP snapshots · separate from Store SMAPs",1);
+  replace("'Current structurally valid MAP; referenced content not certified'","'Current structurally valid SMAP; referenced content not certified'",1);
+  replace("'Historical MAP — retained immutable snapshot; current mapping is under the latest MAP'","'Historical SMAP — retained immutable snapshot; current mapping is under the latest SMAP'",1);
+  replace("'Current WKO registry'","'Current WORK registry'",1);
+  replace("'Historical WKO registry'","'Historical WORK registry'",1);
+  replace("Aliases are resolved from current structurally valid MAPs in this review profile.","Aliases are resolved from current structurally valid SMAPs in this review profile.",1);
+  replace("Historical references show aliases from that MAP; current aliases are not overwritten.","Historical references show aliases from that SMAP; current aliases are not overwritten.",1);
+  return html;
+}
+ html=cp037Patch(html);
+ // CP038 Build 1: fixed-width SRID rows; retain legacy RID validation.
+ for(const [from,to,n] of [["function* cp025RidChunks(n){\n if(typeof n!=='bigint'||n<0n)throw Error('Invalid RID count');\n yield cp025Encoder.encode('\\uFEFFN='+n+'\\n');\n for(let i=1n;i<=n;){let s='';for(let k=0;k<65536&&i<=n;k++,i++)s+=i+'\\n';yield cp025Encoder.encode(s);}\n}\n","function* cp025RidChunks(n,encoding='fixed'){\n if(typeof n!=='bigint'||n<0n)throw Error('Invalid RID count');\n if(encoding!=='fixed'&&encoding!=='legacy')throw Error('Unknown RID encoding');\n if(encoding==='fixed'&&n>9999999999n)throw Error('RID count exceeds fixed-width maximum 9,999,999,999');\n yield cp025Encoder.encode('\\uFEFFN='+n+'\\n');\n for(let i=1n;i<=n;){let s='';for(let k=0;k<65536&&i<=n;k++,i++)s+=(encoding==='fixed'?'_'+String(i).padStart(10,'0'):String(i))+'\\n';yield cp025Encoder.encode(s);}\n}\n",1],["function cp027RidLength(n){\n if(n<0n)throw Error('Negative RID count');\n let bytes=3n+2n+BigInt(String(n).length)+1n;\n for(let lo=1n,d=1n;lo<=n;lo*=10n,d++){\n  const hi=n<lo*10n-1n?n:lo*10n-1n;\n  bytes+=(hi-lo+1n)*(d+1n);\n }\n return bytes;\n}\n","function cp027LegacyRidLength(n){\n if(n<0n)throw Error('Negative RID count');\n let bytes=3n+2n+BigInt(String(n).length)+1n;\n for(let lo=1n,d=1n;lo<=n;lo*=10n,d++){\n  const hi=n<lo*10n-1n?n:lo*10n-1n;\n  bytes+=(hi-lo+1n)*(d+1n);\n }\n return bytes;\n}\nfunction cp027RidLength(n){\n if(typeof n!=='bigint'||n<0n||n>9999999999n)throw Error('Invalid fixed-width RID count');\n return 6n+BigInt(String(n).length)+12n*n;\n}\nfunction cp038RidEncoding(n,size){\n const bytes=BigInt(size);\n if(n<=9999999999n&&bytes===cp027RidLength(n))return 'fixed';\n if(bytes===cp027LegacyRidLength(n))return 'legacy';\n throw Error('RID physical length mismatch for both supported encodings');\n}\nasync function cp038VerifyRid(file,n,guard){\n return cp025VerifyChunks(file,cp025RidChunks(n,cp038RidEncoding(n,file.size)),guard);\n}\n",1],["if(cp027RidLength(count)!==BigInt(f.size))throw Error('Tier 1 RID validation: physical length mismatch');","const encoding=cp038RidEncoding(count,f.size);\n if(encoding==='fixed'&&count>0n){\n  const headerBytes=head.indexOf(10)+1;\n  const first=cp025Encoder.encode('_0000000001\\n');\n  const last=cp025Encoder.encode('_'+String(count).padStart(10,'0')+'\\n');\n  guard();const a=new Uint8Array(await f.slice(headerBytes,headerBytes+12).arrayBuffer());guard();\n  const z=new Uint8Array(await f.slice(-12).arrayBuffer());guard();\n  if(!cp025Equal(a,first)||!cp025Equal(z,last))throw Error('Tier 1 RID validation: fixed-width endpoint mismatch');\n }",1],["cp025VerifyChunks(rf,cp025RidChunks(count),guard)","cp038VerifyRid(rf,count,guard)",1],["cp025VerifyChunks(base.rf,cp025RidChunks(n),guard)","cp038VerifyRid(base.rf,n,guard)",2],["cp025VerifyChunks(health.rf,cp025RidChunks(n),guard)","cp038VerifyRid(health.rf,n,guard)",1]]){const actual=html.split(from).length-1;if(actual!==n)throw Error('CP038 patch anchor count '+actual+' != '+n+': '+from.slice(0,100));html=html.split(from).join(to);}
+
+ // CP039: approved PRD-OVR-010; automatic read-only Store health.
+ for(const [from,to,n] of [["<button id=\"catalogReview\" '+(certBusy||activeMat||activeUtf8?'disabled':'')+'>Catalog Stores (review)</button>","",1],["$('catalogReview').onclick=cp027CatalogGui;","",1],[" {id:'catalog',name:'Catalog Stores',group:'Suitcase & governance',icon:'▤',sub:'CATALOG STORES',token:'CATALOG STORES',desc:'Publish a new Catalog snapshot explicitly; not an automatic refresh.'},\n","",1],["async function scanSuitcase(target){","async function cp039InspectStoreHealth(entries,dir,warnings){\n const indexed=new Map(entries.map(f=>[f.name,f]));\n if(warnings.length)return;\n async function get(name,type){\n  const before=indexed.get(name);\n  if(!before||before.type!==type)throw Error('Missing or wrong class: '+name);\n  const h=await dir.getFileHandle(name),f=await h.getFile();\n  if(f.size!==before.size||f.lastModified!==before.modified)throw Error('Inventory changed: '+name);\n  return f;\n }\n const guard=()=>{};\n for(const entry of entries.filter(f=>f.type==='MAP'&&f.mapDetails)){\n  const m=entry.mapDetails,issues=[];let health='VALID',count;\n  try{count=await cp027Tier1Rid(await get(m.rid,'RID'),guard);}\n  catch(e){health='INVALID';issues.push(String(e?.message||e));}\n  if(health!=='INVALID')for(const row of m.rows){\n   try{if(cp032IsMask(row))await cp032Tier1Mask(await get(row[7],'MSK'),count,guard);\n    else await cp027Tier1Col(await get(row[7],'COL'),row[5],guard);}\n   catch(e){health='DEGRADED';issues.push(row[7]+': '+String(e?.message||e));}\n  }\n  entry.storeHealth=health;\n  entry.note+='; observed Tier 1 Store health: '+health+(issues.length?' — '+issues.join(' | '):'');\n }\n}\nasync function scanSuitcase(target){",1],["const warnings=await cp029Enrich(entries,read,target.certificate,verifyCert);await cp027InspectCats","const warnings=await cp029Enrich(entries,read,target.certificate,verifyCert);await cp039InspectStoreHealth(entries,target.handle,warnings);await cp027InspectCats",1],["Live Store hierarchy is derived from current SMAPs. CATL snapshots are immutable orientation evidence, not routing authority. Shared artifacts may appear in multiple SMAPs; physical file totals count each filename once.","Store health is observed during each Directory scan using bounded Tier 1 checks; it is not content certification. Existing CAT/CATL snapshots are historical only; no new snapshots are generated. Shared artifacts count once in physical totals.",1],["m.rows.filter(cp032IsMask).length+' selection masks','<div class=\"inventory-map-body\">'","m.rows.filter(cp032IsMask).length+' selection masks · '+esc(f.storeHealth||'HEALTH UNAVAILABLE'),' <div class=\"inventory-map-body\">'",1],["result+=cp027Detail(id,esc(label)+' <span class=\"pill\">'+esc(count)","result+=cp027Detail(id,'Stores and historical catalogs <span class=\"pill\">'+esc(count)",1],["Not a governed INVT, not content certification, not a live filesystem view. CATL health is snapshot evidence; source, SRID and COLM data contents are not included. Class headings use current terminology; legacy physical filenames and recorded aliases are shown unchanged.","Not a governed INVT, not content certification, not a live filesystem view. Store health is the bounded Tier 1 result observed at the last Directory scan. Existing CAT/CATL files are historical evidence only. Source, SRID and COLM data contents are not included.",1],["<p class=\"small muted\">Live Store hierarchy is derived from MAPs; CAT snapshots are immutable orientation evidence, not routing authority.</p>","<p class=\"small muted\">Store hierarchy is derived from MAPs; legacy catalog snapshots are historical only.</p>",1]]){const actual=html.split(from).length-1;if(actual!==n)throw Error('CP039 patch anchor count '+actual+' != '+n+': '+from.slice(0,100));html=html.split(from).join(to);}
+ // Retire the standalone writer and its GUI handler. Keep historical parsing.
+ for(const [start,end] of [['async function cp027Catalog({','function cp027AliasValue('],['async function cp027CatalogGui(){','/* CP030 bounded MATERIALIZE saved-WKO Run and RCP review. */']]){const a=html.indexOf(start),z=html.indexOf(end,a);if(a<0||z<a||html.indexOf(start,a+1)!==-1)throw Error('CP039 retired writer anchor mismatch');html=html.slice(0,a)+html.slice(z);}
+ if(html.includes('catalogReview')||html.includes('cp027CatalogGui')||html.includes('async function cp027Catalog({'))throw Error('CP039 retired CAT action remains');
+
+ // CP039 Build 3: retire redundant workspace header controls, preserve operations and Directory.
+ for(const [from,to,n] of [["<button disabled title=\"Rust/WASM execution is deliberately disconnected\">Execute Work Order</button>","",1],["$('viewstatus').textContent=suitcase?'Read-only inventory':'Choose a Suitcase first';","$('viewstatus').textContent=suitcase?'':'Choose a Suitcase first';",1],["<span id=\"viewstatus\" class=\"pill\">Design preview</span>","<style>#viewstatus:empty{display:none!important}</style><span id=\"viewstatus\" class=\"pill\">Design preview</span>",1]]){const actual=html.split(from).length-1;if(actual!==n)throw Error('CP039 Build 3 anchor count '+actual+' != '+n+': '+from.slice(0,100));html=html.split(from).join(to);}
+ // CP040: Suitcase context, explicit certification, governed PURP.
+ function cp040Patch(html){
+ const replace=(a,b)=>{if(html.split(a).length!==2)throw Error('CP040 anchor mismatch: '+a.slice(0,120));html=html.replace(a,b)};
+ const span=(a,b,v)=>{const i=html.indexOf(a),j=html.indexOf(b,i);if(i<0||j<i||html.indexOf(a,i+1)!==-1)throw Error('CP040 span mismatch: '+a);html=html.slice(0,i)+v+'\n'+html.slice(j)};
+ function cp040CerHtml(filename,utc,uuid,ctx){
+  const original=cp040LegacyCerHtml(filename,utc,uuid);
+  if(!ctx)return original;
+  const z=ctx.zip;
+  const originalName=z&&Object.hasOwn(z,'originalName')?'<dt>ORIGINAL SUPPORTING ZIP FILENAME:</dt><dd id="dsPurpOriginal">'+escHtml(z.originalName)+'</dd>':'';
+  return original.replace('</dl>','<dt>PURPOSE OF THIS SUITCASE:</dt><dd id="dsPurpose" style="white-space:pre-wrap;font-family:inherit">'+escHtml(ctx.purpose)+'</dd><dt>SUPPORTING DOCUMENTATION (PURP):</dt><dd id="dsPurp">'+escHtml(z?.name||'')+'</dd><dt>SUPPORTING ZIP BYTES:</dt><dd id="dsPurpBytes">'+(z?z.size:'')+'</dd><dt>SUPPORTING ZIP SHA-256:</dt><dd id="dsPurpSha">'+(z?z.sha:'')+'</dd>'+originalName+'</dl>');
+ }
+ function cp040ParseCertificate(name,text){
+  const id=cp026Identity(name);if(!id||id.cls!=='CER'||id.ext!=='html')throw Error('Noncanonical CERT identity');
+  if(text===cp040LegacyCerHtml(name,id.utc,id.uuid))return {purpose:'',zip:null,legacy:true};
+  const doc=new DOMParser().parseFromString(text,'text/html'),get=k=>{const el=doc.getElementById(k);if(!el)throw Error('Missing context field');return el.textContent};
+  const purpose=get('dsPurpose'),zn=get('dsPurp'),zb=get('dsPurpBytes'),zs=get('dsPurpSha');let zip=null;
+  if(!purpose.trim()||purpose.length>8000||purpose.includes('\u0000'))throw Error('Invalid purpose');
+  if(zn){const zid=cp026Identity(zn),size=Number(zb);if(!zid||zid.cls!=='PURP'||zid.ext!=='zip'||!Number.isSafeInteger(size)||size<22||size>40000000||String(size)!==zb||!/^[a-f0-9]{64}$/.test(zs))throw Error('Invalid PURP reference');zip={name:zn,size,sha:zs};}
+  else if(zb||zs)throw Error('Incomplete PURP reference');
+  const originalEl=doc.getElementById('dsPurpOriginal');
+  if(originalEl){if(!zip||!cp041ValidOriginalName(originalEl.textContent))throw Error('Invalid original ZIP filename');zip.originalName=originalEl.textContent;}
+  const ctx={purpose,zip};
+  if(text!==cp040CerHtml(name,id.utc,id.uuid,ctx))throw Error('Certificate differs from canonical generated HTML');
+  return ctx;
+ }
+ function cp041ValidOriginalName(name){
+  return typeof name==='string'&&name.length<=255&&/\.zip$/i.test(name)&&!/[<>:"/\\|?*\x00-\x1f\x7f]/.test(name)&&name.trim()===name;
+ }
+ function cp041PurposeValid(p){return p.trim().length>=10&&p.length<=8000&&!p.includes('\u0000');}
+ async function cp040InspectZip(file){
+  const max=40000000;
+  if(!/\.zip$/i.test(file.name)||file.size<22||file.size>max)throw Error('Choose a ZIP file between 22 bytes and 40 MB (40,000,000 bytes).');
+  const buffer=await file.arrayBuffer(),d=new DataView(buffer),u16=i=>d.getUint16(i,true),u32=i=>d.getUint32(i,true);
+  if(buffer.byteLength!==file.size)throw Error('ZIP size changed');
+  let end=-1;for(let i=d.byteLength-22;i>=Math.max(0,d.byteLength-65557);i--){if(u32(i)===0x06054b50&&i+22+u16(i+20)===d.byteLength){end=i;break}}
+  if(end<0)throw Error('ZIP end record not found');
+  const count=u16(end+10),cdSize=u32(end+12),start=u32(end+16);
+  if(u16(end+4)||u16(end+6)||u16(end+8)!==count||count===65535||cdSize===0xffffffff||start===0xffffffff||start+cdSize!==end)throw Error('Split, ZIP64 or unsupported ZIP directory');
+  let at=start,total=0;const names=[],decoder=new TextDecoder();
+  for(let j=0;j<count;j++){
+   if(at+46>end||u32(at)!==0x02014b50)throw Error('Invalid ZIP central directory');
+   const flags=u16(at+8),method=u16(at+10),compressed=u32(at+20),size=u32(at+24),nl=u16(at+28),xl=u16(at+30),cl=u16(at+32),local=u32(at+42);
+   if(flags&1)throw Error('Encrypted ZIP entries are not supported');
+   if(!nl||u16(at+34)||size===0xffffffff||compressed===0xffffffff||local===0xffffffff||at+46+nl+xl+cl>end||local+30>start||u32(local)!==0x04034b50)throw Error('Invalid or unsupported ZIP entry');
+   const ln=u16(local+26),lx=u16(local+28),data=local+30+ln+lx;
+   if(ln!==nl||data+compressed>start||u16(local+6)!==flags||u16(local+8)!==method)throw Error('ZIP local header mismatch');
+   for(let k=0;k<nl;k++)if(d.getUint8(local+30+k)!==d.getUint8(at+46+k))throw Error('ZIP entry name mismatch');
+   total+=size;if(total>max)throw Error('ZIP declared uncompressed total exceeds 40 MB (40,000,000 bytes).');
+   if(names.length<200)names.push(decoder.decode(new Uint8Array(buffer,at+46,nl)));
+   at+=46+nl+xl+cl;
+  }
+  if(at!==end)throw Error('ZIP directory length mismatch');
+  const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buffer)),b=>b.toString(16).padStart(2,'0')).join('');
+  return {size:file.size,sha,count,total,names};
+ }
+ async function cp040CheckReference(dir,zip){
+  const file=await (await dir.getFileHandle(zip.name)).getFile(),info=await cp040InspectZip(file);
+  if(info.size!==zip.size||info.sha!==zip.sha)throw Error('PURP content differs from the certificate');
+  return info;
+ }
+ async function cp040Latest(dir){
+  const candidates=[];
+  for await(const [name,h] of dir.entries()){if(h.kind!=='file')continue;const id=cp026Identity(name);if(id?.cls==='CER'&&id.ext==='html')candidates.push({name,h,id});}
+  candidates.sort((a,b)=>b.id.ms-a.id.ms||a.name.localeCompare(b.name));
+  let best=null,skipped=0;
+  for(const x of candidates){
+   if(best&&x.id.ms<best.id.ms)break;
+   try{
+    const f=await x.h.getFile();if(f.size>100000)throw Error('CERT exceeds inspection bound');
+    const data=cp040ParseCertificate(x.name,await f.text());
+    if(best)return {warning:'Latest valid certificates have tied UTC timestamps; no context was inferred. Enter a new purpose explicitly.'};
+    best={...x,data};
+   }catch(e){skipped++}
+  }
+  if(!best)return {warning:skipped?'No valid retained certificate could be read. Enter a new purpose explicitly.':''};
+  return {name:best.name,utc:best.id.iso,purpose:best.data.purpose,zip:best.data.zip,warning:skipped?'One or more newer or equally dated certificates could not be verified; the latest valid record is shown.':best.data.legacy?'Previous certificate predates purpose capture. Enter a purpose to certify.':''};
+ }
+ function cp040Dirty(c){return !!c&&(c.purpose.trim()!==c.savedPurpose.trim()||c.mode!=='keep')}
+ function cp040Paint(){
+  const c=cp040Context,el=$('cp040Context');el.hidden=!c;if(!c)return;
+  const busy=!!(certBusy||activeMat||activeUtf8||cp031SavingProcedure),dirty=cp040Dirty(c);
+  $('cp040Name').textContent=c.dir.name;
+  $('cp040State').textContent=!suitcase?'Awaiting certification':dirty?'Uncertified changes':'Certified';
+  $('cp040State').className='pill '+(suitcase&&!dirty?'cert-status':'cert-warn');
+  $('cp040Prior').textContent=suitcase?(dirty?'Review your changes and certify again to accept the updated context.':'Purpose and supporting documentation accepted and certified for this session.'):(c.previousName?'Context retrieved from the previous certification ('+c.previousUtc+'). Review and accept it, or make changes before certifying this Suitcase.':'Enter the purpose of this Suitcase and optionally attach supporting documentation before certification.');
+  $('cp040Warning').textContent=[c.warning,c.mode==='keep'?c.zipError:''].filter(Boolean).join(' ');
+  $('cp040Warning').hidden=!$('cp040Warning').textContent;
+  const field=$('cp040Purpose');if(field.value!==c.purpose)field.value=c.purpose;field.disabled=busy;$('cp041PurposeCount').textContent=c.purpose.trim().length.toLocaleString()+' / 8,000 characters · minimum 10';
+  const selected=c.mode==='replace'?c.selected:null,reference=c.mode==='keep'?c.savedZip:null,info=c.info;
+  $('cp040ZipName').textContent=selected?selected.name+' · '+formatSize(selected.size)+' · pending copy':reference?(reference.originalName||'Supporting ZIP (original filename not recorded)')+' · '+formatSize(reference.size)+(c.zipError?' · unavailable or changed':' · verified'):c.mode==='remove'?'Supporting ZIP will be omitted from the new CERT.':'No supporting ZIP attached.';
+  $('cp041LegacyZipNote').hidden=!(reference&&!reference.originalName);
+  $('cp041Download').hidden=!reference;
+  $('cp041Download').disabled=busy||!reference||!!c.zipError;
+  $('cp040ZipList').hidden=!(info&&(selected||reference)&&!(reference&&c.zipError));
+  $('cp040ZipListText').textContent=info?info.names.join('\n')+(info.count>info.names.length?'\n… '+(info.count-info.names.length)+' more entries':''):'';
+  $('cp040ZipSummary').textContent=info?'View ZIP contents · '+info.count+' entries · '+formatSize(info.total)+' declared uncompressed':'View ZIP contents';
+  $('cp040Attach').textContent=selected||reference?'Replace ZIP':'Attach Supporting ZIP';
+  $('cp040Attach').disabled=busy;$('cp040Remove').disabled=busy||(!selected&&!reference);$('cp040Undo').hidden=!dirty;$('cp040Undo').disabled=busy;
+  $('cp040Certify').disabled=busy||!cp041PurposeValid(c.purpose)||(c.mode==='keep'&&!!c.zipError)||(!!suitcase&&!dirty);
+  $('cp040Certify').textContent=certBusy?'Working…':'Certify Suitcase';
+  $('cp040Message').textContent=(!cp041PurposeValid(c.purpose)?'Enter at least 10 characters (maximum 8,000) before certification.':c.message?c.message:suitcase&&!dirty?'Certification successful.':dirty?'Review and certify the context changes.':'Select Certify Suitcase to accept this context.');
+ }
+ function cp040SyncChrome(){
+  const b=$('chooseSuitcase');b.disabled=certBusy;b.textContent=certBusy?'Working…':cp040Context?'Change Suitcase':'Choose Suitcase';
+  const badge=$('suitcaseBadge'),dirty=cp040Dirty(cp040Context);
+  badge.textContent=suitcase?'Suitcase certified · '+suitcase.name+(dirty?' · context edits pending':''):cp040Context?'Awaiting certification · '+cp040Context.dir.name:'No Suitcase selected';
+  badge.classList.toggle('cert-status',!!suitcase&&!dirty);
+  $('sessionSummary').textContent=suitcase?suitcase.name+' · certified':cp040Context?cp040Context.dir.name+' · awaiting certification':'No Suitcase selected · no execution';
+  cp040Paint();
+ }
+ async function cp040Choose(){
+  if(certBusy||activeMat||activeUtf8||cp031SavingProcedure)return;
+  cp026ClearError();
+  if(typeof window.showDirectoryPicker!=='function'){noticeText='Suitcase certification requires desktop Edge or Chrome with the File System Access API.';noticeKind='cert-error';cp026CertOutcome();navigate('Suitcases');return;}
+  certBusy=true;noticeText='';noticeKind='';updateSuitcaseChrome();navigate('Suitcases');
+  try{
+   const dir=await window.showDirectoryPicker({mode:'readwrite'});
+   if(typeof dir.requestPermission==='function'){let perm=typeof dir.queryPermission==='function'?await dir.queryPermission({mode:'readwrite'}):'prompt';if(perm!=='granted')perm=await dir.requestPermission({mode:'readwrite'});if(perm!=='granted')throw Error('Write permission was not granted');}
+   if(cp040Dirty(cp040Context)&&!window.confirm('Discard uncertified context edits and open the selected Suitcase?'))return;
+   const prior=await cp040Latest(dir);
+   const c={dir,purpose:prior.purpose||'',savedPurpose:prior.purpose||'',savedZip:prior.zip||null,previousName:prior.name||'',previousUtc:prior.utc||'',warning:prior.warning||'',mode:'keep',selected:null,info:null,priorInfo:null,zipError:'',message:''};
+   if(c.savedZip)try{c.info=c.priorInfo=await cp040CheckReference(dir,c.savedZip)}catch(e){c.zipError='Referenced supporting ZIP is missing or invalid: '+c.savedZip.name+' · '+e.message+'. Replace or remove it before certification.'}
+   cp040Context=c;suitcase=null;orders=[];openNodes=new Set();selection=null;targetOrder=null;directoryFilter='';transformView='library';
+   $('cp040Context').open=true;noticeText='Folder selected. Review its purpose and certify to enable analytical work.';noticeKind='';
+   appendLog('[Suitcase] Selected '+dir.name+'; no certificate or supporting ZIP written.');
+  }catch(e){noticeText=e?.name==='AbortError'?'Folder selection cancelled.':'Folder selection did not complete: '+(e?.message||String(e));noticeKind=e?.name==='AbortError'?'':'cert-error';}
+  finally{cp026CertOutcome();certBusy=false;updateSuitcaseChrome();render();}
+ }
+ async function cp040AttachFile(file){
+  const c=cp040Context;if(!c||!file||certBusy||activeMat||activeUtf8||cp031SavingProcedure)return;
+  certBusy=true;c.message='Checking ZIP structure and limits…';updateSuitcaseChrome();render();
+  try{if(!cp041ValidOriginalName(file.name))throw Error('ZIP filename is not a portable filename. Rename the original and try again.');const info=await cp040InspectZip(file);if(c.savedZip&&c.savedZip.originalName===file.name&&c.savedZip.size===info.size&&c.savedZip.sha===info.sha){try{const priorInfo=await cp040CheckReference(c.dir,c.savedZip);c.mode='keep';c.selected=null;c.info=c.priorInfo=priorInfo;c.zipError='';c.message='Supporting ZIP matches the previous certified context.';return}catch(_){}}c.selected=file;c.info=info;c.mode='replace';c.message='ZIP accepted. It will be copied into the Suitcase on certification.';}
+  catch(e){c.message='ZIP not attached: '+(e?.message||String(e));}
+  finally{certBusy=false;updateSuitcaseChrome();render();}
+ }
+ async function cp040WritePurp(dir,file,info){
+  for(let i=0;i<100;i++){
+   const name='__DS__PURP__'+utcStamp(new Date())+'__'+newUuidV4()+'.zip';
+   try{await dir.getFileHandle(name);continue}catch(e){if(e.name!=='NotFoundError')throw e}
+   const h=await dir.getFileHandle(name,{create:true});let w;
+   try{w=await h.createWritable();await w.write(file);await w.close();const ref={name,size:info.size,sha:info.sha,originalName:file.name};await cp040CheckReference(dir,ref);return ref}
+   catch(e){try{await w?.abort()}catch(_){}try{await dir.removeEntry(name)}catch(_){throw Error(e.message+'; possible unreferenced PURP residue: '+name)}throw e}
+  }
+  throw Error('Could not allocate a unique PURP name');
+ }
+ async function cp040Certify(){
+  const c=cp040Context;if(!c||certBusy||activeMat||activeUtf8||cp031SavingProcedure||!cp041PurposeValid(c.purpose)||(c.mode==='keep'&&!!c.zipError)||(suitcase&&!cp040Dirty(c)))return;
+  certBusy=true;cp026ClearError();noticeText='';noticeKind='';c.message='Certifying…';updateSuitcaseChrome();render();
+  let newZip=null,cerName=null;
+  try{
+   const purpose=c.purpose.trim();let zip=null,info=null;
+   if(c.mode==='replace'){
+    info=await cp040InspectZip(c.selected);
+    if(c.savedZip&&info.size===c.savedZip.size&&info.sha===c.savedZip.sha){
+     try{await cp040CheckReference(c.dir,c.savedZip);zip={...c.savedZip,originalName:c.selected.name}}catch(_){}
+    }
+    if(!zip){newZip=await cp040WritePurp(c.dir,c.selected,info);zip=newZip;}
+   }else if(c.mode==='keep'&&c.savedZip){info=await cp040CheckReference(c.dir,c.savedZip);zip=c.savedZip;}
+   cerName=await allocateAndWriteCER(c.dir,{purpose,zip});
+   const f=await (await c.dir.getFileHandle(cerName)).getFile();if(f.size>100000)throw Error('CERT exceeds inspection bound');
+   const verified=cp040ParseCertificate(cerName,await f.text());if(verified.purpose!==purpose||JSON.stringify(verified.zip)!==JSON.stringify(zip))throw Error('CERT readback context mismatch');
+   const target=await activateSuitcase(c.dir,cerName);
+   c.purpose=c.savedPurpose=purpose;c.savedZip=zip;c.mode='keep';c.selected=null;c.info=c.priorInfo=info;c.zipError='';c.warning='';c.previousName=cerName;c.previousUtc=cp026Identity(cerName).iso;c.message='Certification successful. Context accepted for this session.';
+   appendLog('[Suitcase] '+c.dir.name+'\nCERTIFICATE · '+cerName+'\nCREATE_WRITE_CLOSE · PASS'+(zip?'\nPURP · '+zip.name:''));
+   noticeText='Certification successful. One new HTML certificate was retained.';noticeKind='cert-status';
+   if(typeof dsSendUsage==='function')dsSendUsage('suitcase_validated');
+   try{await scanSuitcase(target)}catch(e){failScan(target,e);noticeText='Certificate created successfully, but the directory scan did not complete.';noticeKind='cert-warn';}
+   $('cp040Context').open=false;
+  }catch(e){
+   // Retain a new PURP if certificate publication has been attempted: never delete an artifact that may be referenced.
+   c.message='Certification did not complete: '+(e?.message||String(e))+(newZip?' · Newly written PURP retained: '+newZip.name:'')+(cerName?' · Inspect retained CERT: '+cerName:'');
+   noticeText=c.message;noticeKind='cert-error';appendLog('[Suitcase] '+c.message);
+   $('cp040Context').open=true;
+  }finally{cp026CertOutcome();certBusy=false;updateSuitcaseChrome();render();}
+ }
+ async function cp041DownloadZip(){
+  const c=cp040Context;if(!c||certBusy||activeMat||activeUtf8||cp031SavingProcedure||c.mode!=='keep'||!c.savedZip||c.zipError)return;
+  const ref=c.savedZip;certBusy=true;c.message='Verifying supporting ZIP before download…';updateSuitcaseChrome();render();
+  try{
+   const file=await (await c.dir.getFileHandle(ref.name)).getFile(),info=await cp040InspectZip(file);
+   if(info.size!==ref.size||info.sha!==ref.sha)throw Error('PURP content differs from the certificate');
+   const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=ref.originalName||ref.name;
+   try{document.body.appendChild(a);a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+   c.message='Verified ZIP download requested: '+a.download;
+  }catch(e){c.zipError='Supporting ZIP download refused: '+(e?.message||String(e));c.message=c.zipError;}
+  finally{certBusy=false;updateSuitcaseChrome();render();}
+ }
+ async function cp041DirectoryContext(target){
+  const field=(label,value)=>'<dt>'+escHtml(label)+'</dt><dd style="white-space:pre-wrap">'+escHtml(value)+'</dd>';
+  let content='';
+  try{
+   const file=await (await target.handle.getFileHandle(target.certificate)).getFile();
+   if(file.size>100000)throw Error('CERT exceeds inspection bound');
+   const data=cp040ParseCertificate(target.certificate,await file.text()),id=cp026Identity(target.certificate);
+   content=field('Recorded purpose',data.purpose||'Not recorded in this certificate')+field('Verified certification (UTC)',id.iso)+field('Governed CERT filename',target.certificate);
+   const z=data.zip;
+   if(z){
+    let status='Verified at export (size, SHA-256 and ZIP structure)';
+    try{await cp040CheckReference(target.handle,z)}catch(e){status='Missing or invalid at export: '+(e?.message||String(e))}
+    content+=field('Original supporting ZIP filename',z.originalName||'Not recorded in this certificate')+field('Governed supporting ZIP filename',z.name)+field('Supporting ZIP size',formatSize(z.size)+' ('+z.size+' bytes)')+field('Supporting ZIP verification',status);
+   }else content+=field('Supporting documentation','None recorded');
+  }catch(e){content=field('Certificate verification','Unavailable: '+(e?.message||String(e)));}
+  return '<details open><summary>Suitcase Purpose &amp; Context</summary><div><p>Retained session certificate checked at export; pending context edits are not included. Directory inventory remains a snapshot of the last completed scan.</p><dl>'+content+'</dl></div></details>';
+ }
+ async function cp040ViewCertificate(){
+  if(certBusy||activeMat||activeUtf8||!suitcase)return;
+  const target=suitcase;cp026ClearError();certBusy=true;updateSuitcaseChrome();render();$('cerFrame').replaceChildren();$('cerViewNote').textContent='Reading retained certificate…';$('cerDialog').showModal();
+  try{const f=await (await target.handle.getFileHandle(target.certificate)).getFile();if(f.size>100000)throw Error('Unexpected certificate size');const text=await f.text();cp040ParseCertificate(target.certificate,text);$('cerFrame').replaceChildren(document.importNode(new DOMParser().parseFromString(text,'text/html').querySelector('main'),true));$('cerViewNote').textContent='Read back from selected folder; content matches the generated certificate.';}
+  catch(e){$('cerViewNote').textContent='Certificate preview unavailable: '+(e?.message||String(e));cp026Error($('cerViewNote').textContent)}
+  finally{certBusy=false;updateSuitcaseChrome();render();}
+ }
+ function cp040Bind(){
+  $('cp040Purpose').oninput=e=>{if(!cp040Context)return;cp040Context.purpose=e.target.value;cp040Context.message='';cp040Paint();updateSuitcaseChrome()};
+  $('cp040Attach').onclick=()=>$('cp040File').click();
+  $('cp040File').onchange=e=>{const f=e.target.files[0];e.target.value='';void cp040AttachFile(f)};
+  $('cp040Remove').onclick=()=>{const c=cp040Context;if(!c)return;c.mode=c.savedZip?'remove':'keep';c.selected=null;c.info=null;c.message='';updateSuitcaseChrome()};
+  $('cp040Undo').onclick=()=>{const c=cp040Context;if(!c)return;c.purpose=c.savedPurpose;c.mode='keep';c.selected=null;c.info=c.priorInfo;c.message='';updateSuitcaseChrome()};
+  $('cp040Certify').onclick=cp040Certify;$('cp041Download').onclick=cp041DownloadZip;
+ }
+ // Presentation: one outer disclosure; status moves to the header; context panel is independent of workspace.
+ const badge='<span class="pill" id="suitcaseBadge" role="status">No Suitcase validated</span>';
+ replace(badge,'');
+ replace('<button class="primary" id="chooseSuitcase" type="button">',badge+'<button class="primary" id="chooseSuitcase" type="button">');
+ replace('<div class="notice"><div style="flex:1;min-width:0"><div class="eyebrow" style="margin-bottom:6px">Announcements</div>','<div class="notice"><details><summary><span class="eyebrow">Announcements</span> · 3 items</summary><div style="padding-top:8px">');
+ const panel='<details class="console" id="cp040Context" hidden><summary><span class="eyebrow">Suitcase Purpose &amp; Context</span><span id="cp040Name" class="small muted"></span><span class="spacer"></span><span class="pill" id="cp040State"></span></summary><div class="sectionbody" style="border-top:1px solid var(--line)"><p id="cp040Prior" class="small muted" style="overflow-wrap:anywhere;margin:0 0 10px"></p><p id="cp040Warning" class="cert-warn small" role="alert" hidden style="overflow-wrap:anywhere"></p><label class="field"><span>Purpose of this Suitcase · required for certification · minimum 10 characters</span><textarea class="wo-notes" style="min-height:88px;height:88px" id="cp040Purpose" maxlength="8000" placeholder="Describe why this Suitcase exists and what the work is intended to accomplish."></textarea><span id="cp041PurposeCount" class="small muted"></span></label><div class="field"><span>Supporting documentation · optional · ZIP up to 40 MB</span><p id="cp040ZipName" style="overflow-wrap:anywhere;margin:0 0 8px"></p><p id="cp041LegacyZipNote" class="small muted" hidden style="margin:0 0 8px">This older certificate did not record the original ZIP filename. Download uses the storage filename. To restore the original name, choose Replace ZIP, select the original archive, and certify. Identical verified content is reused without creating a duplicate archive.</p><details id="cp040ZipList" hidden><summary id="cp040ZipSummary" style="padding:6px 0"></summary><pre id="cp040ZipListText" style="max-height:180px;overflow:auto;overflow-wrap:anywhere"></pre></details><input type="file" id="cp040File" accept=".zip,application/zip" hidden><div class="actions"><button id="cp041Download" type="button" hidden>Download ZIP</button><button id="cp040Attach" type="button">Attach Supporting ZIP</button><button id="cp040Remove" type="button">Remove ZIP</button></div><p class="small muted">Choose a prepared ZIP from any folder. DS checks archive structure and declared sizes without extracting files; the original remains untouched.</p></div><div class="sectionfoot"><span id="cp040Message" class="small muted" role="status" style="overflow-wrap:anywhere"></span><div class="actions"><button id="cp040Undo" type="button" hidden>Discard context edits</button><button class="primary" id="cp040Certify" type="button" disabled>Certify Suitcase</button></div></div></div></details>';
+ replace('</details></div></div><details class="console" open>','</details></div></details></div>'+panel+'<details class="console">');
+ replace('.console{margin:0 0 12px}', '.console{margin:0 0 12px}#cp040Context[hidden],#cp040Context [hidden]{display:none!important}#cp040Context>summary{flex-wrap:wrap}#cp040ZipList>summary{cursor:pointer}');
+ // Keep the four-character PURP class in the same inventory registry.
+ replace("['CER','CERT — Certification Files'],","['CER','CERT — Certification Files'],['PURP','PURP — Supporting Documentation'],");
+ replace("function cp037LogicalClass(c){","cp026Registered.add('PURP');\nfunction cp037LogicalClass(c){");
+ replace("function cp037PhysicalClass(c){","function cp037PhysicalClass(c){if(c==='PURP')return 'PURP';");
+ // Extend the canonical certificate format without invalidating previous certificates.
+ replace('function cerHtml(filename,utc,uuid){','function cp040LegacyCerHtml(filename,utc,uuid){');
+ replace('async function allocateAndWriteCER(dir){','async function allocateAndWriteCER(dir,ctx){');
+ replace('cerHtml(name,utc,uuid)],','cp040CerHtml(name,utc,uuid,ctx)],');
+ replace("const verifyCert=(name,text)=>{const id=cp026Identity(name);return !!id&&id.cls==='CER'&&id.ext==='html'&&text===cerHtml(name,id.utc,id.uuid);};","const verifyCert=(name,text)=>{try{cp040ParseCertificate(name,text);return true}catch(_){return false}};");
+ const runtime=[cp041ValidOriginalName,cp041PurposeValid,cp041DownloadZip,cp041DirectoryContext,cp040CerHtml,cp040ParseCertificate,cp040InspectZip,cp040CheckReference,cp040Latest,cp040Dirty,cp040Paint,cp040SyncChrome,cp040AttachFile,cp040WritePurp,cp040Certify,cp040Bind].map(f=>f.toString()).join('\n');
+ replace("let suitcase=null, certBusy=false, noticeText='',noticeKind='',directoryFilter='';","let suitcase=null, certBusy=false, noticeText='',noticeKind='',directoryFilter='';\nlet cp040Context=null;\n"+runtime+"\ncp040Bind();");
+ span('function updateSuitcaseChrome(){','function showCertNotice()', 'function updateSuitcaseChrome(){cp040SyncChrome();}');
+ span('async function authorizeSuitcase(){','async function refreshDirectory()',cp040Choose.toString().replace('function cp040Choose','function authorizeSuitcase'));
+ span('async function viewCertificate(){',"$('closeCer').onclick",cp040ViewCertificate.toString().replace('function cp040ViewCertificate','function viewCertificate'));
+ replace('function render(){document.querySelectorAll','function render(){cp040Paint();document.querySelectorAll');
+ replace("function renderSuitcaseHome(){","function renderSuitcaseHome(){\n if(cp040Context&&!suitcase){$('crumb').textContent='Workspace';$('heading').textContent='Suitcases';$('viewstatus').textContent='Awaiting certification';$('content').innerHTML='<p class=\"intro\">'+esc(cp040Context.dir.name)+' · Review the Suitcase purpose and supporting ZIP above, then select Certify Suitcase to enable analytical work.</p>'+showCertNotice();return;}");
+ // CP041: export the retained, freshly verified context; never include unsaved edits.
+ replace('function cp027DirectoryReport(target,now=new Date()){','function cp027DirectoryReport(target,now=new Date(),contextHtml=""){');
+ replace("+'</p><p>Informational report of the entire last completed directory listing", "+'</p>'+contextHtml+'<p>Informational report of the entire last completed directory listing");
+ replace('function cp027ExportDirectory(){','async function cp027ExportDirectory(){');
+ replace(" const now=new Date(),html=cp027DirectoryReport(suitcase,now),safe=", " const contextHtml=await cp041DirectoryContext(target);const now=new Date(),html=cp027DirectoryReport(target,now,contextHtml),safe=");
+ replace("if(certBusy||activeMat||activeUtf8||!suitcase)return;\n try{\n  const contextHtml=", "if(certBusy||activeMat||activeUtf8||!suitcase||cp031SavingProcedure)return;\n const target=suitcase;certBusy=true;updateSuitcaseChrome();render();\n try{\n  const contextHtml=");
+ replace("appendLog('[Store Catalog] Directory export refused · '+e.message);}", "appendLog('[Store Catalog] Directory export refused · '+e.message);}finally{certBusy=false;updateSuitcaseChrome();render();}");
+ // Remove stale automatic-certification instructions.
+ replace('Data Sculptor validates that the folder can be used and creates an HTML certificate.','Review or enter the purpose in Suitcase Purpose &amp; Context, optionally attach a ZIP, and click Certify Suitcase. Data Sculptor then checks writability and creates an HTML certificate.');
+ replace('Select a writable folder. Data Sculptor will create, write and close one real HTML validation certificate in that folder.','Select a writable folder, review its purpose and optional supporting ZIP, and explicitly certify it.');
+ html=html.split('Choose & validate Suitcase').join('Choose Suitcase');
+ replace('[Ready] Choose a writable Suitcase to create a real validation certificate.','[Ready] Choose a writable Suitcase, review its context and explicitly certify it.');
+ return html;
+}
+ html=cp040Patch(html);
+  // CP041 Build 3: remove unimplemented browser-session controls and marketing tagline.
+  const cp041b3Pairs=[
+   ['<button disabled title="Browser persistence is not implemented in this design study">Save to Browser</button>',''],
+   ['<button disabled title="Browser recovery is not implemented in this design study">Recover Session</button>',''],
+   ['<p class="ds-app-tagline">Transform CSV files with millions of rows into manageable datasets — right in your browser.</p>',''],
+   ['header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 0 17px;border-bottom:1px solid var(--line)}','header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 0 12px;border-bottom:0}']
+  ];
+  for(const [a,b] of cp041b3Pairs){if(html.split(a).length!==2)throw Error('CP041 Build 3 anchor mismatch: '+a.slice(0,120));html=html.replace(a,b);}
+ // CP041 Build 2: append disclosure CSS to the main stylesheet after earlier rules.
+ if(!html.includes('</style>'))throw Error('Missing application stylesheet');
+ html=html.replace('</style>',"/* CP041 Build 2: consistent native disclosure affordances; preserve existing layout and semantics. */\nbody details>summary{list-style:none!important;position:relative;cursor:pointer;padding-left:36px!important;min-height:32px;box-sizing:border-box}\nbody details>summary::-webkit-details-marker{display:none}\nbody details>summary::marker{content:\"\"}\nbody details>summary::before{content:\"\"!important;display:block!important;position:absolute!important;left:13px!important;top:50%!important;width:9px!important;height:9px!important;box-sizing:border-box;border-right:2px solid var(--purple,#c3a5fa);border-bottom:2px solid var(--purple,#c3a5fa);transform:translateY(-50%) rotate(-45deg)!important;pointer-events:none}\nbody details[open]>summary::before{transform:translateY(-70%) rotate(45deg)!important}\nbody details>summary:hover{background:#30213e;border-radius:6px}\nbody details>summary:focus-visible{outline:2px solid var(--purple,#c3a5fa);outline-offset:-2px;border-radius:6px}\n"+'</style>');
+ clearTimeout(loadingTimer);
+ // CP041 Build 4: retire the obsolete recovery panel; preserve the certified overview.
+  for(const [a,b] of [["<hr style=\"border:0;border-top:1px solid var(--line);margin:18px 0\"><h3>Session context</h3><p>Browser recovery, saved Work Orders and results are not connected in this iteration.</p>",""],["`:`<div class=\"mini cert-card\"><h3>Session context</h3><p>The most recent Work Order, receipt and results will be restored only through explicit recovery.</p><button disabled>Not connected</button></div>`;","`:'';"],["<div class=\"grid2\">${card}${context}</div>","<div class=\"${suitcase?'grid2':''}\">${card}${context}</div>"]]){if(html.split(a).length!==2)throw Error("CP041 Build 4 anchor mismatch: "+a.slice(0,120));html=html.replace(a,b);}
+  document.open();document.write(html);document.close();
+})().catch(err=>{clearTimeout(loadingTimer);const el=document.getElementById('status')||document.body.appendChild(document.createElement('p'));el.id='status';el.className='error';el.setAttribute('role','alert');el.textContent='Application refused to start: '+err.message;el.hidden=false;});
+})();</script></body></html>
