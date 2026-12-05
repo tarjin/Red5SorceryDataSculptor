@@ -92,6 +92,8 @@ function cp037PhysicalClass(c){if(!cp026Registered.has(c))throw Error('Unregiste
  for(const [start,end] of [['async function cp027Catalog({','function cp027AliasValue('],['async function cp027CatalogGui(){','/* CP030 bounded MATERIALIZE saved-WKO Run and RCP review. */']]){const a=html.indexOf(start),z=html.indexOf(end,a);if(a<0||z<a||html.indexOf(start,a+1)!==-1)throw Error('CP039 retired writer anchor mismatch');html=html.slice(0,a)+html.slice(z);}
  if(html.includes('catalogReview')||html.includes('cp027CatalogGui')||html.includes('async function cp027Catalog({'))throw Error('CP039 retired CAT action remains');
 
+ // CP039 Build 3: retire redundant workspace header controls, preserve operations and Directory.
+ for(const [from,to,n] of [["<button disabled title=\"Rust/WASM execution is deliberately disconnected\">Execute Work Order</button>","",1],["$('viewstatus').textContent=suitcase?'Read-only inventory':'Choose a Suitcase first';","$('viewstatus').textContent=suitcase?'':'Choose a Suitcase first';",1],["<span id=\"viewstatus\" class=\"pill\">Design preview</span>","<style>#viewstatus:empty{display:none!important}</style><span id=\"viewstatus\" class=\"pill\">Design preview</span>",1]]){const actual=html.split(from).length-1;if(actual!==n)throw Error('CP039 Build 3 anchor count '+actual+' != '+n+': '+from.slice(0,100));html=html.split(from).join(to);}
  clearTimeout(loadingTimer);
  document.open();document.write(html);document.close();
 })().catch(err=>{clearTimeout(loadingTimer);const el=document.getElementById('status')||document.body.appendChild(document.createElement('p'));el.id='status';el.className='error';el.setAttribute('role','alert');el.textContent='Application refused to start: '+err.message;el.hidden=false;});
