@@ -10,9 +10,13 @@ Current supported workflow: select a local Suitcase, prepare selected CSV column
 
 LABS is not a stable production release or independent certification. Some visible procedures are design previews. Keep backups and independently verify important results. Future capabilities and licensing terms will be announced as development proceeds.
 
+## Public app release — CP041 Build 4 (2026-12-05)
+
+Promoted after user review and approval. Includes mandatory explicit Suitcase purpose/context certification, governed supporting ZIP handling and original-filename download, collapsible panels, and removal of obsolete session/recovery controls. The certified Suitcase overview and Directory remain accessible. The approved candidate is retained at `/candidate/cp041-build4/`; the previous production launcher is recoverable from commit `7be58dcb51702f8d1c6857da92f0df4143f6fffa`. Production promotion changes only the launcher title and its relative base-asset URL; the tested patch sequence and pinned base asset remain unchanged. LABS remains a development preview.
+
 ## Running locally
 
-Serve the website root with a local HTTP server (localhost) or HTTPS, then open `/app/` in a compatible desktop browser. The launcher loads its co-located application asset and verifies SHA-256 before applying the CP036 changes. Direct `file://` launch is not supported. No analytical cloud service is required.
+Serve the website root with a local HTTP server (localhost) or HTTPS, then open `/app/` in a compatible desktop browser. The launcher loads its co-located application asset and verifies SHA-256 before applying the approved CP041 Build 4 patch sequence (on the CP036 base). Direct `file://` launch is not supported. No analytical cloud service is required.
 
 ## Publishing
 
