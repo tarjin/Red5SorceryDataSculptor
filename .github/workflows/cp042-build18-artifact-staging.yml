@@ -1,0 +1,23 @@
+name: Assemble qualified CP042 Build 18 artifact
+on:
+  push:
+    branches: [cp042-build18-artifact-staging]
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and stage exact qualified launcher
+        run: |
+          set -euo pipefail
+          mkdir -p candidate/cp042-build18
+          cat .cp042-build18-staging/part-* > candidate/cp042-build18/index.html
+          echo '3f5ce5e7870e7c2d422c8358b5d512bdfda38c8bd603a7e947f445015f07da26  candidate/cp042-build18/index.html' | sha256sum -c -
+          test "$(git hash-object candidate/cp042-build18/index.html)" = f2b3ddc216a8cf75b15599aa512f72d878eac194
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add candidate/cp042-build18/index.html
+          git commit -m 'Stage exact CI-qualified CP042 Build 18 launcher'
+          git push origin HEAD:cp042-build18-artifact-staging
