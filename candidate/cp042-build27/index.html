@@ -548,7 +548,7 @@ function cp027TextOnly(launcher){
   const html=build(await response.text());
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(html))),b=>b.toString(16).padStart(2,"0")).join("");
   if(hash!=="938734c2216c93de73c46a45c4d199c92af4188114be74a36ec6a2ff6d93fc6e")throw Error("Build 19 qualified candidate fingerprint mismatch: "+hash);
-  const candidate=cp027TextOnly(cp020Outer(html).replaceAll("CP042 Build 20","CP042 Build 21")).replace("<title>Data Sculptor · CP042 Build 21","<title>Data Sculptor · CP042 Build 27");
+  const candidate=cp027TextOnly(cp020Outer(html).replaceAll("CP042 Build 20","CP042 Build 21")).replaceAll("<title>Data Sculptor · CP042 Build 21","<title>Data Sculptor · CP042 Build 27");
   document.open();document.write(candidate);document.close();
  }catch(e){status.className="error";status.setAttribute("role","alert");status.textContent="Build 27 refused to start: "+e.message;}
 })();
