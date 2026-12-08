@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Sculptor · CP042 Build 19</title><meta name="theme-color" content="#0b0910"><style>:root{color-scheme:dark;background:#0b0910;color:#eee8f4;font:14px/1.5 'Segoe UI',system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center}#status{max-width:min(36rem,calc(100vw - 48px));margin:24px;overflow-wrap:anywhere;text-align:center}.error{color:#ffb5bb}</style></head><body><p id="status" role="status">Opening verified Build #19 candidate…</p><script>
+"use strict";
+function cp019StreamBridge(bridge,input,wasmBytes){
+  let pos=0,tail=new Uint8Array(0);input.validatedBytes=0;input.complete=false;
+  function refusal(rc,chunk){
+    const seen=Number(bridge.seen());
+    const at=i=>i>=pos?chunk[i-pos]:tail[i-(pos-tail.length)];
+    let offset=rc===2?seen-1:rc===3?seen-2:seen-1;
+    if(rc!==2){while(offset>=0&&(at(offset)&192)===128)offset--;}
+    if(![2,3,4].includes(rc)||!Number.isSafeInteger(offset)||offset<0||offset>=pos+chunk.length||at(offset)===undefined)throw Error("UTF-8 validator reconciliation refused (status "+rc+")");
+    throw Error("Invalid UTF-8 sequence at byte offset "+offset+" (zero-based; status "+rc+"). Convert the source explicitly to UTF-8 if necessary.");
+  }
+  return {wasmBytes,push(chunk){
+    const rc=bridge.push(chunk);
+    if(rc!==1)refusal(rc,chunk);
+    pos+=chunk.length;
+    if(bridge.seen()!==BigInt(pos))throw Error("UTF-8 byte reconciliation failed");
+    if(chunk.length>=4)tail=chunk.slice(-4);
+    else{const next=new Uint8Array(Math.min(4,tail.length+chunk.length));const old=next.length-chunk.length;next.set(tail.subarray(tail.length-old));next.set(chunk,old);tail=next;}
+    input.validatedBytes=pos;
+  },finish(size){
+    const rc=bridge.finish();
+    if(rc!==1)refusal(rc,new Uint8Array(0));
+    if(pos!==size||bridge.seen()!==BigInt(size))throw Error("UTF-8 EOF byte reconciliation failed");
+    input.complete=true;
+  }};
+}
+
+async function cp019Inspect(r,s){
+  if(lock()||s.busy||!s.items.length||!r.node.enabled||s.target!==suitcase)return;
+  const target=s.target;s.busy=true;certBusy=true;s.summary="Inspecting source headers (not full UTF-8 validation)…";s.validationSummary="";s.materializationSummary="";s.materializationTime=null;startClock(s,"validation",performance.now());
+  for(const p of s.items){p.phase="validation";initActivity(p);phaseMark(p,"Queued",null);p.ok=false;p.headers=null;p.utf8=null;p.chosen=[];p.edits={};p.progress=0;p.validationStatus="Queued";p.materializationStatus=null;p.materializationCommitted=false;}
+  render();
+  try{
+    for(let i=0;i<s.items.length;i++){
+      const p=s.items[i];try{
+        phaseMark(p,"Inspecting header",null,"Reading bounded header preview…");paintProgress(p,i);
+        if(target!==suitcase)throw Error("Suitcase changed");
+        const h=await target.handle.getFileHandle(p.name),file=await h.getFile();
+        if(file.name!==p.name||file.size!==p.size||file.lastModified!==p.modified)throw Error("Source changed; select again");
+        const n=Math.min(file.size,1048576),head=new Uint8Array(await file.slice(0,n).arrayBuffer());
+        if(head.length!==n)throw Error("Short header read");
+        const headers=parsePreviewHeader(head,n===file.size),after=await h.getFile();
+        if(target!==suitcase||after.size!==file.size||after.lastModified!==file.lastModified)throw Error("Source changed during header inspection");
+        p.headers=headers;p.ok=true;p.fileHandle=h;p.file=file;p.snapshot={size:file.size,modified:file.lastModified};p.target=target;p.source=p.name;p.seq=(p.seq||0)+1;p.previewBytes=n;
+        if(p.restore){const saved=p.restore;if(saved.columns.some(c=>c.column<1||c.column>headers.length))throw Error("Saved Work Order ordinal no longer exists");p.chosen=saved.columns.map(c=>c.column);p.edits=Object.fromEntries(saved.columns.map(c=>[c.column-1,c.alias]));p.alias=saved.storeAlias||p.name;delete p.restore;}
+        p.status="Header inspected · "+headers.length+" columns · full UTF-8 validation pending";p.progress=1;
+        appendLog("[CP042 Build 19 HEADER] "+p.name+" · "+n+" bytes inspected · not fully validated");
+      }catch(e){p.ok=false;p.headers=null;p.status="Header inspection refused: "+(e?.message||String(e));p.progress=0;appendLog("[CP042 Build 19 HEADER] "+p.name+" · "+p.status);}
+      finally{p.validationStatus=p.status;p.validationProgress=p.progress;phaseEnd(p);paintProgress(p,i);}
+    }
+    s.summary=s.items.filter(p=>p.ok).length+" of "+s.items.length+" headers inspected · UTF-8 will be validated during materialization unless independently validated first";
+  }finally{s.validationSummary=s.summary;stopClock(s,"validation");s.busy=false;certBusy=false;updateSuitcaseChrome();render();}
+}
+
+async function cp019Inventory(dir,items,committed){
+  const names=[],unresolved=[];let publicationUncertain=committed;
+  for(const item of items){
+    let found=false;
+    for(const name of new Set([item.name,item.spec.stage,item.spec.final])){
+      try{const h=await dir.getFileHandle(name);if(await h.isSameEntry(item.h)){found=true;names.push(name);if(name===item.spec.final&&/^__DS__(?:SMAP|MAP)__/.test(name))publicationUncertain=true;}else{unresolved.push(name+": entry identity differs; do not delete");if(name===item.spec.final&&/^__DS__(?:SMAP|MAP)__/.test(name))publicationUncertain=true;}}
+      catch(e){if(e?.name!=="NotFoundError"){unresolved.push(name+": "+(e?.message||String(e)));if(name===item.spec.final&&/^__DS__(?:SMAP|MAP)__/.test(name))publicationUncertain=true;}}
+    }
+    if(!found)unresolved.push(item.name+": transaction file not verified");
+  }
+  return {names:publicationUncertain?[]:[...new Set(names)].sort(),unresolved,publicationUncertain};
+}
+
+function cp019Patch(html){
+  const replace=(s,a,b)=>{if(s.split(a).length!==2)throw Error("Build 19 inner patch anchor mismatch: "+a.slice(0,120));return s.replace(a,()=>b);};
+  const a=html.indexOf("async function cp026RoutedRun("),b=html.indexOf("/* CP027 review:",a);
+  if(a<0||b<a)throw Error("Build 19 route boundaries missing");
+  let part=html.slice(a,b);
+  const start="  if(!committed)for(const item of items.reverse())try{",end="+'; no Store commit reported',{cause:err});";
+  const i=part.indexOf(start),j=part.indexOf(end,i);
+  if(i<0||j<i||part.indexOf(start,i+1)!==-1)throw Error("Build 19 cleanup anchor missing");
+  part=part.slice(0,i)+
+    "  const inventory=await cp019Inventory(dir,items,committed);inventory.unresolved.push(...residue);"+
+    "\n  const reason=err?.message||String(err);if(facts){facts.failureReason=reason;facts.manualCleanup=inventory.names;facts.cleanupUnresolved=inventory.unresolved;facts.cleanupDirectory=dir.name;facts.publicationUncertain=inventory.publicationUncertain;}"+
+    "\n  throw Error(reason+(inventory.publicationUncertain?'; Store publication uncertain; do not delete files pending governance review':'; no Store commit reported')+'; no automatic file deletion performed; retain original source, Work Order and Receipts'+(inventory.names.length?'; manually delete these verified transaction files in Suitcase '+dir.name+': '+inventory.names.join(' | '):inventory.unresolved.length||inventory.publicationUncertain?'; manual deletion inventory incomplete':' ; no manual file deletion required')+(inventory.unresolved.length?'; unresolved residue: '+inventory.unresolved.join(' | '):''),{cause:err});"+part.slice(j+end.length);
+  html=html.slice(0,a)+part+html.slice(b);
+  const receiptStart=html.indexOf("function cp030Receipt("),receiptEnd=html.indexOf("async function cp030Publish(",receiptStart);
+  if(receiptStart<0||receiptEnd<receiptStart)throw Error("Build 19 receipt boundaries missing");
+  let receipt=html.slice(receiptStart,receiptEnd);
+  receipt=replace(receipt," return cp025Encoder.encode(pairs.join('\\n')+'\\n');",
+    " if(f.manualCleanup){put('FAILURE_REASON',cp030Q(f.failureReason));put('AUTOMATIC_FILE_DELETION','NONE');put('MANUAL_CLEANUP_SUITCASE',cp030Q(f.cleanupDirectory));put('STORE_PUBLICATION_UNCERTAIN',f.publicationUncertain?'YES':'NO');put('MANUAL_CLEANUP_FILE_COUNT',f.manualCleanup.length);f.manualCleanup.forEach((n,i)=>put('MANUAL_CLEANUP_FILE_'+cp030Index(i+1),cp030Q(n)));put('CLEANUP_UNRESOLVED_COUNT',f.cleanupUnresolved.length);f.cleanupUnresolved.forEach((n,i)=>put('CLEANUP_UNRESOLVED_'+cp030Index(i+1),cp030Q(n)));}\n return cp025Encoder.encode(pairs.join('\\n')+'\\n');");
+  return html.slice(0,receiptStart)+receipt+html.slice(receiptEnd);
+}
+
+function build(launcher){
+  const replace=(s,a,b)=>{if(s.split(a).length!==2)throw Error("Build 19 patch anchor mismatch: "+a.slice(0,140));return s.replace(a,()=>b);};
+  const runtimeLine=launcher.split("\n").find(x=>x.includes("html=html.replace(cp042Anchor,"));
+  if(!runtimeLine)throw Error("Build 18 runtime missing");
+  const literal=runtimeLine.slice(runtimeLine.indexOf(',"')+1,runtimeLine.lastIndexOf("+cp042Anchor"));
+  let s=JSON.parse(literal);
+  const initStart=s.indexOf("const bytes=Uint8Array.from(atob(d.wasm)");
+  const initEnd=s.indexOf("const file=d.file,start=performance.now()",initStart);
+  if(initStart<0||initEnd<initStart)throw Error("Build 18 UTF-8 validator initialization missing");
+  const init="async function cp019Init(d,input){"+s.slice(initStart,initEnd)+"return cp019StreamBridge(cp042SimdBridge(e,probe,ptr,input),input,e.memory.buffer.byteLength);}\n";
+  s=replace(s," function parserWorker(){",cp019StreamBridge.toString()+"\n"+init+"\n function parserWorker(){");
+  s=replace(s,"let cancelled=null,buffered=null,rid=null,heartbeat=null;","let cancelled=null,buffered=null,rid=null,heartbeat=null,validatorMemory=0;");
+  s=replace(s,"detail,wasmBytes});};","detail,wasmBytes:wasmBytes===undefined?undefined:wasmBytes+validatorMemory});};");
+  s=replace(s,'Object.assign(cp042ReadState,{budget:1073741824,parserPushMs:0,parserFinishMs:0,outputWriteMs:0});',
+    'Object.assign(cp042ReadState,{budget:1073741824,parserPushMs:0,parserFinishMs:0,outputWriteMs:0,utf8:{mode:d.validator?"INTEGRATED_SINGLE_PASS":"REUSED_VALIDATED_SNAPSHOT",complete:!d.validator,validatedBytes:d.validator?0:d.file.size}});cp019Validator=d.validator?await cp019Init(d.validator,cp042ReadState.utf8):null;validatorMemory=cp019Validator?.wasmBytes||0;');
+  s=replace(s,'send("Parsing and writing columns",0,d.file.size,0n,"Single parser / byte-balanced writer dispatch",e.memory.buffer.byteLength);',
+    'send("Parsing and writing columns",0,d.file.size,0n,d.validator?"Integrated UTF-8 / SIMD structural parser / byte-balanced writers":"Trusted UTF-8 snapshot / SIMD structural parser / byte-balanced writers",e.memory.buffer.byteLength);');
+  s=replace(s,'stats.reads=cp042ReadState.reads;guard();self.postMessage({type:"memory",wasmBytes:e.memory.buffer.byteLength});',
+    'if(!cp042ReadState.utf8.complete||cp042ReadState.utf8.validatedBytes!==d.file.size)throw Error("UTF-8 commit gate refused");stats.reads=cp042ReadState.reads;stats.wasmBytes+=validatorMemory;guard();self.postMessage({type:"memory",wasmBytes:e.memory.buffer.byteLength+validatorMemory});');
+  s=replace(s,'writerUrl,wasm:CP025_WASM_BASE64,hash:CP025_WASM_SHA256});',
+    'writerUrl,wasm:CP025_WASM_BASE64,hash:CP025_WASM_SHA256,validator:p?.cp019Reuse?null:{wasm:CP022_WASM_BASE64,hash:CP022_WASM_SHA256}});');
+  s=replace(s,'const cp042ReadState={};\\nfunction ds034Chunks(file,cap,guard){return readChunks(file,cap,guard,cp042ReadState);}\\n',
+    'const cp042ReadState={};let cp019Validator=null;\\nasync function* ds034Chunks(file,cap,guard){for await(const b of readChunks(file,cap,guard,cp042ReadState)){guard();if(cp019Validator)cp019Validator.push(b);yield b;}guard();if(cp019Validator)cp019Validator.finish(file.size);}\\n');
+  s=replace(s,'cp017ParserSource(),"\\n(",parserWorker.toString()', 'cp017ParserSource(),"\\n",cp042SimdBridge.toString(),"\\n",cp019StreamBridge.toString(),"\\n",cp019Init.toString(),"\\n(",parserWorker.toString()');
+  s=replace(s," async function validate(r,s){",cp019Inspect.toString()+"\n async function validate(r,s){");
+  s=replace(s,'p.ok=false;p.headers=null;p.chosen=[];p.edits={};p.progress=null;', 'p.ok=false;p.headers=null;p.utf8=null;p.chosen=[];p.edits={};p.progress=null;');
+  s=replace(s,'ok=active?false:validation?p.ok:!!p.materializationCommitted;', 'ok=active?false:validation?p.utf8?.kind==="pass":!!p.materializationCommitted;');
+  s=replace(s,'const reuse=await cp035Reuse(p,target,h,fresh,p.name,guard);if(!reuse)throw Error(p.name+": validation snapshot changed; validate selected sources again");',
+    'const reuse=await cp035Reuse(p,target,h,fresh,p.name,guard);p.cp019Reuse=!!reuse;if(!reuse){if(!p.fileHandle||!(await h.isSameEntry(p.fileHandle))||fresh.name!==p.name||fresh.size!==p.size||fresh.lastModified!==p.modified)throw Error(p.name+": source changed; inspect headers again");const n=Math.min(fresh.size,1048576),head=new Uint8Array(await fresh.slice(0,n).arrayBuffer());if(head.length!==n||JSON.stringify(parsePreviewHeader(head,n===fresh.size))!==JSON.stringify(p.headers))throw Error(p.name+": header changed; inspect again");p.preflightPreviewBytes=n;}');
+  s=replace(s,'jobs.push({p,i,h,file:reuse.file,ev:reuse.ev,draft,route});','jobs.push({p,i,h,file:reuse?reuse.file:fresh,ev:reuse?.ev??null,draft,route});');
+  s=replace(s,'facts.stage1="PASS";facts.stage1Mode="REUSED_VALIDATED_SNAPSHOT";facts.stage1Utc=j.ev.validatedUtc;facts.certified=file.size;facts.stage1ms=0;facts.invalid=CP030_NA;facts.stop=CP030_NA;',
+    'facts.stage1=j.ev?"PASS":CP030_NV;facts.stage1Mode=j.ev?"REUSED_VALIDATED_SNAPSHOT":"INTEGRATED_SINGLE_PASS";facts.stage1Utc=j.ev?j.ev.validatedUtc:CP030_NV;facts.certified=j.ev?file.size:CP030_NV;facts.stage1ms=j.ev?0:CP030_NV;facts.invalid=CP030_NA;facts.stop=CP030_NA;');
+  s=replace(s,'const runBatch={...batch,route,acquire:', 'const runBatch={...batch,route,parse:async(...args)=>{const result=await batch.parse(...args);if(!j.ev){const u=result.inputBuffer.utf8;if(!u?.complete||u.validatedBytes!==file.size)throw Error("Integrated UTF-8 commit gate refused");facts.stage1="PASS";facts.stage1Utc=new Date().toISOString();facts.certified=file.size;facts.stage1ms=Math.round(u.copyMs+u.simdMs+u.scalarMs+u.finishMs);}return result;},acquire:');
+  s=replace(s,'}catch(e){if(/residue|inventory changed|abort failures/i.test(e.message))blocked=true;p.status="Materialization refused: "+(e?.message||String(e));',
+    '}catch(e){blocked=true;const invalid=/Invalid UTF-8 sequence at byte offset (\\d+)/.exec(e.message);if(invalid&&!j.ev){facts.stage1="FAIL";facts.invalid=Number(invalid[1]);facts.stop="INVALID_UTF8_SEQUENCE";facts.diagnostic="DS-ENC-001";facts.stage1Utc=CP030_NV;facts.certified=CP030_NV;facts.compat=CP030_NV;facts.undefinedByte=CP030_NV;}p.cleanup=facts.manualCleanup||[];p.cleanupUnresolved=facts.cleanupUnresolved||[];p.cleanupDirectory=facts.cleanupDirectory||dir.name;p.status="Materialization refused: "+(e?.message||String(e));');
+  s=replace(s,'maps.add(x.names.MAP.final);j.result=x;p.materializationCommitted=true;', 'maps.add(x.names.MAP.final);j.result=x;p.materializationCommitted=true;if(!j.ev){p.fileHandle=h;p.file=file;p.snapshot={size:file.size,modified:file.lastModified};p.target=target;p.source=p.name;p.seq=(p.seq||0)+1;p.utf8={kind:"pass"};p.validationStatus="UTF-8 validated during materialization · "+p.headers.length+" columns";p.validationProgress=1;cp035Remember(p,target,h,file);}');
+  s=replace(s,'p.materializationProgress=0;p.materializationCommitted=false;}render();','p.materializationProgress=0;p.materializationCommitted=false;p.cleanup=[];p.cleanupUnresolved=[];}render();');
+  s=replace(s,'</progress></div>`;}).join("");}', '</progress>${!validation&&p.cleanup?.length?`<pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc("Manual deletion — Suitcase "+p.cleanupDirectory+"\\n"+p.cleanup.join("\\n")+"\\nRetain the original source, Work Order and Receipts.")}</pre>`:""}</div>`;}).join("");}');
+  s=replace(s,'>Validate Selected Sources</button></div>', '>Validate Selected Sources</button> <button id="cp019-inspect"${disabled(busy||!s.items.length||!r.node.enabled)}>Inspect Headers (single-pass)</button></div><p class="muted small">Inspect headers to configure columns without a full scan. Materialization then validates UTF-8 while reading and parsing. Full validation remains optional.</p>');
+  s=replace(s,'Validate sources first to inspect their columns.','Inspect headers or validate sources first to configure columns.');
+  s=replace(s,'Select at least one column for every validated source.','Select at least one column for every inspected or validated source.');
+  s=replace(s,'$("cp042-validate").onclick=()=>validate(r,s);','$("cp042-validate").onclick=()=>validate(r,s);$("cp019-inspect").onclick=()=>cp019Inspect(r,s);');
+  s=s.replaceAll("SINGLE_PARSER_BYTE_WEIGHTED_WRITERS","SINGLE_PASS_UTF8_OR_REUSED_SNAPSHOT_BYTE_WEIGHTED_WRITERS");
+  s=s.replaceAll("Restored configuration; validate source to apply saved columns","Restored configuration; inspect headers or validate source to apply saved columns");
+  s=s.replaceAll("Sequential source / single parser / byte-weighted parallel column writing","Sequential source / integrated UTF-8 or trusted snapshot / SIMD parser / byte-weighted writers");
+  launcher=replace(launcher,runtimeLine,runtimeLine.replace(literal,()=>JSON.stringify(s).replace(/</g,"\\u003c")));
+  const anchor="document.open();document.write(html);document.close();";
+  launcher=replace(launcher,anchor,"html=("+cp019Inventory.toString()+", "+cp019Patch.toString()+")(html);\n"+anchor);
+  // Inventory must be injected into the generated inner engine, not into the outer closure.
+  launcher=replace(launcher,"html=("+cp019Inventory.toString()+", "+cp019Patch.toString()+")(html);",
+    "html=("+cp019Patch.toString()+")(html);html=html.replace('async function cp026RoutedRun(', "+JSON.stringify(cp019Inventory.toString()+"\nasync function cp026RoutedRun(")+");");
+  launcher=launcher.replaceAll("CP042 Build 18","CP042 Build 19").replaceAll("Build 18 parser fingerprint","Build 19 parser fingerprint");
+  const scripts=[...launcher.matchAll(/<script>([\s\S]*?)<\/script>/g)];if(scripts.length!==1)throw Error("Launcher script count");
+  return launcher;
+}
+
+(async()=>{
+ const status=document.getElementById("status");
+ try{
+  const response=await fetch("/candidate/cp042-build18/index.html",{cache:"no-store"});
+  if(!response.ok)throw Error("Frozen Build 18 launcher fetch failed: "+response.status);
+  const html=build(await response.text());
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(html))),b=>b.toString(16).padStart(2,"0")).join("");
+  if(hash!=="938734c2216c93de73c46a45c4d199c92af4188114be74a36ec6a2ff6d93fc6e")throw Error("Build 19 qualified candidate fingerprint mismatch: "+hash);
+  document.open();document.write(html);document.close();
+ }catch(e){status.className="error";status.setAttribute("role","alert");status.textContent="Build 19 refused to start: "+e.message;}
+})();
+</script></body></html>
