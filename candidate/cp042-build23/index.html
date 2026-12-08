@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Sculptor · CP042 Build 23</title><meta name="theme-color" content="#0b0910"><style>:root{color-scheme:dark;background:#0b0910;color:#eee8f4;font:14px/1.5 'Segoe UI',system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center}#status{max-width:min(36rem,calc(100vw - 48px));margin:24px;overflow-wrap:anywhere;text-align:center}.error{color:#ffb5bb}</style></head><body><p id="status" role="status">Opening verified Build #23 candidate…</p><script>
+"use strict";
+function cp019StreamBridge(bridge,input,wasmBytes){
+  let pos=0,tail=new Uint8Array(0);input.validatedBytes=0;input.complete=false;
+  function refusal(rc,chunk){
+    const seen=Number(bridge.seen());
+    const at=i=>i>=pos?chunk[i-pos]:tail[i-(pos-tail.length)];
+    let offset=rc===2?seen-1:rc===3?seen-2:seen-1;
+    if(rc!==2){while(offset>=0&&(at(offset)&192)===128)offset--;}
+    if(![2,3,4].includes(rc)||!Number.isSafeInteger(offset)||offset<0||offset>=pos+chunk.length||at(offset)===undefined)throw Error("UTF-8 validator reconciliation refused (status "+rc+")");
+    throw Error("Invalid UTF-8 sequence at byte offset "+offset+" (zero-based; status "+rc+"). Convert the source explicitly to UTF-8 if necessary.");
+  }
+  return {wasmBytes,push(chunk){
+    const rc=bridge.push(chunk);
+    if(rc!==1)refusal(rc,chunk);
+    pos+=chunk.length;
+    if(bridge.seen()!==BigInt(pos))throw Error("UTF-8 byte reconciliation failed");
+    if(chunk.length>=4)tail=chunk.slice(-4);
+    else{const next=new Uint8Array(Math.min(4,tail.length+chunk.length));const old=next.length-chunk.length;next.set(tail.subarray(tail.length-old));next.set(chunk,old);tail=next;}
+    input.validatedBytes=pos;
+  },finish(size){
+    const rc=bridge.finish();
+    if(rc!==1)refusal(rc,new Uint8Array(0));
+    if(pos!==size||bridge.seen()!==BigInt(size))throw Error("UTF-8 EOF byte reconciliation failed");
+    input.complete=true;
+  }};
+}
+
+async function cp019Inspect(r,s){
+  if(lock()||s.busy||!s.items.length||!r.node.enabled||s.target!==suitcase)return;
+  const target=s.target;s.busy=true;certBusy=true;s.summary="Inspecting source headers (not full UTF-8 validation)…";s.validationSummary="";s.materializationSummary="";s.materializationTime=null;startClock(s,"validation",performance.now());
+  for(const p of s.items){p.phase="validation";initActivity(p);phaseMark(p,"Queued",null);p.ok=false;p.headers=null;p.utf8=null;p.chosen=[];p.edits={};p.progress=0;p.validationStatus="Queued";p.materializationStatus=null;p.materializationCommitted=false;}
+  render();
+  try{
+    for(let i=0;i<s.items.length;i++){
+      const p=s.items[i];try{
+        phaseMark(p,"Inspecting header",null,"Reading bounded header preview…");paintProgress(p,i);
+        if(target!==suitcase)throw Error("Suitcase changed");
+        const h=await target.handle.getFileHandle(p.name),file=await h.getFile();
+        if(file.name!==p.name||file.size!==p.size||file.lastModified!==p.modified)throw Error("Source changed; select again");
+        const n=Math.min(file.size,1048576),head=new Uint8Array(await file.slice(0,n).arrayBuffer());
+        if(head.length!==n)throw Error("Short header read");
+        const headers=parsePreviewHeader(head,n===file.size),after=await h.getFile();
+        if(target!==suitcase||after.size!==file.size||after.lastModified!==file.lastModified)throw Error("Source changed during header inspection");
+        p.headers=headers;p.ok=true;p.fileHandle=h;p.file=file;p.snapshot={size:file.size,modified:file.lastModified};p.target=target;p.source=p.name;p.seq=(p.seq||0)+1;p.previewBytes=n;
+        if(p.restore){const saved=p.restore;if(saved.columns.some(c=>c.column<1||c.column>headers.length))throw Error("Saved Work Order ordinal no longer exists");p.chosen=saved.columns.map(c=>c.column);p.edits=Object.fromEntries(saved.columns.map(c=>[c.column-1,c.alias]));p.alias=saved.storeAlias||p.name;delete p.restore;}
+        p.status="Header inspected · "+headers.length+" columns · full UTF-8 validation pending";p.progress=1;
+        appendLog("[CP042 Build 19 HEADER] "+p.name+" · "+n+" bytes inspected · not fully validated");
+      }catch(e){p.ok=false;p.headers=null;p.status="Header inspection refused: "+(e?.message||String(e));p.progress=0;appendLog("[CP042 Build 19 HEADER] "+p.name+" · "+p.status);}
+      finally{p.validationStatus=p.status;p.validationProgress=p.progress;phaseEnd(p);paintProgress(p,i);}
+    }
+    s.summary=s.items.filter(p=>p.ok).length+" of "+s.items.length+" headers inspected · UTF-8 will be validated during materialization unless independently validated first";
+  }finally{s.validationSummary=s.summary;stopClock(s,"validation");s.busy=false;certBusy=false;updateSuitcaseChrome();render();}
+}
+
+async function cp019Inventory(dir,items,committed){
+  const names=[],unresolved=[];let publicationUncertain=committed;
+  for(const item of items){
+    let found=false;
+    for(const name of new Set([item.name,item.spec.stage,item.spec.final])){
+      try{const h=await dir.getFileHandle(name);if(await h.isSameEntry(item.h)){found=true;names.push(name);if(name===item.spec.final&&/^__DS__(?:SMAP|MAP)__/.test(name))publicationUncertain=true;}else{unresolved.push(name+": entry identity differs; do not delete");if(name===item.spec.final&&/^__DS__(?:SMAP|MAP)__/.test(name))publicationUncertain=true;}}
+      catch(e){if(e?.name!=="NotFoundError"){unresolved.push(name+": "+(e?.message||String(e)));if(name===item.spec.final&&/^__DS__(?:SMAP|MAP)__/.test(name))publicationUncertain=true;}}
+    }
+    if(!found)unresolved.push(item.name+": transaction file not verified");
+  }
+  return {names:publicationUncertain?[]:[...new Set(names)].sort(),unresolved,publicationUncertain};
+}
+
+function cp019Patch(html){
+  const replace=(s,a,b)=>{if(s.split(a).length!==2)throw Error("Build 19 inner patch anchor mismatch: "+a.slice(0,120));return s.replace(a,()=>b);};
+  const a=html.indexOf("async function cp026RoutedRun("),b=html.indexOf("/* CP027 review:",a);
+  if(a<0||b<a)throw Error("Build 19 route boundaries missing");
+  let part=html.slice(a,b);
+  const start="  if(!committed)for(const item of items.reverse())try{",end="+'; no Store commit reported',{cause:err});";
+  const i=part.indexOf(start),j=part.indexOf(end,i);
+  if(i<0||j<i||part.indexOf(start,i+1)!==-1)throw Error("Build 19 cleanup anchor missing");
+  part=part.slice(0,i)+
+    "  const inventory=await cp019Inventory(dir,items,committed);inventory.unresolved.push(...residue);"+
+    "\n  const reason=err?.message||String(err);if(facts){facts.failureReason=reason;facts.manualCleanup=inventory.names;facts.cleanupUnresolved=inventory.unresolved;facts.cleanupDirectory=dir.name;facts.publicationUncertain=inventory.publicationUncertain;}"+
+    "\n  throw Error(reason+(inventory.publicationUncertain?'; Store publication uncertain; do not delete files pending governance review':'; no Store commit reported')+'; no automatic file deletion performed; retain original source, Work Order and Receipts'+(inventory.names.length?'; manually delete these verified transaction files in Suitcase '+dir.name+': '+inventory.names.join(' | '):inventory.unresolved.length||inventory.publicationUncertain?'; manual deletion inventory incomplete':' ; no manual file deletion required')+(inventory.unresolved.length?'; unresolved residue: '+inventory.unresolved.join(' | '):''),{cause:err});"+part.slice(j+end.length);
+  html=html.slice(0,a)+part+html.slice(b);
+  const receiptStart=html.indexOf("function cp030Receipt("),receiptEnd=html.indexOf("async function cp030Publish(",receiptStart);
+  if(receiptStart<0||receiptEnd<receiptStart)throw Error("Build 19 receipt boundaries missing");
+  let receipt=html.slice(receiptStart,receiptEnd);
+  receipt=replace(receipt," return cp025Encoder.encode(pairs.join('\\n')+'\\n');",
+    " if(f.manualCleanup){put('FAILURE_REASON',cp030Q(f.failureReason));put('AUTOMATIC_FILE_DELETION','NONE');put('MANUAL_CLEANUP_SUITCASE',cp030Q(f.cleanupDirectory));put('STORE_PUBLICATION_UNCERTAIN',f.publicationUncertain?'YES':'NO');put('MANUAL_CLEANUP_FILE_COUNT',f.manualCleanup.length);f.manualCleanup.forEach((n,i)=>put('MANUAL_CLEANUP_FILE_'+cp030Index(i+1),cp030Q(n)));put('CLEANUP_UNRESOLVED_COUNT',f.cleanupUnresolved.length);f.cleanupUnresolved.forEach((n,i)=>put('CLEANUP_UNRESOLVED_'+cp030Index(i+1),cp030Q(n)));}\n return cp025Encoder.encode(pairs.join('\\n')+'\\n');");
+  return html.slice(0,receiptStart)+receipt+html.slice(receiptEnd);
+}
+
+function build(launcher){
+  const replace=(s,a,b)=>{if(s.split(a).length!==2)throw Error("Build 19 patch anchor mismatch: "+a.slice(0,140));return s.replace(a,()=>b);};
+  const runtimeLine=launcher.split("\n").find(x=>x.includes("html=html.replace(cp042Anchor,"));
+  if(!runtimeLine)throw Error("Build 18 runtime missing");
+  const literal=runtimeLine.slice(runtimeLine.indexOf(',"')+1,runtimeLine.lastIndexOf("+cp042Anchor"));
+  let s=JSON.parse(literal);
+  const initStart=s.indexOf("const bytes=Uint8Array.from(atob(d.wasm)");
+  const initEnd=s.indexOf("const file=d.file,start=performance.now()",initStart);
+  if(initStart<0||initEnd<initStart)throw Error("Build 18 UTF-8 validator initialization missing");
+  const init="async function cp019Init(d,input){"+s.slice(initStart,initEnd)+"return cp019StreamBridge(cp042SimdBridge(e,probe,ptr,input),input,e.memory.buffer.byteLength);}\n";
+  s=replace(s," function parserWorker(){",cp019StreamBridge.toString()+"\n"+init+"\n function parserWorker(){");
+  s=replace(s,"let cancelled=null,buffered=null,rid=null,heartbeat=null;","let cancelled=null,buffered=null,rid=null,heartbeat=null,validatorMemory=0;");
+  s=replace(s,"detail,wasmBytes});};","detail,wasmBytes:wasmBytes===undefined?undefined:wasmBytes+validatorMemory});};");
+  s=replace(s,'Object.assign(cp042ReadState,{budget:1073741824,parserPushMs:0,parserFinishMs:0,outputWriteMs:0});',
+    'Object.assign(cp042ReadState,{budget:1073741824,parserPushMs:0,parserFinishMs:0,outputWriteMs:0,utf8:{mode:d.validator?"INTEGRATED_SINGLE_PASS":"REUSED_VALIDATED_SNAPSHOT",complete:!d.validator,validatedBytes:d.validator?0:d.file.size}});cp019Validator=d.validator?await cp019Init(d.validator,cp042ReadState.utf8):null;validatorMemory=cp019Validator?.wasmBytes||0;');
+  s=replace(s,'send("Parsing and writing columns",0,d.file.size,0n,"Single parser / byte-balanced writer dispatch",e.memory.buffer.byteLength);',
+    'send("Parsing and writing columns",0,d.file.size,0n,d.validator?"Integrated UTF-8 / SIMD structural parser / byte-balanced writers":"Trusted UTF-8 snapshot / SIMD structural parser / byte-balanced writers",e.memory.buffer.byteLength);');
+  s=replace(s,'stats.reads=cp042ReadState.reads;guard();self.postMessage({type:"memory",wasmBytes:e.memory.buffer.byteLength});',
+    'if(!cp042ReadState.utf8.complete||cp042ReadState.utf8.validatedBytes!==d.file.size)throw Error("UTF-8 commit gate refused");stats.reads=cp042ReadState.reads;stats.wasmBytes+=validatorMemory;guard();self.postMessage({type:"memory",wasmBytes:e.memory.buffer.byteLength+validatorMemory});');
+  s=replace(s,'writerUrl,wasm:CP025_WASM_BASE64,hash:CP025_WASM_SHA256});',
+    'writerUrl,wasm:CP025_WASM_BASE64,hash:CP025_WASM_SHA256,validator:p?.cp019Reuse?null:{wasm:CP022_WASM_BASE64,hash:CP022_WASM_SHA256}});');
+  s=replace(s,'const cp042ReadState={};\\nfunction ds034Chunks(file,cap,guard){return readChunks(file,cap,guard,cp042ReadState);}\\n',
+    'const cp042ReadState={};let cp019Validator=null;\\nasync function* ds034Chunks(file,cap,guard){for await(const b of readChunks(file,cap,guard,cp042ReadState)){guard();if(cp019Validator)cp019Validator.push(b);yield b;}guard();if(cp019Validator)cp019Validator.finish(file.size);}\\n');
+  s=replace(s,'cp017ParserSource(),"\\n(",parserWorker.toString()', 'cp017ParserSource(),"\\n",cp042SimdBridge.toString(),"\\n",cp019StreamBridge.toString(),"\\n",cp019Init.toString(),"\\n(",parserWorker.toString()');
+  s=replace(s," async function validate(r,s){",cp019Inspect.toString()+"\n async function validate(r,s){");
+  s=replace(s,'p.ok=false;p.headers=null;p.chosen=[];p.edits={};p.progress=null;', 'p.ok=false;p.headers=null;p.utf8=null;p.chosen=[];p.edits={};p.progress=null;');
+  s=replace(s,'ok=active?false:validation?p.ok:!!p.materializationCommitted;', 'ok=active?false:validation?p.utf8?.kind==="pass":!!p.materializationCommitted;');
+  s=replace(s,'const reuse=await cp035Reuse(p,target,h,fresh,p.name,guard);if(!reuse)throw Error(p.name+": validation snapshot changed; validate selected sources again");',
+    'const reuse=await cp035Reuse(p,target,h,fresh,p.name,guard);p.cp019Reuse=!!reuse;if(!reuse){if(!p.fileHandle||!(await h.isSameEntry(p.fileHandle))||fresh.name!==p.name||fresh.size!==p.size||fresh.lastModified!==p.modified)throw Error(p.name+": source changed; inspect headers again");const n=Math.min(fresh.size,1048576),head=new Uint8Array(await fresh.slice(0,n).arrayBuffer());if(head.length!==n||JSON.stringify(parsePreviewHeader(head,n===fresh.size))!==JSON.stringify(p.headers))throw Error(p.name+": header changed; inspect again");p.preflightPreviewBytes=n;}');
+  s=replace(s,'jobs.push({p,i,h,file:reuse.file,ev:reuse.ev,draft,route});','jobs.push({p,i,h,file:reuse?reuse.file:fresh,ev:reuse?.ev??null,draft,route});');
+  s=replace(s,'facts.stage1="PASS";facts.stage1Mode="REUSED_VALIDATED_SNAPSHOT";facts.stage1Utc=j.ev.validatedUtc;facts.certified=file.size;facts.stage1ms=0;facts.invalid=CP030_NA;facts.stop=CP030_NA;',
+    'facts.stage1=j.ev?"PASS":CP030_NV;facts.stage1Mode=j.ev?"REUSED_VALIDATED_SNAPSHOT":"INTEGRATED_SINGLE_PASS";facts.stage1Utc=j.ev?j.ev.validatedUtc:CP030_NV;facts.certified=j.ev?file.size:CP030_NV;facts.stage1ms=j.ev?0:CP030_NV;facts.invalid=CP030_NA;facts.stop=CP030_NA;');
+  s=replace(s,'const runBatch={...batch,route,acquire:', 'const runBatch={...batch,route,parse:async(...args)=>{const result=await batch.parse(...args);if(!j.ev){const u=result.inputBuffer.utf8;if(!u?.complete||u.validatedBytes!==file.size)throw Error("Integrated UTF-8 commit gate refused");facts.stage1="PASS";facts.stage1Utc=new Date().toISOString();facts.certified=file.size;facts.stage1ms=Math.round(u.copyMs+u.simdMs+u.scalarMs+u.finishMs);}return result;},acquire:');
+  s=replace(s,'}catch(e){if(/residue|inventory changed|abort failures/i.test(e.message))blocked=true;p.status="Materialization refused: "+(e?.message||String(e));',
+    '}catch(e){blocked=true;const invalid=/Invalid UTF-8 sequence at byte offset (\\d+)/.exec(e.message);if(invalid&&!j.ev){facts.stage1="FAIL";facts.invalid=Number(invalid[1]);facts.stop="INVALID_UTF8_SEQUENCE";facts.diagnostic="DS-ENC-001";facts.stage1Utc=CP030_NV;facts.certified=CP030_NV;facts.compat=CP030_NV;facts.undefinedByte=CP030_NV;}p.cleanup=facts.manualCleanup||[];p.cleanupUnresolved=facts.cleanupUnresolved||[];p.cleanupDirectory=facts.cleanupDirectory||dir.name;p.status="Materialization refused: "+(e?.message||String(e));');
+  s=replace(s,'maps.add(x.names.MAP.final);j.result=x;p.materializationCommitted=true;', 'maps.add(x.names.MAP.final);j.result=x;p.materializationCommitted=true;if(!j.ev){p.fileHandle=h;p.file=file;p.snapshot={size:file.size,modified:file.lastModified};p.target=target;p.source=p.name;p.seq=(p.seq||0)+1;p.utf8={kind:"pass"};p.validationStatus="UTF-8 validated during materialization · "+p.headers.length+" columns";p.validationProgress=1;cp035Remember(p,target,h,file);}');
+  s=replace(s,'p.materializationProgress=0;p.materializationCommitted=false;}render();','p.materializationProgress=0;p.materializationCommitted=false;p.cleanup=[];p.cleanupUnresolved=[];}render();');
+  s=replace(s,'</progress></div>`;}).join("");}', '</progress>${!validation&&p.cleanup?.length?`<pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc("Manual deletion — Suitcase "+p.cleanupDirectory+"\\n"+p.cleanup.join("\\n")+"\\nRetain the original source, Work Order and Receipts.")}</pre>`:""}</div>`;}).join("");}');
+  s=replace(s,'>Validate Selected Sources</button></div>', '>Validate Selected Sources</button> <button id="cp019-inspect"${disabled(busy||!s.items.length||!r.node.enabled)}>Inspect Headers (single-pass)</button></div><p class="muted small">Inspect headers to configure columns without a full scan. Materialization then validates UTF-8 while reading and parsing. Full validation remains optional.</p>');
+  s=replace(s,'Validate sources first to inspect their columns.','Inspect headers or validate sources first to configure columns.');
+  s=replace(s,'Select at least one column for every validated source.','Select at least one column for every inspected or validated source.');
+  s=replace(s,'$("cp042-validate").onclick=()=>validate(r,s);','$("cp042-validate").onclick=()=>validate(r,s);$("cp019-inspect").onclick=()=>cp019Inspect(r,s);');
+  s=s.replaceAll("SINGLE_PARSER_BYTE_WEIGHTED_WRITERS","SINGLE_PASS_UTF8_OR_REUSED_SNAPSHOT_BYTE_WEIGHTED_WRITERS");
+  s=s.replaceAll("Restored configuration; validate source to apply saved columns","Restored configuration; inspect headers or validate source to apply saved columns");
+  s=s.replaceAll("Sequential source / single parser / byte-weighted parallel column writing","Sequential source / integrated UTF-8 or trusted snapshot / SIMD parser / byte-weighted writers");
+  launcher=replace(launcher,runtimeLine,runtimeLine.replace(literal,()=>JSON.stringify(s).replace(/</g,"\\u003c")));
+  const anchor="document.open();document.write(html);document.close();";
+  launcher=replace(launcher,anchor,"html=("+cp019Inventory.toString()+", "+cp019Patch.toString()+")(html);\n"+anchor);
+  // Inventory must be injected into the generated inner engine, not into the outer closure.
+  launcher=replace(launcher,"html=("+cp019Inventory.toString()+", "+cp019Patch.toString()+")(html);",
+    "html=("+cp019Patch.toString()+")(html);html=html.replace('async function cp026RoutedRun(', "+JSON.stringify(cp019Inventory.toString()+"\nasync function cp026RoutedRun(")+");");
+  launcher=launcher.replaceAll("CP042 Build 18","CP042 Build 19").replaceAll("Build 18 parser fingerprint","Build 19 parser fingerprint");
+  const scripts=[...launcher.matchAll(/<script>([\s\S]*?)<\/script>/g)];if(scripts.length!==1)throw Error("Launcher script count");
+  return launcher;
+}
+
+function cp020WriterMain(){
+ const files=new Map();let busy=false,closed=false;
+ async function abortAll(){const errors=[];for(const [id,s] of files)if(s.w)try{await s.w.abort();s.w=null;}catch(e){errors.push(id+": "+e.message);}return errors;}
+ const row=(id,s)=>({id,bytes:s.bytes,writes:s.writes,writeMs:s.writeMs,closeMs:s.closeMs});
+ self.onmessage=async({data:d})=>{
+  if(busy){self.postMessage({id:d.id,type:"error",message:"Overlapping persistent writer command"});return;}
+  busy=true;
+  try{
+   let result=null;
+   if(d.type==="init"){
+    if(closed||!Array.isArray(d.items)||!d.items.length)throw Error("Invalid writer assignment");
+    for(const {slot,handle} of d.items){
+     if(files.has(slot)||!handle||typeof handle.createWritable!=="function")throw Error("Invalid or duplicate staged stream");
+     const t=performance.now(),w=await handle.createWritable({keepExistingData:false});
+     files.set(slot,{w,bytes:0,writes:0,writeMs:0,closeMs:0,openingMs:performance.now()-t,started:t});
+    }
+   }else if(d.type==="write"){
+    const s=files.get(d.slot);
+    if(closed||!s?.w||!(d.bytes instanceof Uint8Array)||!d.bytes.length||s.bytes!==d.offset)throw Error("Stream offset mismatch");
+    const t=performance.now();await s.w.write(d.bytes);s.writeMs+=performance.now()-t;s.bytes+=d.bytes.length;s.writes++;
+    result={slot:d.slot,bytes:s.bytes};
+   }else if(d.type==="snapshot"){
+    if(closed||!Array.isArray(d.slots)||d.slots.some(id=>!files.get(id)?.w))throw Error("Invalid staged stream snapshot");
+    const list=d.slots.map(id=>[id,files.get(id)]);
+    result={openingMs:list.reduce((n,[,s])=>n+s.openingMs,0),elapsedMs:list.length?performance.now()-Math.min(...list.map(([,s])=>s.started)):0,columns:list.map(([id,s])=>({...row(id,s),slot:Number(id.split(":")[1])}))};
+   }else if(d.type==="finish"){
+    if(closed)throw Error("Duplicate global writer closure");
+    const t=performance.now();
+    for(const s of files.values()){
+     const start=performance.now();await s.w.close();s.closeMs=performance.now()-start;s.w=null;
+    }
+    closed=true;result={elapsedMs:performance.now()-t,streams:[...files].map(([id,s])=>row(id,s))};
+   }else if(d.type==="abort"){
+    const errors=await abortAll();closed=true;if(errors.length)throw Error("Writer abort failures: "+errors.join(" | "));
+   }else throw Error("Unknown writer command");
+   self.postMessage({id:d.id,type:"ok",result});
+  }catch(e){const errors=await abortAll();closed=true;self.postMessage({id:d.id,type:"error",message:e.message+(errors.length?"; writer abort failures: "+errors.join(" | "):"")});}
+  finally{busy=false;}
+ };
+}
+
+function cp020Pool(url,count){
+ const clients=[],expected=new Map();let state="OPEN",fault=null,peak=0;
+ for(let i=0;i<count;i++)clients.push(cp017WriterClient(url,e=>{if(!fault)fault=e;}));
+ function check(){if(state!=="OPEN"||fault)throw fault||Error("Persistent writer pool not open");}
+ function client(source,lane){
+  const c=clients[lane],slots=[];
+  if(!c)throw Error("Invalid persistent lane");
+  const key=slot=>source+":"+slot;
+  return {
+   get fault(){return c.fault;},get closed(){return c.closed;},markClosed(){},dispose(){},
+   async rpc(type,fields={},transfer=[]){
+    check();
+    if(type==="init"){
+     const items=fields.items.map(x=>({slot:key(x.slot),handle:x.handle}));
+     for(const i of items){if(expected.has(i.slot))throw Error("Duplicate global stream");slots.push(i.slot);expected.set(i.slot,{id:i.slot,lane,bytes:0});}peak=Math.max(peak,expected.size);
+     return c.rpc("init",{items});
+    }
+    if(type==="write"){
+     const id=key(fields.slot),e=expected.get(id);if(!e||e.lane!==lane||e.bytes!==fields.offset)throw Error("Global stream write order mismatch");
+     const size=fields.bytes.byteLength,r=await c.rpc("write",{...fields,slot:id},transfer);
+     if(r.slot!==id||r.bytes!==fields.offset+size)throw Error("Persistent writer acknowledgement mismatch");
+     e.bytes=r.bytes;return {slot:fields.slot,bytes:r.bytes};
+    }
+    if(type==="finish")return c.rpc("snapshot",{slots});
+    throw Error("Unsupported scoped writer command "+type);
+   }
+  };
+ }
+ async function abort(){
+  if(state==="ABORTED"||state==="CLOSED")return [];
+  state="ABORTING";
+  const outcomes=await Promise.allSettled(clients.map(async c=>{if(!c.closed&&!c.fault)await c.rpc("abort");else if(c.fault)throw c.fault;}));
+  state="ABORTED";for(const c of clients)c.dispose();
+  return outcomes.flatMap((x,i)=>x.status==="rejected"?["lane "+i+": "+String(x.reason)]:[]);
+ }
+ async function finalize(){
+  check();state="CLOSING";const t=performance.now();let outstanding=0,max=0;
+  try{
+   const outcomes=await Promise.allSettled(clients.map(async(c,lane)=>{
+    outstanding++;max=Math.max(max,outstanding);
+    try{const r=await c.rpc("finish");c.markClosed();return {...r,lane};}finally{outstanding--;}
+   }));
+   const bad=outcomes.find(x=>x.status==="rejected");if(bad)throw bad.reason;
+   const lanes=outcomes.map(x=>x.value),seen=new Set();
+   for(const l of lanes)for(const r of l.streams){const e=expected.get(r.id);if(!e||e.lane!==l.lane||e.bytes!==r.bytes||seen.has(r.id)||!Number.isFinite(r.closeMs))throw Error("Global close reconciliation failed");seen.add(r.id);}
+   if(seen.size!==expected.size)throw Error("Global close count mismatch");
+   state="CLOSED";for(const c of clients)c.dispose();
+   return {wallMs:performance.now()-t,openHighWater:peak,maxOutstandingLaneCloseRequests:max,perLane:lanes};
+  }catch(e){const errors=await abort();throw Error(e.message+(errors.length?"; "+errors.join(" | "):""));}
+ }
+ return {client,abort,finalize,count,get fault(){return fault;}};
+}
+
+function cp020MakeParse(url,writerUrl,stats,bp,items,workerCeiling){
+ let w=null,broken=null,active=false;
+ function ensure(){
+  if(broken)throw broken;
+  if(!w)w=new Worker(url);
+  return w;
+ }
+ function request(message,handler){
+  if(active)throw Error("Reader/parser command overlap");
+  const worker=ensure();active=true;
+  return new Promise((resolve,reject)=>{
+   worker.onerror=e=>{broken=Error("Persistent reader/parser failed; inspect possible residue: "+e.message);reject(broken);};
+   worker.onmessageerror=()=>{broken=Error("Persistent reader/parser decode failed");reject(broken);};
+   worker.onmessage=({data:d})=>{
+    if(d.type==="error"){if(d.utf8&&message.file)stats.failedUtf8.set(message.file.name,d.utf8);reject(Error(d.message));return;}
+    if(d.type==="done"||d.type==="finalized"||d.type==="aborted"){resolve(d);return;}
+    try{handler?.(d);}catch(e){try{worker.postMessage({type:"cancel"});}catch(_){}}
+   };
+   try{worker.postMessage(message);}catch(e){reject(e);}
+  }).finally(()=>{active=false;});
+ }
+ const parse=async(file,columns,width,handles,ridHandle,guard,progress)=>{
+  guard();const p=items.find(x=>x.name===file.name),source=items.indexOf(p),count=Math.min(workerCeiling,columns.length),key=file.name+" / reader-parser";
+  let cancelReason=null;
+  stats.parserPeak=1;if(p){p.workerLive=true;p.lastHeartbeat=performance.now();}
+  try{
+   const d=await request({type:"start",source,file,columns,width,handles,ridHandle,writerCount:count,poolCount:workerCeiling,writerUrl,wasm:CP025_WASM_BASE64,hash:CP025_WASM_SHA256,validator:p?.cp019Reuse?null:{wasm:CP022_WASM_BASE64,hash:CP022_WASM_SHA256}},d=>{
+    if(p)p.lastHeartbeat=performance.now();
+    try{guard();}catch(e){if(!cancelReason){cancelReason=e;w.postMessage({type:"cancel"});}}
+    if(d.type==="writers")stats.peak=Math.max(stats.peak,d.count);
+    if(d.type==="memory"||d.type==="progress")bp.sample(key,d.wasmBytes);
+    if(d.type==="progress"&&!cancelReason)progress(d.phase,d.pos,d.total,d.rows,d.detail);
+   });
+   if(cancelReason)throw cancelReason;
+   const result=d.stats;guard();
+   if(result.width!==width||result.inputBuffer.bytes!==file.size||result.outputBuffer.writerCount!==count||result.bytes.length!==columns.length)throw Error("Staged parser output reconciliation failed");
+   stats.buffers.set(file.name,result.outputBuffer);stats.inputBuffers.set(file.name,result.inputBuffer);return result;
+  }finally{bp.retire(key);if(p)p.workerLive=false;}
+ };
+ parse.finalize=async()=>{if(!w)throw Error("Missing persistent reader/parser");const d=await request({type:"finalize"});stats.finalization=d.report;return d.report;};
+ parse.abort=async()=>{if(!w||broken)return;const d=await request({type:"abort"});if(d.errors?.length)throw Error(d.errors.join(" | "));};
+ parse.dispose=()=>{if(w){w.terminate();w=null;}};
+ return parse;
+}
+
+function cp020Workspace(){
+ const old=renderSuitcaseHome;
+ let s=null;
+ renderSuitcaseHome=function(){
+  old();if(!suitcase||suitcase.scanError)return;
+  if(!s||s.target!==suitcase){cp020WorkspaceEvidence.clear();s={target:suitcase,items:[],opened:new Set(),busy:false,summary:"",validationSummary:""};}
+  const files=suitcase.files.filter(f=>eligibleSource(f.name));
+  const section=document.createElement("div");section.className="section";section.id="cp020-workspace-validator";
+  section.innerHTML=`<div class="sectionhead"><h3>Validate UTF-8 CSV Sources</h3>${clockMarkup(s,"validation")}</div><div class="sectionbody"><p class="small muted">Check the complete UTF-8 encoding of up to four CSV sources. This does not materialize columns.</p>${files.map((f,i)=>`<label class="checkrow"><input type="checkbox" data-cp020-utf8="${i}" ${s.items.some(p=>p.name===f.name)?"checked":""}${disabled(lock()||s.busy||(!s.items.some(p=>p.name===f.name)&&s.items.length>=4))}><span>${esc(f.name)}</span><small>${formatSize(f.size)}</small></label>`).join("")||'<p class="muted">No eligible CSV files.</p>'}<button id="cp020-validate" class="primary"${disabled(lock()||s.busy||!s.items.length)}>Validate UTF-8 CSV Sources</button>${stageRows(s,"validation")}<p role="status" class="small muted">${esc(s.busy?s.summary:s.validationSummary||"")}</p></div>`;
+  $("content").appendChild(section);
+  section.querySelectorAll("[data-cp020-utf8]").forEach(el=>el.onchange=()=>{
+   if(lock()||s.busy)return;const f=files[Number(el.dataset.cp020Utf8)];
+   if(el.checked&&!s.items.some(p=>p.name===f.name)&&s.items.length<4)s.items.push({name:f.name,size:f.size,modified:f.modified,alias:f.name,ok:false,headers:null,chosen:[],edits:{},status:"Not validated",progress:0});
+   else if(!el.checked)s.items=s.items.filter(p=>p.name!==f.name);
+   s.validationSummary="";s.validationTime=null;render();
+  });
+  $("cp020-validate").onclick=async()=>{await validate({node:{enabled:true}},s);for(const p of s.items){if(p.utf8?.kind==="pass")cp020WorkspaceEvidence.set(p.name,p);else cp020WorkspaceEvidence.delete(p.name);}};
+ };
+}
+
+function cp020PatchRoute(html){
+ const a=html.indexOf("async function cp026RoutedRun("),b=html.indexOf("/* CP027 review:",a);
+ if(a<0||b<a)throw Error("Build 20 route missing");
+ let s=html.slice(a,b);
+ const anchor="if(!batch)for(const c of cols)await close(c.w);await unchanged();guard();";
+ if(s.split(anchor).length!==2)throw Error("Build 20 data barrier anchor mismatch");
+ s=s.replace(anchor,()=> "if(batch&&batch.dataBarrier)await batch.dataBarrier();\n  "+anchor);
+ return html.slice(0,a)+s+html.slice(b);
+}
+
+function cp020Runtime(s){
+ const replace=(a,b)=>{if(s.split(a).length!==2)throw Error("Build 20 runtime anchor mismatch: "+a.slice(0,100));s=s.replace(a,()=>b);};
+ const between=(a,b,replacement)=>{const i=s.indexOf(a),j=s.indexOf(b,i+1);if(i<0||j<i)throw Error("Build 20 runtime boundaries missing: "+a);s=s.slice(0,i)+replacement+"\n"+s.slice(j);};
+ between(" function cp017WriterMain(){"," function cp017WriterClient(",cp020WriterMain.toString().replace("cp020WriterMain","cp017WriterMain"));
+ between(" function makeParse("," function cp017ParserSource(",cp020MakeParse.toString().replace("cp020MakeParse","makeParse"));
+ replace(" function parserWorker(){"," "+cp020Pool.toString()+"\n function parserWorker(){");
+ replace(' self.onmessage=async({data:d})=>{\n   if(d.type!=="start")return;',` let pool=null,working=false;
+ self.onmessage=async({data:d})=>{
+   if(working){self.postMessage({type:"error",message:"Overlapping reader/parser command"});return;}
+   if(d.type==="finalize"){try{self.postMessage({type:"finalized",report:await pool.finalize()});}catch(e){self.postMessage({type:"error",message:e.message});}return;}
+   if(d.type==="abort"){self.postMessage({type:"aborted",errors:pool?await pool.abort():[]});return;}
+   if(d.type!=="start")return;
+   working=true;const idleHandler=self.onmessage;delete cp042ReadState.utf8;`);
+ replace('buffered=cp017Output(d.handles,d.columns,d.writerCount,d.writerUrl,guard,err=>{if(!cancelled)cancelled=err;},count=>self.postMessage({type:"writers",count}));',`if(!pool){pool=cp020Pool(d.writerUrl,d.poolCount);self.postMessage({type:"writers",count:pool.count});}
+     let lane=0;
+     buffered=cp017Output(d.handles,d.columns,d.writerCount,d.writerUrl,guard,err=>{if(!cancelled)cancelled=err;},()=>{},()=>pool.client(d.source,lane++));`);
+ replace('send("Closing column files",null,null,stats.rows);await buffered.close();guard();stats.outputBuffer=buffered.report();buffered.dispose();buffered=null;',`send("Reconciling staged COL writes",null,null,stats.rows);await buffered.close();guard();stats.outputBuffer=buffered.report();stats.outputBuffer.closureDeferred=true;buffered.dispose();buffered=null;`);
+ replace('rid=await d.ridHandle.createWritable({keepExistingData:false});let written=0n,last=performance.now();',`const srid=pool.client(d.source,0);await srid.rpc("init",{items:[{slot:-1,handle:d.ridHandle}]});let written=0n,last=performance.now();`);
+ replace('await rid.write(b);written+=BigInt(b.byteLength);stats.outputBuffer.sridWrites++;stats.outputBuffer.sridBytes+=b.byteLength;',`const n=b.byteLength;await srid.rpc("write",{slot:-1,offset:Number(written),bytes:b},[b.buffer]);written+=BigInt(n);stats.outputBuffer.sridWrites++;stats.outputBuffer.sridBytes+=n;`);
+ replace('37748739+3*b.byteLength','37748739+3*n');
+ replace('send("Closing SRID",null,null,stats.rows);await rid.close();rid=null;',`send("SRID staged; closure deferred",null,null,stats.rows);`);
+ replace('return {write,afterDrain,finish,close,report,abort,dispose};','return {write,afterDrain,finish,close,report,abort,dispose,quiesce:()=>Promise.allSettled(lanes.map(wait))};');
+ replace('const errors=[];if(buffered)try{errors.push(...await buffered.abort());}catch(err){errors.push(err?.message||String(err));}\n     if(rid)try{await rid.abort();}catch(err){errors.push(err?.message||String(err));}',`const errors=[];if(buffered)await buffered.quiesce();if(pool)try{errors.push(...await pool.abort());}catch(err){errors.push(err?.message||String(err));}`);
+ replace('self.postMessage({type:"error",message:(e?.message||String(e))+(errors.length?"; writer abort failures; possible residue: "+errors.join(" | "):"")});\n   }finally{if(buffered)buffered.dispose();if(heartbeat!==null)clearInterval(heartbeat);}',`self.postMessage({type:"error",utf8:cp042ReadState.utf8,message:(e?.message||String(e))+(errors.length?"; writer abort failures; possible residue: "+errors.join(" | "):"")});\n   }finally{if(buffered)buffered.dispose();if(heartbeat!==null)clearInterval(heartbeat);cp019Validator=null;self.onmessage=idleHandler;working=false;}`);
+ replace('cp017Output.toString(),"\\n",cp017ParserSource()', 'cp017Output.toString(),"\\n",cp020Pool.toString(),"\\n",cp017ParserSource()');
+ replace('let url=null,writerUrl=null,next=0,tail=Promise.resolve(),expected=null,blocked=false;','let url=null,writerUrl=null,next=0,tail=Promise.resolve(),expected=null,blocked=false,parse=null;workerStats.failedUtf8=new Map();');
+ replace('const parse=makeParse(url,writerUrl,workerStats,bp,s.items,limit);','parse=makeParse(url,writerUrl,workerStats,bp,s.items,limit);');
+ replace('const runBatch={...batch,route,parse:',`const runBatch={...batch,route,dataBarrier:async()=>{phaseMark(p,"Staged — awaiting batch finalization",1);paintProgress(p,i);j.staged=true;j.signalStage(true);await j.gate;},parse:`);
+ replace('finally{facts.finished=new Date().toISOString();if(release)release();if(!j.result)phaseEnd(p);paintProgress(p,i);}',`finally{j.signalStage(false);facts.finished=new Date().toISOString();if(release)release();if(!j.result)phaseEnd(p);paintProgress(p,i);}`);
+ const loopStart='     for(const j of jobs){if(blocked){j.p.status="Not started: previous source requires governance or residue review";phaseEnd(j.p);paintProgress(j.p,j.i);continue;}await run(j);';
+ const loopEnd='     const stores=jobs.filter(j=>j.result).length';
+ const i=s.indexOf(loopStart),j=s.indexOf(loopEnd,i);
+ if(i<0||j<i)throw Error("Batch queue anchor missing");
+ const receipt=s.slice(i+loopStart.length,j);
+ if(!receipt.includes("if(!j.facts)continue;")||!receipt.trimEnd().endsWith("}"))throw Error("Receipt queue anchor mismatch");
+ const receiptBody=receipt.trimEnd().slice(0,-1).replace("if(!j.facts)continue;","if(!j.facts)return;");
+ const queue=`     const publishReceipt=async(j)=>{${receiptBody}};
+     let barrierError=null;
+     for(const j of jobs){
+       if(blocked){j.p.status="Not started: earlier source failed";phaseEnd(j.p);paintProgress(j.p,j.i);continue;}
+       const stage=new Promise(resolve=>j.signalStage=resolve);
+       j.gate=new Promise((resolve,reject)=>{j.releaseGate=resolve;j.rejectGate=reject;});j.gate.catch(()=>{});
+       j.running=run(j).catch(e=>{blocked=true;j.error=e.message;j.p.status="Materialization refused: "+e.message;j.signalStage(false);phaseEnd(j.p);paintProgress(j.p,j.i);});
+       if(!await stage){await j.running;blocked=true;barrierError=Error(j.error||"Source staging refused");}
+     }
+     if(!blocked&&jobs.every(j=>j.staged)){
+       s.summary="Finalizing all staged COL and SRID streams…";bp.perf.mark("Global data closure");
+       for(const j of jobs){phaseMark(j.p,"Global data closure",null);paintProgress(j.p,j.i);}render();
+       try{await parse.finalize();}catch(e){blocked=true;barrierError=e;workerStats.finalizationError=e.message;}
+     }else if(!barrierError){blocked=true;barrierError=Error("Global closure barrier refused");}
+     if(blocked){try{await parse.abort();}catch(e){barrierError=Error((barrierError?.message||"Batch refused")+"; "+e.message);}}
+     for(const j of jobs){
+       if(!j.running)continue;
+       if(j.staged){
+         if(blocked)j.rejectGate(barrierError||Error("Publication blocked by earlier failure"));
+         else j.releaseGate();
+         await j.running;
+       }
+       await publishReceipt(j);
+     }
+`;
+ s=s.slice(0,i)+queue+s.slice(j);
+ replace('finally{if(url)URL.revokeObjectURL(url);if(writerUrl)URL.revokeObjectURL(writerUrl);const committed=',`finally{if(parse){try{await parse.abort();}catch(e){appendLog("[CP042 Build 20] Abort review: "+e.message);}parse.dispose();}if(url)URL.revokeObjectURL(url);if(writerUrl)URL.revokeObjectURL(writerUrl);const committed=`);
+ replace('"Stage 1 UTF-8":"Validated snapshot reused",',`"Stage 1 UTF-8":jobs.map(j=>j.p.name+": "+(workerStats.inputBuffers.get(j.p.name)?.utf8?.mode||workerStats.failedUtf8.get(j.p.name)?.mode||j.facts?.stage1Mode||"NOT_ATTEMPTED")+" / "+(j.facts?.stage1||"NOT_ATTEMPTED")).join(" | "),"UTF-8 failure telemetry":JSON.stringify([...workerStats.failedUtf8]),"Global closure telemetry (stream id = source index : selected-column slot; -1 = SRID)":JSON.stringify(workerStats.finalization||{failure:workerStats.finalizationError||"Barrier not reached"}),"Global stream source index":jobs.map((j,i)=>i+": "+j.p.name+" · columns "+(j.auth?.parsed?.columns||[]).map(c=>c.column).join(",")).join(" | "),`);
+ replace('<button id="cp042-validate" class="primary"${disabled(busy||!s.items.length||!r.node.enabled)}>Validate Selected Sources</button> <button id="cp019-inspect"${disabled(busy||!s.items.length||!r.node.enabled)}>Inspect Headers (single-pass)</button>', '<button id="cp019-inspect" class="primary"${disabled(busy||!s.items.length||!r.node.enabled)}>Inspect Headers</button>');
+ replace('$("cp042-validate").onclick=()=>validate(r,s);$("cp019-inspect").onclick=()=>cp019Inspect(r,s);','$("cp019-inspect").onclick=()=>cp019Inspect(r,s);');
+ replace("Full validation remains optional.","Independent full validation is available in the Workspace.");
+ replace('const reuse=await cp035Reuse(p,target,h,fresh,p.name,guard);p.cp019Reuse=!!reuse;', 'let reuse=await cp035Reuse(p,target,h,fresh,p.name,guard);const workspaceEvidence=cp020WorkspaceEvidence.get(p.name);if(!reuse&&workspaceEvidence&&JSON.stringify(workspaceEvidence.headers)===JSON.stringify(p.headers)){reuse=await cp035Reuse(workspaceEvidence,target,h,fresh,p.name,guard);if(reuse){for(const key of ["file","fileHandle","snapshot","target","source","seq","utf8","validationStatus","validationProgress"])p[key]=workspaceEvidence[key];}}p.cp019Reuse=!!reuse;');
+ replace(' bindSelect=function(r){',' const cp020WorkspaceEvidence=new Map();\n '+cp020Workspace.toString()+"\n cp020Workspace();\n bindSelect=function(r){");
+ s=s.replaceAll("SINGLE_PASS_UTF8_OR_REUSED_SNAPSHOT_BYTE_WEIGHTED_WRITERS","DEFERRED_BATCH_COL_SRID_PERSISTENT_WRITERS").replaceAll("CP042 Build 19","CP042 Build 20");
+ return s;
+}
+
+function cp020Outer(launcher){
+ const line=launcher.split("\n").find(x=>x.includes("html=html.replace(cp042Anchor,"));
+ if(!line)throw Error("Build 20 runtime not found");
+ const literal=line.slice(line.indexOf(',"')+1,line.lastIndexOf("+cp042Anchor"));
+ const s=cp042Build23Runtime(cp021Runtime(cp020Runtime(JSON.parse(literal))));
+ launcher=launcher.replace(line,()=>line.replace(literal,()=>JSON.stringify(s).replace(/</g,"\\u003c")));
+ const anchor="document.open();document.write(html);document.close();";
+ if(launcher.split(anchor).length!==2)throw Error("Build 20 launcher anchor mismatch");
+ launcher=launcher.replace(anchor,()=>"html=("+cp020PatchRoute.toString()+")(html);\n"+anchor);
+ return launcher.replaceAll("CP042 Build 19","CP042 Build 20");
+}
+
+function cp021WriterMain(){
+ const files=new Map(),queue=[];let busy=false,closed=false,stopping=false,fault=null,pump=null;
+ const now=()=>performance.timeOrigin+performance.now();
+ const row=(id,s)=>({id,bytes:s.bytes,writes:s.writes,writeMs:s.writeMs,closeMs:s.closeMs,openedAt:s.openedAt,lastWriteAt:s.lastWriteAt,sealedAt:s.sealedAt,closeStartAt:s.closeStartAt,closedAt:s.closedAt});
+ function kick(){
+  if(pump||stopping||fault||!queue.length)return;
+  pump=(async()=>{
+   while(queue.length&&!stopping&&!fault){
+    const id=queue.shift(),s=files.get(id);
+    try{s.closeStartAt=now();const t=performance.now();await s.w.close();s.closeMs=performance.now()-t;s.closedAt=now();s.w=null;}
+    catch(e){fault=Error("Close refused for stream "+id+": "+(e?.message||String(e)));}
+   }
+  })().finally(()=>{pump=null;if(queue.length&&!stopping&&!fault)kick();});
+ }
+ async function join(){while(pump)await pump;if(fault)throw fault;}
+ async function abortAll(){stopping=true;queue.length=0;try{await join();}catch(_){}const errors=[];for(const [id,s] of files)if(s.w)try{await s.w.abort();s.w=null;}catch(e){errors.push(id+": "+e.message);}return errors;}
+ self.onmessage=async({data:d})=>{
+  if(busy){self.postMessage({id:d.id,type:"error",message:"Overlapping writer command"});return;}
+  busy=true;
+  try{
+   let result=null;
+   if(d.type!=="abort"&&(closed||fault))throw fault||Error("Writer closed");
+   if(d.type==="init"){
+    if(!Array.isArray(d.items)||!d.items.length)throw Error("Invalid writer assignment");
+    for(const {slot,handle} of d.items){
+     if(files.has(slot)||!handle||typeof handle.createWritable!=="function")throw Error("Invalid staged stream");
+     const t=performance.now(),w=await handle.createWritable({keepExistingData:false});
+     files.set(slot,{w,bytes:0,writes:0,writeMs:0,closeMs:0,openingMs:performance.now()-t,started:t,openedAt:now(),lastWriteAt:null,sealedAt:null,closeStartAt:null,closedAt:null});
+    }
+   }else if(d.type==="write"){
+    const s=files.get(d.slot);
+    if(!s?.w||s.sealedAt!==null||!(d.bytes instanceof Uint8Array)||!d.bytes.length||s.bytes!==d.offset)throw Error("Stream write order refused");
+    const t=performance.now();await s.w.write(d.bytes);s.writeMs+=performance.now()-t;s.bytes+=d.bytes.length;s.writes++;s.lastWriteAt=now();result={slot:d.slot,bytes:s.bytes};
+   }else if(d.type==="seal"){
+    const s=files.get(d.slot);
+    if(!s?.w||s.sealedAt!==null||s.bytes!==d.bytes)throw Error("Stream seal reconciliation refused");
+    s.sealedAt=now();queue.push(d.slot);kick();result={slot:d.slot,bytes:s.bytes};
+   }else if(d.type==="snapshot"){
+    if(!Array.isArray(d.slots)||d.slots.some(id=>!files.has(id)||files.get(id).sealedAt===null))throw Error("Unsealed stream snapshot");
+    const list=d.slots.map(id=>[id,files.get(id)]);
+    result={openingMs:list.reduce((n,[,s])=>n+s.openingMs,0),elapsedMs:list.length?performance.now()-Math.min(...list.map(([,s])=>s.started)):0,columns:list.map(([id,s])=>({...row(id,s),slot:Number(id.split(":")[1])}))};
+   }else if(d.type==="finish"){
+    if([...files.values()].some(s=>s.sealedAt===null))throw Error("Unsealed stream at final drain");
+    const t=performance.now();await join();
+    if([...files.values()].some(s=>s.w||s.closedAt===null))throw Error("Incomplete stream closure");
+    closed=true;result={elapsedMs:performance.now()-t,streams:[...files].map(([id,s])=>row(id,s))};
+   }else if(d.type==="abort"){
+    const errors=await abortAll();closed=true;if(errors.length)throw Error("Writer abort failures: "+errors.join(" | "));
+   }else throw Error("Unknown writer command");
+   if(d.type!=="abort"&&fault)throw fault;
+   self.postMessage({id:d.id,type:"ok",result});
+  }catch(e){const errors=await abortAll();closed=true;self.postMessage({id:d.id,type:"error",message:e.message+(errors.length?"; writer abort failures: "+errors.join(" | "):"")});}
+  finally{busy=false;}
+ };
+}
+function cp021Runtime(s){
+ const replace=(a,b)=>{if(s.split(a).length!==2)throw Error("Build 21 anchor mismatch: "+a.slice(0,100));s=s.replace(a,()=>b);};
+ const a=s.indexOf("function cp017WriterMain(){"),b=s.indexOf(" function cp017WriterClient(",a);
+ if(a<0||b<a)throw Error("Build 21 writer boundary missing");
+ s=s.slice(0,a)+cp021WriterMain.toString().replace("cp021WriterMain","cp017WriterMain")+"\n"+s.slice(b);
+ replace('async function finish(){await activate();for(let i=0;i<slots.length;i++)await flush(i);const results=await Promise.allSettled(lanes.map(wait));const bad=results.find(x=>x.status==="rejected");if(bad)throw bad.reason;check();}',`async function finish(){await activate();const results=await Promise.allSettled(lanes.map(async(lane,index)=>{for(const slot of groups[index]){await flush(slot);await wait(lane);check();const ack=await lane.client.rpc("seal",{slot,bytes:slots[slot].bytes});if(ack?.slot!==slot||ack.bytes!==slots[slot].bytes)throw Error("COL seal acknowledgement mismatch");}}));const bad=results.find(x=>x.status==="rejected");if(bad)throw bad.reason;check();}`);
+ replace('if(type==="finish")return c.rpc("snapshot",{slots});',`if(type==="seal"){const id=key(fields.slot),e=expected.get(id);if(!e||e.lane!==lane||e.bytes!==fields.bytes||e.sealed)throw Error("Persistent stream seal refused");const r=await c.rpc("seal",{slot:id,bytes:e.bytes});if(r.slot!==id||r.bytes!==e.bytes)throw Error("Seal acknowledgement mismatch");e.sealed=true;return {slot:fields.slot,bytes:r.bytes};}
+    if(type==="finish")return c.rpc("snapshot",{slots});`);
+ replace('if(!e||e.lane!==l.lane||e.bytes!==r.bytes||seen.has(r.id)||!Number.isFinite(r.closeMs))throw Error("Global close reconciliation failed");',`if(!e||!e.sealed||e.lane!==l.lane||e.bytes!==r.bytes||seen.has(r.id)||!Number.isFinite(r.closeMs)||!Number.isFinite(r.closedAt)||r.closedAt<r.closeStartAt||r.closeStartAt<r.sealedAt||r.sealedAt<r.lastWriteAt)throw Error("Pipeline closure reconciliation failed");`);
+ replace('return {wallMs:performance.now()-t,openHighWater:peak,maxOutstandingLaneCloseRequests:max,perLane:lanes};',`const streams=lanes.flatMap(l=>l.streams),high=(start,end)=>{const points=streams.flatMap(r=>[[r[start],1],[r[end],-1]]).sort((a,b)=>a[0]-b[0]||b[1]-a[1]);let cur=0,high=0;for(const [,v] of points){cur+=v;high=Math.max(high,cur);}return high;};
+   const first=Math.min(...streams.map(r=>r.closeStartAt)),last=Math.max(...streams.map(r=>r.closedAt));
+   return {finalDrainWallMs:performance.now()-t,closureSpanMs:last-first,firstCloseAt:first,lastCloseAt:last,openHighWater:high("openedAt","closedAt"),maxConcurrentCloseCalls:high("closeStartAt","closedAt"),registeredStreams:peak,maxOutstandingLaneDrainRequests:max,perLane:lanes};`);
+ replace('send("Reconciling staged COL writes",null,null,stats.rows);await buffered.close();guard();stats.outputBuffer=buffered.report();stats.outputBuffer.closureDeferred=true;',`send("Reconciling sealed COL writes",null,null,stats.rows);await buffered.close();guard();stats.outputBuffer=buffered.report();stats.outputBuffer.closurePipelined=true;`);
+ replace('send("SRID staged; closure deferred",null,null,stats.rows);',`const ack=await srid.rpc("seal",{slot:-1,bytes:Number(written)});if(ack.bytes!==Number(written))throw Error("SRID seal acknowledgement mismatch");send("SRID sealed; closure queued",null,null,stats.rows);`);
+ replace('send("Flushing column buffers",null,null,stats.rows);await buffered.finish();guard();','send("Flushing and sealing columns",null,null,stats.rows);await buffered.finish();guard();');
+ replace('const stages={},markStart=performance.now();','const stages={},markStart=performance.now(),sourceStartedAt=performance.timeOrigin+markStart;');
+ replace('stats.inputBuffer={...cp042ReadState,physicalReadBytes:', 'stats.inputBuffer={...cp042ReadState,sourceStartedAt,sourceStagedAt:performance.timeOrigin+performance.now(),physicalReadBytes:');
+ replace('phaseMark(p,"Staged — awaiting batch finalization",1);','phaseMark(p,"Sealed — closure and publication pending",1);');
+ replace('s.summary="Finalizing all staged COL and SRID streams…";bp.perf.mark("Global data closure");','s.summary="Draining remaining closures and publishing Stores…";bp.perf.mark("Final closure drain and Store publication");');
+ replace('for(const j of jobs){phaseMark(j.p,"Global data closure",null);paintProgress(j.p,j.i);}render();','for(const j of jobs){phaseMark(j.p,"Awaiting remaining closures",null);paintProgress(j.p,j.i);}render();');
+ replace('try{await parse.finalize();}catch(e){blocked=true;barrierError=e;workerStats.finalizationError=e.message;}','try{await parse.finalize();for(const j of jobs){phaseMark(j.p,"Closed — awaiting Store publication",1);paintProgress(j.p,j.i);}}catch(e){blocked=true;barrierError=e;workerStats.finalizationError=e.message;}');
+ replace('"Global closure telemetry (stream id = source index : selected-column slot; -1 = SRID)"','"Pipelined closure telemetry (stream id = source index : selected-column slot; -1 = SRID; absolute epoch ms timestamps)"');
+ return s.replaceAll("DEFERRED_BATCH_COL_SRID_PERSISTENT_WRITERS","PIPELINED_COL_SRID_PERSISTENT_WRITERS").replaceAll("CP042 Build 20","CP042 Build 21");
+}
+function cp042Build23Runtime(s){
+ const replace=(a,b)=>{if(s.split(a).length!==2)throw Error("Build 23 anchor mismatch: "+a.slice(0,140));s=s.replace(a,()=>b);};
+ const between=(a,b,f)=>{const i=s.indexOf(a),j=s.indexOf(b,i+a.length);if(i<0||j<i||s.indexOf(a,i+a.length)>=0)throw Error("Build 23 boundary mismatch: "+a);s=s.slice(0,i)+f(s.slice(i,j))+s.slice(j);};
+ replace('s.items.length>0&&s.items.every','s.items.length===1&&s.items.every');
+ replace('if(lock()||s.busy||!s.items.length||!r.node.enabled||s.target!==suitcase)return;\n  const target=s.target;',`if(s.items.length!==1){s.summary="Select exactly one CSV source.";s.validationSummary=s.summary;render();return;}
+  if(lock()||s.busy||!r.node.enabled||s.target!==suitcase)return;
+  const target=s.target;`);
+ replace('s.summary=s.items.filter(p=>p.ok).length+" of "+s.items.length+" headers inspected · UTF-8 will be validated during materialization unless independently validated first";','s.summary=s.items[0].ok?"Header inspected · UTF-8 validation occurs during materialization":"Header inspection refused";');
+ // Remove dormant standalone multi-source validation function and Workspace hook.
+ between(' async function validate(r,s){',' function cp017Assign(',()=> '');
+ between(' const cp020WorkspaceEvidence=new Map();',' bindSelect=function(r){',()=> '');
+ // Restrict all coordinator changes to the inherited materialization function.
+ between('async function materializeBatch(r,s){',' function panel(',part=>{
+  const r=(a,b)=>{if(part.split(a).length!==2)throw Error("Build 23 materialization anchor: "+a.slice(0,140));part=part.replace(a,()=>b);};
+  const cut=(a,b,f)=>{const i=part.indexOf(a),j=part.indexOf(b,i+a.length);if(i<0||j<i)throw Error("Materialization boundary: "+a);part=part.slice(0,i)+f(part.slice(i,j))+part.slice(j);};
+  r('if(!ready(r,s))return;\n   const target=',`if(s.items.length!==1){s.summary="Select exactly one CSV source.";s.materializationSummary=s.summary;appendLog("[CP042 MATERIALIZE] "+s.summary);render();return;}
+   if(!ready(r,s))return;
+   const selected=s.items[0],target=`);
+  r('const guard=()=>{if(target!==suitcase||!lookup(r.node.id)||!r.node.enabled)throw Error("Suitcase or Work Order changed");};','const guard=()=>{if(target!==suitcase||!lookup(r.node.id)||!r.node.enabled||s.items.length!==1||s.items[0]!==selected)throw Error("Suitcase, Work Order or source selection changed");};');
+  r('let url=null,writerUrl=null,next=0,tail=Promise.resolve(),expected=null,blocked=false,parse=null;','let url=null,writerUrl=null,expected=null,blocked=false,parse=null,completeExecutionMs=null,attemptWallMs=null;');
+  r('   const acquire=async()=>{let release;const wait=tail;tail=new Promise(r=>release=r);await wait;return release;};\n','');
+  r('Preparing governed Work Orders…','Preparing governed Work Order…');
+  cut('     // Preflight every source and draft before publishing any Work Order.','     const maps=new Set',p=>{
+   const a=p.indexOf('       const p=s.items[i];guard();'),b=p.indexOf('       jobs.push({p,i,h,file:reuse?reuse.file:fresh,ev:reuse?.ev??null,draft,route});');
+   if(a<0||b<a)throw Error("Preflight body missing");
+   let body=p.slice(a,b).replace('const p=s.items[i];','const p=selected,i=0;');
+   const i=body.indexOf('let reuse=await cp035Reuse'),j=body.indexOf('p.cp019Reuse=!!reuse;',i);
+   if(i<0||j<i)throw Error("Workspace reuse anchor missing");
+   body=body.slice(0,i)+'const reuse=await cp035Reuse(p,target,h,fresh,p.name,guard);'+body.slice(j);
+   return body+`       const j={p,i,h,file:reuse?reuse.file:fresh,ev:reuse?.ev??null,draft,route};jobs.push(j);
+       guard();j.auth=await cp030SaveOrReuse({dir,draft:j.draft,uuid:newUuidV4,choose:cp029Choose,guard});
+       if(j.auth.cancelled)throw Error("Work Order replacement cancelled; no materialization started");
+       appendLog("[CP042 WORK] "+p.name+" · "+j.auth.name+" · "+(j.auth.reused?"REUSED":"SAVED"));
+       j.route=await cp026Resolve(dir,p.name,guard);expected=j.route.signature;
+`;
+  });
+  r('dataBarrier:async()=>{phaseMark(p,"Sealed — closure and publication pending",1);paintProgress(p,i);j.staged=true;j.signalStage(true);await j.gate;}','dataBarrier:async()=>{phaseMark(p,"Awaiting remaining closures",null);paintProgress(p,i);bp.perf.mark("Final closure drain and Store publication");try{await parse.finalize();}catch(e){workerStats.finalizationError=e.message;throw e;}phaseMark(p,"Closed — awaiting Store publication",1);paintProgress(p,i);guard();}');
+  r('const {p,i,h,file,auth,route}=j;let release=null;','const {p,i,h,file,auth,route}=j;');
+  r('acquire:async()=>{phaseMark(p,"Waiting for commit lease",null);paintProgress(p,i);release=await acquire();if(blocked)throw Error("Batch commit blocked by earlier unresolved failure");}','acquire:async()=>{guard();if(blocked)throw Error("Store publication refused");}');
+  r('finally{j.signalStage(false);facts.finished=new Date().toISOString();if(release)release();','finally{facts.finished=new Date().toISOString();');
+  r('bp.perf.mark("Sequential Store and Receipt queue")','bp.perf.mark("Single source materialization and Receipt")');
+  cut('     let barrierError=null;','     const stores=jobs.filter',()=>`     await run(j);
+     if(blocked){try{await parse.abort();}catch(e){appendLog("[CP042] Abort review: "+e.message);}}
+     await publishReceipt(j);
+     attemptWallMs=performance.now()-start;
+     if(j.result&&j.receipt&&!blocked)completeExecutionMs=attemptWallMs;
+`);
+  r('seconds=(performance.now()-start)/1000;\n     s.summary=stores+" of "+jobs.length+" Stores committed · "+receipts+" receipts retained · "+seconds.toFixed(3)+" s";','seconds=attemptWallMs/1000;\n     s.summary=(completeExecutionMs!==null?"Materialization completed · Store committed · Receipt retained":stores?"Store committed · Receipt retention failed":"Materialization refused · "+receipts+" Receipt(s) retained")+" · "+seconds.toFixed(3)+" s";');
+  r(' · planned limit "+limit+" · observed writing workers "+workerStats.peak',' · planned writing workers "+limit+" · observed reader/parser workers "+(workerStats.parserPeak||0)+" · observed writing workers "+workerStats.peak');
+  r('s.summary="Batch refused: "','s.summary="Materialization refused: "');
+  r('seconds=(performance.now()-start)/1000;bp.finish','seconds=(attemptWallMs??(performance.now()-start))/1000;bp.finish');
+  r('"Selected sources":s.items.length,"Stores committed":a.length,"Receipts retained":receipts,','"Source":selected.name,"Store committed":a.length,"Receipt retained":receipts,"Complete execution through Receipt retention (ms)":completeExecutionMs??"NOT_COMPLETED","Attempt wall time through outcome (ms)":attemptWallMs??(performance.now()-start),');
+  r('a.length===s.items.length&&receipts===s.items.length?"committed"','completeExecutionMs!==null?"committed"');
+  r('"Aggregate throughput (committed bytes MiB/s)"','"Throughput (committed source MiB/s)"');
+  r('"Global stream source index"','"Stream slot mapping"');
+  r('"Per-source phase durations (coordinator observed; worker phase timings in buffer telemetry)"','"Operation phase durations (coordinator observed; worker stage timings in input buffer telemetry)"');
+  r('"Per-source results"','"Source result"');
+  r('Sequential source / integrated UTF-8 or trusted snapshot / SIMD parser / byte-weighted writers','Single source / integrated UTF-8 or trusted snapshot / SIMD parser / byte-weighted writers');
+  return part;
+ });
+ replace('function client(source,lane){\n  const c=clients[lane],slots=[];','function client(source,lane){\n  if(source!==0)throw Error("Exactly one source per worker pool");\n  const c=clients[lane],slots=[];');
+ replace('if(!e||!e.sealed||e.lane!==l.lane||e.bytes!==r.bytes||seen.has(r.id)||!Number.isFinite(r.closeMs)||!Number.isFinite(r.closedAt)||r.closedAt<r.closeStartAt||r.closeStartAt<r.sealedAt||r.sealedAt<r.lastWriteAt)throw Error("Pipeline closure reconciliation failed");','if(!e||!e.sealed||e.lane!==l.lane||e.bytes!==r.bytes||seen.has(r.id)||![r.openedAt,r.lastWriteAt,r.sealedAt,r.closeStartAt,r.closedAt,r.closeMs].every(Number.isFinite)||r.closeMs<0||r.closedAt<r.closeStartAt||r.closeStartAt<r.sealedAt||r.sealedAt<r.lastWriteAt||r.lastWriteAt<r.openedAt)throw Error("Pipeline closure reconciliation failed");');
+ replace('const streams=lanes.flatMap(l=>l.streams),high=(start,end)=>{const points=streams.flatMap(r=>[[r[start],1],[r[end],-1]]).sort((a,b)=>a[0]-b[0]||b[1]-a[1]);let cur=0,high=0;for(const [,v] of points){cur+=v;high=Math.max(high,cur);}return high;};',`const streams=lanes.flatMap(l=>l.streams),high=(start,end)=>{const points=streams.filter(r=>r[end]>r[start]).flatMap(r=>[[r[start],1],[r[end],-1]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let cur=0,high=0;for(const [,v] of points){cur+=v;if(cur<0)throw Error("Invalid closure intervals");high=Math.max(high,cur);}if(cur!==0)throw Error("Unbalanced closure intervals");return high;};
+   for(const l of lanes){const ordered=l.streams.filter(r=>r.closedAt>r.closeStartAt).sort((a,b)=>a.closeStartAt-b.closeStartAt);for(let i=1;i<ordered.length;i++)if(ordered[i].closeStartAt<ordered[i-1].closedAt)throw Error("Concurrent closes on one lane");}
+   const closeHigh=high("closeStartAt","closedAt");if(closeHigh>count)throw Error("Closure counter exceeds worker lanes");`);
+ replace('maxConcurrentCloseCalls:high("closeStartAt","closedAt"),registeredStreams:peak','maxConcurrentCloseCalls:closeHigh,zeroDurationCloseIntervals:streams.filter(r=>r.closedAt===r.closeStartAt).length,registeredStreams:peak');
+ replace('if(d.type!=="start")return;\n   working=true;const idleHandler=','if(d.type!=="start")return;\n   if(pool||d.source!==0){self.postMessage({type:"error",message:"Exactly one source per reader/parser operation"});return;}\n   working=true;const idleHandler=');
+ replace('guard();const p=items.find(x=>x.name===file.name),source=items.indexOf(p),count=','guard();if(items.length!==1||items[0].name!==file.name)throw Error("Exactly one matching source required");const p=items[0],source=0,count=');
+ replace('busy||(!p&&s.items.length>=4)','busy||(!p&&s.items.length>=1)');
+ replace('1. Select Source CSV Files','1. Select CSV Source');
+ replace('${s.items.length} of 4 selected','${s.items.length? "1 selected":"None selected"}');
+ replace('Choose one to four CSV files from this Suitcase.','Choose one CSV file from this Suitcase. Deselect it to choose another.');
+ replace('busy||!s.items.length||!r.node.enabled','busy||s.items.length!==1||!r.node.enabled');
+ replace('Independent full validation is available in the Workspace.','');
+ replace('Inspect headers or validate sources first to configure columns.','Inspect headers first to configure columns.');
+ replace('Select at least one column for every inspected or validated source. Each source creates or updates its own governed Store and records a Work Order and Receipt.','Select at least one column from the inspected source. Materialization creates or updates its governed Store and records a Work Order and Receipt.');
+ replace('Restored configuration; inspect headers or validate source to apply saved columns','Restored configuration; inspect headers to apply saved columns');
+ replace('if(!f)return;if(el.checked&&!s.items.some(p=>p.name===f.name)&&s.items.length<4){s.items.push(','if(!f)return;if(el.checked&&!s.items.some(p=>p.name===f.name)){if(s.items.length){s.summary="Select exactly one CSV source.";s.validationSummary=s.summary;render();return;}s.items.push(');
+ return s.replaceAll("materializeBatch","materializeSingleSource").replaceAll("[CP042 batch materialization]","[CP042 materialization]").replaceAll("PIPELINED_COL_SRID_PERSISTENT_WRITERS","SINGLE_SOURCE_PIPELINED_COL_SRID_PERSISTENT_WRITERS").replaceAll("CP042 Build 21","CP042 Build 23");
+}
+(async()=>{
+ const status=document.getElementById("status");
+ try{
+  const response=await fetch("/candidate/cp042-build18/index.html",{cache:"no-store"});
+  if(!response.ok)throw Error("Frozen Build 18 launcher fetch failed: "+response.status);
+  const html=build(await response.text());
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(html))),b=>b.toString(16).padStart(2,"0")).join("");
+  if(hash!=="938734c2216c93de73c46a45c4d199c92af4188114be74a36ec6a2ff6d93fc6e")throw Error("Build 19 qualified candidate fingerprint mismatch: "+hash);
+  const candidate=cp020Outer(html).replaceAll("CP042 Build 20","CP042 Build 23").replaceAll("CP042 Build 21","CP042 Build 23");
+  document.open();document.write(candidate);document.close();
+ }catch(e){status.className="error";status.setAttribute("role","alert");status.textContent="Build 23 refused to start: "+e.message;}
+})();
+</script></body></html>
