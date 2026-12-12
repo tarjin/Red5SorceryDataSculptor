@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Sculptor · CP042 Build 27</title><meta name="theme-color" content="#0b0910"><style>:root{color-scheme:dark;background:#0b0910;color:#eee8f4;font:14px/1.5 'Segoe UI',system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center}#status{max-width:min(36rem,calc(100vw - 48px));margin:24px;overflow-wrap:anywhere;text-align:center}.error{color:#ffb5bb}</style></head><body><p id="status" role="status">Opening verified Build #26 candidate…</p><script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Sculptor · CP042 Build 28</title><meta name="theme-color" content="#0b0910"><style>:root{color-scheme:dark;background:#0b0910;color:#eee8f4;font:14px/1.5 'Segoe UI',system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center}#status{max-width:min(36rem,calc(100vw - 48px));margin:24px;overflow-wrap:anywhere;text-align:center}.error{color:#ffb5bb}</style></head><body><p id="status" role="status">Opening Build #28 candidate…</p><script>
 "use strict";
 function cp019StreamBridge(bridge,input,wasmBytes){
   let pos=0,tail=new Uint8Array(0);input.validatedBytes=0;input.complete=false;
@@ -529,15 +529,16 @@ function cp021Runtime(s){
  return s.replaceAll("DEFERRED_BATCH_COL_SRID_PERSISTENT_WRITERS","PIPELINED_COL_SRID_PERSISTENT_WRITERS").replaceAll("CP042 Build 20","CP042 Build 21");
 }
 function cp027TextOnly(launcher){
- const exact=(s,a,b,n=1)=>{if(s.split(a).length-1!==n)throw Error("Build 27 text anchor mismatch: "+a);return s.replaceAll(a,()=>b);};
+ const exact=(s,a,b,n=1)=>{if(s.split(a).length-1!==n)throw Error("Build 28 text anchor mismatch: "+a);return s.replaceAll(a,()=>b);};
  launcher=exact(launcher,"name:'Select Sources and Materialize Columns',group:'Data shaping'","name:'Select Source and Materialize Columns',group:'Data shaping'");
  const line=launcher.split("\n").find(x=>x.includes("html=html.replace(cp042Anchor,"));
- if(!line)throw Error("Build 27 runtime not found");
+ if(!line)throw Error("Build 28 runtime not found");
  const literal=line.slice(line.indexOf(',"')+1,line.lastIndexOf("+cp042Anchor"));
  let s=JSON.parse(literal);
  s=exact(s,"[CP042 batch materialization]","[CP042 MATERIALIZE SUMMARY]",2);
  s=exact(s,"[CP042 Build 21 HEADER]","[CP042 HEADER]",2);
  s=exact(s,'s.summary=stores+" of "+jobs.length+" Stores committed · "+receipts+" receipts retained · "+seconds.toFixed(3)+" s";','s.summary=(jobs.length===1?stores+" Store"+(stores===1?"":"s")+" committed · "+receipts+" Receipt"+(receipts===1?"":"s")+" retained":stores+" of "+jobs.length+" Stores committed · "+receipts+" receipts retained")+" · "+seconds.toFixed(3)+" s";');
+ s=exact(s,"const limit=Math.min(4,Number.isInteger(reported)&&reported>0?reported:1);","const limit=Math.min(Number.isInteger(reported)&&reported>0?reported:1,Math.max(1,...s.items.map(p=>p.chosen.length)));");
  return exact(launcher,line,line.replace(literal,()=>JSON.stringify(s).replace(/</g,"\\u003c")));
 }
 (async()=>{
@@ -548,8 +549,8 @@ function cp027TextOnly(launcher){
   const html=build(await response.text());
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(html))),b=>b.toString(16).padStart(2,"0")).join("");
   if(hash!=="938734c2216c93de73c46a45c4d199c92af4188114be74a36ec6a2ff6d93fc6e")throw Error("Build 19 qualified candidate fingerprint mismatch: "+hash);
-  const candidate=cp027TextOnly(cp020Outer(html).replaceAll("CP042 Build 20","CP042 Build 21")).replaceAll("<title>Data Sculptor · CP042 Build 21","<title>Data Sculptor · CP042 Build 27");
+  const candidate=cp027TextOnly(cp020Outer(html).replaceAll("CP042 Build 20","CP042 Build 21")).replaceAll("<title>Data Sculptor · CP042 Build 21","<title>Data Sculptor · CP042 Build 28");
   document.open();document.write(candidate);document.close();
- }catch(e){status.className="error";status.setAttribute("role","alert");status.textContent="Build 27 refused to start: "+e.message;}
+ }catch(e){status.className="error";status.setAttribute("role","alert");status.textContent="Build 28 refused to start: "+e.message;}
 })();
 </script></body></html>
