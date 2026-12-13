@@ -1,0 +1,33 @@
+Red5Sorcery Data Sculptor — DS Web qualification baseline freeze
+Approval: T, current conversation, 13 December 2026 (Halifax local date).
+Status: v0.8 frozen as qualification baseline; formal sessions remain locked.
+Scope: no edits to v0.8 package or production Build 28. Future integration must use a separate version.
+
+Package: Red5Sorcery_DSWeb_Qualification_v08.zip
+SHA-256: 16e05f38c75442295ef7ef3930d5d05b49504b08d055a03e90655c40ed2725a0
+All 19 internal manifest entries independently checked; ZIP CRC test passed.
+Production launcher recorded by trial protocol: https://red5sorcerydatasculptor.com/app/
+Production launcher Git blob: 23fbf700931dda7d02bc83dbf07ad4947127a63c
+Session: PILOT_20261213T035709551Z-db7dc7bf
+Fixture: 7,250,808,204 bytes; 29,014,718 rows; 16 columns.
+Source SHA-256: 360882c02749c079643899dce9995bb3959e94d98b0d8632da3c899cd40d4a73
+
+Final evidence archives (independently downloaded from Drive and SHA-256 checked against console receipts):
+Trial 1: DS-Q6_20261213T035711055Z-dabeb3f2.final.zip
+ SHA-256: 818c2a9ee729f24e24e959d526f273e97c79b3af44d8a226912c2c428fbd5503
+ Drive: [private evidence locator withheld]
+ Operation: 115.684 s; external: 115.707115 s
+ 13 shared package files byte-identical to frozen ZIP.
+Trial 2: DS-Q6_20261213T040414793Z-d2a5ef44.final.zip
+ SHA-256: bd89633c7fac32e0459f81b7392742b1cc4afca857762426dbd2df67c4d18788
+ Drive: [private evidence locator withheld]
+ Operation: 91.575 s; external: 91.595551 s
+ 13 shared package files byte-identical to frozen ZIP.
+Trial 3: DS-Q6_20261213T041053124Z-9623f4a9.final.zip
+ SHA-256: 2f69184b6f2bbc39a8b0cc408582dbb1da1fd47da1671b4b038eaebc76f6d5ad
+ Drive: [private evidence locator withheld]
+ Operation: 89.765 s; external: 89.794481 s
+ 13 shared package files byte-identical to frozen ZIP.
+
+No formal observations collected; all three qualification observations retained.
+This record identifies the frozen artifact by checksum; it does not set filesystem permissions or create a Git tag.

@@ -1,0 +1,75 @@
+{
+  "FingerprintVersion": "Canonical-UTF8-LengthFramed-v1",
+  "Algorithm": "SHA256",
+  "Framing": "8-byte unsigned big-endian length + UTF8 value",
+  "HeaderIncluded": false,
+  "Source": "Fixture_500.csv",
+  "SourceSHA256": "308a3b7c1817cb1565e1ce6ddfee8ef356725485a5a1e2d1b91a0c9a47f4f551",
+  "Rows": 500,
+  "Columns": [
+    {
+      "Column": "REF_DATE",
+      "SHA256": "9af13ad2230cb518714c19cc67eaf2fd19a0569c8742c97ff3f436c39a6b4e9a"
+    },
+    {
+      "Column": "GEO",
+      "SHA256": "b09334891abec39b61a4fa59ef53cfa2381cb3b3304dab2fa5606f4679c565be"
+    },
+    {
+      "Column": "DGUID",
+      "SHA256": "d44a6df474f502573b603bcb62b11a2d0a2107d888b0e11ed5287a4a7fe58af0"
+    },
+    {
+      "Column": "Violations",
+      "SHA256": "06ff0d000aca70b435f37b3d19005bd51fa3384bf2fbb9263c41edb4f10d3422"
+    },
+    {
+      "Column": "Statistics",
+      "SHA256": "25223005a78e975ba8755a2d18247a2bc51764da5152e359cd04b0a18067200a"
+    },
+    {
+      "Column": "UOM",
+      "SHA256": "bf7df176b6fe3df18b0a22b8d68d8789e3825a83ace71bc2f8a078680501dee1"
+    },
+    {
+      "Column": "UOM_ID",
+      "SHA256": "3ab48d485b9ae5c430775bfdbf71141664803cd38d455b0c4334fc7086bc9d0f"
+    },
+    {
+      "Column": "SCALAR_FACTOR",
+      "SHA256": "a0a8a5d35d420307dc5156835b606f4a475f098f7914020bb0a1bf5a6cc75148"
+    },
+    {
+      "Column": "SCALAR_ID",
+      "SHA256": "4ae32c01d402ba16fe241974cd57a9a7993774c2b5dc54b02da682cd51f45bdb"
+    },
+    {
+      "Column": "VECTOR",
+      "SHA256": "7d3fa7a6b7c751782978a9a886f0d400d225bf51a07303dd0b96ad80c80ec24e"
+    },
+    {
+      "Column": "COORDINATE",
+      "SHA256": "fb77d49f34cd1d67585b17feade0bd07902b5a4a1cdd32a6c6ba607cb05713e4"
+    },
+    {
+      "Column": "VALUE",
+      "SHA256": "7aa02e3ebadabefc41b788f54d15217c8596683da68efbb41cbac6970846b742"
+    },
+    {
+      "Column": "STATUS",
+      "SHA256": "c91998dd3c40e2376fb077eedfe77960fa207be19d0e963f2d68d452468b9b3d"
+    },
+    {
+      "Column": "SYMBOL",
+      "SHA256": "fc19b1997119425765295aeab72d76faa6927d4f83985d328c26f20468d6cc76"
+    },
+    {
+      "Column": "TERMINATED",
+      "SHA256": "90061064768a56a112a5612618bb50bf1d3f2f8d74745f16c29d7b411612c0dc"
+    },
+    {
+      "Column": "DECIMALS",
+      "SHA256": "68f15cb18ce3b7a8463e4dc696ecdb7d0dc0f2a3cae10009189ad8d8108d552a"
+    }
+  ]
+}

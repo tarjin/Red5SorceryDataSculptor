@@ -1,0 +1,62 @@
+{
+  "DS-Q1": {
+    "fixture": "Fixture_500.csv",
+    "rows": 500,
+    "bytes": 126032,
+    "sourceSHA256": "308a3b7c1817cb1565e1ce6ddfee8ef356725485a5a1e2d1b91a0c9a47f4f551",
+    "reference": "reference_DS-Q1.json",
+    "referenceSHA256": "a029489955bbbcbe0dfd3fc84ec6a3c88cb81198704d0e8036c454b1b993a971",
+    "historicalArchive": "D-Q1_V05_20261210T222828326Z.zip",
+    "historicalArchiveSHA256": "10934e509b2d20aed3a25b01feb9e1dc78a42e2bf0259568ea78b3457696e04d"
+  },
+  "DS-Q2": {
+    "fixture": "Fixture_500000.csv",
+    "rows": 500000,
+    "bytes": 124993085,
+    "sourceSHA256": "66e8e53ae3b0f91b70ab6908ce494d5a3f898c7024246ca16e95a9b732d6ad24",
+    "reference": "reference_DS-Q2.json",
+    "referenceSHA256": "8217d2726c59e8e5d1b0c1837eae077f2b6cea345b2d72a7e11d2804de16c456",
+    "historicalArchive": "D-Q2_20261210T223111543Z.zip",
+    "historicalArchiveSHA256": "01c6f8eb5a2cd4279b505a26985b0ed70afc9fa7e47c2189ce7ad5fff34087c5"
+  },
+  "DS-Q3": {
+    "fixture": "Fixture_1000000.csv",
+    "rows": 1000000,
+    "bytes": 249928658,
+    "sourceSHA256": "60b6815e68bdac0af53a4baff826615d03789d53575646367b72bedaf9fe86ef",
+    "reference": "reference_DS-Q3.json",
+    "referenceSHA256": "38d1fc7a6e0ceec5d50bd80156ed690bd22b2373e5ce83cfc2ec6e74abeba72a",
+    "historicalArchive": "D-Q3_20261210T223434577Z.zip",
+    "historicalArchiveSHA256": "383168ccfca34cbd007e93420602baadda0cb59258cc93a3ff4e0b5fa4956070"
+  },
+  "DS-Q4": {
+    "fixture": "Fixture_5000000.csv",
+    "rows": 5000000,
+    "bytes": 1249612467,
+    "sourceSHA256": "70921c7753d4a3d12437f01afee3171befb467451939a1286f3703da1aa99ba6",
+    "reference": "reference_DS-Q4.json",
+    "referenceSHA256": "7b00d5def1dc4b63ca4f60837bb24b591b36a4ac822b2bfed8b66efebafaec41",
+    "historicalArchive": "D-Q4_20261210T223737754Z.zip",
+    "historicalArchiveSHA256": "83b7f3c3a2be7ca28941edbaab2a6213682303c76cf03031512859ec3f46516d"
+  },
+  "DS-Q5": {
+    "fixture": "Fixture_10000000.csv",
+    "rows": 10000000,
+    "bytes": 2499159768,
+    "sourceSHA256": "55ba3fbedca213f61b2fc951909eaa534f41bcbce71c49f176965472151dc801",
+    "reference": "reference_DS-Q5.json",
+    "referenceSHA256": "865bc55d417f7acc0f18c17e0784dffc257a18cdab307e29bded1037dbb8e7f8",
+    "historicalArchive": "D-Q5_20261210T224534689Z.zip",
+    "historicalArchiveSHA256": "25150ed579eb4ad59a60ce43670bf52c15d623dcf85ab286a5b73013f6bd2356"
+  },
+  "DS-Q6": {
+    "fixture": "Fixture_29M_Plus.csv",
+    "rows": 29014718,
+    "bytes": 7250808204,
+    "sourceSHA256": "360882c02749c079643899dce9995bb3959e94d98b0d8632da3c899cd40d4a73",
+    "reference": "reference_DS-Q6.json",
+    "referenceSHA256": "487a2392f50c184f8d5c3588d69f15cb5571d3a3dc00109d08e286a85deeda74",
+    "historicalArchive": "D-Q6_20261210T234114036Z.zip",
+    "historicalArchiveSHA256": "2ce6fd1b32eeea0f1bf361d9e04cdfd90393f8914eee70fc77f6b80e78536131"
+  }
+}

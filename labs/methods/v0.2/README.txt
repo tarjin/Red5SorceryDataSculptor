@@ -1,0 +1,26 @@
+RED5SORCERY | DS Web / E1 / Intel N100 / Session 4 integration v0.4
+13 December 2026. Derived from completed Session 3 v0.3 and frozen v0.8; production Build 28 unchanged.
+ONE COMMAND: six qualification trials then, only on PASS, 30 formal trials.
+
+START (ordinary Windows PowerShell, plugged in, Edge visible):
+  Set-ExecutionPolicy -Scope Process RemoteSigned -Force
+  & "$HOME\Downloads\Red5Sorcery_DSWeb_E1_Session4_v04\Start-DSWeb.ps1" -AcceptUnquantifiedMonitorOverhead
+Optional -SourceRoot specifies one directory containing all six pinned source fixtures.
+-SelfTest runs package, syntax, schedule, gate and synthetic persisted-checkpoint checks without executing a workload.
+
+The explicit switch accepts the OBSERVE-1 monitored protocol for formal collection with paired monitor overhead NOT quantified. It does not claim overhead is zero. The operator may elect not to run with this limitation. Every formal trial and the formal summary retain the automatic approval record. The six qualification runs do not count as formal data.
+
+Qualification follows Q2, Q1, Q3, Q6, Q4, Q5. Initial native picker path is placed on clipboard. Paste the path, select only the isolated session Suitcase and allow access. On the first restart, if prompted, select Allow on every visit only for the correct origin and isolated Suitcase. The native permission decision is the operator's. No security bypass, no automatic permission acceptance. Keep Edge foreground during preparation, baseline and workload. Keep laptop awake, on AC power, with no discretionary workloads or focus switching. The dedicated Edge process is fully closed and checked before each next trial. PowerShell displays phase and trial progress; watch without moving foreground focus.
+
+The automatic gate requires all six completed checkpoints in exact schedule order, locally rehashed pre-cleanup/final archives matching remote-verified receipts, confirmed content/row-identity verification and scoped cleanup (required for each checkpoint), foreground validity, critical monitoring completeness and at least 95% aggregate logical CPU coverage (supplementary permitted gaps remain documented), successful process shutdowns, a remote-verified qualification summary, retained read/readwrite authorization and verified physical Suitcase marker at the last qualification restart, clean Suitcase and no live dedicated profile processes. Any failed check stops the run; there is no timing-based performance cutoff. The gate rereads persisted checkpoint files and validates the archive receipts, not merely in-memory trial results.
+
+After the gate, the same dedicated Edge profile and physical Suitcase are retained, but formal evidence gets a separate local period and remote directory. Formal trial 1 starts in a fresh verified Edge process, using the already authorized handle; formal trial 2 and subsequent trials do likewise. No new folder picker or permission renewal is requested during formal collection. If the grant is lost, stop and preserve evidence. The formal schedule is exactly global positions 91–120 of E1_schedule.json (blocks 16–20), with qualification using positions 91–96. No intentional pause, no second approval prompt, no auto-retry, no auto-resume. A failed/incomplete run requires manual reconciliation of checkpoint files and archive receipts before any further attempt. Existing Session 4 campaign directories prevent a new campaign. All prior Sessions 1, 2 and 3 formal checkpoints, summaries and recorded remote receipts must pass local re-verification; no previous evidence is modified. Do not delete or rename evidence to bypass that guard.
+
+E1 schedule SHA-256: dc6540d27a69ff67f2cecbe14bfc7147dcefdf47a28223d440cd22c90daf6025.
+Frozen v0.8 ZIP SHA-256: 16e05f38c75442295ef7ef3930d5d05b49504b08d055a03e90655c40ed2725a0.
+Parent uploaded Session 3 v0.3 ZIP SHA-256: 6ae1c897ca1c8ac7d7e79f231523325e5e9d2d7de8370c2261bde9ff6b2a8976.
+Local root: C:\DSBenchmark\DataSculptor\Experiment4\DSWebE1Session4V04.
+Remote: Red5Sorcery Research Laboratory/Data Sculptor/Experiment 4/DS Web E1/{Qualification|Formal}/Intel N100/Session 4.
+All six original source files are fingerprinted before the campaign; these reads may warm filesystem cache. Largest-fixture disk threshold remains 60 GiB + 3x largest input bytes (~80.26 GiB), rechecked before staging every trial. No cache purge or OS reboot per trial. The monitor uses 30-second baseline and 1-second PDH sampling, no recovery. Timed workload and event-driven completion path unchanged from v0.1. All 16 canonical columns and SRID independently verified; new Stores and receipts; original source files never deleted. Cleanup applies only to trial-generated files, after remote archive verification. Each successful phase has its own summary ZIP and receipts.
+
+Validation performed during preparation: parent package member hashes, schedule/reference fingerprints, Node syntax, gate and checkpoint self-tests, exact Session 4 allocation and evidence-path review, ZIP member integrity. Live Windows Session 4 execution is not yet tested; PowerShell parsing is checked at launch. Session 1, 2 and 3 package hashes are pinned from their formal completion summaries. PowerShell syntax checks run at launch. No paired monitor-overhead measurement; explicit acceptance remains required.

@@ -1,0 +1,75 @@
+{
+  "FingerprintVersion": "Canonical-UTF8-LengthFramed-v1",
+  "Algorithm": "SHA256",
+  "Framing": "8-byte unsigned big-endian length + UTF8 value",
+  "HeaderIncluded": false,
+  "Source": "Fixture_5000000.csv",
+  "SourceSHA256": "70921c7753d4a3d12437f01afee3171befb467451939a1286f3703da1aa99ba6",
+  "Rows": 5000000,
+  "Columns": [
+    {
+      "Column": "REF_DATE",
+      "SHA256": "87535b9dee63979da66a63eb17d8e84414f0ffbc2aa27c54de706234a91e4921"
+    },
+    {
+      "Column": "GEO",
+      "SHA256": "390a626674f2dabbd9ffdec4c0b3eeb6db419a8758ae630cdf7bf7ea02b03d7d"
+    },
+    {
+      "Column": "DGUID",
+      "SHA256": "aff32f7b3752c0094ef604c8948283d1021d808fc51a61d7679a4f10417b5ccb"
+    },
+    {
+      "Column": "Violations",
+      "SHA256": "423997cc8d06d00bfad7c743d54e739d3c700492b1a0e1e7208ca9596f645447"
+    },
+    {
+      "Column": "Statistics",
+      "SHA256": "c0045d3befde579ea94bd89d0a3908e2b49a9c19503abd409dcbed75736e94f6"
+    },
+    {
+      "Column": "UOM",
+      "SHA256": "5b132190bb6b2459eb0c0c42ebba9d87d058bd1fb8beb9a109e62892baf06a06"
+    },
+    {
+      "Column": "UOM_ID",
+      "SHA256": "c1a4d5bfe333cd39a43bcfda96b898d73fea686dfce922ed678e1984767c6771"
+    },
+    {
+      "Column": "SCALAR_FACTOR",
+      "SHA256": "8d28a4e8cb1f4b8d512ee35734a239e8ff856e68b290d3a74b9941efcdcfc611"
+    },
+    {
+      "Column": "SCALAR_ID",
+      "SHA256": "0ae03e39853cdba2c5c0ec1fa420c647970ecf605d4eb9d9ab85cef4db09025e"
+    },
+    {
+      "Column": "VECTOR",
+      "SHA256": "6ab5f82622956a90c2b4c31d6bc5e9dedef18f0be1a50100bcb87f610e056604"
+    },
+    {
+      "Column": "COORDINATE",
+      "SHA256": "aadffba23a4e350dc4557c864f9fffa839ca0266bb4459475cb095214fc12f17"
+    },
+    {
+      "Column": "VALUE",
+      "SHA256": "3f01118ec47d5f60f130df781a5180e4b7456d51f276936496d5538ce629c245"
+    },
+    {
+      "Column": "STATUS",
+      "SHA256": "0d3b3fa929f473f34c60f4fe4d84db54aed4cd10f757b2d5a2ecb664bbac2fb2"
+    },
+    {
+      "Column": "SYMBOL",
+      "SHA256": "c0e6623abfbed73c146be81338cff1e8e4c06dd05eb98721163dc79fbbd20562"
+    },
+    {
+      "Column": "TERMINATED",
+      "SHA256": "355ca7d9c4db4744a306ef978dc3fe42e4f66b9eb0f34a919492b9b7b3e10fd1"
+    },
+    {
+      "Column": "DECIMALS",
+      "SHA256": "ef5e78794fc001193189b9f185b27e307532ecfc02a4f47865437a227bcb8df4"
+    }
+  ]
+}
