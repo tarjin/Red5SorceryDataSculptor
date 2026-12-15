@@ -72,11 +72,14 @@
   ],
   "statuses": [
     {
-      "campaign": "1",
+      "campaign": "*",
       "hardware": "i7",
       "engine": "duckdb",
-      "status": "Startup failure · unscored",
-      "source": "#duckdb-i7-compatibility"
+      "status": "Disqualified — hardware incompatibility",
+      "source": "#duckdb-i7-compatibility",
+      "disqualified": true,
+      "reason": "Selected DuckDB 2.0.1 Windows AMD64 CLI failed startup on the i7-3770 (STATUS_ILLEGAL_INSTRUCTION). No qualification or formal trials commenced.",
+      "version": "2.0.1"
     },
     {
       "campaign": "1",
