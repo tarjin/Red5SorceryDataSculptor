@@ -24,6 +24,12 @@
 #interactive-leaderboard .lb-event-filter{grid-template-columns:repeat(2,minmax(0,1fr))}
 #interactive-leaderboard .lb-status{margin-top:12px}
 #interactive-leaderboard .lb-selected{color:var(--ink);font-weight:700}
+#interactive-leaderboard .lb-refresh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0}
+#interactive-leaderboard .lb-refresh p{margin:0 0 5px}
+#interactive-leaderboard .lb-refresh>div{flex:1 1 260px}
+#interactive-leaderboard .lb-refresh button{font:inherit;font-size:14px;font-weight:650;color:var(--ink);background:var(--bg);border:1px solid var(--accent);border-radius:8px;padding:8px 14px;cursor:pointer}
+#interactive-leaderboard .lb-refresh button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#interactive-leaderboard .lb-refresh button:disabled{opacity:.65;cursor:wait}
 #interactive-leaderboard .lb-caption{margin-top:8px}
 #campaign-research-details>summary{font-size:17px;padding:12px 0}
 @media(max-width:600px){#interactive-leaderboard .lb-filters{grid-template-columns:1fr}#interactive-leaderboard .lb-event-filter{grid-template-columns:1fr 1fr}}
@@ -47,6 +53,7 @@
 <label for="lb-hardware">Hardware arena<select id="lb-hardware"><option value="n100">Intel N100</option><option value="i7">Intel Core i7-3770</option><option value="ryzen7">AMD Ryzen 7 5700U</option></select></label>
 <label for="lb-engine">Engine<select id="lb-engine"><option value="all">All engines</option><option value="ds">Data Sculptor Web</option><option value="duckdb">DuckDB</option><option value="polars">Polars</option><option value="postgres">PostgreSQL</option><option value="r">R data.table</option></select></label>
 </div>
+<div class="lb-refresh"><div><p class="fine" id="lb-data-status" role="status">Loading reviewed campaign data…</p><p class="fine">Both tables recalculate from the same reviewed dataset. New campaign results appear after evidence review and publication; no unreviewed trial results are scored. Auto-refreshes every 60 seconds while this page is visible.</p></div><button type="button" id="lb-refresh">Refresh results</button></div>
 <div id="lb-message" class="fine" role="status" aria-live="polite">Loading interactive campaign results…</div>
 <h3>Measured results and event rankings</h3>
 <p class="fine">Actual performance measurements are shown even if only one engine has completed a campaign. Use the weight-class selector to see all six classes; the default shows overall Speed, Effort and Greed.</p>
@@ -222,7 +229,37 @@ function leaderboardModel(data,campaign,hardware){
   $("lb-championship").innerHTML='<h3>Championship standings</h3>'+champ.join("");
   $("lb-events").innerHTML=ev.join("");
  }
- fetch("leaderboard-data.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json();}).then(data=>{if(data.schema!==1)throw Error("Unsupported data schema");for(const id of ["lb-campaign","lb-hardware","lb-engine","lb-weight","lb-metric"])$(id).addEventListener("change",()=>render(data));render(data);}).catch(()=>{$("lb-message").textContent="Interactive results could not load. The static N100 standings and detailed results for all reviewed hardware remain available below.";});
+ let reviewedData=null, reviewedSignature=null, loading=false;
+ function validateDataset(data){
+  if(data.schema!==1||!Array.isArray(data.records)||!Array.isArray(data.classes)||!Array.isArray(data.hardware)||!Array.isArray(data.engines)||!Array.isArray(data.statuses))throw Error("Unsupported data schema");
+  const keys=new Set();
+  for(const r of data.records){
+   const key=[r.campaign,r.hardware,r.engine].join("|");
+   if(keys.has(key)||!data.hardware.some(h=>h.id===r.hardware)||!data.engines.some(e=>e.id===r.engine)||!["1","2","pooled"].includes(r.campaign)||!r.classes||!r.overall)throw Error("Invalid campaign record");
+   keys.add(key);
+  }
+ }
+ async function refreshReviewedData(){
+  if(loading)return;
+  loading=true;$("lb-refresh").disabled=true;
+  try{
+   const response=await fetch("leaderboard-data.json?refresh="+Date.now(),{cache:"no-store"});
+   if(!response.ok)throw Error("HTTP "+response.status);
+   const candidate=await response.json();validateDataset(candidate);
+   const signature=JSON.stringify(candidate);
+   if(signature!==reviewedSignature){render(candidate);reviewedData=candidate;reviewedSignature=signature;}
+   const count=candidate.records.filter(r=>r.campaign!=="pooled").length;
+   $("lb-data-status").textContent="Reviewed data: "+(candidate.updated??"date not recorded")+" · "+count+" campaign records · checked "+new Date().toLocaleTimeString()+" · provisional scoring v2";
+  }catch(error){
+   $("lb-data-status").textContent=reviewedData?"Refresh unavailable; displaying last successfully loaded reviewed data.":"Reviewed data unavailable; static results remain available.";
+   if(!reviewedData)$("lb-message").textContent="Interactive results could not load. See the static N100 standings and detailed results for all reviewed hardware.";
+  }finally{loading=false;$("lb-refresh").disabled=false;}
+ }
+ for(const id of ["lb-campaign","lb-hardware","lb-engine","lb-weight","lb-metric"])$(id).addEventListener("change",()=>{if(reviewedData)render(reviewedData);});
+ $("lb-refresh").addEventListener("click",refreshReviewedData);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshReviewedData();});
+ window.setInterval(()=>{if(!document.hidden)refreshReviewedData();},60000);
+ refreshReviewedData();
  function openResearch(){const hash=location.hash.slice(1);if(hash){const target=document.getElementById(hash);if(target){const d=target.closest("details");if(d)d.open=true;}}}
  window.addEventListener("hashchange",openResearch);openResearch();
 })();
