@@ -40,16 +40,17 @@
 <span class="status">Interactive · provisional · December 15, 2026</span>
 <h3>DS Data Games — interactive leaderboard</h3>
 <p class="lead">Campaign standings and event rankings</p>
-<p>Compare published results by campaign, arena, engine and event. Lowest championship points lead. All ranks and points shown here are illustrative, not official awards.</p>
+<p>Compare published results by campaign, arena, engine and event. All ranks and points shown here are provisional, not official awards.</p>
 <div class="lb-filters">
 <label for="lb-campaign">Campaign<select id="lb-campaign"><option value="1">Campaign 1</option><option value="2">Campaign 2</option><option value="pooled">Pooled campaigns</option></select></label>
 <label for="lb-hardware">Hardware arena<select id="lb-hardware"><option value="n100">Intel N100</option><option value="i7">Intel Core i7-3770</option><option value="ryzen7">AMD Ryzen 7 5700U</option><option value="all">All arenas (separate)</option></select></label>
 <label for="lb-engine">Engine<select id="lb-engine"><option value="all">All engines</option><option value="ds">Data Sculptor Web</option><option value="duckdb">DuckDB</option><option value="polars">Polars</option><option value="postgres">PostgreSQL</option><option value="r">R data.table</option></select></label>
 </div>
 <div id="lb-message" class="fine" role="status" aria-live="polite">Loading interactive campaign results…</div>
+<p class="note" style="color:var(--ink)"><strong>Lower points = better ranking.</strong> Like golf: 1st place earns 1 point, 2nd earns 2, 3rd earns 3, and so on. The lowest total leads; 20 points is a perfect score across all 20 events.</p>
 <div id="lb-championship">
 <h3>Championship — Intel N100, Campaign 1</h3>
-<div class="table-wrap"><table><thead><tr><th scope="col">Ranking</th><th scope="col">Engine</th><th scope="col" class="right">🥇 1st</th><th scope="col" class="right">🥈 2nd</th><th scope="col" class="right">🥉 3rd</th><th scope="col" class="right">Provisional points ↓</th></tr></thead><tbody><tr><td>1</td><th scope="row">Data Sculptor Web</th><td class="right">10</td><td class="right">10</td><td class="right">0</td><td class="right">30</td></tr><tr><td>1</td><th scope="row">DuckDB</th><td class="right">10</td><td class="right">10</td><td class="right">0</td><td class="right">30</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Ranking</th><th scope="col">Engine</th><th scope="col" class="right">🥇 1st</th><th scope="col" class="right">🥈 2nd</th><th scope="col" class="right">🥉 3rd</th><th scope="col" class="right">Provisional total points<br><span class="lb-sub">Lower is better</span></th></tr></thead><tbody><tr><td>1</td><th scope="row">Data Sculptor Web</th><td class="right">10</td><td class="right">10</td><td class="right">0</td><td class="right">30</td></tr><tr><td>1</td><th scope="row">DuckDB</th><td class="right">10</td><td class="right">10</td><td class="right">0</td><td class="right">30</td></tr></tbody></table></div>
 </div>
 <h3>Explore individual events</h3>
 <div class="lb-filters lb-event-filter">
@@ -206,12 +207,12 @@ function leaderboardModel(data,campaign,hardware){
    const model=leaderboardModel(data,campaign,arena.id),shown=model.standings.filter(e=>engine==="all"||e.id===engine);
    const hasRank=model.standings.some(e=>e.rank!==null),field=model.standings.filter(e=>e.record).length;
    champ.push(title(arena),`<p class="fine">${field} of ${data.engines.length} competitors have published measurements. ${hasRank?"Provisional full-championship ranking.":"Championship ranking pending sufficient comparable events."}</p>`);
-   champ.push(table(["Ranking","Engine","1st 🥇","2nd 🥈","3rd 🥉","Speed pts","Effort pts","Greed pts","Events","Points ↓"],shown.map(e=>`<tr>${td(e.rank===null?"—":`<span class="lb-rank">${e.rank}</span>`,"")}${engineCell(e)}${td(e.events?e.gold:"—")}${td(e.events?e.silver:"—")}${td(e.events?e.bronze:"—")}${td(e.events?e.by.speed:"—")}${td(e.events?e.by.effort:"—")}${td(e.events?e.by.greed:"—")}${td(e.events?`${e.events}/${model.events.length}`:"—")}${td(e.events?`<span class="lb-points">${e.points}</span>${e.events<model.events.length?'<span class="lb-sub">Partial</span>':""}`:"—")}</tr>`)));
+   champ.push(table(["Ranking","Engine","1st 🥇","2nd 🥈","3rd 🥉","Speed pts","Effort pts","Greed pts","Events","Total points<br><span class='lb-sub'>Lower is better</span>"],shown.map(e=>`<tr>${td(e.rank===null?"—":`<span class="lb-rank">${e.rank}</span>`,"")}${engineCell(e)}${td(e.events?e.gold:"—")}${td(e.events?e.silver:"—")}${td(e.events?e.bronze:"—")}${td(e.events?e.by.speed:"—")}${td(e.events?e.by.effort:"—")}${td(e.events?e.by.greed:"—")}${td(e.events?`${e.events}/${model.events.length}`:"—")}${td(e.events?`<span class="lb-points">${e.points}</span>${e.events<model.events.length?'<span class="lb-sub">Partial</span>':""}`:"—")}</tr>`)));
    ev.push(title(arena));
    const result=model.eventResults.find(e=>e.weight===weight&&e.metric===metric);
    if(!result)ev.push('<p class="fine">Effort is not scored at 500 rows under the frozen scoring amendment.</p>');
    const ordered=[...shown].sort((a,b)=>(result?.values.find(v=>v.id===a.id)?.rank??Infinity)-(result?.values.find(v=>v.id===b.id)?.rank??Infinity)||a.label.localeCompare(b.label));
-   ev.push(table(["Ranking","Engine",`Speed ${weight==="overall"?"↑":"↓"}`,"Effort ↓","Greed ↓","Event points"],ordered.map(e=>{const rank=result?.values.find(v=>v.id===e.id)?.rank??null;return `<tr>${td(rank===null?"—":`<span class="lb-rank">${rank}</span>`,"")}${engineCell(e)}${["speed","effort","greed"].map(m=>td(valueText(e.record,weight,m),m===metric?"right lb-selected":"right")).join("")}${td(rank===null?"—":`<span class="lb-points">${rank}</span>`)}</tr>`;})));
+   ev.push(table(["Ranking","Engine",`Speed ${weight==="overall"?"↑":"↓"}`,"Effort ↓","Greed ↓","Event points<br><span class='lb-sub'>Lower is better</span>"],ordered.map(e=>{const rank=result?.values.find(v=>v.id===e.id)?.rank??null;return `<tr>${td(rank===null?"—":`<span class="lb-rank">${rank}</span>`,"")}${engineCell(e)}${["speed","effort","greed"].map(m=>td(valueText(e.record,weight,m),m===metric?"right lb-selected":"right")).join("")}${td(rank===null?"—":`<span class="lb-points">${rank}</span>`)}</tr>`;})));
    if(result&&result.field<2)ev.push('<p class="fine">Fewer than two measured competitors in this event; no provisional ranks or points.</p>');
   }
   $("lb-message").textContent=campaign==="pooled"?"Pooled standings are not available until eligible replicated results are published.":`Campaign ${campaign} · provisional standings among measured competitors · no official awards.`;
