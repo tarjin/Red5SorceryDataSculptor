@@ -80,12 +80,6 @@
       "disqualified": true,
       "reason": "Selected DuckDB 2.0.1 Windows AMD64 CLI failed startup on the i7-3770 (STATUS_ILLEGAL_INSTRUCTION). No qualification or formal trials commenced.",
       "version": "2.0.1"
-    },
-    {
-      "campaign": "1",
-      "hardware": "ryzen7",
-      "engine": "duckdb",
-      "status": "Formal results pending review"
     }
   ],
   "records": [
@@ -391,6 +385,82 @@
         "speed": 114.73,
         "effort": 0,
         "greed": 3892.7
+      }
+    },
+    {
+      "campaign": "1",
+      "hardware": "ryzen7",
+      "engine": "duckdb",
+      "version": "2.0.1",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#duckdb-ryzen-campaign1",
+      "classes": {
+        "500": {
+          "speed": 0.092,
+          "effort": null,
+          "greed": -6.1,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 0.768,
+          "effort": 0,
+          "greed": 45.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 1.029,
+          "effort": 0,
+          "greed": 402.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 3.324,
+          "effort": 0,
+          "greed": 2532.6,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 6.432,
+          "effort": 15.59,
+          "greed": 4892.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 18.386,
+          "effort": 32.74,
+          "greed": 11793.4,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 378.77,
+        "effort": 24.3,
+        "greed": 8880.3
       }
     }
   ]
