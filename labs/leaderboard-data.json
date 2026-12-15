@@ -1,0 +1,394 @@
+{
+  "schema": 1,
+  "updated": "2026-12-15",
+  "basis": "Published descriptive class medians and overall scores; rounded to displayed precision. No official awards.",
+  "classes": [
+    {
+      "id": "500",
+      "label": "500 rows",
+      "bytes": 126032
+    },
+    {
+      "id": "500000",
+      "label": "500,000 rows",
+      "bytes": 124993085
+    },
+    {
+      "id": "1000000",
+      "label": "1,000,000 rows",
+      "bytes": 249928658
+    },
+    {
+      "id": "5000000",
+      "label": "5,000,000 rows",
+      "bytes": 1249612467
+    },
+    {
+      "id": "10000000",
+      "label": "10,000,000 rows",
+      "bytes": 2499159768
+    },
+    {
+      "id": "29014718",
+      "label": "29,014,718 rows",
+      "bytes": 7250808204
+    }
+  ],
+  "hardware": [
+    {
+      "id": "n100",
+      "label": "Intel N100 · 4 logical CPUs / 16 GB"
+    },
+    {
+      "id": "i7",
+      "label": "Intel Core i7-3770 · 8 logical CPUs / 32 GB"
+    },
+    {
+      "id": "ryzen7",
+      "label": "AMD Ryzen 7 5700U · 16 logical CPUs / 32 GB"
+    }
+  ],
+  "engines": [
+    {
+      "id": "ds",
+      "label": "Data Sculptor Web"
+    },
+    {
+      "id": "duckdb",
+      "label": "DuckDB"
+    },
+    {
+      "id": "polars",
+      "label": "Polars"
+    },
+    {
+      "id": "postgres",
+      "label": "PostgreSQL"
+    },
+    {
+      "id": "r",
+      "label": "R data.table"
+    }
+  ],
+  "statuses": [
+    {
+      "campaign": "1",
+      "hardware": "i7",
+      "engine": "duckdb",
+      "status": "Startup failure · unscored",
+      "source": "#duckdb-i7-compatibility"
+    },
+    {
+      "campaign": "1",
+      "hardware": "ryzen7",
+      "engine": "duckdb",
+      "status": "Formal results pending review"
+    }
+  ],
+  "records": [
+    {
+      "campaign": "1",
+      "hardware": "n100",
+      "engine": "ds",
+      "version": "Build 28",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#provisional-leaderboard",
+      "classes": {
+        "500": {
+          "speed": 5.494,
+          "effort": null,
+          "greed": -16.9,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 19
+          }
+        },
+        "500000": {
+          "speed": 6.782,
+          "effort": 14.55,
+          "greed": 279.2,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 7.772,
+          "effort": 12.74,
+          "greed": 465.5,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 16.83,
+          "effort": 11.87,
+          "greed": 1693,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 28.465,
+          "effort": 3.49,
+          "greed": 2889.5,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 97.47,
+          "effort": 0,
+          "greed": 3465.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 69.86,
+        "effort": 2.51,
+        "greed": 3043.4
+      }
+    },
+    {
+      "campaign": "1",
+      "hardware": "n100",
+      "engine": "duckdb",
+      "version": "2.0.1",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#duckdb-n100-campaign1",
+      "classes": {
+        "500": {
+          "speed": 0.124,
+          "effort": null,
+          "greed": -6.4,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 1.885,
+          "effort": 0,
+          "greed": 112.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 2.904,
+          "effort": 0,
+          "greed": 343,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 10.142,
+          "effort": 60.04,
+          "greed": 2118.3,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 19.672,
+          "effort": 76.35,
+          "greed": 3907.4,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 98.015,
+          "effort": 46.46,
+          "greed": 9801.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 85.69,
+        "effort": 52.99,
+        "greed": 7348.2
+      }
+    },
+    {
+      "campaign": "1",
+      "hardware": "i7",
+      "engine": "ds",
+      "version": "Build 28",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#provisional-leaderboard",
+      "classes": {
+        "500": {
+          "speed": 3.949,
+          "effort": null,
+          "greed": -93.2,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 5.356,
+          "effort": 0,
+          "greed": 285.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 6.796,
+          "effort": 0,
+          "greed": 548.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 19.392,
+          "effort": 0,
+          "greed": 1906,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 33.924,
+          "effort": 0,
+          "greed": 3044.8,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 89.596,
+          "effort": 0,
+          "greed": 4254.1,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 71.53,
+        "effort": 0,
+        "greed": 3605.4
+      }
+    },
+    {
+      "campaign": "1",
+      "hardware": "ryzen7",
+      "engine": "ds",
+      "version": "Build 28",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#provisional-leaderboard",
+      "classes": {
+        "500": {
+          "speed": 3.704,
+          "effort": null,
+          "greed": -77.4,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 4.522,
+          "effort": 0,
+          "greed": 385.5,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 5.214,
+          "effort": 0,
+          "greed": 562,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 11.676,
+          "effort": 0,
+          "greed": 1861.1,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 19.681,
+          "effort": 0,
+          "greed": 3794.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 54.347,
+          "effort": 0,
+          "greed": 4452,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 114.73,
+        "effort": 0,
+        "greed": 3892.7
+      }
+    }
+  ]
+}
