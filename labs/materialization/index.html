@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d17">
+<meta name="description" content="A paired-trial exploration of Data Sculptor materialization and measured overhead, separate from DS Data Games medals.">
+<link rel="canonical" href="https://red5sorcerydatasculptor.com/labs/materialization/">
+<title>Beyond the Medals — DS Data Games | Red5Sorcery LABS</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root{color-scheme:dark;--bg:#100d17;--panel:#181320;--line:#423351;--ink:#f4eff9;--muted:#bdb2cc;--accent:#c5a0ff;--bright:#e1ccff;--ds:#7546b2;--staged:#ba9be3;--duck:#dfbd59;--polars:#60bbd3;--postgres:#7a9fde;--r:#9ec99d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--bright);text-underline-offset:3px}a:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}.wrap{width:min(1080px,calc(100% - 40px));margin:auto}header{border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-height:76px;padding:12px 0}header a{text-decoration:none}header strong{display:block;font-size:20px;line-height:1.2}header small{display:block;color:var(--accent);font-size:11px;letter-spacing:.16em;text-transform:uppercase}nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap;font-size:14px}nav a{color:var(--muted)}nav a[aria-current]{color:var(--ink);font-weight:750;text-decoration:underline}.nav-app{padding:6px 14px;border:1px solid #b893ff;background:#7041b5;border-radius:8px;color:#fff;font-weight:700}
+.hero{padding:44px 0 30px;background:radial-gradient(ellipse at 75% 0%,#2e1c49,transparent 66%)}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:12px;color:var(--accent);font-weight:750}h1{font-size:clamp(38px,7vw,68px);letter-spacing:-.045em;line-height:1.06;margin:12px 0;color:var(--accent)}h2{font-size:clamp(25px,4vw,34px);line-height:1.2;letter-spacing:-.025em;margin:0 0 14px}h3{font-size:19px;line-height:1.3;margin:0 0 12px}p{margin:0 0 13px}.lead{font-size:clamp(17px,2.6vw,21px);max-width:850px}.fine{color:var(--muted);font-size:13px;line-height:1.5}.notice{border-left:3px solid var(--accent);background:#21182e;padding:12px 16px;margin-top:20px}.section{padding:28px 0;border-top:1px solid var(--line)}.panel{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:20px;margin:16px 0}.controls{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:12px}.controls label{display:block;color:var(--muted);font-size:13px;font-weight:650}.controls select{width:100%;padding:10px 8px;margin-top:5px;font:inherit;color:var(--ink);background:#100d17;border:1px solid #655378;border-radius:7px;min-height:43px}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.kpi{padding:17px;border:1px solid var(--line);background:var(--panel);border-radius:10px;min-width:0}.kpi span{font-size:13px;color:var(--muted);display:block}.kpi strong{font-size:clamp(20px,4vw,35px);color:var(--bright);display:block;line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:-.025em}.kpi small{display:block;color:var(--muted);font-size:12px;margin-top:4px}.chart{display:grid;gap:12px;margin:18px 0}.bar-row{display:grid;grid-template-columns:minmax(130px,215px) 1fr 86px;align-items:center;gap:9px;font-size:14px}.bar-track{height:18px;border-radius:3px;background:#2b2236;overflow:hidden}.bar-fill{height:100%;min-width:2px;border-radius:3px}.val{text-align:right;font-variant-numeric:tabular-nums}.phase-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.phase{background:#15101c;border:1px solid var(--line);border-radius:8px;padding:11px}.phase strong{font-variant-numeric:tabular-nums;color:var(--bright);font-size:21px;display:block}.phase span{font-size:13px;color:var(--muted)}.table-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:9px}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{padding:10px 12px;border-bottom:1px solid #392d45;text-align:right}th:first-child,td:first-child{text-align:left}thead{background:#241b30;color:var(--bright)}tbody tr:last-child>*{border-bottom:0}tbody tr.selected{background:#2d203e}td small{display:block;color:var(--muted);font-size:11px}.status{color:var(--muted);margin:12px 0}.links{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0}.button{display:inline-block;background:#7041b5;color:white;border:1px solid #b893ff;padding:9px 13px;border-radius:7px;text-decoration:none;font-weight:650}.definition{margin:8px 0 18px}dt{font-weight:700;color:var(--bright)}dd{margin:4px 0 14px;color:var(--muted)}footer{border-top:1px solid var(--line);padding:22px 0 38px}.hidden{display:none!important}@media(max-width:650px){.wrap{width:calc(100% - 28px)}.hero{padding:30px 0 22px}.controls{grid-template-columns:1fr 1fr}.controls label:nth-child(2){grid-column:1/-1;grid-row:1}.kpis{grid-template-columns:1fr;gap:8px}.kpi{padding:12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}.kpi small{grid-column:1/-1}.panel{padding:14px}.phase-grid{grid-template-columns:1fr 1fr}.bar-row{grid-template-columns:minmax(0,1fr) 78px;gap:4px 8px}.bar-track{grid-column:1/-1;grid-row:2}.bar-row .val{grid-column:2;grid-row:1}.section{padding:22px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="/" aria-label="Data Sculptor home"><small>Red5Sorcery</small><strong>Data Sculptor</strong></a><nav aria-label="Main navigation"><a href="/">Home</a><a href="/research/">R&amp;D</a><a href="/labs/" aria-current="page">LABS</a><a href="/investors/">Investors</a><a class="nav-app" href="/app/">App</a></nav></div></header>
+<main>
+<section class="hero"><div class="wrap">
+<p class="fine"><a href="/labs/">LABS</a> / <a href="/labs/#data-games">DS Data Games</a> / Materialization performance</p>
+<span class="eyebrow">Supplementary exploratory analysis · December 15, 2026</span>
+<h1>Beyond the Medals</h1>
+<p class="lead">Materialization performance and the measured cost of the complete Data Sculptor workflow.</p>
+<p>Explore the same formal trials at different timing boundaries, from staged column writes to the complete timed operation. No new benchmark runs.</p>
+<div class="notice"><strong>Not an official medal event.</strong> The official Speed results use the external harness boundary for every engine. This analysis does not change scores, rankings or eligibility.</div></div></section>
+<section class="section"><div class="wrap">
+<h2>Explore the measurements</h2>
+<div class="controls"><label>Campaign<select id="campaign"><option value="1">Campaign 1</option><option value="2">Campaign 2</option><option value="pooled">Pooled campaigns</option></select></label><label>Hardware<select id="hardware"><option value="n100">Intel N100 · 4 logical CPUs / 16 GB</option><option value="i7">Intel Core i7-3770 · 8 logical CPUs / 32 GB</option><option value="ryzen7">AMD Ryzen 7 5700U · 16 logical CPUs / 32 GB</option></select></label><label>Weight class<select id="weight"><option value="500">500 rows</option><option value="500000">500,000 rows</option><option value="1000000">1,000,000 rows</option><option value="5000000">5,000,000 rows</option><option value="10000000">10,000,000 rows</option><option value="29014718" selected>29,014,718 rows</option></select></label></div>
+<p class="status" id="status" role="status" aria-live="polite">Loading paired-trial evidence…</p>
+<div id="analysis" class="hidden">
+<div class="kpis">
+<div class="kpi"><span>Official DS wall time</span><strong id="external">—</strong><small>External harness median</small></div>
+<div class="kpi"><span>Staged COL materialization</span><strong id="closed">—</strong><small>Source start → last of 16 staged COL closes</small></div>
+<div class="kpi"><span>Observed overhead</span><strong id="gap">—</strong><small id="pct">Median paired time outside COL interval</small></div>
+</div>
+<div class="panel"><h3>Timing boundaries and competitor reference</h3><p class="fine">Median seconds; shorter is faster. DS internal boundaries are narrower than native competitors’ external timings and are not equivalent measures of delivered output.</p><div class="chart" id="chart" aria-label="Median timing comparison"></div><p class="fine" id="competitorNotes"></p></div>
+<div class="panel"><h3>Where the time goes</h3><p class="fine">Selected per-trial durations; medians computed independently. These phases may overlap and should not be added or treated as removable. Sealed columns are not closed or published.</p><div class="phase-grid" id="phases"></div></div>
+<h3>All six weight classes</h3><p class="fine">Medians in seconds. Overhead = external time − staged-column closed interval per trial; IQR is the 25th–75th percentile of the paired overhead. Select a workload above to inspect its phases and competitors.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Rows</th><th scope="col">Pairs</th><th scope="col">External</th><th scope="col">COL sealed</th><th scope="col">COL closed</th><th scope="col">Overhead</th><th scope="col">Overhead %</th><th scope="col">Overhead IQR</th></tr></thead><tbody id="table"></tbody></table></div>
+</div>
+<noscript><p>Enable JavaScript to explore the timing data, or download the trial-level CSV below.</p></noscript>
+</div></section>
+<section class="section"><div class="wrap"><h2>What is being measured?</h2>
+<dl class="definition">
+<dt>Official external wall time</dt><dd>Master Harness v1.6 F01 timed materialization, from its start to completion marker. The subsequent independent output fingerprinting, archive creation/upload, preparation and idle baseline are outside this interval. This is the official Speed measure.</dd>
+<dt>Internal DS operation</dt><dd>Performance Console “Operation wall time”, covering the complete application operation, including the governed Store and retained Receipt. The external-minus-internal gap is a timing-boundary difference, not a direct measurement of a single browser action.</dd>
+<dt>Staged COL sealed and closed</dt><dd>From the single source reader/parser’s recorded sourceStartedAt timestamp to the latest of the 16 COL sealedAt or closedAt timestamps in the pipelined closure telemetry. These are elapsed intervals, not sums of parallel worker times. The closed endpoint is our staged-column materialization measure. Sealing is an earlier diagnostic milestone, not a completed write. Staged files are not yet the published governed Store. Integrated UTF-8 validation and any overlapping SRID work remain part of these observed intervals.</dd>
+<dt>Observed overhead</dt><dd>For each paired trial, external wall time minus staged COL closed time. The displayed medians and percentages are computed from those paired differences (percentage denominator: that trial’s external wall time). This measures time outside the narrower interval, including preparation within the timed operation, additional artifact publication, browser/application coordination and output promotion. It is not solely the cost of governance, nor a causal estimate of how fast DS would run with governance disabled. Browser close time after the final COL is sealed is separately shown. Any concurrent work is already reflected in the measured interval.</dd>
+</dl>
+<h3>Evidence and reproducibility</h3><p>Campaign 1: Build 28, Master Harness v1.6 F01, four sessions, five formal repetitions per class per session. All 360 formal archives (120 per machine; 20 per class) matched the campaign summary’s local and remote SHA-256 fingerprints, correctness status, trial identity and harness timing. All 16 COL stream timestamps were present and ordered. Qualification trials were excluded. Campaign 2 and pooled estimates will be populated when audited evidence is available; no values are imputed.</p><p>Competitor Speed medians are taken from the published LABS leaderboard data for the chosen campaign and hardware; absent or disqualified results are not assigned a time. The analysis is post hoc and descriptive; no medals or significance tests are derived from the narrower timing boundary.</p>
+<div class="links"><a class="button" href="materialization-trials.csv" download>Download 360 paired trials (CSV)</a><a href="/labs/leaderboard-data.json">Published leaderboard data</a><a href="/labs/publications/">Research publications</a></div>
+<p class="fine">CSV contains trial identifiers, measured/derived timings in seconds, paired overhead percentage and SHA-256 of the verified evidence archive. Timings rounded to six decimals; display rounded to three. No proprietary source code or private filesystem paths.</p>
+</div></section>
+</main><footer><div class="wrap"><p><a href="/labs/">Return to LABS</a> · <a href="/labs/#data-games">Official DS Data Games</a></p><p class="fine">Red5Sorcery Data Sculptor · Evidence before claims.</p></div></footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), controls=['campaign','hardware','weight'].map($), weights=[500,500000,1000000,5000000,10000000,29014718];let trials=[],leaderboard=null;
+const med=a=>quantile(a,.5), quantile=(a,q)=>{const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*q,l=Math.floor(i);return s.length?s[l]+(s[Math.ceil(i)]-s[l])*(i-l):NaN};
+const vals=(rs,k)=>rs.map(r=>r[k]).filter(Number.isFinite), m=(rs,k)=>med(vals(rs,k)), f=n=>Number.isFinite(n)?n.toFixed(3):'—', sec=n=>f(n)+' s', percent=n=>Number.isFinite(n)?n.toFixed(1)+'%':'—';
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
+function render(){
+ const campaign=$('campaign').value,hw=$('hardware').value,w=Number($('weight').value);
+ const all=trials.filter(r=>r.hardware===hw&&(campaign==='pooled'||String(r.campaign)===campaign));
+ const rs=all.filter(r=>r.rows===w), complete=campaign==='pooled'?[1,2].every(c=>rs.filter(r=>r.campaign===c).length===20):rs.length===20;
+ $('analysis').classList.toggle('hidden',!complete);
+ $('status').textContent=complete?rs.length+' matched formal trials in this cell · '+all.length+' trials for this hardware selection · preliminary':'Audited telemetry for this selection is not yet complete. No estimates or pooled results are displayed until all required pairs are available.';
+ if(!complete)return;
+ $('external').textContent=sec(m(rs,'external_s'));$('closed').textContent=sec(m(rs,'staged_col_closed_s'));$('gap').textContent=sec(m(rs,'external_minus_staged_col_s'));$('pct').textContent=percent(m(rs,'overhead_pct'))+' of external time (median paired percentage)';
+ const bars=[['DS official external',m(rs,'external_s'),'var(--ds)'],['DS internal operation',m(rs,'operation_s'),'#9671cf'],['DS staged COL closed',m(rs,'staged_col_closed_s'),'var(--staged)'],['DS staged COL sealed',m(rs,'staged_col_sealed_s'),'#776d89']];
+ const colors={duckdb:'var(--duck)',polars:'var(--polars)',postgres:'var(--postgres)',r:'var(--r)'}, missing=[];
+ if(leaderboard){for(const e of leaderboard.engines.filter(x=>x.id!=='ds')){
+  const r=leaderboard.records.find(x=>x.hardware===hw&&x.campaign===campaign&&x.engine===e.id),v=r?.classes?.[String(w)]?.speed;
+  if(Number.isFinite(v)){bars.push([e.label+' · external',v,colors[e.id]||'#aaa']);}
+  else {const st=leaderboard.statuses?.find(x=>x.hardware===hw&&x.engine===e.id&&(x.campaign==='*'||x.campaign===campaign));missing.push(e.label+': '+(st?.disqualified?'disqualified':'no published result'));}
+ }}
+ $('competitorNotes').textContent=leaderboard?missing.join(' · '):'Published leaderboard could not be loaded; DS paired results remain available.';
+ const max=Math.max(...bars.map(x=>x[1]).filter(Number.isFinite),0.001);$('chart').replaceChildren();
+ for(const [label,v,color] of bars){if(!Number.isFinite(v))continue;const row=el('div','bar-row');row.append(el('span','',label));const track=el('div','bar-track'),fill=el('div','bar-fill');fill.style.width=(100*v/max)+'%';fill.style.background=color;track.append(fill);row.append(track,el('span','val',sec(v)));$('chart').append(row);}
+ const phases=[['COL close tail after final seal','post_seal_col_close_tail_s'],['Preflight & Work Orders','preflight_workorder_s'],['Store promotion (RID + COL)','promote_rid_col_s'],['MAP write, validation & commit','map_write_validate_commit_s'],['Receipt publication','receipt_publication_s'],['External − internal operation','external_minus_operation_s']];
+ $('phases').replaceChildren();for(const [label,key] of phases){const p=el('div','phase');p.append(el('span','',label),el('strong','',sec(m(rs,key))));$('phases').append(p);}
+ $('table').replaceChildren();
+ for(const n of weights){const rr=all.filter(r=>r.rows===n);const tr=el('tr',n===w?'selected':'');if(!rr.length){tr.append(el('th','',n.toLocaleString('en-CA')),el('td','','0'));const blank=el('td','','Not available');blank.colSpan=6;tr.append(blank);}else{
+ const th=el('th','',n.toLocaleString('en-CA'));th.scope='row';tr.append(th);
+ const iv=vals(rr,'external_minus_staged_col_s'),iqr=f(quantile(iv,.25))+'–'+f(quantile(iv,.75));
+ for(const value of [rr.length,f(m(rr,'external_s')),f(m(rr,'staged_col_sealed_s')),f(m(rr,'staged_col_closed_s')),f(m(rr,'external_minus_staged_col_s')),percent(m(rr,'overhead_pct')),iqr])tr.append(el('td','',value));}$('table').append(tr);}
+}
+async function init(){try{
+ const r=await fetch('materialization-trials.csv');if(!r.ok)throw Error('CSV not available');const lines=(await r.text()).trim().split(/\r?\n/);const keys=lines.shift().split(',');trials=lines.map(line=>Object.fromEntries(line.split(',').map((v,i)=>[keys[i],['hardware','trial','archive_sha256'].includes(keys[i])?v:Number(v)])));
+ if(!trials.length)throw Error('No data');try{const ld=await fetch('../leaderboard-data.json');if(ld.ok)leaderboard=await ld.json();}catch(e){}
+ controls.forEach(c=>c.addEventListener('change',render));render();
+ }catch(e){$('status').textContent='Unable to load paired-trial data. Please try again, or use the CSV download below.';console.error(e);}}
+init();
+</script>
+</body></html>
