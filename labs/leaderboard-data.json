@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "basis": "Published descriptive class medians and overall scores; rounded to displayed precision. No official awards.",
   "classes": [
     {
@@ -461,6 +461,158 @@
         "speed": 378.77,
         "effort": 24.3,
         "greed": 8880.3
+      }
+    },
+    {
+      "campaign": "1",
+      "hardware": "n100",
+      "engine": "polars",
+      "version": "2.2.0",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#polars-n100-campaign1",
+      "classes": {
+        "500": {
+          "speed": 0.173,
+          "effort": null,
+          "greed": -5.5,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 2.162,
+          "effort": 0,
+          "greed": 1891.6,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 3.441,
+          "effort": 86.63,
+          "greed": 3042.3,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 14.757,
+          "effort": 94.79,
+          "greed": 7134.2,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 28.618,
+          "effort": 97.47,
+          "greed": 7247.6,
+          "counts": {
+            "speed": 20,
+            "effort": 19,
+            "greed": 19
+          }
+        },
+        "29014718": {
+          "speed": 89.126,
+          "effort": 87.61,
+          "greed": 7253.8,
+          "counts": {
+            "speed": 20,
+            "effort": 19,
+            "greed": 19
+          }
+        }
+      },
+      "overall": {
+        "speed": 82.26,
+        "effort": 89.58,
+        "greed": 7087.8
+      }
+    },
+    {
+      "campaign": "1",
+      "hardware": "i7",
+      "engine": "polars",
+      "version": "2.2.0",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#polars-i7-campaign1",
+      "classes": {
+        "500": {
+          "speed": 0.105,
+          "effort": null,
+          "greed": 0,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 1.119,
+          "effort": 0,
+          "greed": 1329.5,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 1.838,
+          "effort": 55.24,
+          "greed": 3335.3,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 7.915,
+          "effort": 88.22,
+          "greed": 11694.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 15.018,
+          "effort": 93.49,
+          "greed": 12713.3,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 42.074,
+          "effort": 97.67,
+          "greed": 13539.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 167.1,
+        "effort": 93.71,
+        "greed": 12796.9
       }
     }
   ]
