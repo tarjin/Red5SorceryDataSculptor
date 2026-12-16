@@ -110,6 +110,36 @@
       "disqualified": true,
       "reason": "PostgreSQL 19.0 completed Native Reference Q01 on the Intel N100 in 941.2673719 seconds for 29,014,718 rows, exceeding the 300-second programme-wide entry criterion (Methods v1.8). Correctness passed; zero formal trials.",
       "version": "19.0"
+    },
+    {
+      "campaign": "*",
+      "hardware": "n100",
+      "engine": "r",
+      "status": "Disqualified — native CSV correctness",
+      "source": "#data-table-n100-qualification",
+      "disqualified": true,
+      "reason": "R 4.6.2 / data.table 1.18.6.1 failed native canonical escaped-quote preservation on N100 preflight (upstream issue #1109). Programme-wide correctness DQ; no Q01 or formal trials, heavyweight time gate not assessed.",
+      "version": "1.18.6.1"
+    },
+    {
+      "campaign": "*",
+      "hardware": "i7",
+      "engine": "r",
+      "status": "Disqualified — native CSV correctness",
+      "source": "#data-table-n100-qualification",
+      "disqualified": true,
+      "reason": "R 4.6.2 / data.table 1.18.6.1 failed native canonical escaped-quote preservation on N100 preflight (upstream issue #1109). Programme-wide correctness DQ; no Q01 or formal trials, heavyweight time gate not assessed.",
+      "version": "1.18.6.1"
+    },
+    {
+      "campaign": "*",
+      "hardware": "ryzen7",
+      "engine": "r",
+      "status": "Disqualified — native CSV correctness",
+      "source": "#data-table-n100-qualification",
+      "disqualified": true,
+      "reason": "R 4.6.2 / data.table 1.18.6.1 failed native canonical escaped-quote preservation on N100 preflight (upstream issue #1109). Programme-wide correctness DQ; no Q01 or formal trials, heavyweight time gate not assessed.",
+      "version": "1.18.6.1"
     }
   ],
   "records": [
@@ -684,7 +714,7 @@
       "duckdb": "PASS",
       "polars": "PASS",
       "postgres": "DQ",
-      "r": "Pending"
+      "r": "NOT_ASSESSED"
     },
     "postgresqlReferenceQualification": [
       {
@@ -718,6 +748,17 @@
         "canonicalColumns": 16
       }
     ],
-    "qualificationOnly": true
+    "qualificationOnly": true,
+    "correctnessExclusion": {
+      "engine": "r",
+      "date": "2026-12-16",
+      "stage": "native CSV preflight",
+      "status": "DQ",
+      "hardware": "n100",
+      "source": "#data-table-n100-qualification",
+      "formalTrials": 0,
+      "timeGate": "NOT_ASSESSED",
+      "upstreamIssue": "https://github.com/Rdatatable/data.table/issues/1109"
+    }
   }
 }
