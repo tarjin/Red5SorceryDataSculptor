@@ -62,6 +62,10 @@
       "label": "Polars"
     },
     {
+      "id": "arrow",
+      "label": "Apache Arrow"
+    },
+    {
       "id": "postgres",
       "label": "PostgreSQL"
     },
@@ -750,6 +754,234 @@
         "effort": 0,
         "greed": 3645.8
       }
+    },
+    {
+      "campaign": "1",
+      "hardware": "n100",
+      "engine": "arrow",
+      "version": "26.0.1.1",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#arrow-campaign1",
+      "classes": {
+        "500": {
+          "speed": 0.296,
+          "effort": null,
+          "greed": -2.7,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 2.294,
+          "effort": 0,
+          "greed": 236.4,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 3.856,
+          "effort": 0,
+          "greed": 362.6,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 18.453,
+          "effort": 0,
+          "greed": 2392.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 36.61,
+          "effort": 0,
+          "greed": 5026.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 121.412,
+          "effort": 0,
+          "greed": 12631.6,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 62.18,
+        "effort": 0,
+        "greed": 9429.9
+      }
+    },
+    {
+      "campaign": "1",
+      "hardware": "i7",
+      "engine": "arrow",
+      "version": "26.0.1.1",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#arrow-campaign1",
+      "classes": {
+        "500": {
+          "speed": 0.206,
+          "effort": null,
+          "greed": 1.8,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 1.189,
+          "effort": 0,
+          "greed": 241.3,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 1.988,
+          "effort": 0,
+          "greed": 407.1,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 9.1,
+          "effort": 0,
+          "greed": 2299.2,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 17.931,
+          "effort": 0,
+          "greed": 5042.6,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 56.512,
+          "effort": 0,
+          "greed": 15112,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 130.85,
+        "effort": 0,
+        "greed": 11005.3
+      }
+    },
+    {
+      "campaign": "1",
+      "hardware": "ryzen7",
+      "engine": "arrow",
+      "version": "26.0.1.1",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#arrow-campaign1",
+      "classes": {
+        "500": {
+          "speed": 0.149,
+          "effort": null,
+          "greed": 2.5,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 0.815,
+          "effort": 0,
+          "greed": 0.8,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 1.329,
+          "effort": 0,
+          "greed": 329.1,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 5.98,
+          "effort": 0,
+          "greed": 2024.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 11.729,
+          "effort": 0,
+          "greed": 5025.8,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 36.272,
+          "effort": 0,
+          "greed": 14629.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 202.13,
+        "effort": 0,
+        "greed": 10659.7
+      }
     }
   ],
   "entryGate": {
@@ -763,7 +995,8 @@
     "referenceQualification": {
       "duckdb": 82.29363559999997,
       "polars": 102.97528370000003,
-      "postgres": 941.2673719
+      "postgres": 941.2673719,
+      "arrow": 133.04051719999995
     },
     "campaign1Qualification": {
       "ds": [
@@ -783,6 +1016,12 @@
         82.16799309999962,
         83.0075307,
         82.52178540000133
+      ],
+      "arrow": [
+        124.38583519999997,
+        157.1754643000001,
+        116.34082540000044,
+        128.78274080000074
       ]
     },
     "statuses": {
@@ -790,7 +1029,8 @@
       "duckdb": "PASS",
       "polars": "PASS",
       "postgres": "DQ",
-      "r": "NOT_ASSESSED"
+      "r": "NOT_ASSESSED",
+      "arrow": "PASS"
     },
     "postgresqlReferenceQualification": [
       {
