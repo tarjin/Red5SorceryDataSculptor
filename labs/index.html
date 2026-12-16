@@ -61,7 +61,7 @@
 <p class="fine">Actual performance measurements are shown even if only one engine has completed a campaign. Use the weight-class selector to see all six classes; the default shows overall Speed, Effort and Greed.</p>
 <div class="lb-filters lb-event-filter">
 <label for="lb-weight">Weight class<select id="lb-weight"><option value="overall">Overall events</option><option value="500">500 rows</option><option value="500000">500K rows</option><option value="1000000">1M rows</option><option value="5000000">5M rows</option><option value="10000000">10M rows</option><option value="29014718">29M rows · Heavyweight</option></select></label>
-<label for="lb-metric">Rank by event<select id="lb-metric"><option value="speed">Speed</option><option value="effort">Effort</option><option value="greed">Greed</option></select></label>
+<label for="lb-metric">Rank by event<select id="lb-metric"><option value="overall">Overall</option><option value="speed">Speed</option><option value="effort">Effort</option><option value="greed">Greed</option></select></label>
 </div>
 <div id="lb-events"></div>
 <p class="note" style="color:var(--ink)"><strong>Lower points = better ranking.</strong> Like golf: 1st place earns 1 point, 2nd earns 2, 3rd earns 3, and so on. The lowest total leads; 20 points is a perfect score across all 20 events.</p>
@@ -223,10 +223,16 @@ function leaderboardModel(data,campaign,hardware){
    champ.push(title(arena),`<p class="fine">${field} of ${data.engines.length} competitors have published measurements. ${field===1?"Uncontested provisional standings — one measured competitor. Positions and points will change as other engines publish results. No official medals awarded.":hasRank?"Provisional full-championship ranking.":"Championship ranking pending sufficient comparable events."}</p>`);
    champ.push(table(["Ranking","Engine","1st 🥇","2nd 🥈","3rd 🥉","Speed pts","Effort pts","Greed pts","Scored events","Total points<br><span class='lb-sub'>Lower is better</span>"],shown.map(e=>`<tr${rowClass(e)}>${td(rankText(e,e.rank),"")}${engineCell(e)}${td(e.events?e.gold:"—")}${td(e.events?e.silver:"—")}${td(e.events?e.bronze:"—")}${td(e.events?e.by.speed:"—")}${td(e.events?e.by.effort:"—")}${td(e.events?e.by.greed:"—")}${td(e.record?`${e.events}/${model.events.length}`:"—")}${td(e.events?`<span class="lb-points">${e.points}</span>${e.events<model.events.length?'<span class="lb-sub">Partial</span>':""}`:e.status?.disqualified?"Disqualified":e.record?"No eligible events":"—")}</tr>`)));
    ev.push(title(arena));
-   const result=model.eventResults.find(e=>e.weight===weight&&e.metric===metric);
+   const combined=metric==="overall";
+   const selectedEvents=model.eventResults.filter(e=>e.weight===weight);
+   const totals=shown.map(e=>{const ranks=selectedEvents.map(v=>v.values.find(x=>x.id===e.id)?.rank??null);return {id:e.id,points:ranks.every(x=>x!==null)?ranks.reduce((a,b)=>a+b,0):null,rank:null};});
+   const eligible=totals.filter(x=>x.points!==null).sort((a,b)=>a.points-b.points);
+   eligible.forEach((e,i)=>{e.rank=i&&e.points===eligible[i-1].points?eligible[i-1].rank:i+1;});
+   const result=combined?{values:totals,field:eligible.length}:model.eventResults.find(e=>e.weight===weight&&e.metric===metric);
+   if(combined)ev.push(`<p class="fine">Overall rank for the selected weight class uses the sum of eligible Speed, Effort and Greed event ranks (lower is better). At 500 rows only Speed and Greed count. Full 20-event championship standings are shown separately below.</p>`);
    if(!result)ev.push('<p class="fine">Effort is not scored at 500 rows under the frozen scoring amendment.</p>');
    const ordered=[...shown].sort((a,b)=>(result?.values.find(v=>v.id===a.id)?.rank??Infinity)-(result?.values.find(v=>v.id===b.id)?.rank??Infinity)||Number(Boolean(b.record))-Number(Boolean(a.record))||a.label.localeCompare(b.label));
-   ev.push(table(["Ranking","Engine",`Speed ${weight==="overall"?"↑":"↓"}`,"Effort ↓","Greed ↓","Event points<br><span class='lb-sub'>Lower is better</span>"],ordered.map(e=>{const rank=result?.values.find(v=>v.id===e.id)?.rank??null;return `<tr${rowClass(e)}>${td(rankText(e,rank),"")}${engineCell(e)}${["speed","effort","greed"].map(m=>td(valueText(e.record,weight,m),m===metric?"right lb-selected":"right")).join("")}${td(e.status?.disqualified?"Disqualified":rank===null?"—":`<span class="lb-points">${rank}</span>`)}</tr>`;})));
+   ev.push(table(["Ranking","Engine",`Speed ${weight==="overall"?"↑":"↓"}`,"Effort ↓","Greed ↓",`${combined?"Combined points":"Event points"}<br><span class='lb-sub'>Lower is better</span>`],ordered.map(e=>{const rank=result?.values.find(v=>v.id===e.id)?.rank??null;return `<tr${rowClass(e)}>${td(rankText(e,rank),"")}${engineCell(e)}${["speed","effort","greed"].map(m=>td(valueText(e.record,weight,m),m===metric?"right lb-selected":"right")).join("")}${td(e.status?.disqualified?"Disqualified":rank===null?"—":`<span class="lb-points">${combined?totals.find(v=>v.id===e.id)?.points:rank}</span>`)}</tr>`;})));
    if(result&&result.field===1)ev.push('<p class="fine">Uncontested provisional first place. Event ranking and points will be recalculated as other engines publish results.</p>');
    if(result&&result.field===0)ev.push('<p class="fine">No measured competitors for this event yet.</p>');
   }
