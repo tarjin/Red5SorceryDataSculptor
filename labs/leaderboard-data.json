@@ -80,6 +80,36 @@
       "disqualified": true,
       "reason": "Selected DuckDB 2.0.1 Windows AMD64 CLI failed startup on the i7-3770 (STATUS_ILLEGAL_INSTRUCTION). No qualification or formal trials commenced.",
       "version": "2.0.1"
+    },
+    {
+      "campaign": "*",
+      "hardware": "n100",
+      "engine": "postgres",
+      "status": "Disqualified — N100 heavyweight time gate",
+      "source": "#postgresql-n100-qualification",
+      "disqualified": true,
+      "reason": "PostgreSQL 19.0 completed Native Reference Q01 on the Intel N100 in 941.2673719 seconds for 29,014,718 rows, exceeding the 300-second programme-wide entry criterion (Methods v1.8). Correctness passed; zero formal trials.",
+      "version": "19.0"
+    },
+    {
+      "campaign": "*",
+      "hardware": "i7",
+      "engine": "postgres",
+      "status": "Disqualified — N100 heavyweight time gate",
+      "source": "#postgresql-n100-qualification",
+      "disqualified": true,
+      "reason": "PostgreSQL 19.0 completed Native Reference Q01 on the Intel N100 in 941.2673719 seconds for 29,014,718 rows, exceeding the 300-second programme-wide entry criterion (Methods v1.8). Correctness passed; zero formal trials.",
+      "version": "19.0"
+    },
+    {
+      "campaign": "*",
+      "hardware": "ryzen7",
+      "engine": "postgres",
+      "status": "Disqualified — N100 heavyweight time gate",
+      "source": "#postgresql-n100-qualification",
+      "disqualified": true,
+      "reason": "PostgreSQL 19.0 completed Native Reference Q01 on the Intel N100 in 941.2673719 seconds for 29,014,718 rows, exceeding the 300-second programme-wide entry criterion (Methods v1.8). Correctness passed; zero formal trials.",
+      "version": "19.0"
     }
   ],
   "records": [
@@ -615,5 +645,79 @@
         "greed": 12796.9
       }
     }
-  ]
+  ],
+  "entryGate": {
+    "methodsVersion": "1.8",
+    "date": "2026-12-16",
+    "postObservation": true,
+    "hardware": "n100",
+    "rows": 29014718,
+    "limitSeconds": 300,
+    "source": "#n100-entry-gate-review",
+    "referenceQualification": {
+      "duckdb": 82.29363559999997,
+      "polars": 102.97528370000003,
+      "postgres": 941.2673719
+    },
+    "campaign1Qualification": {
+      "ds": [
+        88.8924693,
+        87.97088740000035,
+        88.92279790000059,
+        88.16195409999975
+      ],
+      "duckdb": [
+        93.0114167,
+        114.09789199999999,
+        88.54908190000057,
+        93.32218899999931
+      ],
+      "polars": [
+        85.15574960000004,
+        82.16799309999962,
+        83.0075307,
+        82.52178540000133
+      ]
+    },
+    "statuses": {
+      "ds": "PASS",
+      "duckdb": "PASS",
+      "polars": "PASS",
+      "postgres": "DQ",
+      "r": "Pending"
+    },
+    "postgresqlReferenceQualification": [
+      {
+        "rows": 500,
+        "seconds": 0.0988054,
+        "canonicalColumns": 16
+      },
+      {
+        "rows": 500000,
+        "seconds": 17.1613031,
+        "canonicalColumns": 16
+      },
+      {
+        "rows": 1000000,
+        "seconds": 33.4233845,
+        "canonicalColumns": 16
+      },
+      {
+        "rows": 5000000,
+        "seconds": 162.3896667,
+        "canonicalColumns": 16
+      },
+      {
+        "rows": 10000000,
+        "seconds": 317.3339724,
+        "canonicalColumns": 16
+      },
+      {
+        "rows": 29014718,
+        "seconds": 941.2673719,
+        "canonicalColumns": 16
+      }
+    ],
+    "qualificationOnly": true
+  }
 }
