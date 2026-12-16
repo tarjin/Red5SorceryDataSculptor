@@ -49,14 +49,17 @@
 <span class="status">Interactive · provisional · December 16, 2026</span>
 <h3>DS Data Games — interactive leaderboard</h3>
 <p class="lead">Campaign standings and event rankings</p><div class="grid" aria-label="Detailed metric laboratories"><div class="metric"><div><strong><a href="/labs/speed/">Speed Lab</a></strong><small>Wall time, throughput and absolute performance gaps.</small></div></div><div class="metric"><div><strong><a href="/labs/effort/">Effort Lab</a></strong><small>CPU saturation and valid telemetry coverage.</small></div></div><div class="metric"><div><strong><a href="/labs/greed/">Greed Lab</a></strong><small>Incremental peak system memory by weight class.</small></div></div></div><p class="fine">Explore each metric independently of championship points. The laboratories use the same reviewed campaign dataset and refresh automatically.</p>
-<p>Select one hardware arena at a time. Each machine has separate rankings and points; eligibility is subject to the shared N100 heavyweight entry gate. Results, rankings and points are never combined across hardware. All ranks and points shown here are provisional, not official awards.</p>
+<p>Select one hardware arena at a time. Each machine has separate rankings and points; eligibility is subject to the shared N100 heavyweight entry gate. Championship points and arena rankings remain separate; the overall medal table separately aggregates descriptive podium positions across hardware. All ranks and points shown here are provisional, not official awards.</p>
 <div class="lb-filters">
 <label for="lb-campaign">Campaign<select id="lb-campaign"><option value="1">Campaign 1</option><option value="2">Campaign 2</option><option value="pooled">Pooled campaigns</option></select></label>
 <label for="lb-hardware">Hardware arena<select id="lb-hardware"><option value="n100">Intel N100</option><option value="i7">Intel Core i7-3770</option><option value="ryzen7">AMD Ryzen 7 5700U</option></select></label>
 <label for="lb-engine">Engine<select id="lb-engine"><option value="all">All engines</option><option value="ds">Data Sculptor Web</option><option value="duckdb">DuckDB</option><option value="polars">Polars</option><option value="arrow">Apache Arrow</option><option value="postgres">PostgreSQL</option><option value="r">R data.table</option></select></label>
 </div>
-<div class="lb-refresh"><div><p class="fine" id="lb-data-status" role="status">Loading reviewed campaign data…</p><p class="fine">Both tables recalculate from the same reviewed dataset. New campaign results appear after evidence review and publication; no unreviewed trial results are scored. Auto-refreshes every 60 seconds while this page is visible.</p></div><button type="button" id="lb-refresh">Refresh results</button></div>
+<div class="lb-refresh"><div><p class="fine" id="lb-data-status" role="status">Loading reviewed campaign data…</p><p class="fine">All interactive tables recalculate from the same reviewed dataset. New campaign results appear after evidence review and publication; no unreviewed trial results are scored. Auto-refreshes every 60 seconds while this page is visible.</p></div><button type="button" id="lb-refresh">Refresh results</button></div>
 <div id="lb-message" class="fine" role="status" aria-live="polite">Loading interactive campaign results…</div>
+<h3>Overall Medal Standings — all hardware arenas</h3>
+<p class="fine">Separate descriptive ranking: more gold positions is better, followed by silver and bronze as tiebreakers. Total podium positions are shown for context. Uses the selected campaign across all hardware and engines, independently of arena and engine filters. Tied event positions count for each tied engine; uncontested positions are provisional, not competitive victories. Unequal eligibility and incomplete campaigns mean medal opportunities differ. No official awards or combined championship points.</p>
+<div id="lb-medals"><p class="fine">Loading overall medal standings…</p></div>
 <h3>Measured results and event rankings</h3>
 <p class="fine">By default, this table uses the same full 20-event championship ranking and points as the standings below, alongside the overall Speed, Effort and Greed measurements. Select a weight class or an individual metric to inspect its event ranking instead.</p>
 <div class="lb-filters lb-event-filter">
@@ -74,7 +77,7 @@
 <tr class="lb-dq-row"><td><span class="lb-dq">DQ</span></td><th scope="row">PostgreSQL<span class="lb-sub lb-dq">Disqualified — N100 heavyweight time gate</span></th><td class="right">—</td><td class="right">—</td><td class="right">—</td><td class="right">—</td><td class="right">Disqualified</td></tr>
 <tr class="lb-dq-row"><td><span class="lb-dq">DQ</span></td><th scope="row">R data.table<span class="lb-sub lb-dq">Disqualified — native CSV correctness</span></th><td class="right">—</td><td class="right">—</td><td class="right">—</td><td class="right">—</td><td class="right">Disqualified</td></tr></tbody></table></div>
 </div>
-<p class="fine lb-caption">Points equal provisional event placement (1, 2, 3, 4, 5); fourth and lower positions contribute points but are not medal-position counts. 20 scored events per full championship. Displayed-value ties use competition ranking (1, 1, 3); final scoring uses eligible pooled observations at full precision. Provisional ranks and points are calculated among all measured competitors, even if only one has results. An uncontested first place is not a competitive victory; points and positions are recalculated as additional engines publish results. Partial points are not compared with complete championships. Engine filtering only hides rows; it never recalculates points. No cross-arena ranks. Pending or unscored events are never treated as zero. DQ identifies an engine excluded from competition on the selected hardware, whether due to the programme-wide N100 heavyweight entry gate, native CSV correctness failure or arena-specific compatibility failure; no points or medals are assigned.</p>
+<p class="fine lb-caption">Points equal provisional event placement (1, 2, 3, 4, 5); fourth and lower positions contribute points but are not medal-position counts. 20 scored events per full championship. Displayed-value ties use competition ranking (1, 1, 3); final scoring uses eligible pooled observations at full precision. Provisional ranks and points are calculated among all measured competitors, even if only one has results. An uncontested first place is not a competitive victory; points and positions are recalculated as additional engines publish results. Partial points are not compared with complete championships. Engine filtering only hides rows; it never recalculates points. No cross-arena championship-point ranks; see the separate descriptive medal standings. Pending or unscored events are never treated as zero. DQ identifies an engine excluded from competition on the selected hardware, whether due to the programme-wide N100 heavyweight entry gate, native CSV correctness failure or arena-specific compatibility failure; no points or medals are assigned.</p>
 <p class="fine">Medal-position counts are hypothetical, not medals awarded. A sole measured competitor can provisionally occupy first place in each eligible event; this does not establish superiority. Campaign 1 and Campaign 2 are descriptive; official pooled standings require both temporally separated campaigns and completed comparative eligibility review. <a href="#campaign-research-details">Detailed results and evidence</a> · <a href="leaderboard-data.json">Structured campaign data (JSON)</a> · <a href="#replication-protocol">Replication protocol</a>.</p>
 <noscript><p class="note">JavaScript is disabled. The static N100 Campaign 1 standings above remain available, and full measurements are provided in the research details below.</p></noscript>
 </article>
@@ -307,6 +310,18 @@ function leaderboardModel(data,campaign,hardware){
  function render(data){
   const campaign=$("lb-campaign").value,hw=$("lb-hardware").value,engine=$("lb-engine").value,weight=$("lb-weight").value,metric=$("lb-metric").value;
   const arenas=data.hardware.filter(a=>hw===a.id);
+  const medals=data.engines.map(e=>({id:e.id,label:e.label,gold:0,silver:0,bronze:0,events:0,arenas:0}));
+  for(const a of data.hardware){
+   const model=leaderboardModel(data,campaign,a.id);
+   for(const e of model.standings){
+    const m=medals.find(x=>x.id===e.id);
+    if(e.events){m.gold+=e.gold;m.silver+=e.silver;m.bronze+=e.bronze;m.events+=e.events;m.arenas++;}
+   }
+  }
+  const compareMedals=(a,b)=>b.gold-a.gold||b.silver-a.silver||b.bronze-a.bronze;
+  const rankedMedals=medals.filter(e=>e.events).sort(compareMedals);
+  rankedMedals.forEach((e,i)=>{e.rank=i&&compareMedals(e,rankedMedals[i-1])===0?rankedMedals[i-1].rank:i+1;});
+  $("lb-medals").innerHTML=rankedMedals.length?table(["Rank","Engine","🥇 Gold","🥈 Silver","🥉 Bronze","Total medals","Arenas with results","Scored events"],rankedMedals.map(e=>`<tr>${td(e.rank,"") }<th scope="row">${esc(e.label)}</th>${td(e.gold)}${td(e.silver)}${td(e.bronze)}${td(e.gold+e.silver+e.bronze)}${td(e.arenas+"/"+data.hardware.length)}${td(e.events)}</tr>`)):'<p class="fine">No measured medal positions for this campaign yet.</p>';
   const champ=[],ev=[];
   for(const arena of arenas){
    const model=leaderboardModel(data,campaign,arena.id),shown=model.standings.filter(e=>engine==="all"||e.id===engine);
