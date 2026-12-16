@@ -17,7 +17,7 @@ function metricModel(data,campaign,hardware,metric,weight){
  const config={speed:{name:"Speed",axis:"Wall time (s)",overall:"MB/s",unit:"s",gap:"Difference from fastest / highest throughput"},effort:{name:"Effort",axis:"Time at ≥90% system CPU (%)",overall:"%",unit:"%",gap:"Difference from lowest (percentage points)"},greed:{name:"Greed",axis:"Incremental peak physical RAM (MiB)",overall:"MiB",unit:"MiB",gap:"Difference from lowest (MiB)"}}[metric];
  const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const fmt=(v,w)=>Number.isFinite(v)?v.toLocaleString("en-US",{minimumFractionDigits:metric==="speed"?(w==="overall"?2:3):metric==="effort"?2:1,maximumFractionDigits:metric==="speed"?(w==="overall"?2:3):metric==="effort"?2:1}):"—";
- const colors={ds:"#c5a0ff",duckdb:"#f6d273",polars:"#65c9d6",postgres:"#91b6ff",r:"#d7a0ae"};
+ const colors={ds:"#c5a0ff",duckdb:"#f6d273",polars:"#65c9d6",arrow:"#79dfa4",postgres:"#91b6ff",r:"#d7a0ae"};
  let data=null,busy=false;
  const evidence=e=>{const source=e.record?.source??e.status?.source;return typeof source==="string"&&source.startsWith("#")?'<a href="/labs/'+esc(source)+'">Evidence</a>':"";};
  function options(id,items){const el=$(id),old=el.value;el.replaceChildren(...items.map(i=>new Option(i.label,i.id)));if(items.some(i=>i.id===old))el.value=old;}
