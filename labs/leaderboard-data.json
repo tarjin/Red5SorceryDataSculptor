@@ -674,6 +674,82 @@
         "effort": 93.71,
         "greed": 12796.9
       }
+    },
+    {
+      "campaign": "1",
+      "hardware": "ryzen7",
+      "engine": "polars",
+      "version": "2.2.0",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#polars-ryzen-campaign1",
+      "classes": {
+        "500": {
+          "speed": 0.092,
+          "effort": null,
+          "greed": -4.7,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 0.823,
+          "effort": 0,
+          "greed": 26.4,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 1.339,
+          "effort": 0,
+          "greed": 2862.1,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 5.991,
+          "effort": 0,
+          "greed": 3257.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 11.757,
+          "effort": 0,
+          "greed": 3870.1,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 33.993,
+          "effort": 0,
+          "greed": 3724.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 210.67,
+        "effort": 0,
+        "greed": 3645.8
+      }
     }
   ],
   "entryGate": {
