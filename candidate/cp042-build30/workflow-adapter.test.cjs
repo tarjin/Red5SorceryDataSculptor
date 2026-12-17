@@ -96,14 +96,17 @@ test("certified Suitcase hides setup action and explains required-file preflight
 test("drop target visibly acknowledges the loaded workflow and resets on close",async()=>{
  const x=setup({noSuitcase:true});
  assert.equal(x.get("ds30-drop").textContent,"Drop a .dsworkflow file here");
+ assert.equal(x.get("ds30-run-action").hidden,true);
  assert.equal(x.get("ds30-run").disabled,true);
  await x.importText();
  assert.equal(x.get("ds30-drop").textContent,"✓ Workflow validated: test.dsworkflow");
  assert.equal(x.get("ds30-drop").style.borderStyle,"solid");
+ assert.equal(x.get("ds30-run-action").hidden,false);
  assert.equal(x.get("ds30-run").disabled,false);
  x.get("ds30-unload").onclick();
  assert.equal(x.get("ds30-drop").textContent,"Drop a .dsworkflow file here");
  assert.equal(x.get("ds30-drop").style.borderStyle,"dashed");
+ assert.equal(x.get("ds30-run-action").hidden,true);
  assert.deepEqual(x.events,[]);
 });
 test("parse refusal is visible in drop target and retry clears it",async()=>{
