@@ -91,3 +91,25 @@ test("certified Suitcase hides setup action and explains required-file preflight
  assert.match(x.get("ds30-suitcase-next").textContent,/Certified Suitcase: Test Suitcase/);
  assert.deepEqual(x.events,[]);
 });
+
+test("drop target visibly acknowledges the loaded workflow and resets on close",async()=>{
+ const x=setup({noSuitcase:true});
+ assert.equal(x.get("ds30-drop").textContent,"Drop a .dsworkflow file here");
+ await x.importText();
+ assert.equal(x.get("ds30-drop").textContent,"✓ Workflow validated: test.dsworkflow");
+ assert.equal(x.get("ds30-drop").style.borderStyle,"solid");
+ assert.equal(x.get("ds30-run").disabled,true);
+ x.get("ds30-unload").onclick();
+ assert.equal(x.get("ds30-drop").textContent,"Drop a .dsworkflow file here");
+ assert.equal(x.get("ds30-drop").style.borderStyle,"dashed");
+ assert.deepEqual(x.events,[]);
+});
+test("parse refusal is visible in drop target and retry clears it",async()=>{
+ const x=setup({noSuitcase:true});
+ await x.importText("BEGIN CALL 'Missing'; END;");
+ assert.match(x.get("ds30-drop").textContent,/^Workflow refused:/);
+ assert.equal(x.get("ds30-run").disabled,true);
+ await x.importText();
+ assert.match(x.get("ds30-drop").textContent,/^✓ Workflow validated:/);
+ assert.deepEqual(x.events,[]);
+});
