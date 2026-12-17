@@ -35,7 +35,7 @@ The generator requires Pandoc (Markdown AST), Python 3 with ReportLab, and DejaV
 
 ## Workflow-first onboarding
 
-Open or drop a workflow before selecting any Suitcase. After parsing, the panel lists the required source filenames and offers a Choose Suitcase or Review / certify Suitcase action using the existing controls. The user must still review purpose, explicitly certify as appropriate, and explicitly authorize Run Workflow. A validated workflow is not a certified Suitcase; dependency preflight remains part of Run and no governed files are created on import.
+Open or drop a workflow before selecting any Suitcase. After parsing, the panel lists the required source filenames and offers a Choose Suitcase or Review / certify Suitcase action using the existing controls. Run Workflow is prominently available after importing an executable workflow and guides the user to the existing Suitcase setup if certification is missing. The user must still review purpose, explicitly certify as appropriate, and click Run Workflow again to explicitly authorize execution. A validated workflow is not a certified Suitcase; dependency preflight remains part of Run and no governed files are created on import.
 
 ## Initial execution scope
 
@@ -65,7 +65,7 @@ node candidate/cp042-build30/verify-composition.cjs
 ## Next qualification (before production consideration)
 
 1. Serve the branch root via localhost or a TLS staging site; visit /candidate/cp042-build30/. The production route must remain unchanged.
-2. In native Edge, import the sample and inspect hierarchy, notes, code and plan; test drag-and-drop, export and duplicate-name refusal. Confirm nothing is written on import and Run remains disabled until certification. Open AI Assistance from the panel, confirm the Workspace remains open in the original tab, copy the full Markdown (including a clipboard-denial fallback), and download and open the complete PDF.
+2. In native Edge, import the sample and inspect hierarchy, notes, code and plan; test drag-and-drop, export and duplicate-name refusal. Confirm nothing is written on import, Run guides the user to Suitcase setup when certification is missing, and no execution can start until certification and explicit confirmation. Open AI Assistance from the panel, confirm the Workspace remains open in the original tab, copy the full Markdown (including a clipboard-denial fallback), and download and open the complete PDF.
 3. Use a disposable certified Suitcase containing a small fixture with the same 16 headers. Run with explicit user authorization; compare COL bytes, record order, RID/SRID and MAP against the Build 28 baseline, verify governance artifacts and retained SUCCESS Receipt. Test denied permission, missing CSV, mismatch, cancellation and replacement.
 4. Repeat on the frozen 29M fixture and compare all sixteen outputs and Receipts. Only consider promotion after the full qualification succeeds.
 
