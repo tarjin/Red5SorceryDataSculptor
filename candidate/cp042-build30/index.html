@@ -578,7 +578,7 @@ function cp030WorkflowOuter(launcher,core,ui){
   const decorated=candidate.split(footerWrite).length===2?candidate.replace(footerWrite,()=>"html=html.replace(\"<footer class=\\\"footer\\\">\",\"<footer class=\\\"footer\\\"><span id=\\\"ds-build-label\\\">CP042 · Build 30</span>\");\ndocument.open();document.write(html);document.close();"):candidate;
   const assets=await Promise.all([
    ["workflow-core.js","30d0f0489cf3707158e42777c5b06c2c851b90fb5d968ce15d600cd7d4dd1a50"],
-   ["workflow-ui-b88fed870882c752.js","b88fed870882c752ebdd33edd19257ca4cbba11504f18e0a4fa2e87d6830ed57"]
+   ["workflow-ui-f5524ff433ee3082.js","f5524ff433ee3082ce9f23ca3ccc658f659515418b8ddfe08643ef95bfd09dc9"]
   ].map(async ([name,expected])=>{
    const r=await fetch(new URL(name,location.href),{cache:"no-store"});
    if(!r.ok)throw Error("Build 30 workflow asset unavailable: "+name);

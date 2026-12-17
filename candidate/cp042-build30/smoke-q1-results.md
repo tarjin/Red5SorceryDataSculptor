@@ -60,3 +60,9 @@ After adding the separate static AI Assistance page, the automated suite passed 
 - Real DS-Q1 JS/WASM compatibility-harness smoke passed: 500 rows × 16 columns; all 16 frozen column SHA-256 fingerprints matched; Store and SUCCESS Receipt retained. Missing declared and removed live sources were refused without governed writes.
 - A real manual Workspace reference executed the first three columns through the same governed materializer. The completed operation retained a Store and Receipt. Its captured workflow reported the exact source, committed Store alias, authorized ordinals/aliases and notes, despite subsequent draft edits; reimport created no governed files.
 - This is a Node-hosted compatibility harness with simulated browser APIs, not a Windows/Edge qualification. The Chromium executable is unavailable in this environment.
+
+## 17 December 2026 — native editable Workspace import
+
+- 73 automated tests passed, including actual Workspace draft population, editable configuration and revised export, immutable executed export, preservation of existing conflicting drafts, KEEP ALL defaults, multi-Work Order population without sequence execution, and no partial Workspace publication on invalid ordinals.
+- The composed launcher passed frozen fingerprint and generated runtime checks. The real JS/WASM DS-Q1 compatibility-harness smoke verified the native Workspace source, Store alias, Master Work Order, Work Order, configuration notes and all 16 selected columns before explicit execution. A subsequent edit in the native Workspace was preserved in the retained governed WKO. All 16 frozen logical column fingerprints matched and the SUCCESS Receipt was retained.
+- Original import remains read-only; after explicit fresh certification, bounded read-only header inspection populates ordinary session drafts. The compatibility harness simulates browser APIs, so Windows/Edge and native-browser UI qualification remain pending; no performance claim is made.

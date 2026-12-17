@@ -18,7 +18,7 @@ An AI may author the instruction file using the user's requirements and shared s
 |---|---|
 | Mandatory `REQUIRES` dependency manifest | Implemented |
 | Main program, named Master Work Orders, named Work Orders, comments and ordered calls | Parsed and exported |
-| More than one Master Work Order or Work Order | Syntax is supported; execution of more than one materialization Work Order is refused |
+| More than one Master Work Order or Work Order | Syntax and editable Workspace population are supported; sequence execution of more than one materialization Work Order is refused |
 | Select a source CSV, choose columns and aliases, materialize the Store | Executable |
 | Row filtering, sorting, joins, aggregation, calculated columns, data export or other transformation types | Not supported by this workflow executor yet |
 | Import and export plain-text workflow documents | Implemented; native browser qualification pending |
@@ -47,12 +47,12 @@ The main block executes Master Work Orders; Master Work Orders call Work Orders.
 
 - Save as `.dsworkflow` (preferred) or `.txt`. Import accepts both, in UTF-8, with or without UTF-8 BOM. LF and CRLF line endings are accepted.
 - Import byte limit: 1 MiB (1,048,576 bytes). The standalone parser also bounds input text length.
-- Keywords are case-insensitive. Use uppercase for a consistent readable style. Author new scripts with MASTER WORK ORDER, WORK ORDER and EXECUTE. Older Build 30 prototypes using PROCEDURE, SUBPROCEDURE and CALL remain importable for compatibility; imported text is preserved verbatim.
+- Keywords are case-insensitive. Use uppercase for a consistent readable style. Author new scripts with MASTER WORK ORDER, WORK ORDER and EXECUTE. Older Build 30 prototypes using PROCEDURE, SUBPROCEDURE and CALL remain importable for compatibility; the original imported text is preserved verbatim.
 - Whitespace and line breaks outside quoted text do not change syntax. Indentation is for humans.
 - Use **single quotes** around names, filenames and aliases. A literal apostrophe is written twice: `'Customer''s data'` represents `Customer's data`. A quoted literal may not span lines.
 - End every `FILE`, `EXECUTE`, routine declaration, `SOURCE`, `STORE AS`, individual `COLUMN … AS`, `KEEP ALL`, `MATERIALIZE` and `END` statement with a semicolon.
 - `REQUIRES`, `BEGIN` and the standalone `KEEP` keyword (for explicit column lists) do not take a semicolon themselves.
-- Comments are non-executable, delimited by `{` and `}`. They may span lines. Write a literal closing brace inside a comment as `}}`. A literal opening brace within a comment does not start a nested comment. Comments immediately after a routine declaration become its configuration notes; comments elsewhere are ignored by execution. Imported program text is re-exported verbatim.
+- Comments are non-executable, delimited by `{` and `}`. They may span lines. Write a literal closing brace inside a comment as `}}`. A literal opening brace within a comment does not start a nested comment. Comments immediately after a routine declaration become its configuration notes; comments elsewhere are ignored by execution. Before Workspace population, imported program text is re-exported verbatim. After population, current Workspace export generates canonical syntax and preserves configuration notes.
 - Do not add a `WORKFLOW`/program-name declaration, `VERSION` declaration, SQL, URL, shell command, executable JavaScript, variable, expression, conditional, loop or arbitrary instruction. The filename identifies the portable program.
 
 ## 4. Program grammar
@@ -104,7 +104,7 @@ REQUIRES
 - No directory components, relative traversal, absolute paths, URLs, reserved governed filenames (including the `__DS__` prefix), or reserved experiment files (`CP023_EXPERIMENT_` prefix). The filename must end in `.csv` (case-insensitive extension).
 - The manifest must equal the distinct set of referenced external source filenames. Extra unused files, missing declarations, repeated declarations, and case-equivalent or Unicode-normalization-equivalent declarations are refused. Multiple routines may reference the same exact source; declare it only once.
 - Generated Store aliases and governed files are not external input declarations. Do not invent physical output paths or declare files that DS will create.
-- Manual GUI draft exports derive the manifest from the configured sources in first-use order; imported programs are re-exported as authored. After a successful single-source GUI materialization, View Workflow and Export Workflow in the Last GUI materialization panel expose an immutable session snapshot of the executed configuration (not the rest of the Workspace). The snapshot uses the committed Store alias, actual authorized ordinals and aliases, and configuration notes. It is not a Receipt or a copy of data. Multi-source GUI batches are not yet representable as one executable workflow in this candidate.
+- Manual GUI draft exports derive the manifest from the configured sources in first-use order; imported programs are initially exportable as authored; once populated, export uses the current imported group. A successful workflow-result export captures the executed configuration, not future draft edits. After a successful single-source GUI materialization, View Workflow and Export Workflow in the Last GUI materialization panel expose an immutable session snapshot of the executed configuration (not the rest of the Workspace). The snapshot uses the committed Store alias, actual authorized ordinals and aliases, and configuration notes. It is not a Receipt or a copy of data. Multi-source GUI batches are not yet representable as one executable workflow in this candidate.
 - Import validates the program and manifest internally but does not inspect actual files. At explicit Run, DS verifies the entire manifest against the certified inventory and live file handles before header inspection or governed writes, and rechecks source identity and metadata immediately before materialization.
 
 ## 6. Main program, Master Work Orders and Work Orders
@@ -256,9 +256,9 @@ The documented workflow is:
 
 1. Prepare a local Suitcase containing every exact dependency. Review its context and purpose and certify it through the existing DS controls. Alternatively import first, then certify.
 2. Open or drag and drop the `.dsworkflow`/UTF-8 `.txt` file into the DS-WORKFLOW section above the Workspace.
-3. Inspect the read-only program, required files and Master Work Order hierarchy. Importing has no execution side effects.
-4. Explicitly authorize Run against the certified Suitcase. DS requires read/write permission, no pending uncertified context edits, and one executable materialization Work Order.
-5. DS performs read-only dependency preflight, inspects the CSV header, validates the plan and rechecks source identity and metadata. It invokes the existing governed materializer only if these checks pass.
+3. Inspect the original read-only program, required files and Master Work Order hierarchy. Importing has no execution side effects.
+4. Choose the Suitcase and explicitly certify it for the workflow. DS requires read/write permission and no pending uncertified context edits.
+5. DS verifies all dependencies and inspects bounded CSV headers, then automatically populates the native Workspace with editable Master Work Orders and Work Orders, source, Store aliases, selected columns and notes. Existing drafts are preserved; conflicting names get numbered suffixes. Review or edit the populated Work Orders, and view or export the current workflow. Click Execute Workflow (or the single imported Work Order’s Materialize button) to authorize the current configuration. DS rechecks source identity and metadata before invoking the governed engine. Multi-Work Order scripts can populate the Workspace for individual manual execution, but automated sequence execution remains blocked. Closing the workflow retains the drafts.
 6. The materializer saves or reuses the governed Work Order under its existing rules, applies the existing UTF-8 and parsing safeguards, produces the applicable governed Store artifacts (including COL, SRID/RID and MAP as required), and publishes the applicable Receipt.
 7. The workflow reports successful completion only when the Store and Receipt are retained. Missing dependencies and other pre-execution refusals produce no governed execution artifacts; failures once the engine has begun follow existing failure/cleanup and evidence rules. Do not claim a SUCCESS Receipt for an import, refusal, or cancelled Run.
 

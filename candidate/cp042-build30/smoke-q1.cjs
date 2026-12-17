@@ -85,6 +85,13 @@ const c=vm.createContext({...shared,document,DOMParser,Worker:WorkerShim,locatio
 c.window=c;c.globalThis=c;
 const html=fs.readFileSync(rendered,"utf8");fs.unlinkSync(rendered);
 const source=html.slice(html.indexOf("<script>")+8,html.lastIndexOf("</script>")).replace("ds30Install();",`ds30Install();
+globalThis.ds30TestImported=()=>{
+ const order=orders.find(o=>o.id===targetOrder),r=lookup(selection),s=state(r),p=s.items[0];
+ if(!order||r.order!==order||!order.workOrders.includes(r.node)||!p.ok)throw Error("Native Workspace not populated");
+ const result={master:order.name,work:r.node.name,source:p.name,store:p.alias,columns:p.chosen.map(n=>({ordinal:n,alias:p.edits[n-1]})),notes:r.node.notes};
+ r.node.notes="Edited in native Workspace before execution";render();
+ return JSON.stringify(result);
+};
 globalThis.ds30TestManual=async()=>{
  const node={id:uid(),name:"GUI first three columns",enabled:true,fxId:"select",notes:"GUI snapshot smoke"};
  const order={id:uid(),name:"GUI master",workOrders:[node]};orders.push(order);
@@ -144,6 +151,11 @@ console.log("Suitcase:",root);
  }finally{fs.renameSync(moved,path.join(root,"Fixture_500.csv"));}
  console.log("Import:",get("ds30-status").textContent,"Run disabled:",get("ds30-run").disabled);
  await certifyRun();
+ const populated=JSON.parse(c.ds30TestImported()),declared=require("./workflow-core.js").parse(workflow).jobs[0];
+ assert.equal(populated.master,declared.master);assert.equal(populated.work,declared.name);assert.equal(populated.source,declared.source);assert.equal(populated.store,declared.store);
+ assert.deepEqual(populated.columns,declared.columns);assert.equal(populated.notes,declared.notes);
+ assert.equal(get("tree").inert,false);assert.equal(get("content").inert,false);
+ console.log("PASS — workflow populated the native editable Workspace before execution");
  await get("ds30-run").onclick();
  console.log("RESULT",get("ds30-status").textContent);
  console.log("LOG",get("log").textContent);
@@ -188,7 +200,7 @@ console.log("Suitcase:",root);
  const receiptNames=files.filter(n=>n.startsWith("__DS__RCPT__"));assert.equal(receiptNames.length,1);
  const rc=fs.readFileSync(path.join(root,receiptNames[0]),"utf8");
  for(const field of ["RESULT: SUCCESS","STAGE1_UTF8_OUTCOME: PASS","STAGE2_LOGICAL_ROW_COUNT: 500","PUBLISHED_COL_COUNT: 16"])assert(rc.includes(field));
- assert.equal(files.filter(n=>n.startsWith("__DS__CERT__")).length,3);assert.equal(files.filter(n=>n.startsWith("__DS__WORK__")).length,1);assert(!files.some(n=>n.startsWith("__DS__SCR")));
+ assert.equal(files.filter(n=>n.startsWith("__DS__CERT__")).length,3);assert.equal(files.filter(n=>n.startsWith("__DS__WORK__")).length,1);assert(fs.readFileSync(path.join(root,files.find(n=>n.startsWith("__DS__WORK__"))),"utf8").includes("Edited in native Workspace before execution"));assert(!files.some(n=>n.startsWith("__DS__SCR")));
  console.log("PASS — 500 records × 16 columns match frozen fingerprints; governed certificate, Work Order, Store MAP, RID and SUCCESS Receipt retained; no scratch residue");
  // Run the same governed materializer via a real manual Workspace reference.
  get("ds30-unload").onclick();
