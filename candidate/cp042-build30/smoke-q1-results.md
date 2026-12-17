@@ -66,3 +66,9 @@ After adding the separate static AI Assistance page, the automated suite passed 
 - 73 automated tests passed, including actual Workspace draft population, editable configuration and revised export, immutable executed export, preservation of existing conflicting drafts, KEEP ALL defaults, multi-Work Order population without sequence execution, and no partial Workspace publication on invalid ordinals.
 - The composed launcher passed frozen fingerprint and generated runtime checks. The real JS/WASM DS-Q1 compatibility-harness smoke verified the native Workspace source, Store alias, Master Work Order, Work Order, configuration notes and all 16 selected columns before explicit execution. A subsequent edit in the native Workspace was preserved in the retained governed WKO. All 16 frozen logical column fingerprints matched and the SUCCESS Receipt was retained.
 - Original import remains read-only; after explicit fresh certification, bounded read-only header inspection populates ordinary session drafts. The compatibility harness simulates browser APIs, so Windows/Edge and native-browser UI qualification remain pending; no performance claim is made.
+
+## 17 December 2026 — prominent read-only workflow viewer
+
+- 77 automated tests passed, including immediate Original Workflow viewing, live Current Workflow rendering after GUI edits, clipboard success and permission-denial/unavailability fallback, invalid-current-script copy refusal, and inspection of GUI-only drafts.
+- The DS-Q1 real-engine compatibility-harness smoke opened the original viewer before certification, then the current viewer after a native Workspace edit. Both views were verified against their corresponding configurations and added no governed files. All 16 frozen column fingerprints matched after explicit execution; Store and SUCCESS Receipt retained.
+- Native Windows/Edge UI and clipboard qualification remain pending. The local Chromium executable is unavailable.

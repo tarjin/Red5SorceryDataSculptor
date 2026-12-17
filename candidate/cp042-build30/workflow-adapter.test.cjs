@@ -2,11 +2,11 @@
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),test=require("node:test"),assert=require("node:assert/strict");
 const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
 const sample=read("DS-Data-Games.dsworkflow");
-function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,certified=true,permission="granted",receipt=true,headerCount=16,extraFiles=[],dirty=false,missingIndex=false,unavailable=false,changed=false,wrongCase=false,changedAfterInspection=false,changedAfterValidation=false,changedIdentity=false}={}){
- const els=new Map(),events=[],downloads=[];
+function setup({clipboard="available",noSuitcase=false,cancelChoose=false,refuseChoose=false,certified=true,permission="granted",receipt=true,headerCount=16,extraFiles=[],dirty=false,missingIndex=false,unavailable=false,changed=false,wrongCase=false,changedAfterInspection=false,changedAfterValidation=false,changedIdentity=false}={}){
+ const els=new Map(),events=[],downloads=[],copies=[];
  class El {
-  constructor(){this.children=[];this.style={};this.value="";this.textContent="";this.hidden=false;this.attributes={};}
-  setAttribute(k,v){this.attributes[k]=v;} getAttribute(k){return this.attributes[k];} addEventListener(){} append(...nodes){this.children.push(...nodes);} appendChild(n){this.append(n);return n;} replaceChildren(){this.children=[];} before(){} remove(){} click(){} close(){} scrollIntoView(){this.scrolled=true;}
+  constructor(){this.children=[];this.style={};this.value="";this.textContent="";this.hidden=false;this.attributes={};this.open=false;}
+  setAttribute(k,v){this.attributes[k]=v;} getAttribute(k){return this.attributes[k];} addEventListener(k,fn){(this.listeners??={})[k]=fn;} append(...nodes){this.children.push(...nodes);} appendChild(n){this.append(n);return n;} replaceChildren(){this.children=[];} before(){} remove(){} click(){return this.onclick?.();} showModal(){this.open=true;} close(){this.open=false;this.listeners?.close?.();} focus(){this.focused=true;} select(){this.selected=true;} scrollIntoView(){this.scrolled=true;}
   set innerHTML(s){for(const m of s.matchAll(/id="([^"]+)"/g))els.set(m[1],new El());}
  }
  for(const id of ["tree","content","nameForm","nameDialog","draftName","nameError","chooseSuitcase","cp040Context","cp040Purpose","cp041PurposeCount","heading"])els.set(id,new El());
@@ -23,7 +23,7 @@ function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,certified
   getFileHandle:async name=>{assert(name===source||otherHandles.has(name));events.push("preflight");scans++;if(unavailable)throw Error("NotFoundError");return otherHandles.get(name)||fileHandle;}
  },files:missingIndex?[]:[{name:source,size:123,modified:5},...extraFiles.map(name=>({name,size:123,modified:5}))]};
  const c=vm.createContext({
-   console,TextDecoder,TextEncoder,URL:{createObjectURL:blob=>{downloads.push(blob);return "blob:fixture";},revokeObjectURL(){}},Blob,setTimeout,document:{createElement:()=>new El(),getElementById:get,querySelector:()=>new El(),querySelectorAll:()=>[],body:new El()},
+   console,TextDecoder,TextEncoder,navigator:clipboard==="unavailable"?{}:{clipboard:{writeText:async t=>{if(clipboard==="denied")throw Error("denied");copies.push(t);}}},URL:{createObjectURL:blob=>{downloads.push(blob);return "blob:fixture";},revokeObjectURL(){}},Blob,setTimeout,document:{createElement:()=>new El(),getElementById:get,querySelector:()=>new El(),querySelectorAll:()=>[],body:new El()},
    suitcase:noSuitcase?null:suitcase,orders:[],cp040Context:noSuitcase?null:{dir:{name:suitcase.name},previousName:certified?"old-cert":"",purpose:certified?"Test context purpose":""},noticeText:"",authorizeSuitcase:async()=>{events.push("choose");if(cancelChoose||refuseChoose){c.noticeText=cancelChoose?"Folder selection cancelled.":"Folder selection did not complete: Write permission was not granted";return;}c.cp040Context={dir:{name:suitcase.name},previousName:"",purpose:""};c.suitcase=null;c.render();},ds30PendingCertification:()=>false,cp041PurposeValid:p=>p.trim().length>=10&&p.length<=8000&&!p.includes("\u0000"),cp040Paint(){},cp040Dirty:()=>isDirty,lock:()=>false,view:"Suitcases",selection:null,render(){},nameDialog(){},nameCallback:null,addProcedure(){},selectEditor:()=>"",bindSelect(){},confirm:()=>{throw Error("Unexpected generic workflow confirmation");},
    uid:()=>String(++id),eligibleSource:()=>true,
    state:r=>{if(!states.has(r.node))states.set(r.node,{target:suitcase,items:[],opened:new Set()});return states.get(r.node);},
@@ -41,9 +41,9 @@ function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,certified
  const certifyForTest=async()=>{suitcase.certificate={};c.suitcase=suitcase;c.cp040Context.previousName="fresh-cert-"+(++certSerial);isDirty=false;c.render();assert.equal(get("ds30-run").disabled,true);await new Promise(setImmediate);};
  const execute=async()=>{await run();await certifyForTest();if(get("ds30-run").textContent==="Execute Workflow")await run();};
  const changeContext=()=>{c.cp040Context={dir:{name:"Other Suitcase"},previousName:"other-cert",purpose:"Other context purpose"};c.render();};
- return {get,events,downloads,c,suitcase,importText,run,execute,certifyForTest,changeContext,setPurpose:(value)=>{c.cp040Context.purpose=value;c.cp040Paint();},view:()=>c.view};
+ return {get,events,downloads,copies,c,suitcase,importText,run,execute,certifyForTest,changeContext,setPurpose:(value)=>{c.cp040Context.purpose=value;c.cp040Paint();},view:()=>c.view};
 }
-test("workflow file actions stay grouped next to AI Assistance",()=>{const src=require("./read-active-ui.cjs")().bytes.toString("utf8");const header=src.slice(src.indexOf("<h2"),src.indexOf("id=\"ds30-file\""));assert.match(header,/id="ds30-ai-assistance"[\s\S]*role="group" aria-label="Workflow file actions"[\s\S]*id="ds30-open"[\s\S]*id="ds30-export"[\s\S]*Author anywhere/);assert.doesNotMatch(header,/flex:1/);});
+test("workflow file actions stay grouped next to AI Assistance",()=>{const src=require("./read-active-ui.cjs")().bytes.toString("utf8");const header=src.slice(src.indexOf("<h2"),src.indexOf("id=\"ds30-file\""));assert.match(header,/id="ds30-ai-assistance"[\s\S]*role="group" aria-label="Workflow file actions"[\s\S]*id="ds30-open"[\s\S]*id="ds30-view"[\s\S]*id="ds30-export"[\s\S]*Author anywhere/);assert.doesNotMatch(header,/flex:1/);});
 test("import does not inspect or write; authorized explicit Run dispatches existing engine",async()=>{const x=setup();await x.importText();assert.equal(x.get("ds30-run").disabled,false);assert.equal(x.get("ds30-dependencies").children[0].textContent,"Fixture_29M_Plus.csv");assert.deepEqual(x.events,[]);await x.execute();assert.deepEqual(x.events,["preflight","inspect","draft","preflight","preflight","draft","preflight","materialize"]);assert.match(x.get("ds30-status").textContent,/Workflow completed/);assert.equal(x.get("ds30-result").hidden,false);assert.equal(x.get("ds30-result").scrolled,true);assert.equal(x.get("ds30-result-data").textContent,"500 rows × 16 columns");assert.equal(x.get("ds30-result-receipt").textContent,"retained-receipt.txt");assert.equal(x.get("ds30-result-suitcase").textContent,"Test Suitcase");x.get("ds30-result-directory").onclick();assert.equal(x.view(),"Directory");});
 test("uncertified and dirty contexts cannot execute without a fresh certification; denied permission blocks after certification",async()=>{for(const options of [{certified:false},{dirty:true}]){const x=setup(options);await x.importText();await x.run();await x.run();assert.deepEqual(x.events,[]);assert.match(x.get("ds30-status").textContent,/Certification required/);}const x=setup({permission:"denied"});await x.importText();await x.execute();assert.deepEqual(x.events,[]);assert.match(x.get("ds30-status").textContent,/Read\/write permission is required/);});
 test("bad source ordinal refuses before governed materialization",async()=>{const x=setup({headerCount:15});await x.importText();await x.execute();assert.deepEqual(x.events,["preflight","inspect"]);assert.match(x.get("ds30-status").textContent,/stopped/);});
@@ -232,4 +232,47 @@ test("multi-Work Order scripts populate all native orders in execution order but
  assert.equal(x.c.orders.length,2);assert.equal(x.c.orders[0].workOrders.length,2);assert.equal(x.c.orders[1].workOrders.length,1);
  assert.equal(x.get("ds30-run").disabled,true);assert(!x.events.includes("materialize"));
  const first=x.c.state(x.c.lookup(x.c.orders[0].workOrders[0].id)).items[0];assert.equal(first.name,"A.csv");
+});
+test("View Workflow opens original read-only text immediately after import; copying is explicit and no source is inspected",async()=>{
+ const x=setup({noSuitcase:true}),src=require("./read-active-ui.cjs")().bytes.toString("utf8");
+ assert.match(src,/<dialog id="ds30-workflow-viewer"/);assert.match(src,/<textarea id="ds30-preview" readonly/);assert.match(src,/<textarea id="ds30-current-preview" hidden readonly/);
+ assert.equal(x.get("ds30-view").disabled,true);
+ const original=sample.replaceAll("\n","\r\n");
+ await x.importText(original);assert.equal(x.get("ds30-view").disabled,false);
+ x.get("ds30-view").onclick();
+ assert.equal(x.get("ds30-workflow-viewer").open,true);assert.equal(x.get("ds30-preview").value,original);
+ assert.equal(x.get("ds30-view-original").getAttribute("aria-pressed"),"true");assert.equal(x.get("ds30-view-current").disabled,true);
+ assert.deepEqual(x.copies,[]);assert.deepEqual(x.events,[]);
+ await x.get("ds30-viewer-copy").onclick();assert.deepEqual(x.copies,[original]);assert.match(x.get("ds30-viewer-copy-status").textContent,/Workflow copied/);
+ x.get("ds30-viewer-close").onclick();assert.equal(x.get("ds30-workflow-viewer").open,false);
+ assert.deepEqual(x.events,[]);x.get("ds30-unload").onclick();assert.equal(x.get("ds30-view").disabled,true);
+});
+test("viewer exposes the current edited GUI script while preserving the original; invalid drafts cannot be copied",async()=>{
+ const x=setup(),W=require("./workflow-core.js");
+ await x.importText();await x.run();await x.certifyForTest();
+ const n=x.c.orders[0].workOrders[0],p=x.c.state(x.c.lookup(n.id)).items[0];p.edits[0]="Viewer alias";n.notes="Viewer edit";
+ const before=x.events.slice();
+ x.get("ds30-view").onclick();assert.equal(x.get("ds30-view-current").disabled,false);
+ x.get("ds30-view-current").onclick();
+ assert.equal(x.get("ds30-current-preview").hidden,false);assert.equal(x.get("ds30-preview").hidden,true);
+ const current=x.get("ds30-current-preview").value;assert.equal(W.parse(current).jobs[0].columns[0].alias,"Viewer alias");assert.equal(W.parse(current).jobs[0].notes,"Viewer edit");
+ await x.get("ds30-viewer-copy").onclick();assert.equal(x.copies.at(-1),current);
+ x.get("ds30-view-original").onclick();assert.equal(x.get("ds30-preview").value,sample);
+ await x.get("ds30-viewer-copy").onclick();assert.equal(x.copies.at(-1),sample);
+ p.chosen=[];x.get("ds30-view-current").onclick();assert.equal(x.get("ds30-viewer-copy").disabled,true);assert.match(x.get("ds30-viewer-error").textContent,/Current workflow not ready/);
+ const copied=x.copies.length;await x.get("ds30-viewer-copy").onclick();assert.equal(x.copies.length,copied);assert.deepEqual(x.events,before);
+});
+test("clipboard unavailable or denied selects visible script for manual copying without false success",async()=>{
+ for(const clipboard of ["unavailable","denied"]){
+  const x=setup({clipboard,noSuitcase:true});await x.importText();x.get("ds30-view").onclick();await x.get("ds30-viewer-copy").onclick();
+  assert.deepEqual(x.copies,[]);assert.equal(x.get("ds30-preview").selected,true);assert.equal(x.get("ds30-preview").focused,true);
+  assert.match(x.get("ds30-viewer-copy-status").textContent,/Automatic copy unavailable/);
+ }
+});
+test("GUI-only drafts can be inspected in current view before export",async()=>{
+ const x=setup(),W=require("./workflow-core.js"),model=W.parse(sample),node={id:"man-child",name:"Manual Work Order",enabled:true,fxId:"select",notes:"GUI notes"},order={id:"man",name:"Manual master",workOrders:[node]};
+ x.c.orders.push(order);x.c.state(x.c.lookup(node.id)).items=[{name:model.jobs[0].source,alias:"Manual store",ok:true,headers:["One"],chosen:[1],edits:{0:"One"}}];x.c.render();
+ x.get("ds30-view").onclick();assert.equal(x.get("ds30-view-original").disabled,true);
+ assert.equal(W.parse(x.get("ds30-current-preview").value).jobs[0].name,"Manual Work Order");
+ assert.deepEqual(x.events,[]);
 });
