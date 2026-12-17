@@ -2,15 +2,16 @@
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),test=require("node:test"),assert=require("node:assert/strict");
 const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
 const sample=read("DS-Data-Games.dsworkflow");
-function setup({certified=true,permission="granted",receipt=true,headerCount=16,dirty=false,missingIndex=false,unavailable=false,changed=false,wrongCase=false,changedAfterInspection=false,changedIdentity=false}={}){
+function setup({noSuitcase=false,certified=true,permission="granted",receipt=true,headerCount=16,dirty=false,missingIndex=false,unavailable=false,changed=false,wrongCase=false,changedAfterInspection=false,changedIdentity=false}={}){
  const els=new Map(),events=[];
  class El {
   constructor(){this.children=[];this.style={};this.value="";this.textContent="";this.hidden=false;}
   setAttribute(){} addEventListener(){} append(...nodes){this.children.push(...nodes);} appendChild(n){this.append(n);return n;} replaceChildren(){this.children=[];} before(){} remove(){} click(){} close(){}
   set innerHTML(s){for(const m of s.matchAll(/id="([^"]+)"/g))els.set(m[1],new El());}
  }
- for(const id of ["tree","content","nameForm","nameDialog","draftName","nameError"])els.set(id,new El());
+ for(const id of ["tree","content","nameForm","nameDialog","draftName","nameError","chooseSuitcase"])els.set(id,new El());
  const get=id=>els.get(id);
+ get("chooseSuitcase").click=()=>events.push("choose");
  let id=0;
  const source="Fixture_29M_Plus.csv";let scans=0;
  const fileHandle={
@@ -23,7 +24,7 @@ function setup({certified=true,permission="granted",receipt=true,headerCount=16,
  },files:missingIndex?[]:[{name:source,size:123,modified:5}]};
  const c=vm.createContext({
    console,TextDecoder,TextEncoder,URL,Blob,setTimeout,document:{createElement:()=>new El(),getElementById:get,querySelector:()=>new El(),querySelectorAll:()=>[],body:new El()},
-   suitcase,orders:[],cp040Context:{},cp040Dirty:()=>dirty,lock:()=>false,view:"Suitcases",selection:null,render(){},nameDialog(){},nameCallback:null,addProcedure(){},selectEditor:()=>"",bindSelect(){},confirm:()=>true,
+   suitcase:noSuitcase?null:suitcase,orders:[],cp040Context:{},cp040Dirty:()=>dirty,lock:()=>false,view:"Suitcases",selection:null,render(){},nameDialog(){},nameCallback:null,addProcedure(){},selectEditor:()=>"",bindSelect(){},confirm:()=>true,
    uid:()=>String(++id),eligibleSource:()=>true,state:r=>({target:suitcase,items:[],opened:new Set()}),
    cp019Inspect:async(r,s)=>{events.push("inspect");s.items[0].ok=true;s.items[0].fileHandle=changedIdentity?{isSameEntry:async()=>false}:fileHandle;s.items[0].headers=Array.from({length:headerCount},(_,i)=>"H"+i);},
    draftFor:(r,p)=>{events.push("draft");assert.equal(p.chosen.length,16);return "validated";},
@@ -33,7 +34,7 @@ function setup({certified=true,permission="granted",receipt=true,headerCount=16,
  vm.runInContext("globalThis.authorizedRef = r => ds30WorkflowRefs.has(r);",c);
  c.materializeBatch=async(r,s)=>{assert(c.authorizedRef(r));events.push("materialize");assert.equal(r.order.name,"Build 28 DS-Q6 29014718-row trial 6");assert.equal(s.items[0].edits[0],"REF_DATE");s.items[0].materializationCommitted=true;s.items[0].ds30ReceiptRetained=receipt;s.summary="1 Store committed";};
  const importText=async(text=sample)=>{const b=Buffer.from(text);get("ds30-file").onchange({target:{files:[{name:"test.dsworkflow",size:b.length,arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)}],value:""}});await new Promise(setImmediate);};
- return {get,events,importText,run:()=>get("ds30-run").onclick()};
+ return {get,events,importText,run:()=>get("ds30-run").onclick(),view:()=>c.view};
 }
 test("import does not inspect or write; authorized explicit Run dispatches existing engine",async()=>{const x=setup();await x.importText();assert.equal(x.get("ds30-run").disabled,false);assert.equal(x.get("ds30-dependencies").children[0].textContent,"Fixture_29M_Plus.csv");assert.deepEqual(x.events,[]);await x.run();assert.deepEqual(x.events,["preflight","inspect","draft","preflight","materialize"]);assert.match(x.get("ds30-status").textContent,/Workflow completed/);});
 test("uncertified, dirty context, and missing permission block execution",async()=>{for(const options of [{certified:false},{dirty:true},{permission:"denied"}]){const x=setup(options);await x.importText();await x.run();assert.deepEqual(x.events,[]);assert.match(x.get("ds30-status").textContent,/required|stopped/);}});
@@ -62,4 +63,31 @@ test("reference's multi-Work Order example is inspectable but blocked from execu
  await x.run();
  assert.deepEqual(x.events,[]);
  assert.match(x.get("ds30-status").textContent,/exactly one materialization Work Order/);
+});
+
+test("workflow can be imported before choosing a Suitcase; guidance uses existing folder chooser, never runs",async()=>{
+ const x=setup({noSuitcase:true});await x.importText();
+ assert.match(x.get("ds30-status").textContent,/Workflow validated/);
+ assert.equal(x.get("ds30-run").disabled,true);
+ assert.equal(x.get("ds30-suitcase-action").hidden,false);
+ assert.equal(x.get("ds30-suitcase-action").textContent,"Choose Suitcase");
+ assert.match(x.get("ds30-suitcase-next").textContent,/Choose the folder containing the required files/);
+ assert.deepEqual(x.events,[]);
+ x.get("ds30-suitcase-action").onclick();
+ assert.deepEqual(x.events,["choose"]);
+});
+test("uncertified Suitcase offers review rather than automatic certification",async()=>{
+ const x=setup({certified:false});await x.importText();
+ assert.equal(x.get("ds30-run").disabled,true);
+ assert.equal(x.get("ds30-suitcase-action").textContent,"Review / certify Suitcase");
+ x.get("ds30-suitcase-action").onclick();
+ assert.equal(x.view(),"Suitcases");
+ assert.deepEqual(x.events,[]);
+});
+test("certified Suitcase hides setup action and explains required-file preflight",async()=>{
+ const x=setup();await x.importText();
+ assert.equal(x.get("ds30-run").disabled,false);
+ assert.equal(x.get("ds30-suitcase-action").hidden,true);
+ assert.match(x.get("ds30-suitcase-next").textContent,/Certified Suitcase: Test Suitcase/);
+ assert.deepEqual(x.events,[]);
 });
