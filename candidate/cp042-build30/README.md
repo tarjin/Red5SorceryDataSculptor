@@ -35,7 +35,7 @@ The generator requires Pandoc (Markdown AST), Python 3 with ReportLab, and DejaV
 
 ## Workflow-first onboarding
 
-Open or drop a workflow before selecting any Suitcase. After parsing, the panel lists the required source filenames and offers a Choose Suitcase or Review / certify Suitcase action using the existing controls. Run Workflow is prominently available after importing an executable workflow and guides the user to the existing Suitcase setup if certification is missing. The user must still review purpose, explicitly certify as appropriate, and click Run Workflow again to explicitly authorize execution. A validated workflow is not a certified Suitcase; dependency preflight remains part of Run and no governed files are created on import.
+Open or drop a workflow before selecting any Suitcase. After parsing, the panel lists the required source filenames and offers a Choose Suitcase or Review / certify Suitcase action using the existing controls. Run Workflow appears centred directly beneath the validated drop target after importing an executable workflow and guides the user to the existing Suitcase setup if certification is missing. The user must still review purpose, explicitly certify as appropriate, and click Run Workflow again to explicitly authorize execution. A validated workflow is not a certified Suitcase; dependency preflight remains part of Run and no governed files are created on import.
 
 ## Initial execution scope
 
