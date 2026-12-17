@@ -81,7 +81,7 @@ class WorkerShim{
  postMessage(data,transfer){this.ready.then(()=>{if(!this.dead)setImmediate(()=>{if(this.dead)return;try{Promise.resolve(this.c.onmessage({data})).catch(e=>this.onerror?.({message:e.stack}));}catch(e){this.onerror?.({message:e.stack});}});}).catch(()=>{});}
  terminate(){this.dead=true;allWorkers.delete(this);}
 }
-const c=vm.createContext({...shared,document,DOMParser,Worker:WorkerShim,location:{origin:"http://localhost",pathname:"/candidate/cp042-build30/",search:""},alert:msg=>console.log("alert",msg),confirm:msg=>{console.log("CONFIRM",msg);return true;},showDirectoryPicker:async()=>dir,fetch:async()=>{throw Error("network disabled for this smoke test");},addEventListener(){},removeEventListener(){},requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout,localStorage:{getItem:()=>null,setItem(){}},isSecureContext:true});
+const c=vm.createContext({...shared,document,DOMParser,Worker:WorkerShim,location:{origin:"http://localhost",pathname:"/candidate/cp042-build30/",search:""},alert:msg=>console.log("alert",msg),confirm:msg=>{if(msg.startsWith("All ")&&msg.includes("required Suitcase file"))throw Error("Unexpected generic workflow confirmation");console.log("CONFIRM",msg);return true;},showDirectoryPicker:async()=>dir,fetch:async()=>{throw Error("network disabled for this smoke test");},addEventListener(){},removeEventListener(){},requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout,localStorage:{getItem:()=>null,setItem(){}},isSecureContext:true});
 c.window=c;c.globalThis=c;
 const html=fs.readFileSync(rendered,"utf8");fs.unlinkSync(rendered);
 const source=html.slice(html.indexOf("<script>")+8,html.lastIndexOf("</script>"));
@@ -89,7 +89,7 @@ console.log("Suitcase:",root);
 (async()=>{
  vm.runInContext(source,c,{filename:"composed-build30.js"});
  console.log("Actual app booted",get("ds30-status").textContent);
- const certifyRun=async()=>{
+ const certifyRun=async(expectReady=true)=>{
    const before=fs.readdirSync(root).sort();
    await get("ds30-run").onclick();
    assert.equal(get("cp040Context").open,true,"workflow did not open certification panel");
@@ -99,7 +99,8 @@ console.log("Suitcase:",root);
    get("cp040Purpose").oninput({target:{value:"Build 30 DS-WORKFLOW real DS-Q1 fixture smoke test"}});
    assert.equal(get("cp040Purpose").getAttribute("aria-invalid"),"false");
    await get("cp040Certify").onclick();
-   assert.equal(get("ds30-run").textContent,"Execute Workflow");
+   for(let i=0;i<100&&get("ds30-run").textContent==="Checking required files…";i++)await new Promise(r=>setTimeout(r,10));
+   assert.equal(get("ds30-run").textContent,expectReady?"Execute Workflow":"Recheck Required Files");
    assert.equal(fs.readdirSync(root).length,before.length+1,"one fresh CERT required");
    return fs.readdirSync(root).sort();
  };
@@ -114,8 +115,7 @@ console.log("Suitcase:",root);
  assert.equal(initialInventory.length,1);
  await importProgram(workflow.replaceAll("Fixture_500.csv","Absent.csv"));
  assert.deepEqual(fs.readdirSync(root).sort(),initialInventory,"import must not write");
- const certifiedInventory=await certifyRun();
- await get("ds30-run").onclick();
+ const certifiedInventory=await certifyRun(false);
  assert.match(get("ds30-status").textContent,/Required FILE not found/);
  assert.deepEqual(fs.readdirSync(root).sort(),certifiedInventory,"missing input must not write");
  console.log("PASS — missing declared dependency refused with no governed writes");

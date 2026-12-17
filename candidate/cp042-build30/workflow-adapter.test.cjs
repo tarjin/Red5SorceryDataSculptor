@@ -2,7 +2,7 @@
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),test=require("node:test"),assert=require("node:assert/strict");
 const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
 const sample=read("DS-Data-Games.dsworkflow");
-function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,cancelExecution=false,certified=true,permission="granted",receipt=true,headerCount=16,dirty=false,missingIndex=false,unavailable=false,changed=false,wrongCase=false,changedAfterInspection=false,changedIdentity=false}={}){
+function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,certified=true,permission="granted",receipt=true,headerCount=16,dirty=false,missingIndex=false,unavailable=false,changed=false,wrongCase=false,changedAfterInspection=false,changedAfterValidation=false,changedIdentity=false}={}){
  const els=new Map(),events=[];
  class El {
   constructor(){this.children=[];this.style={};this.value="";this.textContent="";this.hidden=false;this.attributes={};}
@@ -15,7 +15,7 @@ function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,cancelExe
  let id=0,certSerial=0,isDirty=dirty;
  const source="Fixture_29M_Plus.csv";let scans=0;
  const fileHandle={
-  getFile:async()=>({name:wrongCase?"fixture_29m_plus.csv":source,size:changed||changedAfterInspection&&scans>1?124:123,lastModified:5}),
+  getFile:async()=>({name:wrongCase?"fixture_29m_plus.csv":source,size:changed||changedAfterValidation&&scans>1||changedAfterInspection&&scans>2?124:123,lastModified:5}),
   isSameEntry:async h=>h===fileHandle
  };
  const suitcase={name:"Test Suitcase",certificate:certified?{}:null,scanError:"",handle:{
@@ -24,7 +24,7 @@ function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,cancelExe
  },files:missingIndex?[]:[{name:source,size:123,modified:5}]};
  const c=vm.createContext({
    console,TextDecoder,TextEncoder,URL,Blob,setTimeout,document:{createElement:()=>new El(),getElementById:get,querySelector:()=>new El(),querySelectorAll:()=>[],body:new El()},
-   suitcase:noSuitcase?null:suitcase,orders:[],cp040Context:noSuitcase?null:{dir:{name:suitcase.name},previousName:certified?"old-cert":"",purpose:certified?"Test context purpose":""},noticeText:"",authorizeSuitcase:async()=>{events.push("choose");if(cancelChoose||refuseChoose){c.noticeText=cancelChoose?"Folder selection cancelled.":"Folder selection did not complete: Write permission was not granted";return;}c.cp040Context={dir:{name:suitcase.name},previousName:"",purpose:""};c.suitcase=null;c.render();},ds30PendingCertification:()=>false,cp041PurposeValid:p=>p.trim().length>=10&&p.length<=8000&&!p.includes("\u0000"),cp040Paint(){},cp040Dirty:()=>isDirty,lock:()=>false,view:"Suitcases",selection:null,render(){},nameDialog(){},nameCallback:null,addProcedure(){},selectEditor:()=>"",bindSelect(){},confirm:()=>!cancelExecution,
+   suitcase:noSuitcase?null:suitcase,orders:[],cp040Context:noSuitcase?null:{dir:{name:suitcase.name},previousName:certified?"old-cert":"",purpose:certified?"Test context purpose":""},noticeText:"",authorizeSuitcase:async()=>{events.push("choose");if(cancelChoose||refuseChoose){c.noticeText=cancelChoose?"Folder selection cancelled.":"Folder selection did not complete: Write permission was not granted";return;}c.cp040Context={dir:{name:suitcase.name},previousName:"",purpose:""};c.suitcase=null;c.render();},ds30PendingCertification:()=>false,cp041PurposeValid:p=>p.trim().length>=10&&p.length<=8000&&!p.includes("\u0000"),cp040Paint(){},cp040Dirty:()=>isDirty,lock:()=>false,view:"Suitcases",selection:null,render(){},nameDialog(){},nameCallback:null,addProcedure(){},selectEditor:()=>"",bindSelect(){},confirm:()=>{throw Error("Unexpected generic workflow confirmation");},
    uid:()=>String(++id),eligibleSource:()=>true,state:r=>({target:suitcase,items:[],opened:new Set()}),
    cp019Inspect:async(r,s)=>{events.push("inspect");s.items[0].ok=true;s.items[0].fileHandle=changedIdentity?{isSameEntry:async()=>false}:fileHandle;s.items[0].headers=Array.from({length:headerCount},(_,i)=>"H"+i);},
    draftFor:(r,p)=>{events.push("draft");assert.equal(p.chosen.length,16);return "validated";},
@@ -35,14 +35,14 @@ function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,cancelExe
  c.materializeBatch=async(r,s)=>{assert(c.authorizedRef(r));events.push("materialize");assert.equal(r.order.name,"Build 28 DS-Q6 29014718-row trial 6");assert.equal(s.items[0].edits[0],"REF_DATE");s.items[0].materializationCommitted=true;s.items[0].ds30CommittedRows=500n;s.items[0].ds30ReceiptRetained=receipt;s.items[0].ds30ReceiptFilename=receipt?"retained-receipt.txt":null;s.summary="1 Store committed";};
  const importText=async(text=sample)=>{const b=Buffer.from(text);get("ds30-file").onchange({target:{files:[{name:"test.dsworkflow",size:b.length,arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)}],value:""}});await new Promise(setImmediate);};
  const run=()=>get("ds30-run").onclick();
- const certifyForTest=()=>{suitcase.certificate={};c.suitcase=suitcase;c.cp040Context.previousName="fresh-cert-"+(++certSerial);isDirty=false;c.render();};
- const execute=async()=>{await run();certifyForTest();await run();};
+ const certifyForTest=async()=>{suitcase.certificate={};c.suitcase=suitcase;c.cp040Context.previousName="fresh-cert-"+(++certSerial);isDirty=false;c.render();assert.equal(get("ds30-run").disabled,true);await new Promise(setImmediate);};
+ const execute=async()=>{await run();await certifyForTest();if(get("ds30-run").textContent==="Execute Workflow")await run();};
  const changeContext=()=>{c.cp040Context={dir:{name:"Other Suitcase"},previousName:"other-cert",purpose:"Other context purpose"};c.render();};
  return {get,events,importText,run,execute,certifyForTest,changeContext,setPurpose:(value)=>{c.cp040Context.purpose=value;c.cp040Paint();},view:()=>c.view};
 }
-test("import does not inspect or write; authorized explicit Run dispatches existing engine",async()=>{const x=setup();await x.importText();assert.equal(x.get("ds30-run").disabled,false);assert.equal(x.get("ds30-dependencies").children[0].textContent,"Fixture_29M_Plus.csv");assert.deepEqual(x.events,[]);await x.execute();assert.deepEqual(x.events,["preflight","inspect","draft","preflight","materialize"]);assert.match(x.get("ds30-status").textContent,/Workflow completed/);assert.equal(x.get("ds30-result").hidden,false);assert.equal(x.get("ds30-result").scrolled,true);assert.equal(x.get("ds30-result-data").textContent,"500 rows × 16 columns");assert.equal(x.get("ds30-result-receipt").textContent,"retained-receipt.txt");assert.equal(x.get("ds30-result-suitcase").textContent,"Test Suitcase");x.get("ds30-result-directory").onclick();assert.equal(x.view(),"Directory");});
+test("import does not inspect or write; authorized explicit Run dispatches existing engine",async()=>{const x=setup();await x.importText();assert.equal(x.get("ds30-run").disabled,false);assert.equal(x.get("ds30-dependencies").children[0].textContent,"Fixture_29M_Plus.csv");assert.deepEqual(x.events,[]);await x.execute();assert.deepEqual(x.events,["preflight","preflight","inspect","draft","preflight","materialize"]);assert.match(x.get("ds30-status").textContent,/Workflow completed/);assert.equal(x.get("ds30-result").hidden,false);assert.equal(x.get("ds30-result").scrolled,true);assert.equal(x.get("ds30-result-data").textContent,"500 rows × 16 columns");assert.equal(x.get("ds30-result-receipt").textContent,"retained-receipt.txt");assert.equal(x.get("ds30-result-suitcase").textContent,"Test Suitcase");x.get("ds30-result-directory").onclick();assert.equal(x.view(),"Directory");});
 test("uncertified and dirty contexts cannot execute without a fresh certification; denied permission blocks after certification",async()=>{for(const options of [{certified:false},{dirty:true}]){const x=setup(options);await x.importText();await x.run();await x.run();assert.deepEqual(x.events,[]);assert.match(x.get("ds30-status").textContent,/Certification required/);}const x=setup({permission:"denied"});await x.importText();await x.execute();assert.deepEqual(x.events,[]);assert.match(x.get("ds30-status").textContent,/Read\/write permission is required/);});
-test("bad source ordinal refuses before governed materialization",async()=>{const x=setup({headerCount:15});await x.importText();await x.execute();assert.deepEqual(x.events,["preflight","inspect"]);assert.match(x.get("ds30-status").textContent,/stopped/);});
+test("bad source ordinal refuses before governed materialization",async()=>{const x=setup({headerCount:15});await x.importText();await x.execute();assert.deepEqual(x.events,["preflight","preflight","inspect"]);assert.match(x.get("ds30-status").textContent,/stopped/);});
 test("missing Receipt cannot be reported complete",async()=>{const x=setup({receipt:false});await x.importText();await x.execute();assert.match(x.get("ds30-status").textContent,/did not retain both Store and Receipt/);assert.equal(x.get("ds30-result").hidden,true);});
 test("invalid import never executes",async()=>{const x=setup();await x.importText("BEGIN CALL 'Missing'; END;");await x.run();assert.deepEqual(x.events,[]);assert.equal(x.get("ds30-run").disabled,true);});
 
@@ -51,8 +51,9 @@ for(const [label,options,expected] of [
  ["missing live FILE", {unavailable:true}, ["preflight"]],
  ["wrong-case live FILE", {wrongCase:true}, ["preflight"]],
  ["changed live FILE", {changed:true}, ["preflight"]],
- ["changed input identity during inspection", {changedIdentity:true}, ["preflight","inspect"]],
- ["changed input snapshot before materialization", {changedAfterInspection:true}, ["preflight","inspect","draft","preflight"]]
+ ["changed input identity during inspection", {changedIdentity:true}, ["preflight","preflight","inspect"]],
+ ["changed input after initial verification", {changedAfterValidation:true}, ["preflight","preflight"]],
+ ["changed input snapshot before materialization", {changedAfterInspection:true}, ["preflight","preflight","inspect","draft","preflight"]]
 ])test("dependency preflight refuses "+label+" before any materialization",async()=>{const x=setup(options);await x.importText();assert.deepEqual(x.events,[]);await x.execute();assert.deepEqual(x.events,expected);assert.match(x.get("ds30-status").textContent,/Workflow stopped: Required FILE/);});
 test("missing manifest refused at import",async()=>{const x=setup();await x.importText(sample.replace(/^REQUIRES[\s\S]*?(?=BEGIN)/,""));assert.equal(x.get("ds30-run").disabled,true);assert.match(x.get("ds30-status").textContent,/Expected REQUIRES/);assert.deepEqual(x.events,[]);});
 test("reference's multi-Work Order example is inspectable but blocked from execution",async()=>{
@@ -83,10 +84,10 @@ test("workflow can be imported before choosing a Suitcase; guidance uses existin
  assert.equal(x.get("cp040Context").open,true);assert.equal(x.get("cp040Context").scrolled,true);
  assert.equal(x.get("ds30-suitcase-action").textContent,"Review / certify Suitcase");
  await x.run();assert.deepEqual(x.events,["choose"]);
- x.certifyForTest();assert.deepEqual(x.events,["choose"]);
+ await x.certifyForTest();assert.deepEqual(x.events,["choose","preflight"]);
  assert.equal(x.get("ds30-run").scrolled,true);
  assert.equal(x.get("ds30-run").textContent,"Execute Workflow");
- await x.run();assert.deepEqual(x.events,["choose","preflight","inspect","draft","preflight","materialize"]);
+ await x.run();assert.deepEqual(x.events,["choose","preflight","preflight","inspect","draft","preflight","materialize"]);
  assert.equal(x.get("ds30-run").textContent,"Run Workflow Again");
  await x.run();assert.equal(x.get("ds30-result").hidden,true);
 });
@@ -111,22 +112,30 @@ test("even a previously certified Suitcase requires a fresh certificate for ever
  assert.equal(x.get("ds30-suitcase-action").hidden,false);
  await x.run();assert.equal(x.get("ds30-run").textContent,"Certify Suitcase");
  assert.equal(x.get("cp040Context").open,true);assert.deepEqual(x.events,[]);
- x.certifyForTest();assert.equal(x.get("ds30-suitcase-action").hidden,true);
+ await x.certifyForTest();assert.equal(x.get("ds30-suitcase-action").hidden,true);
  assert.match(x.get("ds30-suitcase-next").textContent,/Certified Suitcase: Test Suitcase/);
- assert.deepEqual(x.events,[]);await x.run();
- const once=["preflight","inspect","draft","preflight","materialize"];
+ assert.deepEqual(x.events,["preflight"]);await x.run();
+ const once=["preflight","preflight","inspect","draft","preflight","materialize"];
  assert.deepEqual(x.events,once);await x.run();assert.deepEqual(x.events,once);
- x.certifyForTest();assert.deepEqual(x.events,once);
+ await x.certifyForTest();assert.deepEqual(x.events,[...once,"preflight"]);
  await x.run();assert.deepEqual(x.events,[...once,...once]);
 });
 test("changing the context invalidates the pending execution approval",async()=>{
- const x=setup();await x.importText();await x.run();x.certifyForTest();x.changeContext();await x.run();
- assert.deepEqual(x.events,[]);assert.equal(x.get("ds30-run").textContent,"Certify Suitcase");
+ const x=setup();await x.importText();await x.run();await x.certifyForTest();x.changeContext();await x.run();
+ assert.deepEqual(x.events,["preflight"]);assert.equal(x.get("ds30-run").textContent,"Certify Suitcase");
 });
-test("dependencies preflight precedes final confirmation; declining never materializes",async()=>{
- const x=setup({cancelExecution:true});await x.importText();await x.execute();
- assert.deepEqual(x.events,["preflight"]);assert.match(x.get("ds30-status").textContent,/Execution cancelled/);
- assert.equal(x.get("ds30-run").textContent,"Run Workflow");
+test("no generic confirmation: post-certification validation only reads; explicit Execute is the final authorization",async()=>{
+ const x=setup();await x.importText();await x.run();
+ const validating=x.certifyForTest();assert.equal(x.get("ds30-run").disabled,true);assert.equal(x.get("ds30-run").textContent,"Checking required files…");
+ await x.run();await validating;
+ assert.deepEqual(x.events,["preflight"]);assert.equal(x.get("ds30-run").textContent,"Execute Workflow");
+ assert.equal(x.get("ds30-run").disabled,false);assert.match(x.get("ds30-run-next").textContent,/Clicking Execute Workflow authorizes/);
+ await x.run();assert.deepEqual(x.events,["preflight","preflight","inspect","draft","preflight","materialize"]);
+});
+test("failed required-file validation never enables Execute Workflow",async()=>{
+ const x=setup({unavailable:true});await x.importText();await x.run();await x.certifyForTest();
+ assert.equal(x.get("ds30-run").textContent,"Recheck Required Files");assert.match(x.get("ds30-status").textContent,/Required FILE unavailable/);
+ await x.run();assert.deepEqual(x.events,["preflight","preflight"]);assert.equal(x.get("ds30-result").hidden,true);
 });
 
 test("drop target visibly acknowledges the loaded workflow and resets on close",async()=>{
