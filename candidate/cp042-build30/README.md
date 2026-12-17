@@ -41,6 +41,10 @@ The file is ordinary user-owned UTF-8 text, not a governed __DS__ object. The so
 
 The first program is [DS-Data-Games.dsworkflow](DS-Data-Games.dsworkflow), matching the approved 16-column 29M fixture. [DS-Q1.dsworkflow](DS-Q1.dsworkflow) is the 500-row smoke-test program, with an explicit REQUIRES manifest. Build 28 designations in that sample deliberately identify the frozen benchmark trial being reproduced.
 
+## Immutable preview UI asset
+
+`workflow-ui.js` remains the canonical development source and compatibility asset. The launcher fetches an immutable `workflow-ui-<first 16 SHA-256 hex digits>.js` copy and checks its complete SHA-256 fingerprint. When changing the UI, publish a new content-addressed copy and update the launcher pin together; never overwrite a previously published versioned asset. This avoids mixing cached launcher/UI revisions during deployment. The composition verifier requires the published file to match the canonical source.
+
 ## Verification
 
 From the repository root:
