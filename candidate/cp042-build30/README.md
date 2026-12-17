@@ -43,7 +43,7 @@ The first program is [DS-Data-Games.dsworkflow](DS-Data-Games.dsworkflow), match
 
 ## Immutable preview UI asset
 
-`workflow-ui.js` remains the canonical development source and compatibility asset. The launcher fetches an immutable `workflow-ui-<first 16 SHA-256 hex digits>.js` copy and checks its complete SHA-256 fingerprint. When changing the UI, publish a new content-addressed copy and update the launcher pin together; never overwrite a previously published versioned asset. This avoids mixing cached launcher/UI revisions during deployment. The composition verifier requires the published file to match the canonical source.
+The launcher fetches the active immutable `workflow-ui-<first 16 SHA-256 hex digits>.js` source and checks its complete SHA-256 fingerprint. When changing the UI, create a new content-addressed copy and update the launcher pin together; never overwrite earlier versioned assets or the legacy `workflow-ui.js` compatibility asset. Tests resolve the active source from the launcher pin and verify its full fingerprint. This avoids mixing cached launcher/UI revisions during deployment.
 
 ## Verification
 
