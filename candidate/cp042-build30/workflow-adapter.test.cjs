@@ -50,3 +50,16 @@ for(const [label,options,expected] of [
  ["changed input snapshot before materialization", {changedAfterInspection:true}, ["preflight","inspect","draft","preflight"]]
 ])test("dependency preflight refuses "+label+" before any materialization",async()=>{const x=setup(options);await x.importText();assert.deepEqual(x.events,[]);await x.run();assert.deepEqual(x.events,expected);assert.match(x.get("ds30-status").textContent,/Workflow stopped: Required FILE/);});
 test("missing manifest refused at import",async()=>{const x=setup();await x.importText(sample.replace(/^REQUIRES[\s\S]*?(?=BEGIN)/,""));assert.equal(x.get("ds30-run").disabled,true);assert.match(x.get("ds30-status").textContent,/Expected REQUIRES/);assert.deepEqual(x.events,[]);});
+test("reference's multi-Work Order example is inspectable but blocked from execution",async()=>{
+ const doc=read("DS-WORKFLOW-LANGUAGE-REFERENCE.md");
+ const programs=[...doc.matchAll(/```dsworkflow\n([\s\S]*?)```/g)].map(m=>m[1]);
+ const x=setup();
+ await x.importText(programs[1]);
+ assert.match(x.get("ds30-status").textContent,/Workflow validated/);
+ assert.equal(x.get("ds30-run").disabled,true);
+ assert.deepEqual(x.get("ds30-dependencies").children.map(n=>n.textContent),["A.csv","B.csv"]);
+ assert.match(x.get("ds30-plan").textContent,/exactly one materialization Work Order/);
+ await x.run();
+ assert.deepEqual(x.events,[]);
+ assert.match(x.get("ds30-status").textContent,/exactly one materialization Work Order/);
+});
