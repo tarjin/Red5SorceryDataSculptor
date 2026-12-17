@@ -5,11 +5,11 @@ const sample=read("DS-Data-Games.dsworkflow");
 function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,cancelExecution=false,certified=true,permission="granted",receipt=true,headerCount=16,dirty=false,missingIndex=false,unavailable=false,changed=false,wrongCase=false,changedAfterInspection=false,changedIdentity=false}={}){
  const els=new Map(),events=[];
  class El {
-  constructor(){this.children=[];this.style={};this.value="";this.textContent="";this.hidden=false;}
-  setAttribute(){} addEventListener(){} append(...nodes){this.children.push(...nodes);} appendChild(n){this.append(n);return n;} replaceChildren(){this.children=[];} before(){} remove(){} click(){} close(){} scrollIntoView(){this.scrolled=true;}
+  constructor(){this.children=[];this.style={};this.value="";this.textContent="";this.hidden=false;this.attributes={};}
+  setAttribute(k,v){this.attributes[k]=v;} getAttribute(k){return this.attributes[k];} addEventListener(){} append(...nodes){this.children.push(...nodes);} appendChild(n){this.append(n);return n;} replaceChildren(){this.children=[];} before(){} remove(){} click(){} close(){} scrollIntoView(){this.scrolled=true;}
   set innerHTML(s){for(const m of s.matchAll(/id="([^"]+)"/g))els.set(m[1],new El());}
  }
- for(const id of ["tree","content","nameForm","nameDialog","draftName","nameError","chooseSuitcase","cp040Context","heading"])els.set(id,new El());
+ for(const id of ["tree","content","nameForm","nameDialog","draftName","nameError","chooseSuitcase","cp040Context","cp040Purpose","cp041PurposeCount","heading"])els.set(id,new El());
  const get=id=>els.get(id);
  get("chooseSuitcase").click=()=>events.push("choose");
  let id=0,certSerial=0,isDirty=dirty;
@@ -24,7 +24,7 @@ function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,cancelExe
  },files:missingIndex?[]:[{name:source,size:123,modified:5}]};
  const c=vm.createContext({
    console,TextDecoder,TextEncoder,URL,Blob,setTimeout,document:{createElement:()=>new El(),getElementById:get,querySelector:()=>new El(),querySelectorAll:()=>[],body:new El()},
-   suitcase:noSuitcase?null:suitcase,orders:[],cp040Context:noSuitcase?null:{dir:{name:suitcase.name},previousName:certified?"old-cert":""},noticeText:"",authorizeSuitcase:async()=>{events.push("choose");if(cancelChoose||refuseChoose){c.noticeText=cancelChoose?"Folder selection cancelled.":"Folder selection did not complete: Write permission was not granted";return;}c.cp040Context={dir:{name:suitcase.name},previousName:""};c.suitcase=null;c.render();},ds30PendingCertification:()=>false,cp040Paint(){},cp040Dirty:()=>isDirty,lock:()=>false,view:"Suitcases",selection:null,render(){},nameDialog(){},nameCallback:null,addProcedure(){},selectEditor:()=>"",bindSelect(){},confirm:()=>!cancelExecution,
+   suitcase:noSuitcase?null:suitcase,orders:[],cp040Context:noSuitcase?null:{dir:{name:suitcase.name},previousName:certified?"old-cert":"",purpose:certified?"Test context purpose":""},noticeText:"",authorizeSuitcase:async()=>{events.push("choose");if(cancelChoose||refuseChoose){c.noticeText=cancelChoose?"Folder selection cancelled.":"Folder selection did not complete: Write permission was not granted";return;}c.cp040Context={dir:{name:suitcase.name},previousName:"",purpose:""};c.suitcase=null;c.render();},ds30PendingCertification:()=>false,cp041PurposeValid:p=>p.trim().length>=10&&p.length<=8000&&!p.includes("\u0000"),cp040Paint(){},cp040Dirty:()=>isDirty,lock:()=>false,view:"Suitcases",selection:null,render(){},nameDialog(){},nameCallback:null,addProcedure(){},selectEditor:()=>"",bindSelect(){},confirm:()=>!cancelExecution,
    uid:()=>String(++id),eligibleSource:()=>true,state:r=>({target:suitcase,items:[],opened:new Set()}),
    cp019Inspect:async(r,s)=>{events.push("inspect");s.items[0].ok=true;s.items[0].fileHandle=changedIdentity?{isSameEntry:async()=>false}:fileHandle;s.items[0].headers=Array.from({length:headerCount},(_,i)=>"H"+i);},
    draftFor:(r,p)=>{events.push("draft");assert.equal(p.chosen.length,16);return "validated";},
@@ -37,8 +37,8 @@ function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,cancelExe
  const run=()=>get("ds30-run").onclick();
  const certifyForTest=()=>{suitcase.certificate={};c.suitcase=suitcase;c.cp040Context.previousName="fresh-cert-"+(++certSerial);isDirty=false;c.render();};
  const execute=async()=>{await run();certifyForTest();await run();};
- const changeContext=()=>{c.cp040Context={dir:{name:"Other Suitcase"},previousName:"other-cert"};c.render();};
- return {get,events,importText,run,execute,certifyForTest,changeContext,view:()=>c.view};
+ const changeContext=()=>{c.cp040Context={dir:{name:"Other Suitcase"},previousName:"other-cert",purpose:"Other context purpose"};c.render();};
+ return {get,events,importText,run,execute,certifyForTest,changeContext,setPurpose:(value)=>{c.cp040Context.purpose=value;c.cp040Paint();},view:()=>c.view};
 }
 test("import does not inspect or write; authorized explicit Run dispatches existing engine",async()=>{const x=setup();await x.importText();assert.equal(x.get("ds30-run").disabled,false);assert.equal(x.get("ds30-dependencies").children[0].textContent,"Fixture_29M_Plus.csv");assert.deepEqual(x.events,[]);await x.execute();assert.deepEqual(x.events,["preflight","inspect","draft","preflight","materialize"]);assert.match(x.get("ds30-status").textContent,/Workflow completed/);assert.equal(x.get("ds30-result").hidden,false);assert.equal(x.get("ds30-result").scrolled,true);assert.equal(x.get("ds30-result-data").textContent,"500 rows × 16 columns");assert.equal(x.get("ds30-result-receipt").textContent,"retained-receipt.txt");assert.equal(x.get("ds30-result-suitcase").textContent,"Test Suitcase");x.get("ds30-result-directory").onclick();assert.equal(x.view(),"Directory");});
 test("uncertified and dirty contexts cannot execute without a fresh certification; denied permission blocks after certification",async()=>{for(const options of [{certified:false},{dirty:true}]){const x=setup(options);await x.importText();await x.run();await x.run();assert.deepEqual(x.events,[]);assert.match(x.get("ds30-status").textContent,/Certification required/);}const x=setup({permission:"denied"});await x.importText();await x.execute();assert.deepEqual(x.events,[]);assert.match(x.get("ds30-status").textContent,/Read\/write permission is required/);});
@@ -145,6 +145,7 @@ test("drop target visibly acknowledges the loaded workflow and resets on close",
  assert.equal(x.get("ds30-run-action").hidden,true);
  assert.deepEqual(x.events,[]);
 });
+test("purpose field highlights the actual required validation state",async()=>{const x=setup({noSuitcase:true});await x.importText();await x.run();const field=x.get("cp040Purpose");assert.equal(field.getAttribute("aria-required"),"true");assert.equal(field.getAttribute("aria-describedby"),"cp041PurposeCount");assert.equal(field.getAttribute("aria-invalid"),"true");x.setPurpose("   too short   ");assert.equal(field.getAttribute("aria-invalid"),"true");x.setPurpose("A valid Suitcase purpose");assert.equal(field.getAttribute("aria-invalid"),"false");x.setPurpose(" ");assert.equal(field.getAttribute("aria-invalid"),"true");});
 test("successful result is cleared by importing or closing a workflow",async()=>{const x=setup();await x.importText();await x.execute();assert.equal(x.get("ds30-result").hidden,false);await x.importText();assert.equal(x.get("ds30-result").hidden,true);await x.execute();x.get("ds30-unload").onclick();assert.equal(x.get("ds30-result").hidden,true);});
 test("parse refusal is visible in drop target and retry clears it",async()=>{
  const x=setup({noSuitcase:true});
