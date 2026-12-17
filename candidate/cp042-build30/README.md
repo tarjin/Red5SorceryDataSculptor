@@ -29,6 +29,8 @@ node candidate/cp042-build30/verify-composition.cjs
 
 27 passing tests (22 language tests and 5 adapter contract tests with mocked UI/engine inputs). Complete composed HTML reconstruction passes both original fingerprints, new asset fingerprints, and generated runtime syntax. The headless browser smoke could not run in the development environment: Chromium's wrapper was installed but its executable was missing. Mocked tests and static composition are not substitutes for end-to-end browser validation.
 
+**DS-Q1 real-engine smoke — PASS (16 December 2026, Dartmouth local date).** See [smoke-q1-results.md](smoke-q1-results.md). The full composed Build 30 JS/WASM and its worker programs ran on the exact frozen 500-row fixture through a Node-hosted compatibility harness with simulated browser APIs and real disk writes. All 16 frozen column fingerprints matched. This is functional evidence, not native-browser qualification or a performance benchmark. Reproduce with `node candidate/cp042-build30/smoke-q1.cjs /path/to/Fixture_500.csv`.
+
 ## Next qualification (before production consideration)
 
 1. Serve the branch root via localhost or a TLS staging site; visit /candidate/cp042-build30/. The production route must remain unchanged.

@@ -32,5 +32,6 @@ const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
   assert(inner.includes("j.p.ds30ReceiptRetained=true;"));
   assert(!inner.includes("DS-STEPS and DS-SQL are proposed"));
   for(const script of inner.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))new vm.Script(script[1]);
+  if(process.argv[2]==="--emit"){if(!process.argv[3])throw Error("--emit needs a destination");fs.writeFileSync(process.argv[3],inner);}
   console.log("PASS — frozen Build 19 and CP036 fingerprint checks, complete Build 30 HTML composition, runtime syntax and workflow guard/receipt anchors");
 })().catch(e=>{console.error(e);process.exit(1);});
