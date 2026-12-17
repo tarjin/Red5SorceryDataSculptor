@@ -1,0 +1,36 @@
+// Run from any directory inside a checkout: node candidate/cp042-build30/verify-composition.cjs
+const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict"),crypto=require("node:crypto");
+const root=path.resolve(__dirname,"../..");
+const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
+(async()=>{
+  const outer=read("index.html"),script=outer.slice(outer.indexOf("<script>")+8,outer.lastIndexOf("</script>"));
+  new vm.Script(script);
+  const status={setAttribute(){}};
+  const assets=new Map([
+    ["/candidate/cp042-build18/index.html",fs.readFileSync(path.join(root,"candidate/cp042-build18/index.html"))],
+    ["/candidate/cp042-build30/workflow-core.js",Buffer.from(read("workflow-core.js"))],
+    ["/candidate/cp042-build30/workflow-ui.js",Buffer.from(read("workflow-ui.js"))],
+    ["/app/engine-cp036-base.html",fs.readFileSync(path.join(root,"app/engine-cp036-base.html"))],
+  ]);
+  const fetch=async(url)=>{
+    const b=assets.get(new URL(url,"http://localhost").pathname);
+    assert(b,"Missing asset "+url);return {ok:true,text:async()=>b.toString("utf8"),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};
+  };
+  async function evaluate(html){
+    const js=html.slice(html.indexOf("<script>")+8,html.lastIndexOf("</script>"));
+    return new Promise((resolve,reject)=>{
+      const timeout=setTimeout(()=>reject(Error(status.textContent||"No generated HTML")),15000);
+      const document={getElementById:()=>status,open(){},write(v){clearTimeout(timeout);resolve(v);},close(){}};
+      const c=vm.createContext({console,TextEncoder,TextDecoder,Uint8Array,crypto:crypto.webcrypto,atob,btoa,setTimeout,clearTimeout,fetch,document,URL,location:{href:"http://localhost/candidate/cp042-build30/"}});
+      vm.runInContext(js,c);
+    });
+  }
+  const composed=await evaluate(outer);
+  const inner=await evaluate(composed);
+  assert(inner.includes("ds30Install();"));
+  assert(inner.includes("ds30WorkflowRefs.has(r)"));
+  assert(inner.includes("j.p.ds30ReceiptRetained=true;"));
+  assert(!inner.includes("DS-STEPS and DS-SQL are proposed"));
+  for(const script of inner.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))new vm.Script(script[1]);
+  console.log("PASS — frozen Build 19 and CP036 fingerprint checks, complete Build 30 HTML composition, runtime syntax and workflow guard/receipt anchors");
+})().catch(e=>{console.error(e);process.exit(1);});

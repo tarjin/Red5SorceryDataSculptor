@@ -1,0 +1,39 @@
+# CP042 · Build 30 — DS-WORKFLOW initial candidate
+
+**Status:** development candidate, isolated from production and the frozen Build 28 benchmark baseline. Not yet qualified on native Microsoft Edge / Windows or the 29,014,718-row fixture.
+
+## What this candidate adds
+
+- A prominent DS-WORKFLOW surface above the existing Workspace: open/drop a UTF-8 .dsworkflow or .txt file, validate, inspect its complete read-only program and procedure hierarchy, explicitly run, close, and export. No AI vendor, model, API key, MCP service, or network data transfer is needed by this feature.
+- Pascal-inspired main program, PROCEDURE (Master Work Order) and SUBPROCEDURE (Work Order). Calls refer to single-quoted names; names are globally unique within the Workspace, case-insensitively after Unicode normalization.
+- Existing manual GUI drafts are retained separately. Names are validated on creation/rename, and repeated default Work Order names receive numbered suffixes. The materialization editor exposes its generated DS-STEPS read-only while preserving existing configuration notes. Export serializes configured manual materialization drafts or downloads the imported program as .dsworkflow; there is no additional workflow-name field.
+- The Build 28 engine remains in place: original launcher reconstructs the qualified Build 19 fingerprint and checks the frozen CP036 base fingerprint. New assets are SHA-256 pinned. The adapter creates a private temporary execution reference and delegates guarded header inspection, Work Order authorization, UTF-8 validation, materialization and Receipt publication to existing engine functions. It does not write its own Store, Receipt, certificate, or raw data files.
+- Explicit Run requires a certified Suitcase with no pending context edits and read/write permission. Import does not inspect data or create governed files; invalid imports fail closed. Execution is only reported complete when both Store and Receipt are retained. Existing replacement/authorization dialogues remain operative.
+
+## Initial execution scope
+
+Exactly one materialization Work Order (one Master Work Order, one Work Order, one local source CSV). The parser/serializer can express multiple procedures and subprocedures, but the candidate refuses to run a larger program until sequence execution and its preflight/stop policy are qualified. No transformations other than source selection, explicit column projection/aliases, and materialization are executable. Unknown statements, duplicate names/ordinals/aliases, undefined, repeated or unreachable calls, and path-like source names are refused. KEEP ALL uses the engine's default column aliases; the Data Games sample uses explicit ordinal aliases. Maximum 32 selected columns, 1 MiB workflow, 120-character Work Order names and 10,000-character notes.
+
+The file is ordinary user-owned UTF-8 text, not a governed __DS__ object. The source refers to a CSV in the selected Suitcase; STORE AS is a logical Store alias, not a filesystem path. Comments immediately after a declaration are preserved as configuration notes (double a literal closing brace as }}); use two single quotes for a literal apostrophe in quoted strings. Comments elsewhere are non-executable. UTF-8 BOM and CRLF input are accepted. Imported files remain immutable in the app: edit in an external text editor, then reopen.
+
+The first program is [DS-Data-Games.dsworkflow](DS-Data-Games.dsworkflow), matching the approved 16-column 29M fixture. Build 28 designations in that sample deliberately identify the frozen benchmark trial being reproduced.
+
+## Verification
+
+From the repository root:
+
+```sh
+node --test candidate/cp042-build30/*.test.cjs
+node candidate/cp042-build30/verify-composition.cjs
+```
+
+27 passing tests (22 language tests and 5 adapter contract tests with mocked UI/engine inputs). Complete composed HTML reconstruction passes both original fingerprints, new asset fingerprints, and generated runtime syntax. The headless browser smoke could not run in the development environment: Chromium's wrapper was installed but its executable was missing. Mocked tests and static composition are not substitutes for end-to-end browser validation.
+
+## Next qualification (before production consideration)
+
+1. Serve the branch root via localhost or a TLS staging site; visit /candidate/cp042-build30/. The production route must remain unchanged.
+2. In native Edge, import the sample and inspect hierarchy, notes, code and plan; test drag-and-drop, export and duplicate-name refusal. Confirm nothing is written on import and Run remains disabled until certification.
+3. Use a disposable certified Suitcase containing a small fixture with the same 16 headers. Run with explicit user authorization; compare COL bytes, record order, RID/SRID and MAP against the Build 28 baseline, verify governance artifacts and retained SUCCESS Receipt. Test denied permission, missing CSV, mismatch, cancellation and replacement.
+4. Repeat on the frozen 29M fixture and compare all sixteen outputs and Receipts. Only consider promotion after the full qualification succeeds.
+
+To serve locally from a checkout: `python -m http.server 8000`, then open `http://localhost:8000/candidate/cp042-build30/`. The frozen engine assets are already in the repository. Do not modify or overwrite production.
