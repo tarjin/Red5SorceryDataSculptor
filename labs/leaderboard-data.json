@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "basis": "Published descriptive class medians and overall scores; rounded to displayed precision. No official awards.",
   "classes": [
     {
@@ -72,6 +72,10 @@
     {
       "id": "r",
       "label": "R data.table"
+    },
+    {
+      "id": "duckdb-web",
+      "label": "DuckDB Web Shell"
     }
   ],
   "statuses": [
@@ -144,6 +148,33 @@
       "disqualified": true,
       "reason": "R 4.6.2 / data.table 1.18.6.1 failed native canonical escaped-quote preservation on N100 preflight (upstream issue #1109). Programme-wide correctness DQ; no Q01 or formal trials, heavyweight time gate not assessed.",
       "version": "1.18.6.1"
+    },
+    {
+      "campaign": "*",
+      "hardware": "n100",
+      "engine": "duckdb-web",
+      "status": "Disqualified — large-fixture loading preflight",
+      "source": "#duckdb-web-shell-qualification",
+      "disqualified": true,
+      "reason": "Operator-reported manual hosted Web Shell test on December 17, 2026: fixtures below 10M loaded; 10M incomplete after more than 300 seconds; 29,014,718-row load failed. Programme-wide candidate preflight DQ; no formal trials, formal N100 heavyweight time gate not assessed. Hardware, browser, and build unspecified."
+    },
+    {
+      "campaign": "*",
+      "hardware": "i7",
+      "engine": "duckdb-web",
+      "status": "Disqualified — large-fixture loading preflight",
+      "source": "#duckdb-web-shell-qualification",
+      "disqualified": true,
+      "reason": "Operator-reported manual hosted Web Shell test on December 17, 2026: fixtures below 10M loaded; 10M incomplete after more than 300 seconds; 29,014,718-row load failed. Programme-wide candidate preflight DQ; no formal trials, formal N100 heavyweight time gate not assessed. Hardware, browser, and build unspecified."
+    },
+    {
+      "campaign": "*",
+      "hardware": "ryzen7",
+      "engine": "duckdb-web",
+      "status": "Disqualified — large-fixture loading preflight",
+      "source": "#duckdb-web-shell-qualification",
+      "disqualified": true,
+      "reason": "Operator-reported manual hosted Web Shell test on December 17, 2026: fixtures below 10M loaded; 10M incomplete after more than 300 seconds; 29,014,718-row load failed. Programme-wide candidate preflight DQ; no formal trials, formal N100 heavyweight time gate not assessed. Hardware, browser, and build unspecified."
     }
   ],
   "records": [
@@ -1030,7 +1061,8 @@
       "polars": "PASS",
       "postgres": "DQ",
       "r": "NOT_ASSESSED",
-      "arrow": "PASS"
+      "arrow": "PASS",
+      "duckdb-web": "NOT_ASSESSED"
     },
     "postgresqlReferenceQualification": [
       {
@@ -1076,5 +1108,34 @@
       "timeGate": "NOT_ASSESSED",
       "upstreamIssue": "https://github.com/Rdatatable/data.table/issues/1109"
     }
+  },
+  "candidatePreflight": {
+    "engine": "duckdb-web",
+    "date": "2026-12-17",
+    "source": "#duckdb-web-shell-qualification",
+    "url": "https://shell.duckdb.org/",
+    "stage": "manual candidate loading preflight",
+    "status": "DQ",
+    "hardware": null,
+    "browser": null,
+    "version": null,
+    "sourceType": "operator report",
+    "formalTrials": 0,
+    "timeGate": "NOT_ASSESSED",
+    "observations": [
+      {
+        "rowsBelow": 10000000,
+        "outcome": "loaded (reported)"
+      },
+      {
+        "rows": 10000000,
+        "outcome": "incomplete after more than 300 seconds",
+        "elapsedLowerBoundSeconds": 300
+      },
+      {
+        "rows": 29014718,
+        "outcome": "load failed"
+      }
+    ]
   }
 }
