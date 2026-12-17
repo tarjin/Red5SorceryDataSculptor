@@ -68,19 +68,20 @@ test("reference's multi-Work Order example is inspectable but blocked from execu
 test("workflow can be imported before choosing a Suitcase; guidance uses existing folder chooser, never runs",async()=>{
  const x=setup({noSuitcase:true});await x.importText();
  assert.match(x.get("ds30-status").textContent,/Workflow validated/);
- assert.equal(x.get("ds30-run").disabled,true);
+ assert.equal(x.get("ds30-run").disabled,false);
  assert.equal(x.get("ds30-suitcase-action").hidden,false);
  assert.equal(x.get("ds30-suitcase-action").textContent,"Choose Suitcase");
- assert.match(x.get("ds30-suitcase-next").textContent,/Choose the folder containing the required files/);
+ assert.match(x.get("ds30-suitcase-next").textContent,/select the folder containing the required files/);
  assert.deepEqual(x.events,[]);
- x.get("ds30-suitcase-action").onclick();
+ await x.run();
  assert.deepEqual(x.events,["choose"]);
+ assert.match(x.get("ds30-status").textContent,/certified Suitcase is required/);
 });
 test("uncertified Suitcase offers review rather than automatic certification",async()=>{
  const x=setup({certified:false});await x.importText();
- assert.equal(x.get("ds30-run").disabled,true);
+ assert.equal(x.get("ds30-run").disabled,false);
  assert.equal(x.get("ds30-suitcase-action").textContent,"Review / certify Suitcase");
- x.get("ds30-suitcase-action").onclick();
+ await x.run();
  assert.equal(x.view(),"Suitcases");
  assert.deepEqual(x.events,[]);
 });
@@ -95,10 +96,11 @@ test("certified Suitcase hides setup action and explains required-file preflight
 test("drop target visibly acknowledges the loaded workflow and resets on close",async()=>{
  const x=setup({noSuitcase:true});
  assert.equal(x.get("ds30-drop").textContent,"Drop a .dsworkflow file here");
+ assert.equal(x.get("ds30-run").disabled,true);
  await x.importText();
  assert.equal(x.get("ds30-drop").textContent,"✓ Workflow validated: test.dsworkflow");
  assert.equal(x.get("ds30-drop").style.borderStyle,"solid");
- assert.equal(x.get("ds30-run").disabled,true);
+ assert.equal(x.get("ds30-run").disabled,false);
  x.get("ds30-unload").onclick();
  assert.equal(x.get("ds30-drop").textContent,"Drop a .dsworkflow file here");
  assert.equal(x.get("ds30-drop").style.borderStyle,"dashed");
