@@ -75,7 +75,7 @@
     },
     {
       "id": "duckdb-web",
-      "label": "DuckDB Web Shell"
+      "label": "DuckDB Web Shell v2.0.1"
     }
   ],
   "statuses": [
@@ -156,7 +156,7 @@
       "status": "Disqualified — large-fixture loading preflight",
       "source": "#duckdb-web-shell-qualification",
       "disqualified": true,
-      "reason": "Operator-reported manual hosted Web Shell test on December 17, 2026: fixtures below 10M loaded; 10M incomplete after more than 300 seconds; 29,014,718-row load failed. Programme-wide candidate preflight DQ; no formal trials, formal N100 heavyweight time gate not assessed. Hardware, browser, and build unspecified."
+      "reason": "Operator-reported manual hosted Web Shell test on December 17, 2026: fixtures below 10M loaded; 10M incomplete after more than 300 seconds; 29,014,718-row load failed. Programme-wide candidate preflight DQ; no formal trials, formal N100 heavyweight time gate not assessed. GUI screenshot confirms DuckDB engine v2.0.1 (Cyanoptera); hardware, browser version, WASM package version and shell build unspecified."
     },
     {
       "campaign": "*",
@@ -165,7 +165,7 @@
       "status": "Disqualified — large-fixture loading preflight",
       "source": "#duckdb-web-shell-qualification",
       "disqualified": true,
-      "reason": "Operator-reported manual hosted Web Shell test on December 17, 2026: fixtures below 10M loaded; 10M incomplete after more than 300 seconds; 29,014,718-row load failed. Programme-wide candidate preflight DQ; no formal trials, formal N100 heavyweight time gate not assessed. Hardware, browser, and build unspecified."
+      "reason": "Operator-reported manual hosted Web Shell test on December 17, 2026: fixtures below 10M loaded; 10M incomplete after more than 300 seconds; 29,014,718-row load failed. Programme-wide candidate preflight DQ; no formal trials, formal N100 heavyweight time gate not assessed. GUI screenshot confirms DuckDB engine v2.0.1 (Cyanoptera); hardware, browser version, WASM package version and shell build unspecified."
     },
     {
       "campaign": "*",
@@ -174,7 +174,7 @@
       "status": "Disqualified — large-fixture loading preflight",
       "source": "#duckdb-web-shell-qualification",
       "disqualified": true,
-      "reason": "Operator-reported manual hosted Web Shell test on December 17, 2026: fixtures below 10M loaded; 10M incomplete after more than 300 seconds; 29,014,718-row load failed. Programme-wide candidate preflight DQ; no formal trials, formal N100 heavyweight time gate not assessed. Hardware, browser, and build unspecified."
+      "reason": "Operator-reported manual hosted Web Shell test on December 17, 2026: fixtures below 10M loaded; 10M incomplete after more than 300 seconds; 29,014,718-row load failed. Programme-wide candidate preflight DQ; no formal trials, formal N100 heavyweight time gate not assessed. GUI screenshot confirms DuckDB engine v2.0.1 (Cyanoptera); hardware, browser version, WASM package version and shell build unspecified."
     }
   ],
   "records": [
