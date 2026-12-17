@@ -14,11 +14,12 @@ function ds30Install() {
       <span style="flex:1"></span>
       <button type="button" id="ds30-open" class="primary">Open Workflow</button>
       <button type="button" id="ds30-export">Export Workflow</button>
-      <a id="ds30-ai-assistance" href="ai/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;color:#eee8f4;background:#1b1524;border:1px solid #544764;border-radius:7px;padding:8px 13px;text-decoration:none;font-weight:600"><span aria-hidden="true" style="color:#c4a0ff">✦</span> AI Assistance</a>
+      <a id="ds30-ai-assistance" href="ai/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;color:#a7f3df;background:#163b38;border:1px solid #49ad9e;border-radius:7px;padding:8px 13px;text-decoration:none;font-weight:600"><span aria-hidden="true" style="color:#75e6cc">✦</span> AI Assistance</a>
       <input type="file" id="ds30-file" accept=".dsworkflow,.txt,text/plain" hidden>
     </div>
-    <div id="ds30-drop" tabindex="0" role="button" aria-label="Open or drop a workflow file" style="margin-top:12px;border:1px dashed #8d79a6;border-radius:8px;padding:12px;text-align:center;cursor:pointer">Drop a .dsworkflow or .txt file here</div>
-    <p id="ds30-status" role="status" aria-live="polite" class="small" style="margin:10px 0 0">Open a workflow, or construct a Work Order in the Workspace and export it.</p>
+    <div id="ds30-drop" tabindex="0" role="button" aria-label="Open or drop a workflow file" style="margin-top:12px;border:2px dashed #9c86b8;border-radius:8px;min-height:112px;box-sizing:border-box;padding:20px;display:flex;align-items:center;justify-content:center;background:rgba(156,134,184,.035);text-align:center;cursor:pointer">Drop a .dsworkflow or .txt file here</div>
+    <p class="small" style="margin:10px 0 0;color:#a7f3df">Need a workflow? Use AI Assistance to author one with your preferred AI.</p>
+    <p id="ds30-status" role="status" aria-live="polite" class="small" style="margin:8px 0 0">Open a workflow, or construct a Work Order in the Workspace and export it.</p>
     <div id="ds30-loaded" hidden style="margin-top:12px">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <strong id="ds30-filename"></strong><span style="flex:1"></span>
