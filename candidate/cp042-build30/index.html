@@ -553,10 +553,12 @@ function cp030WorkflowOuter(launcher,core,ui){
  if(end<0||runtime.slice(end).trim()!=="})();")throw Error("Build 30 closure boundary mismatch");
  runtime=runtime.slice(0,end)+"\n"+core+"\n"+ui+"\n"+runtime.slice(end);
  launcher=exact(launcher,line,line.replace(literal,()=>JSON.stringify(runtime).replace(/</g,"\\u003c")));
+ const ds30RecertPatches=[["function cp040Paint(){","let ds30PendingCertification=()=>false;\nfunction ds30RecertAllowed(c){return ds30PendingCertification(c);}\nfunction cp040Paint(){"],["||(!!suitcase&&!dirty);","||(!!suitcase&&!dirty&&!ds30RecertAllowed(c));"],["||(suitcase&&!cp040Dirty(c)))return;","||(suitcase&&!cp040Dirty(c)&&!ds30RecertAllowed(c)))return;"],["$('cp040Prior').textContent=suitcase?","$('cp040Prior').textContent=ds30RecertAllowed(c)?'Review the purpose and certify this Suitcase for the pending workflow run.':suitcase?"],["c.message?c.message:suitcase&&!dirty?'Certification successful.'","ds30RecertAllowed(c)&&!busy?'Select Certify Suitcase to retain a new certificate for this workflow run.':c.message?c.message:suitcase&&!dirty?'Certification successful.'"]];
+ const ds30RecertCode="for(const [a,b] of "+JSON.stringify(ds30RecertPatches)+"){if(html.split(a).length!==2)throw Error('Build 30 Suitcase certification anchor mismatch: '+a);html=html.replace(a,()=>b);}\n";
  // Apply only to the generated UI, after all original fingerprint checks.
  const write="document.open();document.write(html);document.close();";
  launcher=exact(launcher,write,
-   'html=html.replaceAll("DS-STEPS and DS-SQL are proposed analytical authoring choices; DS-VERIFY and DS-SHELL remain distinct roles under discussion. DS-PIPE is deferred.","DS-STEPS describes transformations; DS-WORKFLOW is the portable program format.");\n'+write);
+   'html=html.replaceAll("DS-STEPS and DS-SQL are proposed analytical authoring choices; DS-VERIFY and DS-SHELL remain distinct roles under discussion. DS-PIPE is deferred.","DS-STEPS describes transformations; DS-WORKFLOW is the portable program format.");\n'+ds30RecertCode+write);
  return launcher;
 }
 (async()=>{
@@ -573,7 +575,7 @@ function cp030WorkflowOuter(launcher,core,ui){
   const decorated=candidate.split(footerWrite).length===2?candidate.replace(footerWrite,()=>"html=html.replace(\"<footer class=\\\"footer\\\">\",\"<footer class=\\\"footer\\\"><span id=\\\"ds-build-label\\\">CP042 · Build 30</span>\");\ndocument.open();document.write(html);document.close();"):candidate;
   const assets=await Promise.all([
    ["workflow-core.js","02b72519029a4d1e3365b3c586181f19cdac2d888815358a2d008fbcde389075"],
-   ["workflow-ui-db9b30b4f823c628.js","db9b30b4f823c62855b264c1bb20af70259d5fb6e6bf9a3c235e9be2e7db3e49"]
+   ["workflow-ui-cb9f809dabb472d7.js","cb9f809dabb472d743dc1de324d88bf841496669f08d27b1a64239889d0b9fa7"]
   ].map(async ([name,expected])=>{
    const r=await fetch(new URL(name,location.href),{cache:"no-store"});
    if(!r.ok)throw Error("Build 30 workflow asset unavailable: "+name);
