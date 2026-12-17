@@ -24,6 +24,7 @@ function ds30Install() {
         <button type="button" id="ds30-unload">Close Workflow</button>
         <button type="button" id="ds30-run" class="primary">Run Workflow</button>
       </div>
+      <div style="margin-top:10px"><strong>Required Suitcase files</strong><ul id="ds30-dependencies" aria-label="Required Suitcase files" style="margin:4px 0 8px;padding-left:24px"></ul></div>
       <details style="margin-top:8px"><summary>View workflow program (read only)</summary><textarea id="ds30-preview" readonly aria-label="Workflow program" spellcheck="false" style="width:100%;box-sizing:border-box;min-height:230px;font-family:monospace;margin-top:8px"></textarea></details>
       <p id="ds30-plan" class="small muted"></p>
       <div id="ds30-outline" aria-label="Workflow Work Orders"></div>
@@ -38,6 +39,8 @@ function ds30Install() {
   function certified() {return !!suitcase?.certificate&&!suitcase.scanError&&!cp040Dirty(cp040Context);}
   function outline(model) {
     const out=el("ds30-outline");out.replaceChildren();
+    const deps=el("ds30-dependencies");deps.replaceChildren();
+    for(const file of model.requires){const item=document.createElement("li");item.textContent=file;deps.append(item);}
     for(const proc of model.procedures){
       const group=document.createElement("details"),summary=document.createElement("summary");
       summary.textContent=proc.name;group.append(summary);
@@ -154,6 +157,24 @@ function ds30Install() {
   };
   const originalRender=render;
   render=function(...args){const result=originalRender(...args);update();return result;};
+  // Read-only preflight: confirm every declared input exists, is eligible,
+  // matches the certified inventory and is still the same file at inspection.
+  // No governed artifact is created here. Keep the existing engine's guards.
+  async function preflight(target,model) {
+    const inputs=new Map();
+    for(const name of model.requires){
+      if(target!==suitcase||!certified()||lock())throw Error("Suitcase or execution state changed during dependency preflight");
+      const entry=target.files.find(f=>f.name===name&&eligibleSource(f.name));
+      if(!entry)throw Error("Required FILE not found in certified Suitcase: "+name);
+      let handle,file;
+      try{handle=await target.handle.getFileHandle(name);file=await handle.getFile();}
+      catch(e){throw Error("Required FILE unavailable: "+name+" · "+e.message);}
+      if(file.name!==name||file.size!==entry.size||file.lastModified!==entry.modified)throw Error("Required FILE changed since Suitcase scan: "+name+" — refresh the Suitcase.");
+      inputs.set(name,{entry,handle,file});
+    }
+    if(target!==suitcase||!certified()||lock())throw Error("Suitcase or execution state changed during dependency preflight");
+    return inputs;
+  }
   async function run() {
     if(busy||reading||!loaded||lock())return;
     let r=null;
@@ -165,8 +186,8 @@ function ds30Install() {
     try{
       if(typeof target.handle.queryPermission!=="function"||await target.handle.queryPermission({mode:"readwrite"})!=="granted")throw Error("Read/write permission is required; reopen the Suitcase using its normal authorization controls.");
       if(target!==suitcase||!certified()||lock())throw Error("Suitcase or execution state changed");
-      const f=target.files.find(f=>f.name===j.source&&eligibleSource(f.name));
-      if(!f)throw Error("Source CSV not found in certified Suitcase: "+j.source);
+      report("Checking all "+model.requires.length+" required Suitcase file(s)…");
+      const inputs=await preflight(target,model),binding=inputs.get(j.source),f=binding.entry;
       const node={id:uid(),name:j.name,enabled:true,fxId:"select",notes:j.notes};
       r={kind:"procedure",node,order:{id:uid(),name:j.master,workOrders:[node]},list:[node]};
       const s=state(r);
@@ -175,10 +196,15 @@ function ds30Install() {
       report("Inspecting "+j.source+" using the governed engine…");
       await cp019Inspect(r,s);
       if(target!==suitcase||!p.ok||!p.headers)throw Error(p.status||"Header inspection refused");
+      if(!p.fileHandle||typeof p.fileHandle.isSameEntry!=="function"||!await p.fileHandle.isSameEntry(binding.handle))throw Error("Required FILE identity changed during inspection: "+j.source);
       const columns=j.columns===null?p.headers.map((_,i)=>({ordinal:i+1,alias:aliasDefault(p,i)})):j.columns;
       if(!columns.length||columns.length>32||columns.some(c=>c.ordinal>p.headers.length))throw Error("KEEP does not match the inspected source (1–32 existing columns required)");
       p.chosen=columns.map(c=>c.ordinal);p.edits=Object.fromEntries(columns.map(c=>[c.ordinal-1,c.alias]));p.alias=j.store;
       draftFor(r,p);
+      // Recheck exact live identity and inventory snapshot immediately before
+      // invoking the governed materializer; the engine validates again on use.
+      const current=await preflight(target,model),now=current.get(j.source);
+      if(!await now.handle.isSameEntry(binding.handle)||now.file.size!==binding.file.size||now.file.lastModified!==binding.file.lastModified)throw Error("Required FILE changed before execution: "+j.source);
       if(!ready(r,s)||target!==suitcase||!certified())throw Error("Governed materializer did not authorize this configuration");
       ds30WorkflowRefs.add(r);
       report("Running the Build 28 governed materializer. See the execution log for details.");

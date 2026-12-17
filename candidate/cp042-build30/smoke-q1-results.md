@@ -44,3 +44,7 @@ node candidate/cp042-build30/smoke-q1.cjs /path/to/Fixture_500.csv
 ```
 
 The harness refuses a different source fingerprint, runs composition with pinned hashes, and verifies the resulting governed outputs using the frozen reference JSON. It prints the disposable evidence directory for inspection.
+
+## REQUIRES follow-up — PASS (16 December 2026, Dartmouth local date)
+
+The revised candidate uses `REQUIRES FILE 'Fixture_500.csv';` in the [DS-Q1 workflow](DS-Q1.dsworkflow). The full Node-hosted engine smoke first refused an internally consistent workflow requiring a file absent from the certified Suitcase inventory, then refused the real fixture after it was temporarily removed following certification. Directory comparisons confirmed that both refusals produced zero governed writes. The fixture was restored and the same imported workflow ran successfully, retaining one Store and one SUCCESS Receipt. All 500 records, 16 columns, and 16 canonical SHA-256 fingerprints matched the frozen reference again; no scratch residue remained. The unit/adapter suite passed 45 tests. As above, this is functional evidence under simulated browser APIs, not a native-browser qualification or comparable performance measurement.

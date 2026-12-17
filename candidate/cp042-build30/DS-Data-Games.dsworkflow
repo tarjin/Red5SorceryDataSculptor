@@ -1,3 +1,6 @@
+REQUIRES
+    FILE 'Fixture_29M_Plus.csv';
+
 BEGIN
     CALL 'Build 28 DS-Q6 29014718-row trial 6';
 END;

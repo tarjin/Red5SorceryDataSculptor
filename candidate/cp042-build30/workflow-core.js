@@ -14,7 +14,7 @@ function ds30Core() {
   }
   function filename(s) {
     alias(s);
-    if (/[\\/:*?"<>|]/u.test(s) || s.endsWith(".") || !/\.csv$/i.test(s) || /^__DS__/i.test(s)) throw Error("Expected an ordinary local CSV filename, not a path or governed file: " + s);
+    if (/[\\/:*?"<>|]/u.test(s) || s.endsWith(".") || !/\.csv$/i.test(s) || /^(?:__DS__|CP023_EXPERIMENT_)/i.test(s)) throw Error("Expected an ordinary local CSV filename, not a path or governed file: " + s);
     return s;
   }
   function tokenize(input) {
@@ -86,6 +86,14 @@ function ds30Core() {
       expect("MATERIALIZE");expect(";");expect("END");expect(";");
       return {source,store,columns,notes};
     }
+    expect("REQUIRES");
+    const requires=[], declared=new Set(), dependencyKeys=new Set();
+    while(is("FILE")){
+      expect("FILE");const f=str(filename);expect(";");
+      if(dependencyKeys.has(key(f)))fail("Duplicate or ambiguous FILE dependency: "+f);
+      dependencyKeys.add(key(f));declared.add(f);requires.push(f);
+    }
+    if(!requires.length)fail("REQUIRES must declare at least one FILE");
     const main=calls(), procedures=[], subprocedures=[], byName=new Map();
     while(peek().type!=="eof") {
       const t=peek();if(!["PROCEDURE","SUBPROCEDURE"].includes(t.value)) fail("Expected PROCEDURE or SUBPROCEDURE",t);i++;
@@ -99,7 +107,10 @@ function ds30Core() {
     function resolve(n, kind) {const d=byName.get(key(n)); if(!d||d.kind!==kind) throw Error("CALL "+quote(n)+" must refer to a defined "+kind); if(seen.has(key(n))) throw Error("Repeated CALL is not supported: "+n);seen.add(key(n));return d;}
     for(const n of main) {const p=resolve(n,"procedure");for(const c of p.calls) {const sub=resolve(c,"subprocedure"); jobs.push({...sub,master:p.name});}}
     if(seen.size!==byName.size) throw Error("Every declared Work Order must be called exactly once");
-    return {main,procedures,subprocedures,jobs};
+    const sources=new Set(jobs.map(j=>j.source));
+    for(const source of sources)if(!declared.has(source))throw Error("SOURCE not declared in REQUIRES (exact filename required): "+source);
+    for(const file of requires)if(!sources.has(file))throw Error("Unused FILE dependency: "+file);
+    return {requires,main,procedures,subprocedures,jobs};
   }
   function note(s) {
     if (!s || !s.trim()) return "";
@@ -110,7 +121,20 @@ function ds30Core() {
   }
   function serialize(model) {
     const block = calls=>"BEGIN\n"+calls.map(n=>"    CALL "+quote(n)+";").join("\n")+"\nEND;\n";
-    const text=block(model.main)+"\n"+model.procedures.map(p=>"PROCEDURE "+quote(p.name)+";\n"+note(p.notes)+block(p.calls)).join("\n")+"\n"+model.subprocedures.map(p=>"SUBPROCEDURE "+quote(p.name)+";\n"+stepText(p)).join("\n");
+    // Generate the manifest from the external sources in main-program call order.
+    // Imported files are re-exported verbatim by the adapter, not via this serializer.
+    const procedures=new Map(model.procedures.map(p=>[key(p.name),p]));
+    const subs=new Map(model.subprocedures.map(p=>[key(p.name),p]));
+    const files=[];
+    for(const n of model.main){
+      const p=procedures.get(key(n));if(!p)throw Error("Undefined PROCEDURE: "+n);
+      for(const c of p.calls){
+        const sub=subs.get(key(c));if(!sub)throw Error("Undefined SUBPROCEDURE: "+c);
+        files.push(filename(sub.source));
+      }
+    }
+    const manifest="REQUIRES\n"+[...new Set(files)].map(f=>"    FILE "+quote(f)+";").join("\n")+"\n\n";
+    const text=manifest+block(model.main)+"\n"+model.procedures.map(p=>"PROCEDURE "+quote(p.name)+";\n"+note(p.notes)+block(p.calls)).join("\n")+"\n"+model.subprocedures.map(p=>"SUBPROCEDURE "+quote(p.name)+";\n"+stepText(p)).join("\n");
     parse(text);return text;
   }
   return Object.freeze({parse,serialize,stepText,key,name,filename,LIMIT});

@@ -5,10 +5,11 @@
 ## What this candidate adds
 
 - A prominent DS-WORKFLOW surface above the existing Workspace: open/drop a UTF-8 .dsworkflow or .txt file, validate, inspect its complete read-only program and procedure hierarchy, explicitly run, close, and export. No AI vendor, model, API key, MCP service, or network data transfer is needed by this feature.
+- Mandatory REQUIRES manifest before the main program. Declare each external SOURCE CSV once with FILE, using its exact Suitcase filename. The parser refuses missing, duplicated, ambiguous, unused, path-like or governed dependencies. The imported program shows its dependency list above the read-only program; GUI export derives the list in first-use order. Programs written before this change need a manifest added.
 - Pascal-inspired main program, PROCEDURE (Master Work Order) and SUBPROCEDURE (Work Order). Calls refer to single-quoted names; names are globally unique within the Workspace, case-insensitively after Unicode normalization.
 - Existing manual GUI drafts are retained separately. Names are validated on creation/rename, and repeated default Work Order names receive numbered suffixes. The materialization editor exposes its generated DS-STEPS read-only while preserving existing configuration notes. Export serializes configured manual materialization drafts or downloads the imported program as .dsworkflow; there is no additional workflow-name field.
 - The Build 28 engine remains in place: original launcher reconstructs the qualified Build 19 fingerprint and checks the frozen CP036 base fingerprint. New assets are SHA-256 pinned. The adapter creates a private temporary execution reference and delegates guarded header inspection, Work Order authorization, UTF-8 validation, materialization and Receipt publication to existing engine functions. It does not write its own Store, Receipt, certificate, or raw data files.
-- Explicit Run requires a certified Suitcase with no pending context edits and read/write permission. Import does not inspect data or create governed files; invalid imports fail closed. Execution is only reported complete when both Store and Receipt are retained. Existing replacement/authorization dialogues remain operative.
+- Explicit Run requires a certified Suitcase with no pending context edits and read/write permission. Import does not inspect data or create governed files; invalid imports fail closed. Explicit Run first checks every declared dependency against the certified inventory and live file handles, before header inspection or governed writes, and rechecks identity and snapshots just before invoking the engine. Execution is only reported complete when both Store and Receipt are retained. Existing replacement/authorization dialogues remain operative.
 
 ## Initial execution scope
 
@@ -16,7 +17,7 @@ Exactly one materialization Work Order (one Master Work Order, one Work Order, o
 
 The file is ordinary user-owned UTF-8 text, not a governed __DS__ object. The source refers to a CSV in the selected Suitcase; STORE AS is a logical Store alias, not a filesystem path. Comments immediately after a declaration are preserved as configuration notes (double a literal closing brace as }}); use two single quotes for a literal apostrophe in quoted strings. Comments elsewhere are non-executable. UTF-8 BOM and CRLF input are accepted. Imported files remain immutable in the app: edit in an external text editor, then reopen.
 
-The first program is [DS-Data-Games.dsworkflow](DS-Data-Games.dsworkflow), matching the approved 16-column 29M fixture. Build 28 designations in that sample deliberately identify the frozen benchmark trial being reproduced.
+The first program is [DS-Data-Games.dsworkflow](DS-Data-Games.dsworkflow), matching the approved 16-column 29M fixture. [DS-Q1.dsworkflow](DS-Q1.dsworkflow) is the 500-row smoke-test program, with an explicit REQUIRES manifest. Build 28 designations in that sample deliberately identify the frozen benchmark trial being reproduced.
 
 ## Verification
 
@@ -27,9 +28,9 @@ node --test candidate/cp042-build30/*.test.cjs
 node candidate/cp042-build30/verify-composition.cjs
 ```
 
-27 passing tests (22 language tests and 5 adapter contract tests with mocked UI/engine inputs). Complete composed HTML reconstruction passes both original fingerprints, new asset fingerprints, and generated runtime syntax. The headless browser smoke could not run in the development environment: Chromium's wrapper was installed but its executable was missing. Mocked tests and static composition are not substitutes for end-to-end browser validation.
+45 passing tests (33 language tests and 12 adapter contract tests with mocked UI/engine inputs). Complete composed HTML reconstruction passes both original fingerprints, new asset fingerprints, and generated runtime syntax. The headless browser smoke could not run in the development environment: Chromium's wrapper was installed but its executable was missing. Mocked tests and static composition are not substitutes for end-to-end browser validation.
 
-**DS-Q1 real-engine smoke — PASS (16 December 2026, Dartmouth local date).** See [smoke-q1-results.md](smoke-q1-results.md). The full composed Build 30 JS/WASM and its worker programs ran on the exact frozen 500-row fixture through a Node-hosted compatibility harness with simulated browser APIs and real disk writes. All 16 frozen column fingerprints matched. This is functional evidence, not native-browser qualification or a performance benchmark. Reproduce with `node candidate/cp042-build30/smoke-q1.cjs /path/to/Fixture_500.csv`.
+**DS-Q1 real-engine smoke — PASS (16 December 2026, Dartmouth local date).** See [smoke-q1-results.md](smoke-q1-results.md). The full composed Build 30 JS/WASM and its worker programs ran on the exact frozen 500-row fixture through a Node-hosted compatibility harness with simulated browser APIs and real disk writes. All 16 frozen column fingerprints matched. The revised REQUIRES candidate also passed the smoke test, including missing dependencies and a source removed after certification; no governed files were created on either refusal. This is functional evidence, not native-browser qualification or a performance benchmark. Reproduce with `node candidate/cp042-build30/smoke-q1.cjs /path/to/Fixture_500.csv`.
 
 ## Next qualification (before production consideration)
 
