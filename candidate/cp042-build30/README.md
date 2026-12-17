@@ -1,0 +1,64 @@
+# CP042 · Build 30 — DS-WORKFLOW initial candidate
+
+**Status:** development candidate, isolated from production and the frozen Build 28 benchmark baseline. Not yet qualified on native Microsoft Edge / Windows or the 29,014,718-row fixture.
+
+## Authoring documentation
+
+[DS-WORKFLOW Language Reference](DS-WORKFLOW-LANGUAGE-REFERENCE.md) is the canonical Build 30 candidate authoring guide for humans and external AI systems. It documents the supported grammar, dependencies, instructions, exact tested DS-Q1 example, parser-only multi-procedure example, governance, errors and AI authoring contract. Its examples are covered by the test suite.
+
+## AI Assistance (Build 30 candidate)
+
+The **AI Assistance** link in the DS-WORKFLOW panel opens the dedicated [AI Assistance page](ai/index.html) in a separate tab, preserving the current workspace. The page has two primary actions:
+
+- **Copy AI Documentation** copies the complete canonical Markdown reference to the clipboard as plain text. If clipboard access is unavailable or denied, the exact text is offered for manual copying.
+- **Download PDF** downloads the full, searchable [language reference PDF](ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf), suitable for attaching to an AI conversation.
+
+The page does not access the selected Suitcase, inspect a schema, transmit records, contact AI services, store credentials or initiate execution. The only clipboard content is the static language document. Users pick their own AI or none. No production route is changed.
+
+Both deliverables are generated from the existing Markdown language reference. After any documentation change, run:
+
+```sh
+python candidate/cp042-build30/generate-ai-docs.py
+node --test candidate/cp042-build30/*.test.cjs
+```
+
+The generator requires Pandoc (Markdown AST), Python 3 with ReportLab, and DejaVu fonts (set DS_DOCS_FONT_DIR when needed). The generated files and source/page/PDF SHA-256 manifest are committed together. The tests verify the byte-exact clipboard payload, download asset, manifest, and clipboard success/unavailability/denial behavior. Browser-based clipboard and download qualification remains pending.
+
+## What this candidate adds
+
+- A prominent DS-WORKFLOW surface above the existing Workspace: open/drop a UTF-8 .dsworkflow or .txt file, validate, inspect its complete read-only program and procedure hierarchy, explicitly run, close, and export. No AI vendor, model, API key, MCP service, or network data transfer is needed by this feature.
+- Mandatory REQUIRES manifest before the main program. Declare each external SOURCE CSV once with FILE, using its exact Suitcase filename. The parser refuses missing, duplicated, ambiguous, unused, path-like or governed dependencies. The imported program shows its dependency list above the read-only program; GUI export derives the list in first-use order. Programs written before this change need a manifest added.
+- Pascal-inspired main program, PROCEDURE (Master Work Order) and SUBPROCEDURE (Work Order). Calls refer to single-quoted names; names are globally unique within the Workspace, case-insensitively after Unicode normalization.
+- Existing manual GUI drafts are retained separately. Names are validated on creation/rename, and repeated default Work Order names receive numbered suffixes. The materialization editor exposes its generated DS-STEPS read-only while preserving existing configuration notes. Export serializes configured manual materialization drafts or downloads the imported program as .dsworkflow; there is no additional workflow-name field.
+- The Build 28 engine remains in place: original launcher reconstructs the qualified Build 19 fingerprint and checks the frozen CP036 base fingerprint. New assets are SHA-256 pinned. The adapter creates a private temporary execution reference and delegates guarded header inspection, Work Order authorization, UTF-8 validation, materialization and Receipt publication to existing engine functions. It does not write its own Store, Receipt, certificate, or raw data files.
+- Explicit Run requires a certified Suitcase with no pending context edits and read/write permission. Import does not inspect data or create governed files; invalid imports fail closed. Explicit Run first checks every declared dependency against the certified inventory and live file handles, before header inspection or governed writes, and rechecks identity and snapshots just before invoking the engine. Execution is only reported complete when both Store and Receipt are retained. Existing replacement/authorization dialogues remain operative.
+
+## Initial execution scope
+
+Exactly one materialization Work Order (one Master Work Order, one Work Order, one local source CSV). The parser/serializer can express multiple procedures and subprocedures, but the candidate refuses to run a larger program until sequence execution and its preflight/stop policy are qualified. No transformations other than source selection, explicit column projection/aliases, and materialization are executable. Unknown statements, duplicate names/ordinals/aliases, undefined, repeated or unreachable calls, and path-like source names are refused. KEEP ALL uses the engine's default column aliases; the Data Games sample uses explicit ordinal aliases. Maximum 32 selected columns, 1 MiB workflow, 120-character Work Order names and 10,000-character notes.
+
+The file is ordinary user-owned UTF-8 text, not a governed __DS__ object. The source refers to a CSV in the selected Suitcase; STORE AS is a logical Store alias, not a filesystem path. Comments immediately after a declaration are preserved as configuration notes (double a literal closing brace as }}); use two single quotes for a literal apostrophe in quoted strings. Comments elsewhere are non-executable. UTF-8 BOM and CRLF input are accepted. Imported files remain immutable in the app: edit in an external text editor, then reopen.
+
+The first program is [DS-Data-Games.dsworkflow](DS-Data-Games.dsworkflow), matching the approved 16-column 29M fixture. [DS-Q1.dsworkflow](DS-Q1.dsworkflow) is the 500-row smoke-test program, with an explicit REQUIRES manifest. Build 28 designations in that sample deliberately identify the frozen benchmark trial being reproduced.
+
+## Verification
+
+From the repository root:
+
+```sh
+node --test candidate/cp042-build30/*.test.cjs
+node candidate/cp042-build30/verify-composition.cjs
+```
+
+52 passing tests (33 language tests, 13 adapter contract tests with mocked UI/engine inputs, 2 language-reference example tests, and 4 AI Assistance artifact/clipboard tests). Complete composed HTML reconstruction passes both original fingerprints, new asset fingerprints, and generated runtime syntax. The headless browser smoke could not run in the development environment: Chromium's wrapper was installed but its executable was missing. Mocked tests and static composition are not substitutes for end-to-end browser validation.
+
+**DS-Q1 real-engine smoke — PASS (16 December 2026, Dartmouth local date).** See [smoke-q1-results.md](smoke-q1-results.md). The full composed Build 30 JS/WASM and its worker programs ran on the exact frozen 500-row fixture through a Node-hosted compatibility harness with simulated browser APIs and real disk writes. All 16 frozen column fingerprints matched. The revised REQUIRES candidate also passed the smoke test, including missing dependencies and a source removed after certification; no governed files were created on either refusal. This is functional evidence, not native-browser qualification or a performance benchmark. Reproduce with `node candidate/cp042-build30/smoke-q1.cjs /path/to/Fixture_500.csv`.
+
+## Next qualification (before production consideration)
+
+1. Serve the branch root via localhost or a TLS staging site; visit /candidate/cp042-build30/. The production route must remain unchanged.
+2. In native Edge, import the sample and inspect hierarchy, notes, code and plan; test drag-and-drop, export and duplicate-name refusal. Confirm nothing is written on import and Run remains disabled until certification. Open AI Assistance from the panel, confirm the Workspace remains open in the original tab, copy the full Markdown (including a clipboard-denial fallback), and download and open the complete PDF.
+3. Use a disposable certified Suitcase containing a small fixture with the same 16 headers. Run with explicit user authorization; compare COL bytes, record order, RID/SRID and MAP against the Build 28 baseline, verify governance artifacts and retained SUCCESS Receipt. Test denied permission, missing CSV, mismatch, cancellation and replacement.
+4. Repeat on the frozen 29M fixture and compare all sixteen outputs and Receipts. Only consider promotion after the full qualification succeeds.
+
+To serve locally from a checkout: `python -m http.server 8000`, then open `http://localhost:8000/candidate/cp042-build30/`. The frozen engine assets are already in the repository. Do not modify or overwrite production.

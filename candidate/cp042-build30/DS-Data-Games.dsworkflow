@@ -1,0 +1,40 @@
+REQUIRES
+    FILE 'Fixture_29M_Plus.csv';
+
+BEGIN
+    CALL 'Build 28 DS-Q6 29014718-row trial 6';
+END;
+
+PROCEDURE 'Build 28 DS-Q6 29014718-row trial 6';
+BEGIN
+    CALL 'Select Source and Materialize Columns';
+END;
+
+SUBPROCEDURE 'Select Source and Materialize Columns';
+{
+    Red5Sorcery DS Data Games
+    Purpose: Materialize the Statistics Canada crime dataset.
+    Preserve all 16 columns, original values, column headers and record order.
+}
+BEGIN
+    SOURCE 'Fixture_29M_Plus.csv';
+    STORE AS 'Fixture_29M_Plus.csv';
+    KEEP
+        COLUMN 1 AS 'REF_DATE';
+        COLUMN 2 AS 'GEO';
+        COLUMN 3 AS 'DGUID';
+        COLUMN 4 AS 'Violations';
+        COLUMN 5 AS 'Statistics';
+        COLUMN 6 AS 'UOM';
+        COLUMN 7 AS 'UOM_ID';
+        COLUMN 8 AS 'SCALAR_FACTOR';
+        COLUMN 9 AS 'SCALAR_ID';
+        COLUMN 10 AS 'VECTOR';
+        COLUMN 11 AS 'COORDINATE';
+        COLUMN 12 AS 'VALUE';
+        COLUMN 13 AS 'STATUS';
+        COLUMN 14 AS 'SYMBOL';
+        COLUMN 15 AS 'TERMINATED';
+        COLUMN 16 AS 'DECIMALS';
+    MATERIALIZE;
+END;
