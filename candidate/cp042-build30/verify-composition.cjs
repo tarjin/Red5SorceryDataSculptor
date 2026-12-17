@@ -5,11 +5,14 @@ const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
 (async()=>{
   const outer=read("index.html"),script=outer.slice(outer.indexOf("<script>")+8,outer.lastIndexOf("</script>"));
   new vm.Script(script);
+  const ui=Buffer.from(read("workflow-ui.js"));
+  const uiAsset="workflow-ui-"+crypto.createHash("sha256").update(ui).digest("hex").slice(0,16)+".js";
+  assert.deepEqual(fs.readFileSync(path.join(__dirname,uiAsset)),ui,"Published versioned UI asset must match canonical source");
   const status={setAttribute(){}};
   const assets=new Map([
     ["/candidate/cp042-build18/index.html",fs.readFileSync(path.join(root,"candidate/cp042-build18/index.html"))],
     ["/candidate/cp042-build30/workflow-core.js",Buffer.from(read("workflow-core.js"))],
-    ["/candidate/cp042-build30/workflow-ui.js",Buffer.from(read("workflow-ui.js"))],
+    ["/candidate/cp042-build30/"+uiAsset,fs.readFileSync(path.join(__dirname,uiAsset))],
     ["/app/engine-cp036-base.html",fs.readFileSync(path.join(root,"app/engine-cp036-base.html"))],
   ]);
   const fetch=async(url)=>{
