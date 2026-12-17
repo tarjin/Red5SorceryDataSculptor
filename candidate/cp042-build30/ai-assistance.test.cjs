@@ -11,8 +11,10 @@ const program=html.match(/<script>\s*("use strict";[\s\S]*?)<\/script>/)[1];
 const digest=b=>crypto.createHash("sha256").update(b).digest("hex");
 
 test("Workflow assistance is a safe separate-tab link, not an AI integration",()=>{
- const adapter=read("workflow-ui.js").toString("utf8");
+ const adapter=require("./read-active-ui.cjs")().bytes.toString("utf8");
  assert.match(adapter, /id="ds30-ai-assistance" href="ai\/" target="_blank" rel="noopener noreferrer"/);
+ assert.match(adapter, /DS-WORKFLOW<\/h2>\s*<a id="ds30-ai-assistance"/);
+ assert(adapter.indexOf("ds30-ai-assistance")<adapter.indexOf("ds30-open"));
  assert(adapter.indexOf("ds30-ai-assistance")<adapter.indexOf("ds30-drop"));
  assert.match(adapter, /layout\.before\(panel\)/);
 });

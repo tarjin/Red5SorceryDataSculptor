@@ -29,7 +29,7 @@ function setup({certified=true,permission="granted",receipt=true,headerCount=16,
    draftFor:(r,p)=>{events.push("draft");assert.equal(p.chosen.length,16);return "validated";},
    ready:()=>true,aliasDefault:(p,i)=>p.headers[i],
  });
- vm.runInContext(read("workflow-core.js")+"\n"+read("workflow-ui.js"),c);
+ vm.runInContext(read("workflow-core.js")+"\n"+require("./read-active-ui.cjs")().bytes.toString("utf8"),c);
  vm.runInContext("globalThis.authorizedRef = r => ds30WorkflowRefs.has(r);",c);
  c.materializeBatch=async(r,s)=>{assert(c.authorizedRef(r));events.push("materialize");assert.equal(r.order.name,"Build 28 DS-Q6 29014718-row trial 6");assert.equal(s.items[0].edits[0],"REF_DATE");s.items[0].materializationCommitted=true;s.items[0].ds30ReceiptRetained=receipt;s.summary="1 Store committed";};
  const importText=async(text=sample)=>{const b=Buffer.from(text);get("ds30-file").onchange({target:{files:[{name:"test.dsworkflow",size:b.length,arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)}],value:""}});await new Promise(setImmediate);};
