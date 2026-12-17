@@ -6,6 +6,24 @@
 
 [DS-WORKFLOW Language Reference](DS-WORKFLOW-LANGUAGE-REFERENCE.md) is the canonical Build 30 candidate authoring guide for humans and external AI systems. It documents the supported grammar, dependencies, instructions, exact tested DS-Q1 example, parser-only multi-procedure example, governance, errors and AI authoring contract. Its examples are covered by the test suite.
 
+## AI Assistance (Build 30 candidate)
+
+The **AI Assistance** link in the DS-WORKFLOW panel opens the dedicated [AI Assistance page](ai/index.html) in a separate tab, preserving the current workspace. The page has two primary actions:
+
+- **Copy AI Documentation** copies the complete canonical Markdown reference to the clipboard as plain text. If clipboard access is unavailable or denied, the exact text is offered for manual copying.
+- **Download PDF** downloads the full, searchable [language reference PDF](ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf), suitable for attaching to an AI conversation.
+
+The page does not access the selected Suitcase, inspect a schema, transmit records, contact AI services, store credentials or initiate execution. The only clipboard content is the static language document. Users pick their own AI or none. No production route is changed.
+
+Both deliverables are generated from the existing Markdown language reference. After any documentation change, run:
+
+```sh
+python candidate/cp042-build30/generate-ai-docs.py
+node --test candidate/cp042-build30/*.test.cjs
+```
+
+The generator requires Pandoc (Markdown AST), Python 3 with ReportLab, and DejaVu fonts (set DS_DOCS_FONT_DIR when needed). The generated files and source/page/PDF SHA-256 manifest are committed together. The tests verify the byte-exact clipboard payload, download asset, manifest, and clipboard success/unavailability/denial behavior. Browser-based clipboard and download qualification remains pending.
+
 ## What this candidate adds
 
 - A prominent DS-WORKFLOW surface above the existing Workspace: open/drop a UTF-8 .dsworkflow or .txt file, validate, inspect its complete read-only program and procedure hierarchy, explicitly run, close, and export. No AI vendor, model, API key, MCP service, or network data transfer is needed by this feature.
@@ -32,14 +50,14 @@ node --test candidate/cp042-build30/*.test.cjs
 node candidate/cp042-build30/verify-composition.cjs
 ```
 
-48 passing tests (33 language tests, 13 adapter contract tests with mocked UI/engine inputs, and 2 language-reference example tests). Complete composed HTML reconstruction passes both original fingerprints, new asset fingerprints, and generated runtime syntax. The headless browser smoke could not run in the development environment: Chromium's wrapper was installed but its executable was missing. Mocked tests and static composition are not substitutes for end-to-end browser validation.
+52 passing tests (33 language tests, 13 adapter contract tests with mocked UI/engine inputs, 2 language-reference example tests, and 4 AI Assistance artifact/clipboard tests). Complete composed HTML reconstruction passes both original fingerprints, new asset fingerprints, and generated runtime syntax. The headless browser smoke could not run in the development environment: Chromium's wrapper was installed but its executable was missing. Mocked tests and static composition are not substitutes for end-to-end browser validation.
 
 **DS-Q1 real-engine smoke — PASS (16 December 2026, Dartmouth local date).** See [smoke-q1-results.md](smoke-q1-results.md). The full composed Build 30 JS/WASM and its worker programs ran on the exact frozen 500-row fixture through a Node-hosted compatibility harness with simulated browser APIs and real disk writes. All 16 frozen column fingerprints matched. The revised REQUIRES candidate also passed the smoke test, including missing dependencies and a source removed after certification; no governed files were created on either refusal. This is functional evidence, not native-browser qualification or a performance benchmark. Reproduce with `node candidate/cp042-build30/smoke-q1.cjs /path/to/Fixture_500.csv`.
 
 ## Next qualification (before production consideration)
 
 1. Serve the branch root via localhost or a TLS staging site; visit /candidate/cp042-build30/. The production route must remain unchanged.
-2. In native Edge, import the sample and inspect hierarchy, notes, code and plan; test drag-and-drop, export and duplicate-name refusal. Confirm nothing is written on import and Run remains disabled until certification.
+2. In native Edge, import the sample and inspect hierarchy, notes, code and plan; test drag-and-drop, export and duplicate-name refusal. Confirm nothing is written on import and Run remains disabled until certification. Open AI Assistance from the panel, confirm the Workspace remains open in the original tab, copy the full Markdown (including a clipboard-denial fallback), and download and open the complete PDF.
 3. Use a disposable certified Suitcase containing a small fixture with the same 16 headers. Run with explicit user authorization; compare COL bytes, record order, RID/SRID and MAP against the Build 28 baseline, verify governance artifacts and retained SUCCESS Receipt. Test denied permission, missing CSV, mismatch, cancellation and replacement.
 4. Repeat on the frozen 29M fixture and compare all sixteen outputs and Receipts. Only consider promotion after the full qualification succeeds.
 

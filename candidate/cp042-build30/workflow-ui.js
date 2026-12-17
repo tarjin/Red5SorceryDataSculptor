@@ -14,6 +14,7 @@ function ds30Install() {
       <span style="flex:1"></span>
       <button type="button" id="ds30-open" class="primary">Open Workflow</button>
       <button type="button" id="ds30-export">Export Workflow</button>
+      <a id="ds30-ai-assistance" href="ai/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;color:#eee8f4;background:#1b1524;border:1px solid #544764;border-radius:7px;padding:8px 13px;text-decoration:none;font-weight:600"><span aria-hidden="true" style="color:#c4a0ff">✦</span> AI Assistance</a>
       <input type="file" id="ds30-file" accept=".dsworkflow,.txt,text/plain" hidden>
     </div>
     <div id="ds30-drop" tabindex="0" role="button" aria-label="Open or drop a workflow file" style="margin-top:12px;border:1px dashed #8d79a6;border-radius:8px;padding:12px;text-align:center;cursor:pointer">Drop a .dsworkflow or .txt file here</div>
