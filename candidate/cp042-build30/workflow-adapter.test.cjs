@@ -32,7 +32,7 @@ function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,cancelExe
  });
  vm.runInContext(read("workflow-core.js")+"\n"+require("./read-active-ui.cjs")().bytes.toString("utf8"),c);
  vm.runInContext("globalThis.authorizedRef = r => ds30WorkflowRefs.has(r);",c);
- c.materializeBatch=async(r,s)=>{assert(c.authorizedRef(r));events.push("materialize");assert.equal(r.order.name,"Build 28 DS-Q6 29014718-row trial 6");assert.equal(s.items[0].edits[0],"REF_DATE");s.items[0].materializationCommitted=true;s.items[0].ds30ReceiptRetained=receipt;s.summary="1 Store committed";};
+ c.materializeBatch=async(r,s)=>{assert(c.authorizedRef(r));events.push("materialize");assert.equal(r.order.name,"Build 28 DS-Q6 29014718-row trial 6");assert.equal(s.items[0].edits[0],"REF_DATE");s.items[0].materializationCommitted=true;s.items[0].ds30CommittedRows=500n;s.items[0].ds30ReceiptRetained=receipt;s.items[0].ds30ReceiptFilename=receipt?"retained-receipt.txt":null;s.summary="1 Store committed";};
  const importText=async(text=sample)=>{const b=Buffer.from(text);get("ds30-file").onchange({target:{files:[{name:"test.dsworkflow",size:b.length,arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)}],value:""}});await new Promise(setImmediate);};
  const run=()=>get("ds30-run").onclick();
  const certifyForTest=()=>{suitcase.certificate={};c.suitcase=suitcase;c.cp040Context.previousName="fresh-cert-"+(++certSerial);isDirty=false;c.render();};
@@ -40,10 +40,10 @@ function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,cancelExe
  const changeContext=()=>{c.cp040Context={dir:{name:"Other Suitcase"},previousName:"other-cert"};c.render();};
  return {get,events,importText,run,execute,certifyForTest,changeContext,view:()=>c.view};
 }
-test("import does not inspect or write; authorized explicit Run dispatches existing engine",async()=>{const x=setup();await x.importText();assert.equal(x.get("ds30-run").disabled,false);assert.equal(x.get("ds30-dependencies").children[0].textContent,"Fixture_29M_Plus.csv");assert.deepEqual(x.events,[]);await x.execute();assert.deepEqual(x.events,["preflight","inspect","draft","preflight","materialize"]);assert.match(x.get("ds30-status").textContent,/Workflow completed/);});
+test("import does not inspect or write; authorized explicit Run dispatches existing engine",async()=>{const x=setup();await x.importText();assert.equal(x.get("ds30-run").disabled,false);assert.equal(x.get("ds30-dependencies").children[0].textContent,"Fixture_29M_Plus.csv");assert.deepEqual(x.events,[]);await x.execute();assert.deepEqual(x.events,["preflight","inspect","draft","preflight","materialize"]);assert.match(x.get("ds30-status").textContent,/Workflow completed/);assert.equal(x.get("ds30-result").hidden,false);assert.equal(x.get("ds30-result").scrolled,true);assert.equal(x.get("ds30-result-data").textContent,"500 rows × 16 columns");assert.equal(x.get("ds30-result-receipt").textContent,"retained-receipt.txt");assert.equal(x.get("ds30-result-suitcase").textContent,"Test Suitcase");x.get("ds30-result-directory").onclick();assert.equal(x.view(),"Directory");});
 test("uncertified and dirty contexts cannot execute without a fresh certification; denied permission blocks after certification",async()=>{for(const options of [{certified:false},{dirty:true}]){const x=setup(options);await x.importText();await x.run();await x.run();assert.deepEqual(x.events,[]);assert.match(x.get("ds30-status").textContent,/Certification required/);}const x=setup({permission:"denied"});await x.importText();await x.execute();assert.deepEqual(x.events,[]);assert.match(x.get("ds30-status").textContent,/Read\/write permission is required/);});
 test("bad source ordinal refuses before governed materialization",async()=>{const x=setup({headerCount:15});await x.importText();await x.execute();assert.deepEqual(x.events,["preflight","inspect"]);assert.match(x.get("ds30-status").textContent,/stopped/);});
-test("missing Receipt cannot be reported complete",async()=>{const x=setup({receipt:false});await x.importText();await x.execute();assert.match(x.get("ds30-status").textContent,/did not retain both Store and Receipt/);});
+test("missing Receipt cannot be reported complete",async()=>{const x=setup({receipt:false});await x.importText();await x.execute();assert.match(x.get("ds30-status").textContent,/did not retain both Store and Receipt/);assert.equal(x.get("ds30-result").hidden,true);});
 test("invalid import never executes",async()=>{const x=setup();await x.importText("BEGIN CALL 'Missing'; END;");await x.run();assert.deepEqual(x.events,[]);assert.equal(x.get("ds30-run").disabled,true);});
 
 for(const [label,options,expected] of [
@@ -87,7 +87,8 @@ test("workflow can be imported before choosing a Suitcase; guidance uses existin
  assert.equal(x.get("ds30-run").scrolled,true);
  assert.equal(x.get("ds30-run").textContent,"Execute Workflow");
  await x.run();assert.deepEqual(x.events,["choose","preflight","inspect","draft","preflight","materialize"]);
- assert.equal(x.get("ds30-run").textContent,"Run Workflow");
+ assert.equal(x.get("ds30-run").textContent,"Run Workflow Again");
+ await x.run();assert.equal(x.get("ds30-result").hidden,true);
 });
 test("cancelled folder selection and refused permission are reported; no execution",async()=>{
  for(const [options,msg] of [[{cancelChoose:true},/selection cancelled/],[{refuseChoose:true},/Write permission was not granted/]]){
@@ -144,6 +145,7 @@ test("drop target visibly acknowledges the loaded workflow and resets on close",
  assert.equal(x.get("ds30-run-action").hidden,true);
  assert.deepEqual(x.events,[]);
 });
+test("successful result is cleared by importing or closing a workflow",async()=>{const x=setup();await x.importText();await x.execute();assert.equal(x.get("ds30-result").hidden,false);await x.importText();assert.equal(x.get("ds30-result").hidden,true);await x.execute();x.get("ds30-unload").onclick();assert.equal(x.get("ds30-result").hidden,true);});
 test("parse refusal is visible in drop target and retry clears it",async()=>{
  const x=setup({noSuitcase:true});
  await x.importText("BEGIN CALL 'Missing'; END;");
