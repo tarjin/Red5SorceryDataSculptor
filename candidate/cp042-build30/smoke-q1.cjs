@@ -135,6 +135,9 @@ console.log("Suitcase:",root);
  console.log("FILES",fs.readdirSync(root).map(n=>[n,fs.statSync(path.join(root,n)).size]));
  console.log("WORKERS",workerCount);
  assert.match(get("ds30-status").textContent,/Workflow completed/);
+ assert.equal(get("ds30-result").hidden,false);
+ assert.equal(get("ds30-result-data").textContent,"500 rows × 16 columns");
+ assert.equal(get("ds30-result-receipt").textContent,fs.readdirSync(root).find(n=>n.startsWith("__DS__RCPT__")));
  // Independent reference verification: compare the source cells, lengths and hashes.
  function csv(buf){
    const text=new TextDecoder("utf-8",{fatal:true}).decode(buf);let row=[],field="",rows=[],quoted=false,closed=false;
