@@ -84,7 +84,19 @@ class WorkerShim{
 const c=vm.createContext({...shared,document,DOMParser,Worker:WorkerShim,location:{origin:"http://localhost",pathname:"/candidate/cp042-build30/",search:""},alert:msg=>console.log("alert",msg),confirm:msg=>{if(msg.startsWith("All ")&&msg.includes("required Suitcase file"))throw Error("Unexpected generic workflow confirmation");console.log("CONFIRM",msg);return true;},showDirectoryPicker:async()=>dir,fetch:async()=>{throw Error("network disabled for this smoke test");},addEventListener(){},removeEventListener(){},requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout,localStorage:{getItem:()=>null,setItem(){}},isSecureContext:true});
 c.window=c;c.globalThis=c;
 const html=fs.readFileSync(rendered,"utf8");fs.unlinkSync(rendered);
-const source=html.slice(html.indexOf("<script>")+8,html.lastIndexOf("</script>"));
+const source=html.slice(html.indexOf("<script>")+8,html.lastIndexOf("</script>")).replace("ds30Install();",`ds30Install();
+globalThis.ds30TestManual=async()=>{
+ const node={id:uid(),name:"GUI first three columns",enabled:true,fxId:"select",notes:"GUI snapshot smoke"};
+ const order={id:uid(),name:"GUI master",workOrders:[node]};orders.push(order);
+ const r=lookup(node.id),s=state(r),f=suitcase.files.find(x=>x.name==="Fixture_500.csv");
+ const p={name:f.name,size:f.size,modified:f.modified,alias:f.name,ok:false,headers:null,chosen:[],edits:{},status:"Not inspected",progress:0};
+ s.items=[p];s.opened.add(f.name);await cp019Inspect(r,s);
+ if(!p.ok)throw Error(p.status);p.chosen=[1,2,3];p.edits={0:"REF_DATE",1:"GEO",2:"DGUID"};
+ await materializeBatch(r,s);
+ if(!p.materializationCommitted||!p.ds30ReceiptRetained)throw Error(s.summary);
+ node.notes="Changed after execution";p.edits[0]="Changed";render();
+};
+`);
 console.log("Suitcase:",root);
 (async()=>{
  vm.runInContext(source,c,{filename:"composed-build30.js"});
@@ -178,6 +190,19 @@ console.log("Suitcase:",root);
  for(const field of ["RESULT: SUCCESS","STAGE1_UTF8_OUTCOME: PASS","STAGE2_LOGICAL_ROW_COUNT: 500","PUBLISHED_COL_COUNT: 16"])assert(rc.includes(field));
  assert.equal(files.filter(n=>n.startsWith("__DS__CERT__")).length,3);assert.equal(files.filter(n=>n.startsWith("__DS__WORK__")).length,1);assert(!files.some(n=>n.startsWith("__DS__SCR")));
  console.log("PASS — 500 records × 16 columns match frozen fingerprints; governed certificate, Work Order, Store MAP, RID and SUCCESS Receipt retained; no scratch residue");
+ // Run the same governed materializer via a real manual Workspace reference.
+ get("ds30-unload").onclick();
+ await c.ds30TestManual();
+ assert.equal(get("ds30-manual-result").hidden,false);
+ get("ds30-manual-view").onclick();
+ const captured=get("ds30-manual-preview").value,parsed=require("./workflow-core.js").parse(captured);
+ assert.equal(parsed.jobs[0].master,"GUI master");assert.equal(parsed.jobs[0].name,"GUI first three columns");
+ assert.equal(parsed.jobs[0].source,"Fixture_500.csv");assert.equal(parsed.jobs[0].notes,"GUI snapshot smoke");
+ assert.deepEqual(parsed.jobs[0].columns,[{ordinal:1,alias:"REF_DATE"},{ordinal:2,alias:"GEO"},{ordinal:3,alias:"DGUID"}]);
+ const afterManual=fs.readdirSync(root).sort();await importProgram(captured);
+ assert.deepEqual(fs.readdirSync(root).sort(),afterManual,"reimport must not write");
+ assert.equal(get("ds30-preview").value,captured);
+ console.log("PASS — actual GUI materializer retained a Store and Receipt; captured immutable canonical workflow reimports without governed writes");
  console.log("Disposable evidence directory: "+root);
  for(const w of allWorkers)w.terminate();
  process.exit(0);

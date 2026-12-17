@@ -3,7 +3,7 @@ const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),test
 const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
 const sample=read("DS-Data-Games.dsworkflow");
 function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,certified=true,permission="granted",receipt=true,headerCount=16,dirty=false,missingIndex=false,unavailable=false,changed=false,wrongCase=false,changedAfterInspection=false,changedAfterValidation=false,changedIdentity=false}={}){
- const els=new Map(),events=[];
+ const els=new Map(),events=[],downloads=[];
  class El {
   constructor(){this.children=[];this.style={};this.value="";this.textContent="";this.hidden=false;this.attributes={};}
   setAttribute(k,v){this.attributes[k]=v;} getAttribute(k){return this.attributes[k];} addEventListener(){} append(...nodes){this.children.push(...nodes);} appendChild(n){this.append(n);return n;} replaceChildren(){this.children=[];} before(){} remove(){} click(){} close(){} scrollIntoView(){this.scrolled=true;}
@@ -23,7 +23,7 @@ function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,certified
   getFileHandle:async name=>{assert.equal(name,source);events.push("preflight");scans++;if(unavailable)throw Error("NotFoundError");return fileHandle;}
  },files:missingIndex?[]:[{name:source,size:123,modified:5}]};
  const c=vm.createContext({
-   console,TextDecoder,TextEncoder,URL,Blob,setTimeout,document:{createElement:()=>new El(),getElementById:get,querySelector:()=>new El(),querySelectorAll:()=>[],body:new El()},
+   console,TextDecoder,TextEncoder,URL:{createObjectURL:blob=>{downloads.push(blob);return "blob:fixture";},revokeObjectURL(){}},Blob,setTimeout,document:{createElement:()=>new El(),getElementById:get,querySelector:()=>new El(),querySelectorAll:()=>[],body:new El()},
    suitcase:noSuitcase?null:suitcase,orders:[],cp040Context:noSuitcase?null:{dir:{name:suitcase.name},previousName:certified?"old-cert":"",purpose:certified?"Test context purpose":""},noticeText:"",authorizeSuitcase:async()=>{events.push("choose");if(cancelChoose||refuseChoose){c.noticeText=cancelChoose?"Folder selection cancelled.":"Folder selection did not complete: Write permission was not granted";return;}c.cp040Context={dir:{name:suitcase.name},previousName:"",purpose:""};c.suitcase=null;c.render();},ds30PendingCertification:()=>false,cp041PurposeValid:p=>p.trim().length>=10&&p.length<=8000&&!p.includes("\u0000"),cp040Paint(){},cp040Dirty:()=>isDirty,lock:()=>false,view:"Suitcases",selection:null,render(){},nameDialog(){},nameCallback:null,addProcedure(){},selectEditor:()=>"",bindSelect(){},confirm:()=>{throw Error("Unexpected generic workflow confirmation");},
    uid:()=>String(++id),eligibleSource:()=>true,state:r=>({target:suitcase,items:[],opened:new Set()}),
    cp019Inspect:async(r,s)=>{events.push("inspect");s.items[0].ok=true;s.items[0].fileHandle=changedIdentity?{isSameEntry:async()=>false}:fileHandle;s.items[0].headers=Array.from({length:headerCount},(_,i)=>"H"+i);},
@@ -31,14 +31,14 @@ function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,certified
    ready:()=>true,aliasDefault:(p,i)=>p.headers[i],
  });
  vm.runInContext(read("workflow-core.js")+"\n"+require("./read-active-ui.cjs")().bytes.toString("utf8"),c);
- vm.runInContext("globalThis.authorizedRef = r => ds30WorkflowRefs.has(r);",c);
+ vm.runInContext("globalThis.authorizedRef = r => ds30WorkflowRefs.has(r); globalThis.manualStart=ds30ManualStart; globalThis.manualSuccess=ds30ManualSuccess;",c);
  c.materializeBatch=async(r,s)=>{assert(c.authorizedRef(r));events.push("materialize");assert.equal(r.order.name,"Build 28 DS-Q6 29014718-row trial 6");assert.equal(s.items[0].edits[0],"REF_DATE");s.items[0].materializationCommitted=true;s.items[0].ds30CommittedRows=500n;s.items[0].ds30ReceiptRetained=receipt;s.items[0].ds30ReceiptFilename=receipt?"retained-receipt.txt":null;s.summary="1 Store committed";};
  const importText=async(text=sample)=>{const b=Buffer.from(text);get("ds30-file").onchange({target:{files:[{name:"test.dsworkflow",size:b.length,arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)}],value:""}});await new Promise(setImmediate);};
  const run=()=>get("ds30-run").onclick();
  const certifyForTest=async()=>{suitcase.certificate={};c.suitcase=suitcase;c.cp040Context.previousName="fresh-cert-"+(++certSerial);isDirty=false;c.render();assert.equal(get("ds30-run").disabled,true);await new Promise(setImmediate);};
  const execute=async()=>{await run();await certifyForTest();if(get("ds30-run").textContent==="Execute Workflow")await run();};
  const changeContext=()=>{c.cp040Context={dir:{name:"Other Suitcase"},previousName:"other-cert",purpose:"Other context purpose"};c.render();};
- return {get,events,importText,run,execute,certifyForTest,changeContext,setPurpose:(value)=>{c.cp040Context.purpose=value;c.cp040Paint();},view:()=>c.view};
+ return {get,events,downloads,c,suitcase,importText,run,execute,certifyForTest,changeContext,setPurpose:(value)=>{c.cp040Context.purpose=value;c.cp040Paint();},view:()=>c.view};
 }
 test("workflow file actions stay grouped next to AI Assistance",()=>{const src=require("./read-active-ui.cjs")().bytes.toString("utf8");const header=src.slice(src.indexOf("<h2"),src.indexOf("id=\"ds30-file\""));assert.match(header,/id="ds30-ai-assistance"[\s\S]*role="group" aria-label="Workflow file actions"[\s\S]*id="ds30-open"[\s\S]*id="ds30-export"[\s\S]*Author anywhere/);assert.doesNotMatch(header,/flex:1/);});
 test("import does not inspect or write; authorized explicit Run dispatches existing engine",async()=>{const x=setup();await x.importText();assert.equal(x.get("ds30-run").disabled,false);assert.equal(x.get("ds30-dependencies").children[0].textContent,"Fixture_29M_Plus.csv");assert.deepEqual(x.events,[]);await x.execute();assert.deepEqual(x.events,["preflight","preflight","inspect","draft","preflight","materialize"]);assert.match(x.get("ds30-status").textContent,/Workflow completed/);assert.equal(x.get("ds30-result").hidden,false);assert.equal(x.get("ds30-result").scrolled,true);assert.equal(x.get("ds30-result-data").textContent,"500 rows × 16 columns");assert.equal(x.get("ds30-result-receipt").textContent,"retained-receipt.txt");assert.equal(x.get("ds30-result-suitcase").textContent,"Test Suitcase");x.get("ds30-result-directory").onclick();assert.equal(x.view(),"Directory");});
@@ -166,4 +166,27 @@ test("parse refusal is visible in drop target and retry clears it",async()=>{
  await x.importText();
  assert.match(x.get("ds30-drop").textContent,/^✓ Workflow validated:/);
  assert.deepEqual(x.events,[]);
+});
+test("GUI completion displays and exports immutable authorized selection, not unrelated drafts",async()=>{
+ const x=setup(),r={order:{name:"T's Master",notes:"Master note"},node:{name:"Materialize first three",notes:"Draft notes"}},s={target:x.suitcase,items:[{}]};
+ x.c.manualStart(r,s);x.c.render();assert.equal(x.get("ds30-manual-result").hidden,true);
+ const j={result:{},facts:{result:"SUCCESS"},receipt:"success.receipt",route:{base:{store:"Inherited Store"}},auth:{parsed:{source:"Fixture_29M_Plus.csv",storeAlias:null,notes:"Executed note }",columns:[{column:1,alias:"One"},{column:3,alias:"Three"}]}}};
+ x.c.manualSuccess(r,s,j);x.c.render();
+ assert.equal(x.get("ds30-manual-result").hidden,false);
+ r.node.notes="Changed later";j.auth.parsed.columns[0].alias="Changed later";
+ x.get("ds30-manual-view").onclick();const text=x.get("ds30-manual-preview").value;
+ assert.equal(x.get("ds30-manual-preview-box").hidden,false);
+ const model=require("./workflow-core.js").parse(text);
+ assert.deepEqual(model.requires,["Fixture_29M_Plus.csv"]);assert.equal(model.jobs[0].master,"T's Master");assert.equal(model.jobs[0].store,"Inherited Store");assert.equal(model.jobs[0].notes,"Executed note }");
+ assert.deepEqual(model.jobs[0].columns,[{ordinal:1,alias:"One"},{ordinal:3,alias:"Three"}]);
+ x.get("ds30-manual-export").onclick();assert.equal(await x.downloads[0].text(),text);
+ x.c.manualStart(r,s);x.c.render();assert.equal(x.get("ds30-manual-result").hidden,true);
+ x.c.manualSuccess(r,s,{...j,receipt:null});x.c.render();assert.equal(x.get("ds30-manual-result").hidden,true);
+});
+test("multi-source GUI batch explicitly declines an executable snapshot",()=>{
+ const x=setup(),r={order:{name:"Master"},node:{name:"Work"}},s={target:x.suitcase,items:[{},{}]};
+ x.c.manualStart(r,s);x.c.render();
+ assert.equal(x.get("ds30-manual-result").hidden,false);
+ assert.match(x.get("ds30-manual-summary").textContent,/multiple source files/);
+ assert.equal(x.get("ds30-manual-export").hidden,true);
 });

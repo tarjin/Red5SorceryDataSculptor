@@ -548,7 +548,9 @@ function cp030WorkflowOuter(launcher,core,ui){
  const literal=line.slice(line.indexOf(',"')+1,line.lastIndexOf("+cp042Anchor"));
  let runtime=JSON.parse(literal);
  runtime=exact(runtime,'!lookup(r.node.id)||!r.node.enabled','(!lookup(r.node.id)&&!ds30WorkflowRefs.has(r))||!r.node.enabled');
- runtime=exact(runtime,'j.receipt=rc.filename;','j.receipt=rc.filename;j.p.ds30ReceiptRetained=true;j.p.ds30ReceiptFilename=rc.filename;');
+ runtime=exact(runtime,'j.receipt=rc.filename;','j.receipt=rc.filename;j.p.ds30ReceiptRetained=true;j.p.ds30ReceiptFilename=rc.filename;ds30ManualSuccess(r,s,j);');
+ runtime=exact(runtime,'s.busy=true;certBusy=true;s.summary="Preparing governed Work Orders…";','ds30ManualStart(r,s);s.busy=true;certBusy=true;s.summary="Preparing governed Work Orders…";');
+ runtime=exact(runtime,'p.materializationCommitted=false;p.cleanup=[];','p.materializationCommitted=false;p.ds30ReceiptRetained=false;p.ds30ReceiptFilename=null;p.cleanup=[];');
  runtime=exact(runtime,'maps.add(x.names.MAP.final);j.result=x;p.materializationCommitted=true;','maps.add(x.names.MAP.final);j.result=x;p.materializationCommitted=true;p.ds30CommittedRows=x.rows;');
  const end=runtime.lastIndexOf("})();");
  if(end<0||runtime.slice(end).trim()!=="})();")throw Error("Build 30 closure boundary mismatch");
@@ -575,8 +577,8 @@ function cp030WorkflowOuter(launcher,core,ui){
   const footerWrite="document.open();document.write(html);document.close();";
   const decorated=candidate.split(footerWrite).length===2?candidate.replace(footerWrite,()=>"html=html.replace(\"<footer class=\\\"footer\\\">\",\"<footer class=\\\"footer\\\"><span id=\\\"ds-build-label\\\">CP042 · Build 30</span>\");\ndocument.open();document.write(html);document.close();"):candidate;
   const assets=await Promise.all([
-   ["workflow-core.js","02b72519029a4d1e3365b3c586181f19cdac2d888815358a2d008fbcde389075"],
-   ["workflow-ui-38b60d8a925cf0f6.js","38b60d8a925cf0f67e5394cdc2f29c77da74d3eaabb3a152c88ab93ceadf474f"]
+   ["workflow-core.js","30d0f0489cf3707158e42777c5b06c2c851b90fb5d968ce15d600cd7d4dd1a50"],
+   ["workflow-ui-b88fed870882c752.js","b88fed870882c752ebdd33edd19257ca4cbba11504f18e0a4fa2e87d6830ed57"]
   ].map(async ([name,expected])=>{
    const r=await fetch(new URL(name,location.href),{cache:"no-store"});
    if(!r.ok)throw Error("Build 30 workflow asset unavailable: "+name);

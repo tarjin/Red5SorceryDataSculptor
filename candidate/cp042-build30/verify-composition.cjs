@@ -31,6 +31,8 @@ const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
   assert(inner.includes("ds30Install();"));
   assert(inner.includes("ds30WorkflowRefs.has(r)"));
   assert(inner.includes("j.p.ds30ReceiptRetained=true;"));
+  assert(inner.includes("ds30ManualSuccess(r,s,j);"));
+  assert(inner.includes("ds30ManualStart(r,s);"));
   assert(!inner.includes("DS-STEPS and DS-SQL are proposed"));
   for(const script of inner.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))new vm.Script(script[1]);
   if(process.argv[2]==="--emit"){if(!process.argv[3])throw Error("--emit needs a destination");fs.writeFileSync(process.argv[3],inner);}

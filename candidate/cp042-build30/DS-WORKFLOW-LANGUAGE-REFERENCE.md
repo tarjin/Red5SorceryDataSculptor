@@ -6,7 +6,7 @@ This is a reference for people and AI systems authoring workflows for the **curr
 
 ## 1. What DS-WORKFLOW is
 
-A DS-WORKFLOW file is a small, human-readable, UTF-8 plain-text program describing analytical work to perform in Data Sculptor (DS). It contains a dependency manifest, an ordered main program, named procedures, and named subprocedures containing DS-STEPS.
+A DS-WORKFLOW file is a small, human-readable, UTF-8 plain-text program describing analytical work to perform in Data Sculptor (DS). It contains a dependency manifest, an ordered main program, named Master Work Orders, and named Work Orders containing DS-STEPS.
 
 DS-WORKFLOW is the orchestration language. DS-STEPS describes individual transformations. DS is the local, governed execution engine. There is no DS-SQL, embedded AI dependency, arbitrary code evaluation, or requirement to connect an AI service.
 
@@ -17,39 +17,40 @@ An AI may author the instruction file using the user's requirements and shared s
 | Capability | Build 30 candidate |
 |---|---|
 | Mandatory `REQUIRES` dependency manifest | Implemented |
-| Main program, named procedures, named subprocedures, comments and ordered calls | Parsed and exported |
-| More than one procedure or subprocedure | Syntax is supported; execution of more than one materialization Work Order is refused |
+| Main program, named Master Work Orders, named Work Orders, comments and ordered calls | Parsed and exported |
+| More than one Master Work Order or Work Order | Syntax is supported; execution of more than one materialization Work Order is refused |
 | Select a source CSV, choose columns and aliases, materialize the Store | Executable |
 | Row filtering, sorting, joins, aggregation, calculated columns, data export or other transformation types | Not supported by this workflow executor yet |
 | Import and export plain-text workflow documents | Implemented; native browser qualification pending |
 | Certified Suitcase, governed Work Order, Store and Receipt | Existing engine contract retained |
 | Native Microsoft Edge/Windows qualification and 29M benchmark fixture | Pending |
 
-**For an executable workflow targeting this candidate, author exactly one procedure containing exactly one materialization subprocedure referencing one local CSV input.** Do not invent statements for unsupported transforms. Ask the user about a different supported task or explain the current limit.
+**For an executable workflow targeting this candidate, author exactly one Master Work Order containing exactly one materialization Work Order referencing one local CSV input.** Do not invent statements for unsupported transforms. Ask the user about a different supported task or explain the current limit.
 
 ## 2. Vocabulary and hierarchy
 
 | DS concept | Workflow representation |
 |---|---|
 | Workspace | Entire workflow program |
-| Master Work Order | `PROCEDURE 'Name';` |
-| Work Order | `SUBPROCEDURE 'Name';` |
-| Transformation configuration | DS-STEPS within the subprocedure's `BEGIN … END;` |
+| Master Work Order | `MASTER WORK ORDER 'Name';` |
+| Work Order | `WORK ORDER 'Name';` |
+| Invoke a named Work Order | `EXECUTE 'Name';` |
+| Transformation configuration | DS-STEPS within the Work Order's `BEGIN … END;` |
 | Configuration notes | Brace-delimited comment immediately after declaration |
 | Required external input | `FILE 'name.csv';` in `REQUIRES` |
 | Governed Store alias | `STORE AS 'Alias';` |
 | Execution and evidence | Existing governed Work Order, Store artifacts and Receipt |
 
-The main block calls procedures; procedures call subprocedures. Each routine name is unique throughout the entire workflow namespace. Names are matched case-insensitively after Unicode NFC normalization. Names may be full human-readable phrases.
+The main block executes Master Work Orders; Master Work Orders call Work Orders. Each routine name is unique throughout the entire workflow namespace. Names are matched case-insensitively after Unicode NFC normalization. Names may be full human-readable phrases.
 
 ## 3. File format and lexical rules
 
 - Save as `.dsworkflow` (preferred) or `.txt`. Import accepts both, in UTF-8, with or without UTF-8 BOM. LF and CRLF line endings are accepted.
 - Import byte limit: 1 MiB (1,048,576 bytes). The standalone parser also bounds input text length.
-- Keywords are case-insensitive. Use uppercase for a consistent readable style.
+- Keywords are case-insensitive. Use uppercase for a consistent readable style. Author new scripts with MASTER WORK ORDER, WORK ORDER and EXECUTE. Older Build 30 prototypes using PROCEDURE, SUBPROCEDURE and CALL remain importable for compatibility; imported text is preserved verbatim.
 - Whitespace and line breaks outside quoted text do not change syntax. Indentation is for humans.
 - Use **single quotes** around names, filenames and aliases. A literal apostrophe is written twice: `'Customer''s data'` represents `Customer's data`. A quoted literal may not span lines.
-- End every `FILE`, `CALL`, routine declaration, `SOURCE`, `STORE AS`, individual `COLUMN … AS`, `KEEP ALL`, `MATERIALIZE` and `END` statement with a semicolon.
+- End every `FILE`, `EXECUTE`, routine declaration, `SOURCE`, `STORE AS`, individual `COLUMN … AS`, `KEEP ALL`, `MATERIALIZE` and `END` statement with a semicolon.
 - `REQUIRES`, `BEGIN` and the standalone `KEEP` keyword (for explicit column lists) do not take a semicolon themselves.
 - Comments are non-executable, delimited by `{` and `}`. They may span lines. Write a literal closing brace inside a comment as `}}`. A literal opening brace within a comment does not start a nested comment. Comments immediately after a routine declaration become its configuration notes; comments elsewhere are ignored by execution. Imported program text is re-exported verbatim.
 - Do not add a `WORKFLOW`/program-name declaration, `VERSION` declaration, SQL, URL, shell command, executable JavaScript, variable, expression, conditional, loop or arbitrary instruction. The filename identifies the portable program.
@@ -64,12 +65,12 @@ requires       = "REQUIRES", file, { file } ;
 file           = "FILE", source_filename, ";" ;
 
 main           = call_block ;
-declaration    = procedure | subprocedure ;
-procedure      = "PROCEDURE", name, ";", [ notes ], call_block ;
-subprocedure   = "SUBPROCEDURE", name, ";", [ notes ], steps ;
+declaration    = master_work_order | work_order ;
+master_work_order = "MASTER", "WORK", "ORDER", name, ";", [ notes ], call_block ;
+work_order    = "WORK", "ORDER", name, ";", [ notes ], steps ;
 
 call_block     = "BEGIN", call, { call }, "END", ";" ;
-call           = "CALL", name, ";" ;
+call           = "EXECUTE", name, ";" ;
 
 steps          = "BEGIN",
                  "SOURCE", source_filename, ";",
@@ -103,18 +104,18 @@ REQUIRES
 - No directory components, relative traversal, absolute paths, URLs, reserved governed filenames (including the `__DS__` prefix), or reserved experiment files (`CP023_EXPERIMENT_` prefix). The filename must end in `.csv` (case-insensitive extension).
 - The manifest must equal the distinct set of referenced external source filenames. Extra unused files, missing declarations, repeated declarations, and case-equivalent or Unicode-normalization-equivalent declarations are refused. Multiple routines may reference the same exact source; declare it only once.
 - Generated Store aliases and governed files are not external input declarations. Do not invent physical output paths or declare files that DS will create.
-- Manual GUI exports derive the manifest from the configured sources in first-use order; imported programs are re-exported as authored.
+- Manual GUI draft exports derive the manifest from the configured sources in first-use order; imported programs are re-exported as authored. After a successful single-source GUI materialization, View Workflow and Export Workflow in the Last GUI materialization panel expose an immutable session snapshot of the executed configuration (not the rest of the Workspace). The snapshot uses the committed Store alias, actual authorized ordinals and aliases, and configuration notes. It is not a Receipt or a copy of data. Multi-source GUI batches are not yet representable as one executable workflow in this candidate.
 - Import validates the program and manifest internally but does not inspect actual files. At explicit Run, DS verifies the entire manifest against the certified inventory and live file handles before header inspection or governed writes, and rechecks source identity and metadata immediately before materialization.
 
-## 6. Main program, procedures and subprocedures
+## 6. Main program, Master Work Orders and Work Orders
 
-The top-level `BEGIN … END;` calls procedures in order. A procedure calls its subprocedures in order. Definitions follow the main program; the names are resolved after parsing, so forward references are supported. The recommended presentation is to put procedure definitions first, then subprocedure definitions.
+The top-level `BEGIN … END;` calls Master Work Orders in order. A Master Work Order calls its Work Orders in order. Definitions follow the main program; the names are resolved after parsing, so forward references are supported. The recommended presentation is to put Master Work Order definitions first, then Work Order definitions.
 
-- All procedure and subprocedure names share one namespace; each must be nonblank, at most 120 UTF-16 code units, with no surrounding whitespace or control characters. Use descriptive human-readable phrases. An exact spelling is recommended even though calls are case-insensitive after normalization.
-- A main block or procedure cannot have an empty call list.
-- Main calls must refer to defined procedures. Procedure calls must refer to defined subprocedures. Subprocedures contain transformations, not CALL statements.
+- All Master Work Order and Work Order names share one namespace; each must be nonblank, at most 120 UTF-16 code units, with no surrounding whitespace or control characters. Use descriptive human-readable phrases. An exact spelling is recommended even though calls are case-insensitive after normalization.
+- A main block or Master Work Order cannot have an empty call list.
+- Main calls must refer to defined Master Work Orders. Master Work Order calls must refer to defined Work Orders. Work Orders contain transformations, not EXECUTE statements.
 - Every declared routine must be reachable and called exactly once. Duplicate calls, duplicate names, wrong call types and unresolved or unused declarations are rejected.
-- The grammar supports multiple ordered procedures/subprocedures; **the current executor refuses any program with more than one materialization subprocedure**, even if it parses successfully. Never promise that sequencing currently executes.
+- The grammar supports multiple ordered Master Work Orders/Work Orders; **the current executor refuses any program with more than one materialization Work Order**, even if it parses successfully. Never promise that sequencing currently executes.
 
 ## 7. Supported DS-STEPS: materialize a CSV
 
@@ -148,15 +149,15 @@ REQUIRES
     FILE 'Fixture_500.csv';
 
 BEGIN
-    CALL 'Build 30 DS-Q1 500-row smoke test';
+    EXECUTE 'Build 30 DS-Q1 500-row smoke test';
 END;
 
-PROCEDURE 'Build 30 DS-Q1 500-row smoke test';
+MASTER WORK ORDER 'Build 30 DS-Q1 500-row smoke test';
 BEGIN
-    CALL 'Select Source and Materialize Columns';
+    EXECUTE 'Select Source and Materialize Columns';
 END;
 
-SUBPROCEDURE 'Select Source and Materialize Columns';
+WORK ORDER 'Select Source and Materialize Columns';
 {
     Red5Sorcery DS Data Games
     Purpose: Materialize the Statistics Canada crime dataset.
@@ -194,7 +195,7 @@ The actual composed JS/Rust/WASM engine executed through a Node-hosted compatibi
 
 This is functional evidence, not native-browser or 29M qualification and not a comparable benchmark timing. Reproduce with the exact source fixture and the [smoke test](smoke-q1.cjs). A separate full 16-column [DS-Data-Games.dsworkflow](DS-Data-Games.dsworkflow) targets the 29M source, but has not yet been qualified in Build 30.
 
-## 9. Extensibility illustration: multiple procedures
+## 9. Extensibility illustration: multiple Master Work Orders
 
 The following program demonstrates the hierarchy and unique dependency manifest. It is **parser-valid only** on this initial candidate. Its three materialization Work Orders make it intentionally non-executable today. The filenames and aliases are illustrative; they do not assert that any particular Suitcase contains those files.
 
@@ -204,22 +205,22 @@ REQUIRES
     FILE 'B.csv';
 
 BEGIN
-    CALL 'Prepare A';
-    CALL 'Prepare B';
+    EXECUTE 'Prepare A';
+    EXECUTE 'Prepare B';
 END;
 
-PROCEDURE 'Prepare A';
+MASTER WORK ORDER 'Prepare A';
 BEGIN
-    CALL 'Materialize A';
-    CALL 'Materialize A first column';
+    EXECUTE 'Materialize A';
+    EXECUTE 'Materialize A first column';
 END;
 
-PROCEDURE 'Prepare B';
+MASTER WORK ORDER 'Prepare B';
 BEGIN
-    CALL 'Materialize B';
+    EXECUTE 'Materialize B';
 END;
 
-SUBPROCEDURE 'Materialize A';
+WORK ORDER 'Materialize A';
 BEGIN
     SOURCE 'A.csv';
     STORE AS 'A full';
@@ -227,7 +228,7 @@ BEGIN
     MATERIALIZE;
 END;
 
-SUBPROCEDURE 'Materialize A first column';
+WORK ORDER 'Materialize A first column';
 BEGIN
     SOURCE 'A.csv';
     STORE AS 'A first column';
@@ -236,7 +237,7 @@ BEGIN
     MATERIALIZE;
 END;
 
-SUBPROCEDURE 'Materialize B';
+WORK ORDER 'Materialize B';
 BEGIN
     SOURCE 'B.csv';
     STORE AS 'B full';
@@ -255,7 +256,7 @@ The documented workflow is:
 
 1. Prepare a local Suitcase containing every exact dependency. Review its context and purpose and certify it through the existing DS controls. Alternatively import first, then certify.
 2. Open or drag and drop the `.dsworkflow`/UTF-8 `.txt` file into the DS-WORKFLOW section above the Workspace.
-3. Inspect the read-only program, required files and procedure hierarchy. Importing has no execution side effects.
+3. Inspect the read-only program, required files and Master Work Order hierarchy. Importing has no execution side effects.
 4. Explicitly authorize Run against the certified Suitcase. DS requires read/write permission, no pending uncertified context edits, and one executable materialization Work Order.
 5. DS performs read-only dependency preflight, inspects the CSV header, validates the plan and rechecks source identity and metadata. It invokes the existing governed materializer only if these checks pass.
 6. The materializer saves or reuses the governed Work Order under its existing rules, applies the existing UTF-8 and parsing safeguards, produces the applicable governed Store artifacts (including COL, SRID/RID and MAP as required), and publishes the applicable Receipt.
@@ -274,13 +275,13 @@ The workflow feature does not require an AI vendor, account, model, API key or c
 | `Unused FILE dependency` | Remove the extra declaration or correct the source reference. |
 | `Duplicate or ambiguous FILE dependency` | Keep a single unambiguous exact filename per input. |
 | `Expected an ordinary local CSV filename` | Use a normal top-level CSV file name, not path, URL or reserved governed name. |
-| `Duplicate Work Order name` / repeated or unresolved CALL | Give each procedure and subprocedure a globally unique name; declare and call each once in the correct block. |
+| `Duplicate Work Order name` / repeated or unresolved EXECUTE | Give each Master Work Order and Work Order a globally unique name; declare and call each once in the correct block. |
 | `Expected single-quoted text` / unterminated string | Use straight single quotes, doubling literal apostrophes. Check semicolons and comment delimiters. |
 | `Invalid or duplicate column ordinal` / `KEEP must specify 1–32 columns` | Use positive 1-based input ordinals, select each at most once and respect the 32-column scope. |
 | `Duplicate or reserved column alias` | Use unique nonempty aliases; do not use `RID`. |
 | `Required FILE not found` / `Required FILE unavailable` / `Required FILE changed` | Use the intended certified Suitcase, restore the correct source file, refresh inventory as requested and review the task. Do not report completion. |
 | `KEEP does not match the inspected source` | Confirm the actual header width and requested ordinal mapping. |
-| Run disabled / exactly one materialization Work Order required | Confirm certified context, permissions, and one supported materialization subprocedure. A multi-routine program may parse but will not execute in this candidate. |
+| Run disabled / exactly one materialization Work Order required | Confirm certified context, permissions, and one supported materialization Work Order. A multi-routine program may parse but will not execute in this candidate. |
 | Store or Receipt not retained | Review the existing engine log and governed evidence. Never fabricate a Receipt or claim success. |
 
 Syntax errors generally identify the offending token or line and column. A valid program still needs matching user-selected runtime inputs and permission. Do not weaken validation by editing engine records or bypassing the certification workflow.
@@ -292,8 +293,8 @@ When a person asks an AI to create a DS-WORKFLOW file for the current candidate:
 1. Confirm the requested operation is supported. If the user requests filtering, joining, sorting or another unsupported transform, explain the current constraint instead of inventing syntax.
 2. Ask for the exact external CSV filename, approved logical Store alias and precise selected columns. If the user supplies header names without the ordinal mapping, request the ordered header list. Do not require the actual data rows when the filename and schema suffice.
 3. Use the same exact filename in `REQUIRES` and `SOURCE`. Never guess a source file, column ordinal, existing Store, permission or Suitcase context. Ask about unknowns; an example with placeholders is not a runnable user-specific workflow.
-4. Choose unique descriptive procedure and subprocedure names with single quotes. Escape apostrophes correctly. Use one supported materialization Work Order in this candidate.
-5. Produce a complete text program with `REQUIRES`, main block, procedure definition and subprocedure definition. Use explicit `KEEP COLUMN … AS` selections unless the user expressly wants all columns and the width/default aliases are known. Preserve user-provided rationale as a non-executable comment.
+4. Choose unique descriptive Master Work Order and Work Order names with single quotes. Escape apostrophes correctly. Use one supported materialization Work Order in this candidate.
+5. Produce a complete text program with `REQUIRES`, main block, Master Work Order definition and Work Order definition. Use explicit `KEEP COLUMN … AS` selections unless the user expressly wants all columns and the width/default aliases are known. Preserve user-provided rationale as a non-executable comment.
 6. Before returning, mentally check the dependency set, routine hierarchy, calling order, semicolons, selected ordinals, aliases and capability limit. If a trusted parser is available, validate without executing.
 7. Deliver clean UTF-8 plain text with the `.dsworkflow` filename, or a code block the person can save to that file. Do not include Markdown fences or explanatory prose inside the saved file. Explain that import validation is not execution, and that DS controls authorization, existing Store replacement, and governance.
 

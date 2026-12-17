@@ -2,15 +2,15 @@ REQUIRES
     FILE 'Fixture_29M_Plus.csv';
 
 BEGIN
-    CALL 'Build 28 DS-Q6 29014718-row trial 6';
+    EXECUTE 'Build 28 DS-Q6 29014718-row trial 6';
 END;
 
-PROCEDURE 'Build 28 DS-Q6 29014718-row trial 6';
+MASTER WORK ORDER 'Build 28 DS-Q6 29014718-row trial 6';
 BEGIN
-    CALL 'Select Source and Materialize Columns';
+    EXECUTE 'Select Source and Materialize Columns';
 END;
 
-SUBPROCEDURE 'Select Source and Materialize Columns';
+WORK ORDER 'Select Source and Materialize Columns';
 {
     Red5Sorcery DS Data Games
     Purpose: Materialize the Statistics Canada crime dataset.

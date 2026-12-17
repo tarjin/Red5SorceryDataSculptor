@@ -52,3 +52,11 @@ The revised candidate uses `REQUIRES FILE 'Fixture_500.csv';` in the [DS-Q1 work
 ## AI Assistance UI regression — PASS (16 December 2026, Dartmouth local date)
 
 After adding the separate static AI Assistance page, the automated suite passed all 52 tests, including the exact Markdown payload, generated PDF manifest and clipboard success/denial/fallback contract. Composition passed the original engine fingerprints and the revised pinned UI asset. The genuine 500-row DS-Q1 test was rerun with both negative dependency preflights and the same authorized materialization: 16/16 frozen canonical column SHA-256 fingerprints matched, 500 permanent row IDs were verified, applicable governed files and the SUCCESS Receipt were retained, and no scratch residue remained. The PDF was inspected across all ten pages; all five source code blocks were present without splitting across pages and text stayed inside page bounds. Native Edge and real clipboard/download permission and rendering qualification remain outstanding. No performance claim is made.
+
+## 17 December 2026 — workflow vocabulary and GUI snapshot regression
+
+- 69 automated tests passed, including canonical grammar, old syntax compatibility, immutable executed-workflow snapshot/export, and multi-source scope refusal.
+- Composed Build 30 launcher and frozen engine fingerprints passed.
+- Real DS-Q1 JS/WASM compatibility-harness smoke passed: 500 rows × 16 columns; all 16 frozen column SHA-256 fingerprints matched; Store and SUCCESS Receipt retained. Missing declared and removed live sources were refused without governed writes.
+- A real manual Workspace reference executed the first three columns through the same governed materializer. The completed operation retained a Store and Receipt. Its captured workflow reported the exact source, committed Store alias, authorized ordinals/aliases and notes, despite subsequent draft edits; reimport created no governed files.
+- This is a Node-hosted compatibility harness with simulated browser APIs, not a Windows/Edge qualification. The Chromium executable is unavailable in this environment.
