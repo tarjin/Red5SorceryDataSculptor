@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-18",
-  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1 complete for 14 reviewed engine/arena combinations; Campaign 2 partial field. Data Sculptor N100 and Ryzen 7 pooled from all eligible individual formal observations across both completed campaigns. No official awards.",
+  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1 complete for 14 reviewed engine/arena combinations; Campaign 2 partial field. Data Sculptor N100 and Ryzen 7 pooled from all eligible individual formal observations across both completed campaigns. No official awards. Expanded candidate roster announced 2026-12-18: six additional unscored entrants pending reviewed formal data; no new performance observations have been added.",
   "classes": [
     {
       "id": "500",
@@ -80,6 +80,30 @@
     {
       "id": "df",
       "label": "Apache DataFusion"
+    },
+    {
+      "id": "dplyr",
+      "label": "dplyr / readr"
+    },
+    {
+      "id": "pandas",
+      "label": "pandas"
+    },
+    {
+      "id": "clickhouse",
+      "label": "ClickHouse Local"
+    },
+    {
+      "id": "julia",
+      "label": "Julia CSV.jl / DataFrames.jl"
+    },
+    {
+      "id": "dask",
+      "label": "Dask DataFrame"
+    },
+    {
+      "id": "sqlite",
+      "label": "SQLite CLI"
     }
   ],
   "statuses": [
@@ -179,6 +203,150 @@
       "source": "#duckdb-web-shell-qualification",
       "disqualified": true,
       "reason": "Operator-reported manual hosted Web Shell test on December 17, 2026: fixtures below 10M loaded; 10M incomplete after more than 300 seconds; 29,014,718-row load failed. Programme-wide candidate preflight DQ; no formal trials, formal N100 heavyweight time gate not assessed. GUI screenshot confirms DuckDB engine v2.0.1 (Cyanoptera); hardware, browser version, WASM package version and shell build unspecified."
+    },
+    {
+      "campaign": "*",
+      "hardware": "n100",
+      "engine": "dplyr",
+      "status": "Qualification reported passed; formal data pending",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "i7",
+      "engine": "dplyr",
+      "status": "Pending arena qualification and formal data",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "ryzen7",
+      "engine": "dplyr",
+      "status": "Pending arena qualification and formal data",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "n100",
+      "engine": "pandas",
+      "status": "Pending N100 qualification and formal data",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "i7",
+      "engine": "pandas",
+      "status": "Pending N100 gate and arena qualification",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "ryzen7",
+      "engine": "pandas",
+      "status": "Pending N100 gate and arena qualification",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "n100",
+      "engine": "clickhouse",
+      "status": "Pending N100 qualification and formal data",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "i7",
+      "engine": "clickhouse",
+      "status": "Pending N100 gate and arena qualification",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "ryzen7",
+      "engine": "clickhouse",
+      "status": "Pending N100 gate and arena qualification",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "n100",
+      "engine": "julia",
+      "status": "Pending N100 qualification and formal data",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "i7",
+      "engine": "julia",
+      "status": "Pending N100 gate and arena qualification",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "ryzen7",
+      "engine": "julia",
+      "status": "Pending N100 gate and arena qualification",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "n100",
+      "engine": "dask",
+      "status": "Pending N100 qualification and formal data",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "i7",
+      "engine": "dask",
+      "status": "Pending N100 gate and arena qualification",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "ryzen7",
+      "engine": "dask",
+      "status": "Pending N100 gate and arena qualification",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "n100",
+      "engine": "sqlite",
+      "status": "Pending N100 qualification and formal data",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "i7",
+      "engine": "sqlite",
+      "status": "Pending N100 gate and arena qualification",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "*",
+      "hardware": "ryzen7",
+      "engine": "sqlite",
+      "status": "Pending N100 gate and arena qualification",
+      "source": "#expanded-engine-roster",
+      "disqualified": false
     }
   ],
   "records": [
@@ -1606,7 +1774,13 @@
       "r": "NOT_ASSESSED",
       "arrow": "PASS",
       "duckdb-web": "NOT_ASSESSED",
-      "df": "PASS"
+      "df": "PASS",
+      "dplyr": "PENDING_REVIEW",
+      "pandas": "PENDING_REVIEW",
+      "clickhouse": "PENDING_REVIEW",
+      "julia": "PENDING_REVIEW",
+      "dask": "PENDING_REVIEW",
+      "sqlite": "PENDING_REVIEW"
     },
     "postgresqlReferenceQualification": [
       {
