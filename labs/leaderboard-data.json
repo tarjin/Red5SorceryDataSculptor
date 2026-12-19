@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-19",
-  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 15 reviewed engine/arena combinations (including N100 dplyr/readr). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 18, 2026 (Halifax). December 19 eligibility-only update: pandas 3.1.2, Dask DataFrame 2026.11.0 and SQLite CLI 3.55.0 disqualified programme-wide at the N100 Q6 time limit; no new formal measurements, scores or rankings.",
+  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 15 reviewed engine/arena combinations (including N100 dplyr/readr). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 18, 2026 (Halifax). December 19 eligibility-only update: pandas 3.1.2, Dask DataFrame 2026.11.0 and SQLite CLI 3.55.0 disqualified programme-wide at the N100 Q6 time limit; Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3 passed the N100 Q6 entry gate at 103.059629 seconds, with 16/16 canonical matches. No new formal measurements, scores or rankings.",
   "classes": [
     {
       "id": "500",
@@ -278,25 +278,31 @@
       "campaign": "*",
       "hardware": "n100",
       "engine": "julia",
-      "status": "Pending N100 qualification and formal data",
-      "source": "#expanded-engine-roster",
-      "disqualified": false
+      "status": "N100 Q6 heavyweight gate PASS — 103.060 s; formal campaign pending",
+      "source": "#julia-n100-qualification",
+      "disqualified": false,
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "reason": "One N100 Q6-only screen completed in 103.059629 seconds with all 16 canonical columns verified; no formal trials. Other arenas not qualified by this screen."
     },
     {
       "campaign": "*",
       "hardware": "i7",
       "engine": "julia",
-      "status": "Pending N100 gate and arena qualification",
-      "source": "#expanded-engine-roster",
-      "disqualified": false
+      "status": "N100 gate passed; arena qualification and formal data pending",
+      "source": "#julia-n100-qualification",
+      "disqualified": false,
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "reason": "One N100 Q6-only screen completed in 103.059629 seconds with all 16 canonical columns verified; no formal trials. Other arenas not qualified by this screen."
     },
     {
       "campaign": "*",
       "hardware": "ryzen7",
       "engine": "julia",
-      "status": "Pending N100 gate and arena qualification",
-      "source": "#expanded-engine-roster",
-      "disqualified": false
+      "status": "N100 gate passed; arena qualification and formal data pending",
+      "source": "#julia-n100-qualification",
+      "disqualified": false,
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "reason": "One N100 Q6-only screen completed in 103.059629 seconds with all 16 canonical columns verified; no formal trials. Other arenas not qualified by this screen."
     },
     {
       "campaign": "*",
@@ -2139,7 +2145,8 @@
       "postgres": 941.2673719,
       "arrow": 133.04051719999995,
       "df": 79.47200109999993,
-      "dplyr": 247.9834205
+      "dplyr": 247.9834205,
+      "julia": 103.05962899999999
     },
     "campaign1Qualification": {
       "ds": [
@@ -2191,7 +2198,7 @@
       "dplyr": "PASS",
       "pandas": "DQ",
       "clickhouse": "PENDING_REVIEW",
-      "julia": "PENDING_REVIEW",
+      "julia": "PASS",
       "dask": "DQ",
       "sqlite": "DQ"
     },
@@ -2548,6 +2555,76 @@
         }
       ],
       "evidenceScope": "Operator-supplied runtime preflight, harness console, cutoff.json, partial_artifact_fingerprints.json, stdout.txt and stderr.txt; harness-reported local/remote SHA-256 confirmation, not independently rehashed here. No inference of import progress, I/O or memory usage from the empty main database, and no conclusion about SQLite WASM."
+    },
+    "juliaHeavyweightScreen": {
+      "engine": "julia",
+      "configuration": "Julia CSV.jl / DataFrames.jl",
+      "version": "1.13.5",
+      "csvVersion": "1.3.0",
+      "dataframesVersion": "1.8.3",
+      "dataStringsVersion": "1.1.0",
+      "date": "2026-12-19",
+      "source": "#julia-n100-qualification",
+      "hardware": "n100",
+      "logicalCPUs": 4,
+      "ramGiB": 15.8,
+      "architecture": "Windows x64",
+      "juliaExecutableSHA256": "b002730a84d146596c9d3a370839ed66b7b6273034762e0ebd81bce2d9d26387",
+      "officialArchiveSHA256": "2025399ece080ccf36ed28d0a1efc2a16b1744349d295a278d7baf0583a1cccd",
+      "projectSHA256": "9b83b252b22b674f18da35fbdf2684f34d51ab7f5a6e4ce30cdf70614c017d86",
+      "manifestSHA256": "931281936842f2e341e1c14db23c64807d59aee64ac5cd22f6b6ee2a63ac5bbe",
+      "identitySHA256": "718833db68d7d65ef144849def25f794b087a6de225f28baa4d72ec0843f942d",
+      "workloadSHA256": "4841a97298d2d7faf88f459c997f984266dc85d1b39364c06c78503fdc92794c",
+      "adapter": "Julia_N100_Q6_Screen_r01",
+      "implementation": "CSV.Chunks (native default batch size, DataString text, strict parse) -> DataFrame (copycols=false) -> sixteen native ordered CSV.write append streams",
+      "defaultWorkerThreads": 4,
+      "interactiveThreads": 0,
+      "nativeBatchSizeDefault": true,
+      "nativeWriterDefaults": true,
+      "fixtureRows": 29014718,
+      "fixtureBytes": 7250808204,
+      "status": "PASS",
+      "outcome": "HEAVYWEIGHT_SCREEN_COMPLETE",
+      "limitSeconds": 300,
+      "completionSeconds": 103.05962899999999,
+      "materializationStartedUtc": "2026-12-19T19:46:09.738Z",
+      "materializationEndedUtc": "2026-12-19T19:47:52.798Z",
+      "materializationCompleted": true,
+      "censored": false,
+      "sourceIntegrity": "PASS",
+      "nativeCanonicalSmoke": "PASS",
+      "multiBatchCanonicalSmoke": "PASS",
+      "fullHeavyweightCanonicalVerification": "PASS",
+      "canonicalMatched": 16,
+      "nativeRawFingerprintsCaptured": 16,
+      "createdOutputs": 16,
+      "expectedOutputs": 16,
+      "completedRows": 29014718,
+      "completedBatches": 109,
+      "lastRecordedWorkloadStage": "MATERIALIZATION_COMPLETE",
+      "stderrEmpty": true,
+      "trialStatus": "PASS",
+      "correctness": true,
+      "qualificationAttempts": 1,
+      "completedQualificationTrials": 1,
+      "qualificationOnly": true,
+      "formalTrials": 0,
+      "eligibleGateHardware": "n100",
+      "otherArenaQualificationsPending": [
+        "i7",
+        "ryzen7"
+      ],
+      "archives": [
+        {
+          "file": "Q6.zip",
+          "sha256": "31721da03ce1ba143f727adeb3a797371507c0c0c71ca19ceef0570025cb7a13"
+        },
+        {
+          "file": "reference_summary.zip",
+          "sha256": "0c08dff9ff4e0c4b757a7b9c86468c8885fb22900d251fcb61f8f6d897f43410"
+        }
+      ],
+      "evidenceScope": "Operator-supplied setup and runtime preflight, harness console, trial_status.json, stdout.txt and stderr.txt; canonical results and archive SHA-256 confirmations harness-reported, not independently rehashed here. Q6-only eligibility finding, not a formal observation or complete six-fixture qualification."
     }
   },
   "candidatePreflight": {
