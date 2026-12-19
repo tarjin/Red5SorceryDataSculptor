@@ -1,0 +1,15 @@
+{
+  "qualification": "PASS",
+  "rows": 1000000,
+  "elapsedSeconds": 1.583319203,
+  "peakWasmBytes": 10813440,
+  "readCount": 5,
+  "inputBytes": 19294099,
+  "outputBytes": 19058784,
+  "outputSha256": "02a0207cb7425c561d85f18a02bed4db2585b089778d060c14cb749f0beedabb",
+  "independentOracleSha256": "02a0207cb7425c561d85f18a02bed4db2585b089778d060c14cb749f0beedabb",
+  "inputSha256": "64d7e001f5d9e5c2350e508f5572d38cc23895ce45fc0ff0e59469d51e84d3ec",
+  "missing": 235296,
+  "errors": 0,
+  "scope": "Local real files, provisioned proof and Node WASM with independent JavaScript UTC Gregorian calendar oracle; actual normalization lineage tested by composed smoke; not native Windows/Edge or Data Games performance"
+}
