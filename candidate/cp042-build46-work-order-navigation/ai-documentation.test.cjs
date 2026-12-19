@@ -87,7 +87,40 @@ test("documented literal DS-CALC escapes execute correctly and survive workflow 
   assert.equal(programs[1],"RETURN 'A"+slash+slash+"nB';");
   await verify(programs[0],"A\nB");
   await verify(programs[1],"A"+slash+"nB");
-  assert.match(md,/2026-12-19 r02 \(DS-CALC escape syntax correction\)/);
-  assert.match(html.toString(),/2026-12-19 r02 \(DS-CALC escape syntax correction\)/);
+  assert.match(md,/2026-12-19 r03 \(DS-CALC three-layer quoting example\)/);
+  assert.match(html.toString(),/2026-12-19 r03 \(DS-CALC three-layer quoting example\)/);
+});
+
+test("worked three-layer example matches canonical serialization and executes after import",async()=>{
+  const calc=require("./calc-core"),wf=require("./workflow-core");
+  const md=source.toString();
+  function documented(label){
+    const lines=md.split("\n").filter(line=>line.startsWith(label));
+    assert.equal(lines.length,1,"Missing or ambiguous worked-example label: "+label);
+    return lines[0].slice(label.length).trim();
+  }
+  const program=documented("DS-CALC source:");
+  const json=documented("JSON value:");
+  const fragment=documented("Workflow fragment:");
+  const slash=String.fromCharCode(92);
+  assert.equal(program,"RETURN 'A"+slash+"nB';");
+  assert.equal(json,JSON.stringify(program),"The documented JSON value must preserve the literal DS-CALC program");
+  assert.equal(JSON.parse(json),program);
+  const model=calc.model({outputs:["Result"],settings:{...calc.defaults(),program,outputType:"TEXT"}});
+  const sub={shape:"calc",name:"Calc",store:"Store",...model,notes:""};
+  const canonical=wf.serialize({main:["Master"],procedures:[{name:"Master",calls:[sub.name]}],subprocedures:[sub]});
+  const parts=canonical.split("\n");
+  const matches=parts.map((line,i)=>line.includes('"program":')?i:-1).filter(i=>i>=0);
+  assert.equal(matches.length,1);
+  assert.equal(parts[matches[0]].trim(),fragment,"Documented fragment differs from actual serializer");
+  assert(fragment.includes("''A"+slash+slash+"nB''"),"Outer apostrophe doubling and JSON backslashes must both survive");
+  parts[matches[0]]="        "+fragment;
+  const job=wf.parse(parts.join("\n")).jobs[0];
+  assert.equal(job.settings.program,program);
+  assert.equal(job.settings.outputType,"TEXT");
+  const imported=calc.model({columns:job.columns,outputs:job.outputs,settings:job.settings});
+  const chunks=[];
+  await calc.run(imported,[],{expected:1,write:async(i,b)=>chunks.push(Buffer.from(b))});
+  assert.equal(Buffer.concat(chunks).toString(),'"A\nB"\n',"The imported documented example must produce an actual newline");
 });
 

@@ -2,7 +2,7 @@
 
 **Red5Sorcery Data Sculptor | CP042 Build 46 Work Order Navigation LABS candidate**
 
-Documentation revision: 2026-12-19 r02 (DS-CALC escape syntax correction). Applies to the isolated Build 46 candidate, not production Build 28.
+Documentation revision: 2026-12-19 r03 (DS-CALC three-layer quoting example). Applies to the isolated Build 46 candidate, not production Build 28.
 
 Build 46 introduces persistent Work Order and feature navigation while retaining the Build 45 execution engine, DS-WORKFLOW and DS-STEPS formats, and row-wise DS-CALC 1. Builds 30–45 introduced console presentation, workflow editing, normalization, masks, CSV assembly, preview, frequency, transformations, descriptive statistics, standalone CSV file utilities and calculated columns. The Build 46 navigation change does not introduce new workflow commands. The dependency-free Rust/WASM kernel owns calendar normalization, streaming CSV decoding, row counts and output verification; browser JavaScript manages GUI, file access and governance. The Rust field limit is 1 MiB; input is streamed in 4 MiB chunks. The candidate has passed local functional tests and a composed-engine synthetic-fixture smoke test; full browser qualification with a certified Suitcase and narrow viewport is pending. It is not production or native Windows/Edge qualified. Do not use a candidate-created successor SMAP with an older build.
 
@@ -33,6 +33,16 @@ DS-CALC is an original deterministic programming language for row-wise derived c
 UTF-8, case-insensitive keywords/functions, case-sensitive local identifiers. Single/double quoted strings with `\n`, `\r`, `\t`, `\\`, `\'` and `\"` escapes. Comments: `//` to end of line or `/* ... */`. Semicolons after LET, assignment and RETURN. Braces for control blocks. Operators in descending precedence: unary minus/NOT; * / %; + -; < <= > >=; == !=; AND; OR. AND/OR short-circuit on a decisive Boolean; COALESCE is lazy. Arithmetic is finite binary64, no implicit string conversion. Matching scalar types required in comparisons. Explicit local types ANY, TEXT, NUMBER, BOOLEAN, DATETIME, MISSING, LIST. Missing can inhabit any local type. Collection values are row-local, not valid scalar returns. Date/time values are Gregorian canonical YYYY.MM.DD.HH.mm.ss.SSS, no time zone inference. Boolean output TRUE/FALSE, numeric round-trip text, missing/empty output canonical CSV blank.
 
 The escapes above are literal DS-CALC source, not JSON escapes: one backslash before n, r, t or a quote, and two backslashes for one literal backslash. For example, `RETURN 'A\nB';` produces a newline between A and B; `RETURN 'A\\nB';` produces a literal backslash followed by n. When embedding DS-CALC source in a DS-WORKFLOW JSON configuration, apply JSON string escaping and the documented outer workflow quoting separately. Prefer the canonical workflow serializer; verify that the decoded program is exactly the intended DS-CALC source.
+
+Worked example: the same program at all three quoting layers. The last line is one actual single-quoted fragment from a serialized CALCULATE COLUMN CONFIGURATION, not a standalone program or complete JSON object.
+
+```text
+DS-CALC source:    RETURN 'A\nB';
+JSON value:        "RETURN 'A\\nB';"
+Workflow fragment: 'mode":"row","program":"RETURN ''A\\nB'';","outputType":"TEXT",'
+```
+
+The outer workflow fragment doubles the two apostrophes around the DS-CALC string; its backslashes are the JSON representation. Remove the outer quotes and collapse doubled apostrophes in each workflow fragment; concatenate the decoded fragments in order, then parse the JSON to recover the first line exactly. Executing it yields A, a newline, then B.
 
 ```text
 // Source and derived columns: literal, exact aliases.
