@@ -14,6 +14,7 @@ const hash=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
 const payload=html.toString().match(/<script id="ai-documentation" type="application\/json">([\s\S]+?)<\/script>/);
 test("canonical guide, embedded text, generated PDF and manifest agree",()=>{
   assert.equal(manifest.source,"DS-WORKFLOW-LANGUAGE-REFERENCE.md");
+  assert.equal(manifest.revision,"2026-12-19 r05");
   assert.equal(hash(source),manifest.source_sha256);
   assert.equal(hash(html),manifest.page_sha256);
   assert.equal(hash(pdf),manifest.pdf_sha256);
@@ -87,8 +88,8 @@ test("documented literal DS-CALC escapes execute correctly and survive workflow 
   assert.equal(programs[1],"RETURN 'A"+slash+slash+"nB';");
   await verify(programs[0],"A\nB");
   await verify(programs[1],"A"+slash+"nB");
-  assert.match(md,/2026-12-19 r04 \(DS-CALC fragment boundary qualification\)/);
-  assert.match(html.toString(),/2026-12-19 r04 \(DS-CALC fragment boundary qualification\)/);
+  assert.match(md,/2026-12-19 r05 \(DS-CALC runtime semantics and JSON escape boundaries\)/);
+  assert.match(html.toString(),/2026-12-19 r05 \(DS-CALC runtime semantics and JSON escape boundaries\)/);
 });
 
 test("worked three-layer example matches canonical serialization and executes after import",async()=>{
@@ -179,3 +180,77 @@ test("split unquoted JSON at Unicode code-point boundaries before doubling apost
   }
 });
 
+
+const calcR05=require("./calc-core"),wfR05=require("./workflow-core");
+const csvR05=s=>!s||/[,"\n\r]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;
+async function runR05(program,inputs=[],extra={}){
+ const model=calcR05.model({outputs:["Result"],settings:{...calcR05.defaults(),program,...extra}});
+ const entries=model.columns.map(alias=>{const header=new TextEncoder().encode("\uFEFF"+csvR05(alias)+"\n");return {alias,header,file:new Blob([header,inputs.map(v=>csvR05(v)+"\n").join("")])}});
+ const chunks=[],r=await calcR05.run(model,entries,{expected:model.columns.length?inputs.length:1,write:async(i,b)=>chunks.push(Buffer.from(b))});
+ return {...r,value:Buffer.concat(chunks).toString()};
+}
+test("r05 FOR MISSING is a counted row error, not an empty loop",async()=>{
+ assert.match(source.toString(),/FOR over MISSING is a row error .*not zero iterations/);
+ const program='LET n: NUMBER=0; FOR item IN SPLIT(COL("A"), " ") { n=n+1; } RETURN n;';
+ await assert.rejects(()=>runR05(program,[""]),/FOR requires a collection/);
+ const r=await runR05(program,["","A B"],{errorPolicy:"blank"});assert.equal(r.value,'""\n2\n');assert.equal(r.errors,1);assert.equal(r.missing,0);
+ assert.equal((await runR05('LET n: NUMBER=0; FOR item IN [] { n=n+1; } RETURN n;')).value,"0\n");
+ await assert.rejects(()=>runR05('LET n: NUMBER=0; FOR item IN MISSING { n=n+1; } RETURN n;'),/FOR requires a collection/);
+});
+test("r05 SUBSTRING clamps to available Unicode scalar positions and refuses invalid indices",async()=>{
+ assert.match(source.toString(),/SUBSTRING uses Unicode scalar positions and nonnegative integer start and length/);
+ const inputs=["NB","🍁é",""];
+ for(const [start,length,out] of [[0,3,["NB","🍁é",""]],[1,5,["B","é",""]],[2,2,["","",""]],[3,2,["","",""]],[0,0,["","",""]]]){
+  const r=await runR05('RETURN SUBSTRING(COL("A"),'+start+','+length+');',inputs);assert.equal(r.value,out.map(x=>csvR05(x)+"\n").join(""));assert.equal(r.errors,0);assert.equal(r.missing,1);
+ }
+ for(const args of ["-1,3","0,-1","0.5,1","0,1.5"])await assert.rejects(()=>runR05('RETURN SUBSTRING("NB",'+args+');'),/nonnegative|exact integer/);
+});
+test("r05 CONCAT requires 1–32 text arguments; no implicit number coercion",async()=>{
+ assert.match(source.toString(),/CONCAT takes 1–32 text arguments/);
+ for(const n of [1,2,3,32])assert.equal((await runR05("RETURN CONCAT("+Array(n).fill('"x"').join(",")+");")).value,"x".repeat(n)+"\n");
+ for(const n of [0,33])await assert.rejects(()=>runR05("RETURN CONCAT("+Array(n).fill('"x"').join(",")+");"),/Wrong arity/);
+ await assert.rejects(()=>runR05('RETURN CONCAT("x",1);'),/Expected TEXT/);
+});
+test("r05 BOOLEAN text is case-insensitive; explicit whitespace Both protects valid conversions",async()=>{
+ assert.match(source.toString(),/case-insensitive text true\/false/);
+ const values=["true","TRUE","TrUe","false","FALSE","FaLsE","1","0"," true ","   ","","yes"];
+ const r=await runR05('RETURN BOOLEAN(COL("A"));',values,{errorPolicy:"blank",whitespace:"both"});
+ assert.equal(r.value,["TRUE","TRUE","TRUE","FALSE","FALSE","FALSE","TRUE","FALSE","TRUE","","",""].map(x=>csvR05(x)+"\n").join(""));assert.equal(r.missing,2);assert.equal(r.errors,1);
+ for(const [p,v,out] of [["NUMBER"," 42 ","42"],["BOOLEAN"," TrUe ","TRUE"]]){
+  const program='RETURN '+p+'(COL("A"));';
+  const preserve=await runR05(program,[v,"   ",""],{errorPolicy:"blank"});assert.equal(preserve.errors,2);assert.equal(preserve.missing,1);
+  const both=await runR05(program,[v,"   ",""],{errorPolicy:"blank",whitespace:"both"});assert.equal(both.value,out+'\n""\n""\n');assert.equal(both.errors,0);assert.equal(both.missing,2);
+ }
+ for(const [arg,result] of [["1","TRUE"],["0","FALSE"],["TRUE","TRUE"]])assert.equal((await runR05("RETURN BOOLEAN("+arg+");")).value,result+"\n");
+});
+test("r05 canonical YEAR fragments split a JSON escape and import exactly; independently exercise newline/backslash boundaries",async()=>{
+ const md=source.toString(),slash=String.fromCharCode(92);
+ assert.match(md,/boundary in unquoted JSON may fall inside a JSON escape sequence/);assert.match(md,/only then parse the complete JSON/);
+ const recipes=JSON.parse(read("docs/how-to-recipes.json")),s=recipes["date-parts"].steps.find(s=>s.program);
+ const j=wfR05.parse(s.workflow).jobs[0],canonical=wfR05.stepText(j);
+ const fragments=canonical.split("\n").map(x=>x.trim()).filter(x=>x.startsWith("'"));
+ const documented=md.split("Example: two adjacent canonical JSON fragments from the YEAR calculation")[1].split("```text\n")[1].split("\n```")[0].split("\n");
+ assert.deepEqual(documented,fragments.slice(1,3));
+ assert(documented[0].endsWith(slash+"'"));assert(documented[1].startsWith("'"+'"'));
+ const reconstructed=JSON.parse(fragments.map(f=>f.replace(/;$/,"").slice(1,-1).replaceAll("''","'")).join(""));
+ assert.equal(reconstructed.settings.program,s.program);
+ assert.equal(wfR05.parse(wfR05.serialize(wfR05.parse(s.workflow))).jobs[0].settings.program,s.program);
+ for(const kind of ["newline","backslash"]){
+  let found=false;
+  for(let pad=0;pad<60;pad++){
+   const program=kind==="newline"?"/* 🍁"+"x".repeat(pad)+"\nQ */ RETURN 'A';":"RETURN '🍁"+"x".repeat(pad)+slash+"nB';";
+   const m=calcR05.model({outputs:["Result"],settings:{...calcR05.defaults(),program,outputType:"TEXT"}}),raw=Array.from(JSON.stringify(m));
+   if(!raw.some((v,i)=>v===slash&&(i+1)%60===0&&raw[i+1]===(kind==="newline"?"n":slash)))continue;
+   found=true;const sub={shape:"calc",name:"Calc",store:"Store",...m,notes:""},workflow=wfR05.serialize({main:["Master"],procedures:[{name:"Master",calls:[sub.name]}],subprocedures:[sub]});
+   const parts=[];for(let i=0;i<raw.length;i+=60)parts.push("'"+raw.slice(i,i+60).join("").replaceAll("'","''")+"'");
+   const emitted=workflow.split("CALCULATE COLUMN CONFIGURATION\n")[1].split(";\nEND;")[0];assert.deepEqual(emitted.split("\n").map(l=>l.trim()),parts);
+   const job=wfR05.parse(workflow).jobs[0];assert.equal(job.settings.program,program);
+   const res=await runR05(job.settings.program);assert.equal(res.value,csvR05(kind==="newline"?"A":"🍁"+"x".repeat(pad)+"\nB")+"\n");break;
+  }
+  assert(found,kind);
+ }
+});
+test("r05 rendered PDF contains the clarified contract and exact YEAR escape fragments",()=>{
+ const cp=require("node:child_process"),text=cp.execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
+ for(const x of ["r05 (DS-CALC runtime semantics and JSON escape boundaries)","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
+});

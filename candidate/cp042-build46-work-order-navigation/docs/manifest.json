@@ -1,18 +1,23 @@
 {
   "candidate": "Build 46",
-  "revision": "2026-12-19 d03",
-  "language_revision": "2026-12-19 r04",
+  "revision": "2026-12-19 d04",
+  "language_revision": "2026-12-19 r05",
+  "language_sha256": {
+    "source_sha256": "1d3e453e0fcad30916bd80ba37eb09772e12e4778cd85c29e7a2b93cf5db5284",
+    "page_sha256": "12ba57d468a39980374ab1db9e69513898736975b32310c39af1bc091aa43929",
+    "pdf_sha256": "1eda0d4aa4e805bcae348f91015a9f3fe77d150f7432636f0e02e5aaddc1c47f"
+  },
   "feature_count": 29,
   "task_count": 59,
   "workflow_examples": 61,
   "sha256": {
     "features.tsv": "70d771e4aabecbe01a77b8c39bfc317ea6c696b7aea520fc081fa575cd14348f",
     "how-to.tsv": "e1b2376ffa262fee4af05ce078fc7b0cc305c48c1e9b840421a05ac788407969",
-    "page.template.html": "1666fd5a983f717fa4e48e98948c4ae0f58c95067a97c4455f4d8b8435e7ca4c",
-    "index.html": "b254c78a0a7d1f28dee8f86e9d1dee5545404db33b06b3918c606872d4d72a0b",
-    "USER-DOCUMENTATION.md": "ff339b0c8d99ff9d348385307efa1bb9e8843cdfec03c23cd08ad0bb9b6aeb76",
-    "USER-DOCUMENTATION.pdf": "a50a6024dc01d3c8a20a09b7384235abc29a5f2e342b2151adebbc87f73c560a",
-    "how-to-recipes.json": "17b5854820c37666f9d8b2246a2688edd3c10b71d7d329468b2d22945c7645f2",
-    "HOW-TO-EXAMPLES.zip": "bc6b7fce93695e2b8ef366b7c11cdabd2be93e76542ddf8e2ca1964941e25627"
+    "page.template.html": "03f329b695ebac8933ee18fdea1a3b0cf16b20337fcdca879f83f6ca5c8cdf05",
+    "index.html": "bf7d109b866b3a97ecf71b3cb4fd848b225ecdccc2c19c1469bdbc70179d8deb",
+    "USER-DOCUMENTATION.md": "87fe433ce94c39293cc831884f7506a1ba4ad83501be9be4123df9f645acbdd9",
+    "USER-DOCUMENTATION.pdf": "495d739b497763dc8088d0e68c47ab37eb166ea6ceb1789daf3fa27a8b99ad6b",
+    "how-to-recipes.json": "8b2492e73a3f70fca6e048c5704ef9413941436c10e067f79ea0deb23bcc52e1",
+    "HOW-TO-EXAMPLES.zip": "5f590a32adc34ee23e6abf7373d1fa7cd8662d5cacc2718135bc7e2ccfae1dec"
   }
 }

@@ -25,8 +25,12 @@ test("all relative and internal help links resolve; human guide reachable from A
  const anchors=new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]));
  for(const [,href] of html.matchAll(/\shref="([^"]+)"/g)){if(href.startsWith("#"))assert(anchors.has(href.slice(1)),href);else if(href.startsWith("data:text/plain;charset=utf-8;base64,")){assert.doesNotThrow(()=>require("./workflow-core").parse(Buffer.from(href.split(",")[1],"base64").toString("utf8")))}else{assert(!/^[a-z]+:/i.test(href),href);assert(fs.existsSync(path.resolve(docs,href)),href)}}
  assert.match(fs.readFileSync(path.join(base,"ai/index.html"),"utf8"),/href="\.\.\/docs\/"/);
- assert.equal(sha(path.join(base,"DS-WORKFLOW-LANGUAGE-REFERENCE.md")),"bb0fc588cf741282e7cd223577d8453d50216646c33a03ec794efa4a8a102513");
- assert.equal(sha(path.join(base,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf")),"4779febc4ab36fb03dd7195bdcc68eedd6238268a7319de1729dad833f39d986");
+ const ai=JSON.parse(fs.readFileSync(path.join(base,"ai/documentation-manifest.json"),"utf8"));
+ assert.equal(ai.revision,"2026-12-19 r05");assert.equal(manifest.language_revision,ai.revision);
+ for(const [name,key] of [["DS-WORKFLOW-LANGUAGE-REFERENCE.md","source_sha256"],["ai/index.html","page_sha256"],["ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf","pdf_sha256"]]){
+  assert.equal(sha(path.join(base,name)),ai[key]);assert.equal(manifest.language_sha256[key],ai[key]);
+ }
+ assert.match(html,/AI language reference r05/);assert.match(md,/Language reference r05/);
 });
 test("search and status filtering, reset, and cross-link navigation work together",()=>{
  const handlers={},els={};
@@ -59,7 +63,9 @@ test("all 59 articles have ordered steps, actual matched runnable examples and e
   else assert(r.steps.some(s=>s.workflow),t.id);
   r.steps.forEach((s,i)=>{
    if(!s.workflow)return;
-   total++;assert.equal(s.filename,t.id+"-step-"+(i+1)+".dsworkflow");assert(article.includes("DS-STEPS for step "+(i+1)),t.id);
+   total++;let prefix=t.id,n=i+1;
+   if(r.sections){let offset=0;for(const section of r.sections){if(i<offset+section.count){prefix+="-"+section.id;n=i-offset+1;break}offset+=section.count}}
+   assert.equal(s.filename,prefix+"-step-"+n+".dsworkflow");assert(article.includes("DS-STEPS for step "+n),t.id);
    assert(article.includes(htmlEscape(s.dssteps.trimEnd())),t.id);
    assert(md.includes(s.dssteps.trimEnd()),t.id);
    assert(article.includes(Buffer.from(s.workflow).toString("base64")),t.id);
@@ -73,21 +79,21 @@ test("all 59 articles have ordered steps, actual matched runnable examples and e
 });
 const calcCases={
  "rename-column":{in:["001","","  NS  ","NA","a,\n\"b"],out:["001","","  NS  ","NA","a,\n\"b"],missing:0,errors:0},
- "extract":{in:["Halifax","","A","🍁éZx","A,B"],out:["Hal","","A","🍁éZ","A,B"],missing:1,errors:0},
+ "extract":{in:["Halifax","","A","NB","🍁éZx","A,B"],out:["Hal","","A","NB","🍁éZ","A,B"],missing:1,errors:0},
  "interior-space":{in:["A   B","","   "," A B ","A\tB","🍁  é",Array(1000).fill("").join(" ")],out:["A B","","","A B","A\tB","🍁 é",""],missing:1,errors:0},
  "case":{in:["Halifax","","é","a\nb","NA"],out:["HALIFAX","","É","A\nB","NA"],missing:1,errors:0},
  "markers":{in:["NA","NS","","N/A","NULL","na"," NA "],out:["","NS","","","","na"," NA "],missing:4,errors:0},
  "default":{in:["","NA","NS","N/A","na"," NA "],out:["Unknown","Unknown","NS","Unknown","na"," NA "],missing:0,errors:0},
- "parse-number":{in:["1234","","oops","-2.5","0","1e999"],out:["1234","","","-2.5","0",""],missing:1,errors:2},
- "conversion-errors":{in:["123","oops","","0","-2.5","Infinity"],out:["123","","","0","-2.5",""],missing:1,errors:2},
- "convert":{in:["1","0","","TRUE","false","2","oops"],out:["TRUE","FALSE","","TRUE","FALSE","",""],missing:1,errors:2},
+ "parse-number":{in:["1234","","oops","-2.5","0","1e999"," 42 ","   "],out:["1234","","","-2.5","0","","42",""],missing:2,errors:2},
+ "conversion-errors":{in:["123","oops","","0","-2.5","Infinity"," 42","42 ","   "],out:["123","","","0","-2.5","","42","42",""],missing:2,errors:2},
+ "convert":{in:["1","0","","TRUE","false","2","oops"," TrUe "," fAlSe","   "],out:["TRUE","FALSE","","TRUE","FALSE","","","TRUE","FALSE",""],missing:2,errors:2},
  "date-parts":{in:["2026.12.19.00.00.00.000","BLK","UNK","AMB","TXT","0001.01.01.00.00.00.000","2024.02.29.23.59.59.999"],out:["2026","","","","","1","2024"],date:true,missing:4,errors:0},
  "date-days":{in:["2026.12.19.00.00.00.000","BLK","UNK","AMB","TXT","2024.02.23.23.59.59.999","9999.12.24.00.00.00.000"],out:["2026.12.26.00.00.00.000","","","","","2024.03.01.23.59.59.999","9999.12.31.00.00.00.000"],date:true,missing:4,errors:0},
  "index":{in:["","x","oops"],out:["0","1","2"],missing:0,errors:0},
  "first-n":{in:Array(101).fill(""),out:Array.from({length:101},(_,i)=>String(i)),missing:0,errors:0},
- "calculate":{in:["3","","oops","-1.5","0","1e308"],out:["6","","","-3","0",""],missing:1,errors:2},
- "conditional":{in:["60","59","","oops","60.01","59.99","0"],out:["Pass","Review","","","Pass","Review","Review"],missing:1,errors:1},
- "bin":{in:["9","10","","oops","9.99","10.01","-1"],out:["Under 10","10 or more","","","Under 10","10 or more","Under 10"],missing:1,errors:1}
+ "calculate":{in:["3","","oops","-1.5","0","1e308"," 3 ","   "],out:["6","","","-3","0","","6",""],missing:2,errors:2},
+ "conditional":{in:["60","59","","oops","60.01","59.99","0"," 60 ","   "],out:["Pass","Review","","","Pass","Review","Review","Pass",""],missing:2,errors:1},
+ "bin":{in:["9","10","","oops","9.99","10.01","-1"," 10 ","   "],out:["Under 10","10 or more","","","Under 10","10 or more","Under 10","10 or more",""],missing:2,errors:1}
 };
 const csv=s=>!s||/[,"\n\r]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;
 async function runCalc(s,values,{date=false,override={},malformed=false,wrongHash=false}={}){
@@ -129,8 +135,8 @@ test("documentation examples preserve hard resource limits and date provenance r
  }
  await assert.rejects(()=>runCalc(calcExamples["date-days"],["9999.12.25.00.00.00.000"],{date:true}),/Row 0:/);
 });
-test("d03 usability contracts stay consistent across guide, workflow filenames, source and dictionary",()=>{
- assert.match(manifest.revision,/d03$/);
+test("d04 usability contracts stay consistent across guide, workflow filenames, source and dictionary",()=>{
+ assert.match(manifest.revision,/d04$/);
  assert.equal((md.match(/Before every governed task:/g)||[]).length,1);
  assert.equal((html.match(/Before every governed task:/g)||[]).length,1);
  assert(!md.includes("Choose and certify the Suitcase and select or create a Master Work Order"));
@@ -163,8 +169,28 @@ test("published ZIP contains the exact 61 runnable examples and PDF preserves fi
  const python="import zipfile,json,sys\nr=json.load(open(sys.argv[1],encoding='utf8'))\nwith zipfile.ZipFile(sys.argv[2]) as z:\n e={s['filename']:s['workflow'].encode() for v in r.values() for s in v['steps'] if 'workflow' in s}; assert set(z.namelist())==set(e)|{'README.txt'}; assert z.testzip() is None; assert all(z.read(n)==b for n,b in e.items())";
  cp.execFileSync("python3",["-c",python,path.join(docs,"how-to-recipes.json"),path.join(docs,"HOW-TO-EXAMPLES.zip")]);
  const pages=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"}).split("\f");
- const text=pages.join("\n");assert.match(text,/Before every governed task:/);assert.match(text,/Build 46 LABS \| d03/);
+ const text=pages.join("\n");assert.match(text,/Before every governed task:/);assert.match(text,/Build 46 LABS \| d04/);
  for(const marker of ["[space][space]NS[space][space][space]","A[space][space][space]B","IF IS_MISSING(v)","IF IS_MISSING(name)","RETURN COL(\"Old\");","Proposed, unscheduled","Replacement may be empty"])assert(text.includes(marker),marker);
- for(const r of Object.values(recipes))r.steps.forEach((s,i)=>{if(s.workflow){const hits=pages.filter(p=>p.includes(s.filename));assert.equal(hits.length,1,s.filename);assert(hits[0].includes("DS-STEPS for step "+(i+1))&&hits[0].includes("BEGIN")&&hits[0].includes("END;"),s.filename)}});
+ for(const r of Object.values(recipes))r.steps.forEach((s,i)=>{if(s.workflow){const hits=pages.filter(p=>p.includes(s.filename));assert.equal(hits.length,1,s.filename);assert(hits[0].includes("DS-STEPS for step "+Number(s.filename.match(/-step-(\d+)\.dsworkflow$/)[1]))&&hits[0].includes("BEGIN")&&hits[0].includes("END;"),s.filename)}});
  assert.equal(expected.length,61);
+});
+test("d04 tutorial revisions: explicit trimmed conversion, visible short input, precise date, common prerequisite and separate rename procedures",()=>{
+ for(const id of ["parse-number","conversion-errors","convert","calculate","conditional","bin"]){
+  const job=wf.parse(calcExamples[id].workflow).jobs[0];
+  assert.equal(job.settings.whitespace,"both",id);assert.equal(job.settings.errorPolicy,"blank",id);
+  assert.match(recipes[id].steps.map(s=>s.text).join(" "),/whitespace Both/i);
+  assert.match(recipes[id].outcome,/\[space\]/);
+ }
+ assert.match(recipes.extract.outcome,/NB → NB/);
+ assert.match(recipes["date-days"].outcome,/2026\.12\.26\.00\.00\.00\.000/);
+ assert(!md.includes("Complete the common setup (Getting started)"));
+ assert.match(md,/Complete “Before every governed task”/);
+ const r=recipes["rename-column"],a=html.split('id="task-rename-column"')[1].split("</article>")[0];
+ assert.deepEqual(r.sections.map(s=>[s.id,s.count]),[["copy",4],["materialize",4]]);
+ assert.equal((a.match(/<ol class="procedure">/g)||[]).length,2);
+ assert.deepEqual(r.steps.filter(s=>s.workflow).map(s=>s.filename),["rename-column-copy-step-3.dsworkflow","rename-column-materialize-step-3.dsworkflow"]);
+ assert.match(a,/Choose one procedure; they are independent alternatives/);
+ assert.match(a,/Procedure A: Existing Store/);assert.match(a,/Procedure B: New Store/);
+ const pdf=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"});
+ for(const x of ["Procedure A: Existing Store","Procedure B: New Store","NB → NB","2026.12.26.00.00.00.000","Before every governed task","Language reference r05"])assert(pdf.includes(x),x);
 });

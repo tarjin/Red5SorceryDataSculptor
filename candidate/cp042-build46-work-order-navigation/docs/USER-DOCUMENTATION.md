@@ -1,6 +1,6 @@
 # Data Sculptor user documentation
 
-Build 46 LABS candidate | Human documentation 2026-12-19 d03 | Language reference r04
+Build 46 LABS candidate | Human documentation 2026-12-19 d04 | Language reference r05
 
 Not production Build 28. Supported = available in Build 46; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
@@ -34,7 +34,7 @@ Features: Preview Data. Power Query: Data preview. R / tidyverse: head(), glimps
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Describe Column and select Value; choose Auto mode, whitespace Preserve and missing markers NA, N/A.
 
@@ -63,7 +63,7 @@ Features: Describe Column. Power Query: Column profile. R / tidyverse: summary()
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Frequency Distributions; choose Region, categorical mode, count descending and include empty values.
 
@@ -92,7 +92,7 @@ Features: Frequency Distributions. Power Query: Column distribution. R / tidyver
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Describe Column, choose Value and Numeric mode; choose histogram and boxplot.
 
@@ -121,7 +121,7 @@ Features: Describe Column. Power Query: Column profile. R / tidyverse: ggplot2 h
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Choose Grouped Describe Column (Describe Column with Group By). Select Value and group key Region; set Numeric mode and group limits.
 
@@ -155,7 +155,7 @@ Features: Grouped Describe Column. Power Query: Group By. R / tidyverse: group_b
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Build CSV. Choose registered columns Region then ID, in that order; set no masks.
 
@@ -188,7 +188,11 @@ Features: Select Source & Materialize, Build CSV. Power Query: Choose Columns. R
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+Choose one procedure; they are independent alternatives.
+
+**Procedure A: Existing Store — governed text copy**
+
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Existing Store, ordinary text column Old: add Create Calculated Column; choose TEXT and new unique alias New. Set whitespace Preserve, blank-is-missing off, and no missing markers.
 
@@ -214,17 +218,21 @@ BEGIN
 END;
 ```
 
-Example file: [rename-column-step-3.dsworkflow](index.html#task-rename-column) (in the example ZIP).
+Example file: [rename-column-copy-step-3.dsworkflow](index.html#task-rename-column) (in the example ZIP).
 
-**4.** Confirm New contains the same decoded text values and the original Old remains. Stop here for an existing Store.
+**4.** Confirm New contains the same decoded text values and the original Old remains.
 
-**5.** Alternative for a new Store only: choose a certified Suitcase and Add Select Source & Materialize; do not run this as a dependent step of the copy.
+**Expected result:** Old=001 becomes New=001; Old is retained, and leading zeros and decoded text survive.
 
-**6.** Select Source.csv and explicitly map its first column to Person ID; name the new Store Example.csv.
+**Procedure B: New Store — alias during materialization**
 
-**7.** Review the column ordinal and new Store name, then Run.
+**1.** Complete “Before every governed task”; add Select Source & Materialize for a new Store.
 
-**DS-STEPS for step 7**
+**2.** Select Source.csv and explicitly map its first column to Person ID; name the new Store Example.csv.
+
+**3.** Review the column ordinal and new Store name, then Run.
+
+**DS-STEPS for step 3**
 
 ```text
 BEGIN
@@ -236,11 +244,11 @@ BEGIN
 END;
 ```
 
-Example file: [rename-column-step-7.dsworkflow](index.html#task-rename-column) (in the example ZIP).
+Example file: [rename-column-materialize-step-3.dsworkflow](index.html#task-rename-column) (in the example ZIP).
 
-**8.** Inspect the new Store alias; do not overwrite an existing Store.
+**4.** Inspect the new Store alias; do not overwrite an existing Store.
 
-**Expected result:** Existing Store: Old=001 becomes New=001, with Old retained. New Store alternative: source column 1 is registered as Person ID.
+**Expected result:** Source column 1 is registered as Person ID in the new Store; no existing Store is modified.
 
 **Scope:** TBD: in-place rename after materialization. This is a governed text copy, not a rename or preservation of governed DATETIME provenance. For normalized DATETIME, intentional TEXT conversion requires explicit exception handling; re-normalize before date calculations.
 
@@ -250,7 +258,7 @@ Features: Select Source & Materialize, Create Calculated Column (DS-CALC), Renam
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Split Columns; select Location, literal comma, method First, two output aliases and Preserve.
 
@@ -280,7 +288,7 @@ Features: Split Columns. Power Query: Split Column by Delimiter. R / tidyverse: 
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Split Columns. Select Location; fixed width 2 Unicode scalar values; two aliases; remainder overflow.
 
@@ -310,7 +318,7 @@ Features: Split Columns. Power Query: Split by Number of Characters. R / tidyver
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Split Columns. Select Location, digit-to-nondigit transition and two aliases.
 
@@ -342,7 +350,7 @@ Features: Split Columns. Power Query: Split by digit/case transitions. R / tidyv
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Merge Columns; select City then Region; separator comma-space; whitespace Both, Skip empty enabled.
 
@@ -372,7 +380,7 @@ Features: Merge Columns. Power Query: Merge Columns. R / tidyverse: unite(), pas
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Calculated Column. Select TEXT output, alias Prefix; supply exact Name alias in program.
 
@@ -402,7 +410,7 @@ Example file: [extract-step-3.dsworkflow](index.html#task-extract) (in the examp
 
 **4.** Inspect the derived values.
 
-**Expected result:** Halifax → Hal.
+**Expected result:** Halifax → Hal; NB → NB; blank remains blank. SUBSTRING returns the available Unicode scalars up to the requested length.
 
 **Scope:** TBD: arbitrary pattern extraction; this is literal positional extraction.
 
@@ -414,7 +422,7 @@ Features: Create Calculated Column (DS-CALC), Split Columns, Pattern-based text 
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Trim Whitespace; select Name and Both ends.
 
@@ -442,7 +450,7 @@ Features: Trim Whitespace. Power Query: Format > Trim. R / tidyverse: str_trim()
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Calculated Column. Choose TEXT output, Name Squished alias, literal space as separator. Set missing result policy Blank and blank-is-missing on.
 
@@ -495,7 +503,7 @@ Features: Create Calculated Column (DS-CALC), Additional text, numeric and date 
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Calculated Column. Choose TEXT output and unique alias Name Upper; use exact Name alias.
 
@@ -535,7 +543,7 @@ Features: Create Calculated Column (DS-CALC), Additional text, numeric and date 
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Replace Text; choose Name, literal find '-', replacement space; all occurrences, case-sensitive, Preserve.
 
@@ -567,7 +575,7 @@ Features: Replace Text. Power Query: Replace Values. R / tidyverse: str_replace_
 
 **1.** Prepare Replacements.csv with exact header Original Value,Replacement Value and a row NS,Nova Scotia. Place it in the Suitcase before certification.
 
-**2.** Complete the common setup (Getting started); use the actual Store.
+**2.** Complete “Before every governed task”; use the actual Store.
 
 **3.** Add Replace Values; select Region and dictionary; case Sensitive, whitespace Both.
 
@@ -596,7 +604,7 @@ Features: Replace Values. Power Query: Replace Values (whole cell). R / tidyvers
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Replace Text; choose Name; set Find to a literal tab character (not the two characters backslash-t), Replacement empty. Select all occurrences.
 
@@ -646,7 +654,7 @@ Features: Pattern-based text transformations. Power Query: Text.Remove / Text.Se
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Calculated Column; select TEXT output; configure NA, N/A, NULL as missing markers; blank missing is true.
 
@@ -686,7 +694,7 @@ Features: Replace Values, Describe Column, Create Calculated Column (DS-CALC). P
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Calculated Column; choose TEXT, Region Filled alias; define NA and N/A as missing markers.
 
@@ -724,7 +732,7 @@ Features: Create Calculated Column (DS-CALC). Power Query: Replace null values. 
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Filter Mask; choose Region, Blank mode, IS_BLANK, whitespace Both.
 
@@ -768,7 +776,7 @@ Features: Fill Down / Fill Up. Power Query: Fill Down / Up. R / tidyverse: tidyr
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Replace Text; select Value; remove literal comma only after confirming it is a thousands separator, not a decimal marker.
 
@@ -790,7 +798,7 @@ Example file: [parse-number-step-3.dsworkflow](index.html#task-parse-number) (in
 
 **4.** Confirm the previous output and its exact registered alias. Add Create Calculated Column, choose NUMBER and alias Value Number.
 
-**5.** Set row-error policy Blank (counted) and missing result policy Blank. Validate/preview and Run.
+**5.** Set whitespace Both, row-error policy Blank (counted) and missing result policy Blank. Validate/preview and Run.
 
 **DS-STEPS for step 5**
 
@@ -807,8 +815,8 @@ BEGIN
         '{"columns":["Value Unformatted"],"outputs":["Value Number"],'
         '"settings":{"version":1,"mode":"row","program":"RETURN NUMBE'
         'R(COL(\"Value Unformatted\"));","outputType":"NUMBER","white'
-        'space":"preserve","blankIsMissing":true,"missingMarkers":[],'
-        '"missingPolicy":"blank","errorPolicy":"blank"}}';
+        'space":"both","blankIsMissing":true,"missingMarkers":[],"mis'
+        'singPolicy":"blank","errorPolicy":"blank"}}';
 END;
 ```
 
@@ -816,7 +824,7 @@ Example file: [parse-number-step-5.dsworkflow](index.html#task-parse-number) (in
 
 **6.** Inspect failures and verify numeric interpretation.
 
-**Expected result:** 1,234 → text 1234 → numeric 1234; blank stays blank; invalid text yields a counted blank error.
+**Expected result:** 1,234 → text 1234 → numeric 1234; [space]42[space] → 42; spaces only or blank → blank; invalid text yields a counted blank error.
 
 **Scope:** TBD: locale-aware, currency and percentage conversion. Percentages may require division by 100.
 
@@ -826,9 +834,9 @@ Features: Create Calculated Column (DS-CALC), Replace Text, Additional text, num
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
-**2.** Add Create Calculated Column; select NUMBER output; set error policy blank, missing policy blank; use Value.
+**2.** Add Create Calculated Column; select NUMBER output; set whitespace Both, error policy Blank, missing policy Blank; use Value.
 
 **3.** Validate/preview the conversion and Run as Value Parsed.
 
@@ -846,9 +854,9 @@ BEGIN
     CALCULATE COLUMN CONFIGURATION
         '{"columns":["Value"],"outputs":["Value Parsed"],"settings":{'
         '"version":1,"mode":"row","program":"RETURN NUMBER(COL(\"Valu'
-        'e\"));","outputType":"NUMBER","whitespace":"preserve","blank'
-        'IsMissing":true,"missingMarkers":[],"missingPolicy":"blank",'
-        '"errorPolicy":"blank"}}';
+        'e\"));","outputType":"NUMBER","whitespace":"both","blankIsMi'
+        'ssing":true,"missingMarkers":[],"missingPolicy":"blank","err'
+        'orPolicy":"blank"}}';
 END;
 ```
 
@@ -856,7 +864,7 @@ Example file: [conversion-errors-step-3.dsworkflow](index.html#task-conversion-e
 
 **4.** Read the actual Receipt error counts; invalid rows become blank under this setting. Hard failures still refuse.
 
-**Expected result:** 123 → 123; oops → blank and counted row error.
+**Expected result:** 123 → 123; [space]42 → 42; spaces only → missing blank; oops → blank and counted row error.
 
 **Considerations:** Resource and provenance failures still refuse; blank errors are not proof of valid data.
 
@@ -866,11 +874,11 @@ Features: Create Calculated Column (DS-CALC), Describe Column. Power Query: Remo
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Calculated Column; select BOOLEAN output, alias Value Boolean; supply Value alias.
 
-**3.** Set row-error policy Blank (counted), missing result Blank; validate/preview the BOOLEAN conversion and Run.
+**3.** Set whitespace Both, row-error policy Blank (counted), missing result Blank; validate/preview the BOOLEAN conversion and Run.
 
 **DS-STEPS for step 3**
 
@@ -886,9 +894,9 @@ BEGIN
     CALCULATE COLUMN CONFIGURATION
         '{"columns":["Value"],"outputs":["Value Boolean"],"settings":'
         '{"version":1,"mode":"row","program":"RETURN BOOLEAN(COL(\"Va'
-        'lue\"));","outputType":"BOOLEAN","whitespace":"preserve","bl'
-        'ankIsMissing":true,"missingMarkers":[],"missingPolicy":"blan'
-        'k","errorPolicy":"blank"}}';
+        'lue\"));","outputType":"BOOLEAN","whitespace":"both","blankI'
+        'sMissing":true,"missingMarkers":[],"missingPolicy":"blank","'
+        'errorPolicy":"blank"}}';
 END;
 ```
 
@@ -896,7 +904,7 @@ Example file: [convert-step-3.dsworkflow](index.html#task-convert) (in the examp
 
 **4.** For a text result, choose TEXT output and TEXT() on an appropriate expression.
 
-**Expected result:** 1 → TRUE; 0 → FALSE; missing stays blank; invalid input yields a counted blank error.
+**Expected result:** 1 → TRUE; 0 → FALSE; [space]TrUe[space] → TRUE; spaces only → missing blank; invalid input yields a counted blank error.
 
 Features: Create Calculated Column (DS-CALC). Power Query: Change Type. R / tidyverse: as.character(), as.logical().
 
@@ -906,7 +914,7 @@ Features: Create Calculated Column (DS-CALC). Power Query: Change Type. R / tidy
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Normalize Date/Time. Select Date, Automatic, whitespace Both.
 
@@ -934,7 +942,7 @@ Features: Normalize Date/Time. Power Query: Change Type > Date. R / tidyverse: l
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Normalize Date/Time. Select Date. Confirm that the source convention uses day/month/year, then choose Automatic Prefer DMY.
 
@@ -964,7 +972,7 @@ Features: Normalize Date/Time. Power Query: Change Type Using Locale. R / tidyve
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Normalize Date/Time for Date, select explicit YYYY-MM-DD and whitespace Both.
 
@@ -992,7 +1000,7 @@ Features: Normalize Date/Time. Power Query: Change Type Using Locale. R / tidyve
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Confirm the workbook's date system. Add Normalize Date/Time; choose Excel Serial and Excel 1900.
 
@@ -1022,7 +1030,7 @@ Features: Normalize Date/Time. Power Query: Change Type. R / tidyverse: janitor:
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Normalize Date/Time; select Date and Automatic.
 
@@ -1066,7 +1074,7 @@ Features: Create Filter Mask, Normalize Date/Time. Power Query: Keep Errors. R /
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Normalize Date/Time, select Date and Automatic.
 
@@ -1122,7 +1130,7 @@ Features: Create Calculated Column (DS-CALC), Normalize Date/Time. Power Query: 
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Normalize Date/Time with Date and Automatic.
 
@@ -1169,7 +1177,7 @@ Example file: [date-days-step-5.dsworkflow](index.html#task-date-days) (in the e
 
 **6.** Use DATE_DIFF_DAYS for two governed DATETIME inputs. Re-normalize calculated date output before reuse as a governed DATETIME input.
 
-**Expected result:** 2026-12-19 → 2026-12-26 (canonical dotted timestamp); BLK and configured exception markers yield blank.
+**Expected result:** 2026-12-19 → 2026.12.26.00.00.00.000; BLK and configured exception markers yield blank.
 
 **Considerations:** Malformed normalized bytes or failed provenance refuse regardless of row-error policy; dates beyond the supported range may abort.
 
@@ -1213,7 +1221,7 @@ Features: Normalize Date/Time. Power Query: DateTimeZone. R / tidyverse: lubrida
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Filter Mask; select ID, Numeric mode, AT_LEAST 7.
 
@@ -1260,7 +1268,7 @@ Features: Create Filter Mask, Build CSV. Power Query: Filter Rows. R / tidyverse
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Filter Mask for ID, Numeric AT_LEAST 7.
 
@@ -1325,7 +1333,7 @@ Features: Combine Masks, Build CSV. Power Query: Advanced Filter. R / tidyverse:
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Filter Mask; select Region, Text EQUALS NS, case Sensitive.
 
@@ -1391,7 +1399,7 @@ Features: Create Filter Mask, Combine Masks, Build CSV. Power Query: Filter mult
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Filter Mask; select Region, IS_BLANK, whitespace Both.
 
@@ -1441,7 +1449,7 @@ Features: Create Filter Mask, Build CSV. Power Query: Remove Blank Rows. R / tid
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Calculated Column; choose NUMBER and Row Index alias.
 
@@ -1479,7 +1487,7 @@ Features: Create Calculated Column (DS-CALC). Power Query: Add Index Column. R /
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Calculated Column; choose NUMBER and Row Index.
 
@@ -1555,7 +1563,7 @@ Features: Create Calculated Column (DS-CALC), Create Filter Mask, Build CSV. Pow
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Frequency Distributions; choose Region, categorical mode, count-descending order and include blanks as appropriate.
 
@@ -1622,11 +1630,11 @@ Features: Sort Rows. Power Query: Sort Ascending/Descending. R / tidyverse: arra
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Calculated Column; use actual ID alias; choose NUMBER and Double ID.
 
-**3.** Set row-error policy Blank (counted), missing result Blank; validate/preview and Run.
+**3.** Set whitespace Both, row-error policy Blank (counted), missing result Blank; validate/preview and Run.
 
 **DS-STEPS for step 3**
 
@@ -1642,9 +1650,9 @@ BEGIN
     CALCULATE COLUMN CONFIGURATION
         '{"columns":["ID"],"outputs":["Double ID"],"settings":{"versi'
         'on":1,"mode":"row","program":"RETURN NUMBER(COL(\"ID\")) * 2'
-        ';","outputType":"NUMBER","whitespace":"preserve","blankIsMis'
-        'sing":true,"missingMarkers":[],"missingPolicy":"blank","erro'
-        'rPolicy":"blank"}}';
+        ';","outputType":"NUMBER","whitespace":"both","blankIsMissing'
+        '":true,"missingMarkers":[],"missingPolicy":"blank","errorPol'
+        'icy":"blank"}}';
 END;
 ```
 
@@ -1652,7 +1660,7 @@ Example file: [calculate-step-3.dsworkflow](index.html#task-calculate) (in the e
 
 **4.** Check the result and its Receipt.
 
-**Expected result:** ID 3 → 6; missing stays blank; invalid or overflowing numbers yield a counted blank error.
+**Expected result:** ID 3 → 6; [space]3[space] → 6; missing stays blank; invalid or overflowing numbers yield a counted blank error.
 
 Features: Create Calculated Column (DS-CALC). Power Query: Custom Column. R / tidyverse: mutate().
 
@@ -1660,11 +1668,11 @@ Features: Create Calculated Column (DS-CALC). Power Query: Custom Column. R / ti
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Calculated Column; choose TEXT output, Score Band, exact Value alias.
 
-**3.** Set row-error policy Blank (counted), missing result Blank. Enter guarded branches, validate/preview and Run.
+**3.** Set whitespace Both, row-error policy Blank (counted), missing result Blank. Enter guarded branches, validate/preview and Run.
 
 **DS-STEPS for step 3**
 
@@ -1684,9 +1692,9 @@ BEGIN
         'ersion":1,"mode":"row","program":"LET v: NUMBER = NUMBER(COL'
         '(\"Value\"));\nIF IS_MISSING(v) { RETURN MISSING; }\nIF v >='
         ' 60 { RETURN \"Pass\"; } ELSE { RETURN \"Review\"; }","outpu'
-        'tType":"TEXT","whitespace":"preserve","blankIsMissing":true,'
-        '"missingMarkers":[],"missingPolicy":"blank","errorPolicy":"b'
-        'lank"}}';
+        'tType":"TEXT","whitespace":"both","blankIsMissing":true,"mis'
+        'singMarkers":[],"missingPolicy":"blank","errorPolicy":"blank'
+        '"}}';
 END;
 ```
 
@@ -1694,7 +1702,7 @@ Example file: [conditional-step-3.dsworkflow](index.html#task-conditional) (in t
 
 **4.** Inspect branch results and configure missing/error handling appropriately.
 
-**Expected result:** 60 → Pass; 59 → Review; missing stays blank; invalid numeric text yields a counted blank error.
+**Expected result:** 60 → Pass; [space]60[space] → Pass; 59 → Review; missing stays blank; invalid numeric text yields a counted blank error.
 
 **Considerations:** Missing results and counted conversion errors are distinct. Choose abort instead for fail-fast requirements.
 
@@ -1704,11 +1712,11 @@ Features: Create Calculated Column (DS-CALC). Power Query: Conditional Column. R
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Create Calculated Column; use numeric Value, choose TEXT and Value Band; define boundary at 10.
 
-**3.** Set row-error policy Blank (counted), missing result Blank. Validate/preview and Run the guarded classification.
+**3.** Set whitespace Both, row-error policy Blank (counted), missing result Blank. Validate/preview and Run the guarded classification.
 
 **DS-STEPS for step 3**
 
@@ -1729,9 +1737,9 @@ BEGIN
         'ersion":1,"mode":"row","program":"LET v: NUMBER = NUMBER(COL'
         '(\"Value\"));\nIF IS_MISSING(v) { RETURN MISSING; }\nCASE WH'
         'EN v < 10 { RETURN \"Under 10\"; }\nELSE { RETURN \"10 or mo'
-        're\"; }","outputType":"TEXT","whitespace":"preserve","blankI'
-        'sMissing":true,"missingMarkers":[],"missingPolicy":"blank","'
-        'errorPolicy":"blank"}}';
+        're\"; }","outputType":"TEXT","whitespace":"both","blankIsMis'
+        'sing":true,"missingMarkers":[],"missingPolicy":"blank","erro'
+        'rPolicy":"blank"}}';
 END;
 ```
 
@@ -1756,7 +1764,7 @@ Example file: [bin-step-5.dsworkflow](index.html#task-bin) (in the example ZIP).
 
 **6.** Verify threshold inclusion and counts.
 
-**Expected result:** 9 → Under 10; 10 → 10 or more; missing stays blank; invalid numeric text yields a counted blank error.
+**Expected result:** 9 → Under 10; [space]10[space] → 10 or more; missing stays blank; invalid numeric text yields a counted blank error.
 
 **Considerations:** The frequency report includes blanks as configured; review calculation error counts before reporting categories.
 
@@ -1766,7 +1774,7 @@ Features: Create Calculated Column (DS-CALC), Frequency Distributions. Power Que
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Frequency Distributions; choose Region, categorical mode, count descending and compatible masks if required.
 
@@ -1795,7 +1803,7 @@ Features: Frequency Distributions. Power Query: Group By Count Rows. R / tidyver
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Describe Column with Group By; choose Value, Numeric, group key Region and group limits.
 
@@ -1920,7 +1928,7 @@ Features: Split CSV Files. Power Query: No direct equivalent. R / tidyverse: gro
 
 **1.** Make a two-column Replacements.csv with exact Original Value,Replacement Value headers; each key must map unambiguously. Example NS,Nova Scotia. Place it in Suitcase before certification.
 
-**2.** Complete the common setup (Getting started); use the actual Store.
+**2.** Complete “Before every governed task”; use the actual Store.
 
 **3.** Add Replace Values for Region, dictionary Replacements.csv, case Sensitive, whitespace Both.
 
@@ -2003,7 +2011,7 @@ Features: Pivot. Power Query: Pivot Column. R / tidyverse: pivot_wider().
 
 **GUI instructions**
 
-**1.** Complete the common setup (Getting started); use the actual Store.
+**1.** Complete “Before every governed task”; use the actual Store.
 
 **2.** Add Build CSV; choose ID, Region and Date in that order. Choose masks only if they already exist and are compatible.
 
@@ -2072,7 +2080,7 @@ Work Order; Introduced: 30 or earlier.
 - Procedure: Select the file, choose all or explicit source ordinals and aliases, configure the Store, then Run.
 - Outputs and governance: Registered Store, original SRID and selected COLs; Receipt.
 - Limits: Explicit selection 1–32 source columns; exact unique aliases; source remains unchanged.
-- Worked example: [Rename a column](index.html#task-rename-column) — New-Store alternative, steps 5–8
+- Worked example: [Rename a column](index.html#task-rename-column) — Procedure B: New Store, steps 1–4
 
 #### Preview Data — Supported
 
@@ -2366,4 +2374,4 @@ Not available; Proposed, unscheduled.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [22-page PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide does not change the r04 language contract. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r05 language contract; runtime behavior is unchanged. Planned capabilities are unscheduled; no future release is committed.

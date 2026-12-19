@@ -20,7 +20,7 @@
   "profile": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Describe Column and select Value; choose Auto mode, whitespace Preserve and missing markers NA, N/A."
@@ -41,7 +41,7 @@
   "count-values": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Frequency Distributions; choose Region, categorical mode, count descending and include empty values."
@@ -62,7 +62,7 @@
   "outliers": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Describe Column, choose Value and Numeric mode; choose histogram and boxplot."
@@ -83,7 +83,7 @@
   "by-group": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Choose Grouped Describe Column (Describe Column with Group By). Select Value and group key Region; set Numeric mode and group limits."
@@ -104,7 +104,7 @@
   "select-columns": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Build CSV. Choose registered columns Region then ID, in that order; set no masks."
@@ -125,7 +125,7 @@
   "rename-column": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Existing Store, ordinary text column Old: add Create Calculated Column; choose TEXT and new unique alias New. Set whitespace Preserve, blank-is-missing off, and no missing markers."
@@ -133,15 +133,15 @@
       {
         "text": "Enter the copy program, validate/preview and Run.",
         "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Old\"],\"outputs\":[\"New\"],\"settings\":{\"version\":1'\n        ',\"mode\":\"row\",\"program\":\"RETURN COL(\\\"Old\\\");\",\"outputType\":'\n        '\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissing\":false,\"missi'\n        'ngMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort\"}'\n        '}';\nEND;\n",
-        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example rename-column step 3';\nEND;\n\nWORK ORDER 'Example rename-column step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Old\"],\"outputs\":[\"New\"],\"settings\":{\"version\":1'\n        ',\"mode\":\"row\",\"program\":\"RETURN COL(\\\"Old\\\");\",\"outputType\":'\n        '\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissing\":false,\"missi'\n        'ngMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort\"}'\n        '}';\nEND;\n",
-        "filename": "rename-column-step-3.dsworkflow",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example rename-column-copy step 3';\nEND;\n\nWORK ORDER 'Example rename-column-copy step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Old\"],\"outputs\":[\"New\"],\"settings\":{\"version\":1'\n        ',\"mode\":\"row\",\"program\":\"RETURN COL(\\\"Old\\\");\",\"outputType\":'\n        '\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissing\":false,\"missi'\n        'ngMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort\"}'\n        '}';\nEND;\n",
+        "filename": "rename-column-copy-step-3.dsworkflow",
         "program": "RETURN COL(\"Old\");"
       },
       {
-        "text": "Confirm New contains the same decoded text values and the original Old remains. Stop here for an existing Store."
+        "text": "Confirm New contains the same decoded text values and the original Old remains."
       },
       {
-        "text": "Alternative for a new Store only: choose a certified Suitcase and Add Select Source & Materialize; do not run this as a dependent step of the copy."
+        "text": "Complete “Before every governed task”; add Select Source & Materialize for a new Store."
       },
       {
         "text": "Select Source.csv and explicitly map its first column to Person ID; name the new Store Example.csv."
@@ -149,11 +149,25 @@
       {
         "text": "Review the column ordinal and new Store name, then Run.",
         "dssteps": "BEGIN\n    SOURCE 'Source.csv';\n    STORE AS 'Example.csv';\n    KEEP\n        COLUMN 1 AS 'Person ID';\n    MATERIALIZE;\nEND;\n",
-        "workflow": "REQUIRES\n    FILE 'Source.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example rename-column step 7';\nEND;\n\nWORK ORDER 'Example rename-column step 7';\nBEGIN\n    SOURCE 'Source.csv';\n    STORE AS 'Example.csv';\n    KEEP\n        COLUMN 1 AS 'Person ID';\n    MATERIALIZE;\nEND;\n",
-        "filename": "rename-column-step-7.dsworkflow"
+        "workflow": "REQUIRES\n    FILE 'Source.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example rename-column-materialize step 3';\nEND;\n\nWORK ORDER 'Example rename-column-materialize step 3';\nBEGIN\n    SOURCE 'Source.csv';\n    STORE AS 'Example.csv';\n    KEEP\n        COLUMN 1 AS 'Person ID';\n    MATERIALIZE;\nEND;\n",
+        "filename": "rename-column-materialize-step-3.dsworkflow"
       },
       {
         "text": "Inspect the new Store alias; do not overwrite an existing Store."
+      }
+    ],
+    "sections": [
+      {
+        "id": "copy",
+        "title": "Procedure A: Existing Store — governed text copy",
+        "count": 4,
+        "outcome": "Old=001 becomes New=001; Old is retained, and leading zeros and decoded text survive."
+      },
+      {
+        "id": "materialize",
+        "title": "Procedure B: New Store — alias during materialization",
+        "count": 4,
+        "outcome": "Source column 1 is registered as Person ID in the new Store; no existing Store is modified."
       }
     ],
     "outcome": "Existing Store: Old=001 becomes New=001, with Old retained. New Store alternative: source column 1 is registered as Person ID.",
@@ -162,7 +176,7 @@
   "split-delimiter": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Split Columns; select Location, literal comma, method First, two output aliases and Preserve."
@@ -183,7 +197,7 @@
   "split-width": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Split Columns. Select Location; fixed width 2 Unicode scalar values; two aliases; remainder overflow."
@@ -204,7 +218,7 @@
   "split-transition": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Split Columns. Select Location, digit-to-nondigit transition and two aliases."
@@ -225,7 +239,7 @@
   "merge": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Merge Columns; select City then Region; separator comma-space; whitespace Both, Skip empty enabled."
@@ -246,7 +260,7 @@
   "extract": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Calculated Column. Select TEXT output, alias Prefix; supply exact Name alias in program."
@@ -262,13 +276,13 @@
         "text": "Inspect the derived values."
       }
     ],
-    "outcome": "Halifax → Hal.",
+    "outcome": "Halifax → Hal; NB → NB; blank remains blank. SUBSTRING returns the available Unicode scalars up to the requested length.",
     "note": "TBD: arbitrary pattern extraction; this is literal positional extraction."
   },
   "trim-text": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Trim Whitespace; select Name and Both ends."
@@ -289,7 +303,7 @@
   "interior-space": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Calculated Column. Choose TEXT output, Name Squished alias, literal space as separator. Set missing result policy Blank and blank-is-missing on."
@@ -311,7 +325,7 @@
   "case": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Calculated Column. Choose TEXT output and unique alias Name Upper; use exact Name alias."
@@ -333,7 +347,7 @@
   "replace-substring": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Replace Text; choose Name, literal find '-', replacement space; all occurrences, case-sensitive, Preserve."
@@ -357,7 +371,7 @@
         "text": "Prepare Replacements.csv with exact header Original Value,Replacement Value and a row NS,Nova Scotia. Place it in the Suitcase before certification."
       },
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Replace Values; select Region and dictionary; case Sensitive, whitespace Both."
@@ -378,7 +392,7 @@
   "stray": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Replace Text; choose Name; set Find to a literal tab character (not the two characters backslash-t), Replacement empty. Select all occurrences."
@@ -411,7 +425,7 @@
   "markers": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; select TEXT output; configure NA, N/A, NULL as missing markers; blank missing is true."
@@ -433,7 +447,7 @@
   "default": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; choose TEXT, Region Filled alias; define NA and N/A as missing markers."
@@ -455,7 +469,7 @@
   "flag": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Filter Mask; choose Region, Blank mode, IS_BLANK, whitespace Both."
@@ -488,7 +502,7 @@
   "parse-number": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Replace Text; select Value; remove literal comma only after confirming it is a thousands separator, not a decimal marker."
@@ -503,9 +517,9 @@
         "text": "Confirm the previous output and its exact registered alias. Add Create Calculated Column, choose NUMBER and alias Value Number."
       },
       {
-        "text": "Set row-error policy Blank (counted) and missing result policy Blank. Validate/preview and Run.",
-        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value Unformatted\"],\"outputs\":[\"Value Number\"],'\n        '\"settings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBE'\n        'R(COL(\\\"Value Unformatted\\\"));\",\"outputType\":\"NUMBER\",\"white'\n        'space\":\"preserve\",\"blankIsMissing\":true,\"missingMarkers\":[],'\n        '\"missingPolicy\":\"blank\",\"errorPolicy\":\"blank\"}}';\nEND;\n",
-        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example parse-number step 5';\nEND;\n\nWORK ORDER 'Example parse-number step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value Unformatted\"],\"outputs\":[\"Value Number\"],'\n        '\"settings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBE'\n        'R(COL(\\\"Value Unformatted\\\"));\",\"outputType\":\"NUMBER\",\"white'\n        'space\":\"preserve\",\"blankIsMissing\":true,\"missingMarkers\":[],'\n        '\"missingPolicy\":\"blank\",\"errorPolicy\":\"blank\"}}';\nEND;\n",
+        "text": "Set whitespace Both, row-error policy Blank (counted) and missing result policy Blank. Validate/preview and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value Unformatted\"],\"outputs\":[\"Value Number\"],'\n        '\"settings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBE'\n        'R(COL(\\\"Value Unformatted\\\"));\",\"outputType\":\"NUMBER\",\"white'\n        'space\":\"both\",\"blankIsMissing\":true,\"missingMarkers\":[],\"mis'\n        'singPolicy\":\"blank\",\"errorPolicy\":\"blank\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example parse-number step 5';\nEND;\n\nWORK ORDER 'Example parse-number step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value Unformatted\"],\"outputs\":[\"Value Number\"],'\n        '\"settings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBE'\n        'R(COL(\\\"Value Unformatted\\\"));\",\"outputType\":\"NUMBER\",\"white'\n        'space\":\"both\",\"blankIsMissing\":true,\"missingMarkers\":[],\"mis'\n        'singPolicy\":\"blank\",\"errorPolicy\":\"blank\"}}';\nEND;\n",
         "filename": "parse-number-step-5.dsworkflow",
         "program": "RETURN NUMBER(COL(\"Value Unformatted\"));"
       },
@@ -513,21 +527,21 @@
         "text": "Inspect failures and verify numeric interpretation."
       }
     ],
-    "outcome": "1,234 → text 1234 → numeric 1234; blank stays blank; invalid text yields a counted blank error.",
+    "outcome": "1,234 → text 1234 → numeric 1234; [space]42[space] → 42; spaces only or blank → blank; invalid text yields a counted blank error.",
     "note": "TBD: locale-aware, currency and percentage conversion. Percentages may require division by 100."
   },
   "conversion-errors": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
-        "text": "Add Create Calculated Column; select NUMBER output; set error policy blank, missing policy blank; use Value."
+        "text": "Add Create Calculated Column; select NUMBER output; set whitespace Both, error policy Blank, missing policy Blank; use Value."
       },
       {
         "text": "Validate/preview the conversion and Run as Value Parsed.",
-        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Parsed\"],\"settings\":{'\n        '\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"Valu'\n        'e\\\"));\",\"outputType\":\"NUMBER\",\"whitespace\":\"preserve\",\"blank'\n        'IsMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",'\n        '\"errorPolicy\":\"blank\"}}';\nEND;\n",
-        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example conversion-errors step 3';\nEND;\n\nWORK ORDER 'Example conversion-errors step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Parsed\"],\"settings\":{'\n        '\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"Valu'\n        'e\\\"));\",\"outputType\":\"NUMBER\",\"whitespace\":\"preserve\",\"blank'\n        'IsMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",'\n        '\"errorPolicy\":\"blank\"}}';\nEND;\n",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Parsed\"],\"settings\":{'\n        '\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"Valu'\n        'e\\\"));\",\"outputType\":\"NUMBER\",\"whitespace\":\"both\",\"blankIsMi'\n        'ssing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"err'\n        'orPolicy\":\"blank\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example conversion-errors step 3';\nEND;\n\nWORK ORDER 'Example conversion-errors step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Parsed\"],\"settings\":{'\n        '\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"Valu'\n        'e\\\"));\",\"outputType\":\"NUMBER\",\"whitespace\":\"both\",\"blankIsMi'\n        'ssing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"err'\n        'orPolicy\":\"blank\"}}';\nEND;\n",
         "filename": "conversion-errors-step-3.dsworkflow",
         "program": "RETURN NUMBER(COL(\"Value\"));"
       },
@@ -535,21 +549,21 @@
         "text": "Read the actual Receipt error counts; invalid rows become blank under this setting. Hard failures still refuse."
       }
     ],
-    "outcome": "123 → 123; oops → blank and counted row error.",
+    "outcome": "123 → 123; [space]42 → 42; spaces only → missing blank; oops → blank and counted row error.",
     "note": ""
   },
   "convert": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; select BOOLEAN output, alias Value Boolean; supply Value alias."
       },
       {
-        "text": "Set row-error policy Blank (counted), missing result Blank; validate/preview the BOOLEAN conversion and Run.",
-        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Boolean\"],\"settings\":'\n        '{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN BOOLEAN(COL(\\\"Va'\n        'lue\\\"));\",\"outputType\":\"BOOLEAN\",\"whitespace\":\"preserve\",\"bl'\n        'ankIsMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blan'\n        'k\",\"errorPolicy\":\"blank\"}}';\nEND;\n",
-        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example convert step 3';\nEND;\n\nWORK ORDER 'Example convert step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Boolean\"],\"settings\":'\n        '{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN BOOLEAN(COL(\\\"Va'\n        'lue\\\"));\",\"outputType\":\"BOOLEAN\",\"whitespace\":\"preserve\",\"bl'\n        'ankIsMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blan'\n        'k\",\"errorPolicy\":\"blank\"}}';\nEND;\n",
+        "text": "Set whitespace Both, row-error policy Blank (counted), missing result Blank; validate/preview the BOOLEAN conversion and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Boolean\"],\"settings\":'\n        '{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN BOOLEAN(COL(\\\"Va'\n        'lue\\\"));\",\"outputType\":\"BOOLEAN\",\"whitespace\":\"both\",\"blankI'\n        'sMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"'\n        'errorPolicy\":\"blank\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example convert step 3';\nEND;\n\nWORK ORDER 'Example convert step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Boolean\"],\"settings\":'\n        '{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN BOOLEAN(COL(\\\"Va'\n        'lue\\\"));\",\"outputType\":\"BOOLEAN\",\"whitespace\":\"both\",\"blankI'\n        'sMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"'\n        'errorPolicy\":\"blank\"}}';\nEND;\n",
         "filename": "convert-step-3.dsworkflow",
         "program": "RETURN BOOLEAN(COL(\"Value\"));"
       },
@@ -557,13 +571,13 @@
         "text": "For a text result, choose TEXT output and TEXT() on an appropriate expression."
       }
     ],
-    "outcome": "1 → TRUE; 0 → FALSE; missing stays blank; invalid input yields a counted blank error.",
+    "outcome": "1 → TRUE; 0 → FALSE; [space]TrUe[space] → TRUE; spaces only → missing blank; invalid input yields a counted blank error.",
     "note": ""
   },
   "mixed-dates": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Normalize Date/Time. Select Date, Automatic, whitespace Both."
@@ -584,7 +598,7 @@
   "day-month": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Normalize Date/Time. Select Date. Confirm that the source convention uses day/month/year, then choose Automatic Prefer DMY."
@@ -605,7 +619,7 @@
   "known-format": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Normalize Date/Time for Date, select explicit YYYY-MM-DD and whitespace Both."
@@ -626,7 +640,7 @@
   "excel-date": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Confirm the workbook's date system. Add Normalize Date/Time; choose Excel Serial and Excel 1900."
@@ -647,7 +661,7 @@
   "bad-dates": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Normalize Date/Time; select Date and Automatic."
@@ -677,7 +691,7 @@
   "date-parts": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Normalize Date/Time, select Date and Automatic."
@@ -708,7 +722,7 @@
   "date-days": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Normalize Date/Time with Date and Automatic."
@@ -733,7 +747,7 @@
         "text": "Use DATE_DIFF_DAYS for two governed DATETIME inputs. Re-normalize calculated date output before reuse as a governed DATETIME input."
       }
     ],
-    "outcome": "2026-12-19 → 2026-12-26 (canonical dotted timestamp); BLK and configured exception markers yield blank.",
+    "outcome": "2026-12-19 → 2026.12.26.00.00.00.000; BLK and configured exception markers yield blank.",
     "note": ""
   },
   "date-months": {
@@ -763,7 +777,7 @@
   "filter-rows": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Filter Mask; select ID, Numeric mode, AT_LEAST 7."
@@ -793,7 +807,7 @@
   "compound": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Filter Mask for ID, Numeric AT_LEAST 7."
@@ -832,7 +846,7 @@
   "in-list": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Filter Mask; select Region, Text EQUALS NS, case Sensitive."
@@ -871,7 +885,7 @@
   "drop-blank": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Filter Mask; select Region, IS_BLANK, whitespace Both."
@@ -901,7 +915,7 @@
   "index": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; choose NUMBER and Row Index alias."
@@ -923,7 +937,7 @@
   "first-n": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; choose NUMBER and Row Index."
@@ -963,7 +977,7 @@
   "duplicates-find": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Frequency Distributions; choose Region, categorical mode, count-descending order and include blanks as appropriate."
@@ -1008,15 +1022,15 @@
   "calculate": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; use actual ID alias; choose NUMBER and Double ID."
       },
       {
-        "text": "Set row-error policy Blank (counted), missing result Blank; validate/preview and Run.",
-        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"ID\"],\"outputs\":[\"Double ID\"],\"settings\":{\"versi'\n        'on\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"ID\\\")) * 2'\n        ';\",\"outputType\":\"NUMBER\",\"whitespace\":\"preserve\",\"blankIsMis'\n        'sing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"erro'\n        'rPolicy\":\"blank\"}}';\nEND;\n",
-        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example calculate step 3';\nEND;\n\nWORK ORDER 'Example calculate step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"ID\"],\"outputs\":[\"Double ID\"],\"settings\":{\"versi'\n        'on\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"ID\\\")) * 2'\n        ';\",\"outputType\":\"NUMBER\",\"whitespace\":\"preserve\",\"blankIsMis'\n        'sing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"erro'\n        'rPolicy\":\"blank\"}}';\nEND;\n",
+        "text": "Set whitespace Both, row-error policy Blank (counted), missing result Blank; validate/preview and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"ID\"],\"outputs\":[\"Double ID\"],\"settings\":{\"versi'\n        'on\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"ID\\\")) * 2'\n        ';\",\"outputType\":\"NUMBER\",\"whitespace\":\"both\",\"blankIsMissing'\n        '\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"errorPol'\n        'icy\":\"blank\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example calculate step 3';\nEND;\n\nWORK ORDER 'Example calculate step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"ID\"],\"outputs\":[\"Double ID\"],\"settings\":{\"versi'\n        'on\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"ID\\\")) * 2'\n        ';\",\"outputType\":\"NUMBER\",\"whitespace\":\"both\",\"blankIsMissing'\n        '\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"errorPol'\n        'icy\":\"blank\"}}';\nEND;\n",
         "filename": "calculate-step-3.dsworkflow",
         "program": "RETURN NUMBER(COL(\"ID\")) * 2;"
       },
@@ -1024,21 +1038,21 @@
         "text": "Check the result and its Receipt."
       }
     ],
-    "outcome": "ID 3 → 6; missing stays blank; invalid or overflowing numbers yield a counted blank error.",
+    "outcome": "ID 3 → 6; [space]3[space] → 6; missing stays blank; invalid or overflowing numbers yield a counted blank error.",
     "note": ""
   },
   "conditional": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; choose TEXT output, Score Band, exact Value alias."
       },
       {
-        "text": "Set row-error policy Blank (counted), missing result Blank. Enter guarded branches, validate/preview and Run.",
-        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Score Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nIF v >='\n        ' 60 { RETURN \\\"Pass\\\"; } ELSE { RETURN \\\"Review\\\"; }\",\"outpu'\n        'tType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissing\":true,'\n        '\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"b'\n        'lank\"}}';\nEND;\n",
-        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example conditional step 3';\nEND;\n\nWORK ORDER 'Example conditional step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Score Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nIF v >='\n        ' 60 { RETURN \\\"Pass\\\"; } ELSE { RETURN \\\"Review\\\"; }\",\"outpu'\n        'tType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissing\":true,'\n        '\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"b'\n        'lank\"}}';\nEND;\n",
+        "text": "Set whitespace Both, row-error policy Blank (counted), missing result Blank. Enter guarded branches, validate/preview and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Score Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nIF v >='\n        ' 60 { RETURN \\\"Pass\\\"; } ELSE { RETURN \\\"Review\\\"; }\",\"outpu'\n        'tType\":\"TEXT\",\"whitespace\":\"both\",\"blankIsMissing\":true,\"mis'\n        'singMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"blank'\n        '\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example conditional step 3';\nEND;\n\nWORK ORDER 'Example conditional step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Score Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nIF v >='\n        ' 60 { RETURN \\\"Pass\\\"; } ELSE { RETURN \\\"Review\\\"; }\",\"outpu'\n        'tType\":\"TEXT\",\"whitespace\":\"both\",\"blankIsMissing\":true,\"mis'\n        'singMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"blank'\n        '\"}}';\nEND;\n",
         "filename": "conditional-step-3.dsworkflow",
         "program": "LET v: NUMBER = NUMBER(COL(\"Value\"));\nIF IS_MISSING(v) { RETURN MISSING; }\nIF v >= 60 { RETURN \"Pass\"; } ELSE { RETURN \"Review\"; }"
       },
@@ -1046,21 +1060,21 @@
         "text": "Inspect branch results and configure missing/error handling appropriately."
       }
     ],
-    "outcome": "60 → Pass; 59 → Review; missing stays blank; invalid numeric text yields a counted blank error.",
+    "outcome": "60 → Pass; [space]60[space] → Pass; 59 → Review; missing stays blank; invalid numeric text yields a counted blank error.",
     "note": ""
   },
   "bin": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; use numeric Value, choose TEXT and Value Band; define boundary at 10."
       },
       {
-        "text": "Set row-error policy Blank (counted), missing result Blank. Validate/preview and Run the guarded classification.",
-        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nCASE WH'\n        'EN v < 10 { RETURN \\\"Under 10\\\"; }\\nELSE { RETURN \\\"10 or mo'\n        're\\\"; }\",\"outputType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankI'\n        'sMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"'\n        'errorPolicy\":\"blank\"}}';\nEND;\n",
-        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example bin step 3';\nEND;\n\nWORK ORDER 'Example bin step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nCASE WH'\n        'EN v < 10 { RETURN \\\"Under 10\\\"; }\\nELSE { RETURN \\\"10 or mo'\n        're\\\"; }\",\"outputType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankI'\n        'sMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"'\n        'errorPolicy\":\"blank\"}}';\nEND;\n",
+        "text": "Set whitespace Both, row-error policy Blank (counted), missing result Blank. Validate/preview and Run the guarded classification.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nCASE WH'\n        'EN v < 10 { RETURN \\\"Under 10\\\"; }\\nELSE { RETURN \\\"10 or mo'\n        're\\\"; }\",\"outputType\":\"TEXT\",\"whitespace\":\"both\",\"blankIsMis'\n        'sing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"erro'\n        'rPolicy\":\"blank\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example bin step 3';\nEND;\n\nWORK ORDER 'Example bin step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nCASE WH'\n        'EN v < 10 { RETURN \\\"Under 10\\\"; }\\nELSE { RETURN \\\"10 or mo'\n        're\\\"; }\",\"outputType\":\"TEXT\",\"whitespace\":\"both\",\"blankIsMis'\n        'sing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"erro'\n        'rPolicy\":\"blank\"}}';\nEND;\n",
         "filename": "bin-step-3.dsworkflow",
         "program": "LET v: NUMBER = NUMBER(COL(\"Value\"));\nIF IS_MISSING(v) { RETURN MISSING; }\nCASE WHEN v < 10 { RETURN \"Under 10\"; }\nELSE { RETURN \"10 or more\"; }"
       },
@@ -1077,13 +1091,13 @@
         "text": "Verify threshold inclusion and counts."
       }
     ],
-    "outcome": "9 → Under 10; 10 → 10 or more; missing stays blank; invalid numeric text yields a counted blank error.",
+    "outcome": "9 → Under 10; [space]10[space] → 10 or more; missing stays blank; invalid numeric text yields a counted blank error.",
     "note": ""
   },
   "count-group": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Frequency Distributions; choose Region, categorical mode, count descending and compatible masks if required."
@@ -1104,7 +1118,7 @@
   "summary-group": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Describe Column with Group By; choose Value, Numeric, group key Region and group limits."
@@ -1194,7 +1208,7 @@
         "text": "Make a two-column Replacements.csv with exact Original Value,Replacement Value headers; each key must map unambiguously. Example NS,Nova Scotia. Place it in Suitcase before certification."
       },
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Replace Values for Region, dictionary Replacements.csv, case Sensitive, whitespace Both."
@@ -1251,7 +1265,7 @@
   "export-csv": {
     "steps": [
       {
-        "text": "Complete the common setup (Getting started); use the actual Store."
+        "text": "Complete “Before every governed task”; use the actual Store."
       },
       {
         "text": "Add Build CSV; choose ID, Region and Date in that order. Choose masks only if they already exist and are compatible."

@@ -15,10 +15,10 @@ import sys
 
 BASE = Path(__file__).resolve().parent
 DOCS = BASE / "docs"
-REVISION = "2026-12-19 d03"
+REVISION = "2026-12-19 d04"
 STATUSES = {"Supported", "Partial", "Planned", "Not supported"}
 HOWTO_EXAMPLES = {
-    "materialize": ("rename-column", "New-Store alternative, steps 5–8"),
+    "materialize": ("rename-column", "Procedure B: New Store, steps 1–4"),
     "preview": ("inspect-rows", "read-only GUI walkthrough"),
     "trim": ("trim-text", "Trim Whitespace example"),
     "mask": ("filter-rows", "numeric mask example"),
@@ -45,6 +45,16 @@ def badge(s):
 def group(items, key):
     return list(dict.fromkeys(item[key] for item in items))
 
+def procedures(r):
+    if not r.get("sections"):
+        return [(None,r["steps"],r["outcome"])]
+    result=[]; offset=0
+    for section in r["sections"]:
+        result.append((section["title"],r["steps"][offset:offset+section["count"]],section["outcome"]))
+        offset+=section["count"]
+    assert offset==len(r["steps"])
+    return result
+
 def render(features, tasks, recipes):
     fidx = {x["id"]:x for x in features}
     reverse = {f["id"]:[t for t in tasks if f["id"] in t["features"].split(",")] for f in features}
@@ -62,18 +72,23 @@ def render(features, tasks, recipes):
             comparable=f'<div class="equivalent"><strong>Familiar equivalents (orientation only)</strong><p>Power Query: {esc(t["powerquery"])}<br>R / tidyverse: {esc(t["tidyverse"])}</p></div>'
             refs=", ".join(link_feature(fidx[i]) for i in refids)
             r=recipes[t["id"]]
-            items=[]
-            for n,st in enumerate(r["steps"],1):
-                example=""
-                if st.get("dssteps"):
-                    b64=base64.b64encode(st["workflow"].encode()).decode()
-                    program=f'<p class="example-label">DS-CALC source</p><pre class="code"><code>{esc(st["program"])}</code></pre>' if st.get("program") else ""
-                    example=f'<div class="work-example"><p class="example-label">DS-STEPS for step {n}</p>{program}<pre class="code"><code>{esc(st["dssteps"].rstrip())}</code></pre><a class="download" download="{esc(st["filename"])}" href="data:text/plain;charset=utf-8;base64,{b64}">Download {esc(st["filename"])}</a></div>'
-                items.append(f'<li><p>{esc(st["text"])}</p>{example}</li>')
+            procedures_html=[]
+            for title,steps,outcome in procedures(r):
+                items=[]
+                for n,st in enumerate(steps,1):
+                    example=""
+                    if st.get("dssteps"):
+                        b64=base64.b64encode(st["workflow"].encode()).decode()
+                        program=f'<p class="example-label">DS-CALC source</p><pre class="code"><code>{esc(st["program"])}</code></pre>' if st.get("program") else ""
+                        example=f'<div class="work-example"><p class="example-label">DS-STEPS for step {n}</p>{program}<pre class="code"><code>{esc(st["dssteps"].rstrip())}</code></pre><a class="download" download="{esc(st["filename"])}" href="data:text/plain;charset=utf-8;base64,{b64}">Download {esc(st["filename"])}</a></div>'
+                    items.append(f'<li><p>{esc(st["text"])}</p>{example}</li>')
+                heading=f'<h4>{esc(title)}</h4>' if title else ""
+                procedures_html.append(heading+'<ol class="procedure">'+"".join(items)+'</ol>'+f'<h4>Expected result</h4><p>{esc(outcome)}</p>')
+            # Each alternative begins at step 1 and has its own expected result.
+            procedure='<h4>GUI instructions</h4>'+('<p>Choose one procedure; they are independent alternatives.</p>' if r.get("sections") else "")+"".join(procedures_html)
             note=f'<p class="note"><strong>Scope:</strong> {esc(r["note"])}</p>' if r["note"] else ""
             considerations=f'<h4>Considerations</h4><p class="note">{esc(t["detail"])}</p>' if t["detail"] else ""
-            procedure='<h4>GUI instructions</h4><ol class="procedure">'+"".join(items)+'</ol>'
-            chunks.append(f'<article class="entry" data-status="{esc(t["status"])}" id="task-{esc(t["id"])}"><details><summary><span>{esc(t["task"])}</span>{badge(t["status"])}</summary><div class="entrybody">{procedure}<h4>Expected result</h4><p>{esc(r["outcome"])}</p>{note}{considerations}<p><strong>Feature dictionary:</strong> {refs}</p>{comparable}</div></details></article>')
+            chunks.append(f'<article class="entry" data-status="{esc(t["status"])}" id="task-{esc(t["id"])}"><details><summary><span>{esc(t["task"])}</span>{badge(t["status"])}</summary><div class="entrybody">{procedure}{note}{considerations}<p><strong>Feature dictionary:</strong> {refs}</p>{comparable}</div></details></article>')
         chunks.append("</section>")
     howto="\n".join(chunks)
     chunks=[]
@@ -101,21 +116,24 @@ def render(features, tasks, recipes):
 def markdown(features,tasks,recipes):
     fidx={f["id"]:f for f in features}
     tidx={t["id"]:t for t in tasks}
-    lines=["# Data Sculptor user documentation","",f"Build 46 LABS candidate | Human documentation {REVISION} | Language reference r04","", "Not production Build 28. Supported = available in Build 46; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.","", "> **Before every governed task:** Choose and certify the Suitcase; select or create a Master Work Order. Browse the Feature catalogue, explicitly Add Work Order, select the actual Store and aliases, review settings and Run. Confirm each output and Receipt before a dependent Work Order.","","Preview is read-only; standalone CSV utilities require explicit local authorization. Examples use illustrative names and are parser/serializer qualified, not proof of execution. Explicitly review missing and row-error policies; counted errors are distinct from missing values. Resource and provenance failures still refuse. For offline use, download the [complete example bundle](HOW-TO-EXAMPLES.zip); find the exact filename printed at each step. [space] denotes one literal space.","","## How-To Guide",""]
+    lines=["# Data Sculptor user documentation","",f"Build 46 LABS candidate | Human documentation {REVISION} | Language reference r05","", "Not production Build 28. Supported = available in Build 46; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.","", "> **Before every governed task:** Choose and certify the Suitcase; select or create a Master Work Order. Browse the Feature catalogue, explicitly Add Work Order, select the actual Store and aliases, review settings and Run. Confirm each output and Receipt before a dependent Work Order.","","Preview is read-only; standalone CSV utilities require explicit local authorization. Examples use illustrative names and are parser/serializer qualified, not proof of execution. Explicitly review missing and row-error policies; counted errors are distinct from missing values. Resource and provenance failures still refuse. For offline use, download the [complete example bundle](HOW-TO-EXAMPLES.zip); find the exact filename printed at each step. [space] denotes one literal space.","","## How-To Guide",""]
     for g in group(tasks,"group"):
         lines += ["### "+g,""]
         for t in [x for x in tasks if x["group"]==g]:
             links=", ".join(fidx[i]["name"] for i in t["features"].split(","))
             r=recipes[t["id"]]
             lines += [f"#### {t['task']} — {t['status']}","","**GUI instructions**",""]
-            for n,st in enumerate(r["steps"],1):
-                lines += [f"**{n}.** {st['text']}",""]
-                if st.get("dssteps"):
-                    lines += [f"**DS-STEPS for step {n}**",""]
-                    if st.get("program"):
-                        lines += ["DS-CALC source:","","```text",st["program"],"```",""]
-                    lines += ["```text",st["dssteps"].rstrip(),"```","", f"Example file: [{st['filename']}](index.html#task-{t['id']}) (in the example ZIP).",""]
-            lines += ["**Expected result:** "+r["outcome"],""]
+            if r.get("sections"):lines += ["Choose one procedure; they are independent alternatives.",""]
+            for title,steps,outcome in procedures(r):
+                if title:lines += ["**"+title+"**",""]
+                for n,st in enumerate(steps,1):
+                    lines += [f"**{n}.** {st['text']}",""]
+                    if st.get("dssteps"):
+                        lines += [f"**DS-STEPS for step {n}**",""]
+                        if st.get("program"):
+                            lines += ["DS-CALC source:","","```text",st["program"],"```",""]
+                        lines += ["```text",st["dssteps"].rstrip(),"```","", f"Example file: [{st['filename']}](index.html#task-{t['id']}) (in the example ZIP).",""]
+                lines += ["**Expected result:** "+outcome,""]
             if r["note"]:lines += ["**Scope:** "+r["note"],""]
             if t["detail"]:lines += ["**Considerations:** "+t["detail"],""]
             lines += [f"Features: {links}. Power Query: {t['powerquery']}. R / tidyverse: {t['tidyverse']}.",""]
@@ -134,7 +152,7 @@ def markdown(features,tasks,recipes):
                     tid,label=HOWTO_EXAMPLES[f["id"]]
                     example=f'[{tidx[tid]["task"]}](index.html#task-{tid}) — {label}'
             lines += [f"#### {f['name']} — {f['status']}","",f"{f['kind']}; {timing}.","",f"- Inputs: {f['inputs']}",f"- Procedure: {f['procedure']}",f"- Outputs and governance: {f['output']}",f"- Limits: {f['limits']}",f"- Worked example: {example}",""]
-    lines += ["## AI language reference","","See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [22-page PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide does not change the r04 language contract. Planned capabilities are unscheduled; no future release is committed.",""]
+    lines += ["## AI language reference","","See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r05 language contract; runtime behavior is unchanged. Planned capabilities are unscheduled; no future release is committed.",""]
     return "\n".join(lines)
 
 def main():
@@ -149,12 +167,14 @@ def main():
                     info=zipfile.ZipInfo(st["filename"],(2026,12,19,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED
                     z.writestr(info,st["workflow"])
         info=zipfile.ZipInfo("README.txt",(2026,12,19,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED
-        z.writestr(info,f"Build 46 d03: {sum(1 for r in recipes.values() for st in r['steps'] if st.get('workflow'))} single-Work-Order example programs. Illustrative aliases and files; adapt to your verified data. Import does not execute. Confirm each prior output before importing a dependent step. Parser/serializer qualification only for the collection; individual DS-CALC runtime tests are separate. No executable workflows for planned features or GUI-only views. Do not overwrite existing artifacts.")
+        z.writestr(info,f"Build 46 d04: {sum(1 for r in recipes.values() for st in r['steps'] if st.get('workflow'))} single-Work-Order example programs. Illustrative aliases and files; adapt to your verified data. Import does not execute. Confirm each prior output before importing a dependent step. Parser/serializer qualification only for the collection; individual DS-CALC runtime tests are separate. No executable workflows for planned features or GUI-only views. Do not overwrite existing artifacts.")
     (DOCS/"index.html").write_text(render(features,tasks,recipes),encoding="utf-8")
     (DOCS/"USER-DOCUMENTATION.md").write_text(markdown(features,tasks,recipes),encoding="utf-8")
     subprocess.run([sys.executable,str(BASE/"generate-user-docs-pdf.py")],check=True)
     files=["features.tsv","how-to.tsv","page.template.html","index.html","USER-DOCUMENTATION.md","USER-DOCUMENTATION.pdf","how-to-recipes.json","HOW-TO-EXAMPLES.zip"]
-    m={"candidate":"Build 46","revision":REVISION,"language_revision":"2026-12-19 r04","feature_count":len(features),"task_count":len(tasks),"workflow_examples":sum(1 for r in recipes.values() for st in r["steps"] if st.get("workflow")),"sha256":{n:hashlib.sha256((DOCS/n).read_bytes()).hexdigest() for n in files}}
+    ai_manifest=json.loads((BASE/"ai/documentation-manifest.json").read_text())
+    assert ai_manifest["revision"]=="2026-12-19 r05"
+    m={"candidate":"Build 46","revision":REVISION,"language_revision":ai_manifest["revision"],"language_sha256":{k:ai_manifest[k] for k in ("source_sha256","page_sha256","pdf_sha256")},"feature_count":len(features),"task_count":len(tasks),"workflow_examples":sum(1 for r in recipes.values() for st in r["steps"] if st.get("workflow")),"sha256":{n:hashlib.sha256((DOCS/n).read_bytes()).hexdigest() for n in files}}
     (DOCS/"manifest.json").write_text(json.dumps(m,indent=2)+"\n",encoding="utf-8")
     print(f"Generated {len(tasks)} How-To topics and {len(features)} feature entries.")
 if __name__=="__main__":main()

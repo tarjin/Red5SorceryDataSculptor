@@ -2,7 +2,7 @@
 
 **Red5Sorcery Data Sculptor | CP042 Build 46 Work Order Navigation LABS candidate**
 
-Documentation revision: 2026-12-19 r04 (DS-CALC fragment boundary qualification). Applies to the isolated Build 46 candidate, not production Build 28.
+Documentation revision: 2026-12-19 r05 (DS-CALC runtime semantics and JSON escape boundaries). Applies to the isolated Build 46 candidate, not production Build 28.
 
 Build 46 introduces persistent Work Order and feature navigation while retaining the Build 45 execution engine, DS-WORKFLOW and DS-STEPS formats, and row-wise DS-CALC 1. Builds 30–45 introduced console presentation, workflow editing, normalization, masks, CSV assembly, preview, frequency, transformations, descriptive statistics, standalone CSV file utilities and calculated columns. The Build 46 navigation change does not introduce new workflow commands. The dependency-free Rust/WASM kernel owns calendar normalization, streaming CSV decoding, row counts and output verification; browser JavaScript manages GUI, file access and governance. The Rust field limit is 1 MiB; input is streamed in 4 MiB chunks. The candidate has passed local functional tests and a composed-engine synthetic-fixture smoke test; full browser qualification with a certified Suitcase and narrow viewport is pending. It is not production or native Windows/Edge qualified. Do not use a candidate-created successor SMAP with an older build.
 
@@ -44,7 +44,14 @@ Workflow fragment: 'mode":"row","program":"RETURN ''A\\nB'';","outputType":"TEXT
 
 The fragment doubles the source apostrophes; its backslashes belong to JSON. To decode, remove each fragment's outer quotes and collapse doubled apostrophes, join the decoded fragments in order, then parse JSON to recover the first line exactly. Executing it yields A, a newline, then B.
 
-To encode: serialize the complete configuration (including the exact program) as JSON, split the unquoted JSON text into fragments, then double apostrophes within each fragment and enclose it in single quotes. The canonical serializer splits at 60 Unicode code points before workflow quoting. Never split an already-quoted fragment or a doubled apostrophe pair.
+To encode: serialize the complete configuration (including the exact program) as JSON, split the unquoted JSON text into fragments, then double apostrophes within each fragment and enclose it in single quotes. The canonical serializer splits at 60 Unicode code points before workflow quoting. Never split an already-quoted fragment or a doubled apostrophe pair. A boundary in unquoted JSON may fall inside a JSON escape sequence (including between a backslash and the escaped character). Decode the outer workflow quotes, concatenate the fragments without separators, and only then parse the complete JSON; never parse individual fragments or insert whitespace into their contents.
+
+Example: two adjacent canonical JSON fragments from the YEAR calculation in the How-To Guide. The first fragment ends with the JSON escape backslash; the second starts with its double quote. These are not standalone JSON values. Rejoin their decoded contents before JSON parsing.
+
+```text
+'ings":{"version":1,"mode":"row","program":"RETURN YEAR(COL(\'
+'"Date Normalized\"));","outputType":"NUMBER","whitespace":"p'
+```
 
 ```text
 // Source and derived columns: literal, exact aliases.
@@ -57,17 +64,17 @@ WHEN adjusted >= 60 { RETURN "Medium"; }
 ELSE { RETURN "Low"; }
 ```
 
-IF/ELSE IF/ELSE and CASE WHEN condition { ... } WHEN condition { ... } ELSE { ... } choose first true branch. FOR variable IN collection { ... } iterates a literal list, SPLIT result or RANGE(start, exclusiveEnd [, step]); integer nonzero step, up to 1,000 members. Nested structures and early RETURN supported. Block variables do not escape their scope. Each row resets locals. RETURN is mandatory on the executed path. ROW_NUMBER() is the zero-based original SRID position; a constant or ROW_NUMBER-only calculation requires no COL bindings. COL("alias") accepts only literal exact alias text; ambiguous references refuse.
+IF/ELSE IF/ELSE and CASE WHEN condition { ... } WHEN condition { ... } ELSE { ... } choose first true branch. FOR variable IN collection { ... } iterates a literal list, SPLIT result or RANGE(start, exclusiveEnd [, step]); integer nonzero step, up to 1,000 members. FOR over MISSING is a row error (FOR requires a collection), not zero iterations. A missing field passed to SPLIT propagates MISSING; guard with IS_MISSING before entering FOR. Row-error policy abort refuses; blank emits a counted blank row error. An empty collection, in contrast, runs zero iterations. Nested structures and early RETURN supported. Block variables do not escape their scope. Each row resets locals. RETURN is mandatory on the executed path. ROW_NUMBER() is the zero-based original SRID position; a constant or ROW_NUMBER-only calculation requires no COL bindings. COL("alias") accepts only literal exact alias text; ambiguous references refuse.
 
 ### Built-in functions
 
 - Math: ABS, ROUND (ties away from zero), FLOOR, CEIL, SQRT, POW, MIN, MAX, MOD.
-- Text: LEN (Unicode scalar length), LOWER, UPPER, TRIM, LTRIM, RTRIM, CONCAT, CONTAINS, STARTS_WITH, ENDS_WITH, REPLACE (literal, nonempty find), SUBSTRING(text, zeroBasedStart, length), SPLIT(text, nonemptySeparator).
-- Conversion: NUMBER (strict finite decimal or Boolean 0/1), TEXT, BOOLEAN (true/false or 1/0), DATETIME (identity on an existing DATETIME; never parses TEXT), IS_MISSING, COALESCE.
+- Text: LEN (Unicode scalar length), LOWER, UPPER, TRIM, LTRIM, RTRIM, CONCAT, CONTAINS, STARTS_WITH, ENDS_WITH, REPLACE (literal, nonempty find), SUBSTRING(text, zeroBasedStart, length), SPLIT(text, nonemptySeparator). CONCAT takes 1–32 text arguments; zero or more than 32 is a validation error. SUBSTRING uses Unicode scalar positions and nonnegative integer start and length. It returns the available scalars up to length, never pads; start at or beyond the end or length zero returns empty text. A negative or noninteger index/length is a row error. Example: SUBSTRING("NB", 0, 3) returns "NB".
+- Conversion: NUMBER (strict finite decimal or Boolean 0/1), TEXT, BOOLEAN (Boolean identity, numeric 1/0, or case-insensitive text true/false or text 1/0; e.g. TrUe returns TRUE), DATETIME (identity on an existing DATETIME; never parses TEXT), IS_MISSING, COALESCE.
 - Date/time: YEAR, MONTH, DAY, HOUR, MINUTE, SECOND, MILLISECOND, DATE(year, month, day), DATE_ADD_DAYS(datetime, days), DATE_DIFF_DAYS(first, second) using Gregorian calendar days.
 - Context/collections: COL, ROW_NUMBER, RANGE; literal list [expression, ...].
 
-Each ordinary operation propagates MISSING; IS_MISSING and COALESCE are explicit exceptions. A missing Boolean condition is a row error. Select whitespace preserve/leading/trailing/both before classifying exact case-sensitive missing markers; default blank-is-missing true. Error policy abort (default) or blank (counted); missing result policy blank (default) or abort. Resource, CSV, alignment or I/O errors and cancellation always refuse. Output type ANY, TEXT, NUMBER, BOOLEAN or DATETIME; no implicit result coercion. One scalar per original SRID. 64 KiB program, 8,192 tokens, 32 COLs, 128 local slots, 32-level expression/control depth, 1,000 collection members, 10,000 execution steps per row, 8 MiB transient evaluator allocation budget per row, 1 MiB encoded record, up to 4 MiB per stream and 16 MiB aggregate input windows, hard 128 MiB WASM linear memory. No WHILE, recursion, group or sequence context in v1. Number conversion and data-dependent assignment type violations can be row errors. Governed DATETIME type violations refuse before execution, even for empty Stores; successful validation does not certify data-dependent execution.
+Each ordinary operation propagates MISSING; IS_MISSING and COALESCE are explicit exceptions. A missing Boolean condition is a row error. Select whitespace preserve/leading/trailing/both before classifying exact case-sensitive missing markers; default blank-is-missing true. NUMBER and BOOLEAN do not silently trim preserved text: for example, a space-padded number is an error under preserve. Explicitly choose whitespace both when leading/trailing whitespace is not meaningful in numeric or Boolean input; whitespace-only input then becomes missing under the default blank-is-missing policy. Error policy abort (default) or blank (counted); missing result policy blank (default) or abort. Resource, CSV, alignment or I/O errors and cancellation always refuse. Output type ANY, TEXT, NUMBER, BOOLEAN or DATETIME; no implicit result coercion. One scalar per original SRID. 64 KiB program, 8,192 tokens, 32 COLs, 128 local slots, 32-level expression/control depth, 1,000 collection members, 10,000 execution steps per row, 8 MiB transient evaluator allocation budget per row, 1 MiB encoded record, up to 4 MiB per stream and 16 MiB aggregate input windows, hard 128 MiB WASM linear memory. No WHILE, recursion, group or sequence context in v1. Number conversion and data-dependent assignment type violations can be row errors. Governed DATETIME type violations refuse before execution, even for empty Stores; successful validation does not certify data-dependent execution.
 
 ### Governed DATETIME provenance (Build 45)
 
