@@ -1,0 +1,22 @@
+REQUIRES
+    FILE '35100178.csv';
+
+BEGIN
+    EXECUTE 'CSV split';
+END;
+
+MASTER WORK ORDER 'CSV split';
+BEGIN
+    EXECUTE 'Split crime CSV';
+END;
+
+WORK ORDER 'Split crime CSV';
+{
+Split by one million logical rows
+}
+BEGIN
+    SPLIT CSV FILES CONFIGURATION
+        '{"mode":"split","source":"35100178.csv","rows":1000000,"pref'
+        'ix":"crime_data","width":4,"manifest":true,"alias":"Crime da'
+        'ta parts","comments":"Split by one million logical rows"}';
+END;

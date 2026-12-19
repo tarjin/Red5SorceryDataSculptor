@@ -1,0 +1,28 @@
+# CP042 Build 46 — Persistent Work Order Navigation
+Date: 2026-12-19. LABS candidate based on Build 45, c472560b9187fae500dd2a0df69f24ec3f93ad0d.
+
+## Design
+- One persistent, independently scrollable left-hand pane. Native Master Work Orders and their ordered Work Orders are distinct from the feature catalogue.
+- Browse executable features without modifying drafts. The central feature page explains the operation; **Add Work Order** explicitly targets the selected Master Work Order using the existing native creation routine. With no certified Suitcase or Master Work Order, the page directs the user to the appropriate native setup action.
+- All Build 45 available Work Order IDs are derived from the actual feature registry, deduplicated. Deferred/design-only items remain in the original library; the persistent catalogue displays executable capabilities. Grouped Describe Column points to the existing Describe Column editor's Group By controls.
+- Preview Data stays a native read-only workspace. CSV Split/Combine and DS-WORKFLOW have shortcuts to their existing panels, which remain mounted in the right-hand column, preserving file selections, status, import/export, viewer, and AI Assistance functionality.
+- The current Suitcase and Master Work Order are displayed in the sidebar. Store selection remains per operation, rather than changing every draft globally.
+- Categories collapse without being reconstructed on editor changes. The native Master Work Order tree retains its existing draft state, order, enable, rename and remove actions.
+- Small screens use a compact, vertically scrollable sticky pane; desktop uses a persistent left rail. Further user testing and polish are expected.
+
+## Governance and implementation
+The original Build 45 fingerprint-checked launcher composes the frozen base and all existing JS/WASM assets. Only a pinned navigation module, composition verifier and candidate labeling are added. No engine/operation/DS-WORKFLOW/DS-STEPS format, certification, Receipt, Store or lineage changes. Existing AI Assistance reference/PDF is carried forward unchanged because the language and operations have not changed. No new telemetry or persistence. No auto-run or auto-add. The native engine and workflow guards remain authoritative.
+
+## Qualification
+- Verified exact Build 45 source Git object hashes and frozen base SHA-256; composed Build 46 with runtime syntax and pinned asset checks.
+- 177/177 existing Node tests passed (including DS-CALC, date provenance, mask, split/combine, grouped describe, workflow and console presentation).
+- Full composed engine smoke test passed using synthetic files and local disk / browser API shims. This exercises actual JS/WASM execution and governed output, not visual behavior.
+- Added navigation-browser-smoke.cjs for a real Chromium test (in-memory test folder; not native Windows permission qualification). Local Chromium executable is unavailable in this environment; visual and interactive navigation qualification is pending.
+
+Run from repository checkout:
+    node candidate/cp042-build46-work-order-navigation/verify-composition.cjs
+    node --test candidate/cp042-build46-work-order-navigation/*.test.cjs
+    node candidate/cp042-build46-work-order-navigation/smoke-build-csv.cjs
+    CHROMIUM=/path/to/chromium node candidate/cp042-build46-work-order-navigation/navigation-browser-smoke.cjs
+
+Build 46 must remain an isolated LABS candidate until the navigation review and actual-browser test have passed. Do not replace production Build 28.
