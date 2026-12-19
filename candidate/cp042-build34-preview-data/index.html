@@ -592,8 +592,8 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
    ["mask-ui.js","77ba7d7566bf9dbc671cf24013ff1068a66fe89fd029350c02bde8cd3f10162f"],
    ["build-csv-ui.js","78f1b08804efdc931d3233c947e292e68aaf567ed7a213d165a886e82deb767b"],
    ["workflow-ui.js","398242de714b35db292120a803c655b64462799b7237083a15da37dd32d00691"],
-   ["preview-core.js","58b308b0a597e4fb6a65b681d5bc627854da37bf7b032fa57847d4421de47889"],
-   ["preview-ui.js","dabee296ffc8c9c214c420b75a31c04b01d6adb926a43babd86459d7062776fc"]
+   ["preview-core.js","66dcefc767fac11b428f341becb3d71608a69593389731f2459833459324f9c5"],
+   ["preview-ui.js","6669fff5837f8136c19dedb71d6849439a560cf66954bb438e9e4921484f49a5"]
   ].map(async ([name,expected])=>{
    const r=await fetch(new URL(name,location.href),{cache:"no-store"});
    if(!r.ok)throw Error("Build 30 workflow asset unavailable: "+name);

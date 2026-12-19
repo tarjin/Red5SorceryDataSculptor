@@ -48,7 +48,7 @@ const elements=new Map();
 class El {
   constructor(id=""){this.id=id;this.children=[];this.style={};this.dataset={};this.classList={toggle(){},add(){},remove(){},contains(){return false;}};this.value="";this._text="";this.hidden=false;this.isConnected=true;this.disabled=false;this.open=false;this.attributes={};this.scrollTop=0;}
   get textContent(){return this._text;}set textContent(t){this._text=String(t);}
-  set innerHTML(s){this._html=String(s);for(const m of this._html.matchAll(/\bid=["']([^"']+)["']/g)){if(!elements.has(m[1]))elements.set(m[1],new El(m[1]));}}
+  set innerHTML(s){this._html=String(s);this.previewChecks=Array.from(this._html.matchAll(/<input type="checkbox" data-ds34-col="([^"]+)"([^>]*)>/g),m=>{const el=new El();el.dataset.ds34Col=m[1];el.checked=/\bchecked\b/.test(m[2]);el.disabled=/\bdisabled\b/.test(m[2]);return el;});for(const m of this._html.matchAll(/\bid=["']([^"']+)["']/g)){if(!elements.has(m[1]))elements.set(m[1],new El(m[1]));}}
   get innerHTML(){return this._html||"";}
   get parentElement(){return this._parent||new El();}
   setAttribute(k,v){this.attributes[k]=v;}
@@ -56,7 +56,7 @@ class El {
   removeAttribute(k){delete this.attributes[k];}
   hasAttribute(k){return k in this.attributes;}
   addEventListener(k,fn){(this.listeners??={})[k]=fn;}
-  removeEventListener(){} querySelectorAll(){return [];}querySelector(){return new El();}
+  removeEventListener(){} querySelectorAll(selector){return selector==="[data-ds34-col]"?(this.previewChecks||[]):[];}querySelector(){return new El();}
   append(...nodes){this.children.push(...nodes);for(const el of nodes)if(el&&typeof el==="object"){el._parent=this;if(el.id)elements.set(el.id,el);}}
   appendChild(n){this.append(n);return n;}
   replaceChildren(...nodes){this.children=[];this.append(...nodes);}
@@ -253,6 +253,8 @@ console.log("Suitcase:",root);
  fs.writeFileSync(path.join(root,wideRid),"\uFEFFN=2\nA\nB\n");
  fs.writeFileSync(path.join(root,"Wide500.csv"),wideHeaders.join(",")+"\n"+wideHeaders.map(h=>h+"-0").join(",")+"\n"+wideHeaders.map(h=>h+"-1").join(",")+"\n");
  const wideRows=wideHeaders.map((h,i)=>{const name=governed("COLM");fs.writeFileSync(path.join(root,name),"\uFEFF"+h+"\n"+h+"-0\n"+h+"-1\n");return ["Wide500",wideRid,"RID","Wide500.csv",i+1,h,h,name].join(",")});
+ const wideMask=governed("MASK");fs.writeFileSync(path.join(root,wideMask),"\uFEFFMSK\n1\n0\n");
+ wideRows.push(["Wide500",wideRid,"RID","Wide500.csv","","","WideMask",wideMask].join(","));
  fs.writeFileSync(path.join(root,wideMap),"store_alias,rid_filename,rid_alias,source_filename,source_column_number,source_header,alias,column_filename\n"+wideRows.join("\n")+"\n");
  const build500=core.serialize({main:["Prepare 500"],procedures:[{name:"Prepare 500",calls:["Materialize 500"]}],subprocedures:[{name:"Materialize 500",source:"Preview500.csv",store:"Preview500",columns:[{ordinal:1,alias:"ID"},{ordinal:2,alias:"Text"}]}]});
  await importProgram(build500);await certifyRun();await get("ds30-run").onclick();assert.match(get("ds30-status").textContent,/Workflow completed/);
@@ -274,30 +276,49 @@ console.log("Suitcase:",root);
  for(const [n,h] of before500)assert.equal(sha(fs.readFileSync(path.join(root,n))),h,"500-row preview changed "+n);
  console.log("PASS — composed 500-row Store, 50/250 page navigation, copy page exact decimal identities and text, immutable Suitcase");
 
- // The complete logical selection spans many independent horizontal viewport windows.
+ // A Store may be wider than the Preview Data selection limit.
  get("ds34Map").onchange({target:{value:wideMap}});
- assert.match(get("content").innerHTML,/500 selected \/ 500 available/);
- get("ds34AllArtifacts").onclick();await get("ds34Run").onclick();
+ assert.match(get("content").innerHTML,/100 \/ 100 selected · 501 available/);
+ assert.match(get("content").innerHTML,/Select first 100 columns/);
+ assert.match(get("content").innerHTML,/First 100 of 500 data columns selected/);
+ get("ds34AllArtifacts").onclick();
+ assert.match(get("content").innerHTML,/100 \/ 100 selected · 501 available/);
+ function searchPreview(q){get("ds34PickerSearch").oninput({target:{value:q,selectionStart:q.length}});}
+ function checkPreview(name){const el=get("content").querySelectorAll("[data-ds34-col]").find(x=>x.dataset.ds34Col===name);assert(el,"Missing preview choice "+name);return el;}
+ const colName=i=>wideRows[i-1].split(",").at(-1);
+ searchPreview("C500");let el=checkPreview(colName(500));assert.equal(el.disabled,true);
+ // Even if a disabled UI action is invoked, the selection guard refuses 101.
+ el.checked=true;el.onchange();assert.match(get("ds34Status").textContent,/at most 100/);assert.equal(el.checked,false);
+ searchPreview("C100");el=checkPreview(colName(100));assert.equal(el.disabled,false);el.checked=false;el.onchange();
+ searchPreview("C500");el=checkPreview(colName(500));assert.equal(el.disabled,false);el.checked=true;el.onchange();
+ // Filter-only masks do not consume one of the 100 displayed slots.
+ get("ds34Expr").oninput({target:{value:"'WideMask' OR NOT 'WideMask'"}});
+ await get("ds34Run").onclick();
  assert.match(get("ds34Status").textContent,/2 displayed · Row Numbers 0–1/);
  assert.match(get("content").innerHTML,/data-ds34-cell="0:1"[^>]*>C001-0<\/button>/);
- assert.doesNotMatch(get("content").innerHTML,/data-ds34-cell="0:500"/);
- get("ds34ColJump").value="500";await get("ds34GoCol").onclick();
- assert.match(get("ds34Status").textContent,/2 displayed · Row Numbers 0–1/);
- assert.match(get("content").innerHTML,/data-ds34-cell="0:500"[^>]*>C500-0<\/button>/);
+ assert.doesNotMatch(get("content").innerHTML,/data-ds34-cell="0:100"/);
+ get("ds34ColJump").value="100";await get("ds34GoCol").onclick();
+ assert.match(get("content").innerHTML,/data-ds34-cell="0:100"[^>]*>C500-0<\/button>/);
  assert.doesNotMatch(get("content").innerHTML,/data-ds34-cell="0:1"/);
  await get("ds34CopyVisible").onclick();
  assert.match(get("ds34Status").textContent,/Copied selection/);
  assert(clipboard.split("\n")[0].split("\t").length<32);
  assert(clipboard.split("\n").at(-1).endsWith("C500-1"));
- await get("ds34CopyPage").onclick();
+ // A displayed mask does count toward the combined cap.
+ searchPreview("WideMask");el=checkPreview(wideMask);assert.equal(el.disabled,true);
+ searchPreview("C099");el=checkPreview(colName(99));el.checked=false;el.onchange();
+ searchPreview("WideMask");el=checkPreview(wideMask);assert.equal(el.disabled,false);el.checked=true;el.onchange();
+ assert.match(get("content").innerHTML,/100 \/ 100 selected · 501 available/);
+ await get("ds34Run").onclick();await get("ds34CopyPage").onclick();
  assert.match(get("ds34Status").textContent,/Copied selection/);
+ const selected=[...wideHeaders.slice(0,98),"C500"];
  assert.equal(clipboard.split("\n").length,3);
- assert.deepEqual(clipboard.split("\n")[0].split("\t"),["Row Number",...wideHeaders]);
- assert.deepEqual(clipboard.split("\n")[1].split("\t"),["0",...wideHeaders.map(h=>h+"-0")]);
- assert.deepEqual(clipboard.split("\n")[2].split("\t"),["1",...wideHeaders.map(h=>h+"-1")]);
+ assert.deepEqual(clipboard.split("\n")[0].split("\t"),["Row Number",...selected,"WideMask"]);
+ assert.deepEqual(clipboard.split("\n")[1].split("\t"),["0",...selected.map(h=>h+"-0"),"1"]);
+ assert.deepEqual(clipboard.split("\n")[2].split("\t"),["1",...selected.map(h=>h+"-1"),"0"]);
  assert.deepEqual(fs.readdirSync(root).sort(),[...before500.keys()]);
  for(const [n,h] of before500)assert.equal(sha(fs.readFileSync(path.join(root,n))),h,"wide preview changed "+n);
- console.log("PASS — 500-column Store, jump to column 500, independent bounded viewport, exact full-selection clipboard, immutable Suitcase");
+ console.log("PASS — 500-column Store, enforced 100-column/mask cap, selection of C500, independent filter, viewport jump and exact clipboard, immutable Suitcase");
 
  console.log("PASS — nested multi-mask, zero matches and unfiltered CSV; reordered source + derived columns, UTF-8/quotes/multiline, original inputs immutable, no intermediate masks, Receipt and workflow snapshot");
  console.log("PASS — numeric, datetime and combined masks; one new MASK each, immutable SRID/COLM/SMAP/history, comments round-trip, receipt retained");

@@ -91,3 +91,15 @@ test("500 available columns, viewport jumps and decoded payload budget",async()=
  const over=await session({n,columns:entries.slice(0,33),identity});
  await assert.rejects(over.page(Array.from({length:n},(_,i)=>i)),/viewport byte budget/);
 });
+
+test("100 selected data columns or displayed masks; wider Store choices remain available",()=>{
+ const refs=Array.from({length:500},(_,i)=>"C"+(i+1));
+ const selected=preview.defaultSelection(refs);assert.equal(selected.length,100);
+ preview.validateSelection(selected);assert.throws(()=>preview.validateSelection(refs),/at most 100/);
+ assert.throws(()=>preview.toggleSelection(selected,"Mask",true),/at most 100/);
+ const fewer=preview.toggleSelection(selected,"C100",false);
+ const withMask=preview.toggleSelection(fewer,"Mask",true);assert.equal(withMask.length,100);
+ assert.equal(withMask.at(-1),"Mask");assert.throws(()=>preview.toggleSelection(withMask,"C500",true),/at most 100/);
+ const far=preview.toggleSelection(preview.toggleSelection(withMask,"C99",false),"C500",true);
+ assert.equal(far.length,100);assert.equal(far.at(-1),"C500");assert.equal(refs.length,500);
+});
