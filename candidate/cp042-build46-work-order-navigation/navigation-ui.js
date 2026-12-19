@@ -14,14 +14,18 @@ function ds46Install(){
   const style=document.createElement("style");style.id="ds46-style";
   style.textContent=`
     .layout{align-items:start;grid-template-columns:300px minmax(0,1fr);gap:16px}
-    .sidebar{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable}
+    .sidebar{position:sticky;top:12px;max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow:hidden}
+    #ds46-nav-scroll{overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;min-height:0;flex:1;padding-right:2px}
     #ds46-main-column{min-width:0;display:flex;flex-direction:column;gap:12px}
     #ds46-main-column>.workspace{min-height:440px}
     #ds46-main-column>details,#ds46-main-column>section{margin:0!important;min-width:0;scroll-margin-top:14px}
     #ds46-main-column>section input[type=file]{min-width:0}
-    #ds46-context{padding:10px 10px 12px;margin:0 0 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+    #ds46-context{flex:none;padding:6px 8px 10px;margin:0 0 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
     #ds46-context strong{display:block;font-size:13px;color:var(--text);margin:4px 0 1px}
     #ds46-context .small{display:block}
+    #ds46-jumps{display:flex;gap:5px;margin-top:8px}
+    #ds46-jumps button{flex:1;padding:5px;font-size:11px;white-space:nowrap}
+    #ds46-nav-scroll:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
     #ds46-catalogue{padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
     #ds46-catalogue details{margin:1px 3px 6px}
     #ds46-catalogue summary{cursor:pointer;padding:7px 8px;font-size:12px;font-weight:650;color:var(--purple);border-radius:5px}
@@ -38,12 +42,12 @@ function ds46Install(){
     #ds46-feature-card p{max-width:720px}
     #ds46-main-column>.workspace,#ds46-main-column>.workspace .content{min-width:0}
     @media(max-width:1050px){.layout{grid-template-columns:260px minmax(0,1fr)}}
-    @media(max-width:720px){.layout{grid-template-columns:minmax(0,1fr)}.sidebar{position:sticky;top:0;z-index:4;max-height:34dvh;border-radius:8px;overscroll-behavior:contain}.workspace{min-height:360px}#ds46-main-column>section{scroll-margin-top:36dvh}}
+    @media(max-width:720px){.layout{grid-template-columns:minmax(0,1fr)}.sidebar{position:sticky;top:0;z-index:4;max-height:34dvh;border-radius:8px;overscroll-behavior:contain}#ds46-context{padding:3px 8px 5px}#ds46-context .eyebrow{display:none}#ds46-jumps{margin-top:4px}.workspace{min-height:360px}#ds46-main-column>section{scroll-margin-top:36dvh}}
     @media print{.sidebar{position:static;max-height:none;overflow:visible}}
   `;
   document.head.append(style);
   const ctx=document.createElement("div");ctx.id="ds46-context";
-  ctx.innerHTML='<div class="eyebrow">Active workspace</div><strong id="ds46-suitcase">No Suitcase selected</strong><span class="small muted" id="ds46-master">No Master Work Order selected</span>';
+  ctx.innerHTML='<div class="eyebrow">Active workspace</div><strong id="ds46-suitcase">No Suitcase selected</strong><span class="small muted" id="ds46-master">No Master Work Order selected</span><div id="ds46-jumps" role="group" aria-label="Jump within navigation"><button id="ds46-jump-orders" type="button">Work Orders</button><button id="ds46-jump-features" type="button">Features</button></div>';
   sidebar.prepend(ctx);
   const existingTree=$("tree"),catalogue=document.createElement("nav");catalogue.id="ds46-catalogue";catalogue.setAttribute("aria-label","Feature catalogue");
   catalogue.innerHTML='<div class="sidehead eyebrow">Feature catalogue</div>';
@@ -94,6 +98,15 @@ function ds46Install(){
     }
     catalogue.append(d);
   }
+  const navScroll=document.createElement("div");navScroll.id="ds46-nav-scroll";navScroll.setAttribute("role","region");navScroll.setAttribute("aria-label","Work Orders and features");
+  for(const child of Array.from(sidebar.children))if(child!==ctx)navScroll.append(child);
+  sidebar.append(navScroll);
+  function jumpTo(el){
+    navScroll.scrollTop+=el.getBoundingClientRect().top-navScroll.getBoundingClientRect().top;
+    el.setAttribute("tabindex","-1");el.focus({preventScroll:true});
+  }
+  $("ds46-jump-orders").onclick=()=>jumpTo(existingTree);
+  $("ds46-jump-features").onclick=()=>jumpTo(catalogue);
   // The main page retains the existing workflow and file utility panels. Shortcuts
   // bring them directly into view, without resetting file selections or scripts.
   function showWorkspace(){
@@ -140,7 +153,7 @@ function ds46Install(){
       !orders.length?'<p class="small muted">Create a Master Work Order to organize your operations.</p><button id="ds46-new" class="primary">New Master Work Order</button>':
       '<label class="field"><span>Add to Master Work Order</span><select id="ds46-destination">'+
       '<option value="">Choose Master Work Order…</option>'+orders.map(o=>'<option value="'+esc(o.id)+'" '+(master?.id===o.id||!master&&orders.length===1?'selected':'')+'>'+esc(o.name)+'</option>').join("")+'</select></label><button id="ds46-add" type="button" class="primary">+ Add Work Order</button>';
-    $("content").innerHTML='<section class="section" id="ds46-feature-card"><div class="sectionbody"><h3>'+esc(label)+'</h3><p>'+esc(description)+'</p>'+
+    $("content").innerHTML='<section class="section" id="ds46-feature-card"><div class="sectionbody"><p>'+esc(description)+'</p>'+
       (grouped?'<p class="small muted">The same governed Describe Column editor supports both grouped and ungrouped statistics; choose one or more grouping columns there.</p>':'')+body+
       '<p class="small muted">Browsing does not create a draft or execute an operation.</p></div></section>';
     if($("ds46-choose"))$("ds46-choose").onclick=()=>{if(!lock())$("chooseSuitcase").click();};

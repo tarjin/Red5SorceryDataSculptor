@@ -6,7 +6,7 @@ Date: 2026-12-19. LABS candidate based on Build 45, c472560b9187fae500dd2a0df69f
 - Browse executable features without modifying drafts. The central feature page explains the operation; **Add Work Order** explicitly targets the selected Master Work Order using the existing native creation routine. With no certified Suitcase or Master Work Order, the page directs the user to the appropriate native setup action.
 - All Build 45 available Work Order IDs are derived from the actual feature registry, deduplicated. Deferred/design-only items remain in the original library; the persistent catalogue displays executable capabilities. Grouped Describe Column points to the existing Describe Column editor's Group By controls.
 - Preview Data stays a native read-only workspace. CSV Split/Combine and DS-WORKFLOW have shortcuts to their existing panels, which remain mounted in the right-hand column, preserving file selections, status, import/export, viewer, and AI Assistance functionality.
-- The current Suitcase and Master Work Order are displayed in the sidebar. Store selection remains per operation, rather than changing every draft globally.
+- The current Suitcase and Master Work Order stay fixed above the scrollable sidebar, with Work Orders and Features jump buttons. Store selection remains per operation, rather than changing every draft globally.
 - Categories collapse without being reconstructed on editor changes. The native Master Work Order tree retains its existing draft state, order, enable, rename and remove actions.
 - Small screens use a compact, vertically scrollable sticky pane; desktop uses a persistent left rail. Further user testing and polish are expected.
 
@@ -17,7 +17,7 @@ The original Build 45 fingerprint-checked launcher composes the frozen base and 
 - Verified exact Build 45 source Git object hashes and frozen base SHA-256; composed Build 46 with runtime syntax and pinned asset checks.
 - 177/177 existing Node tests passed (including DS-CALC, date provenance, mask, split/combine, grouped describe, workflow and console presentation).
 - Full composed engine smoke test passed using synthetic files and local disk / browser API shims. This exercises actual JS/WASM execution and governed output, not visual behavior.
-- Added navigation-browser-smoke.cjs for a real Chromium test (in-memory test folder; not native Windows permission qualification). Local Chromium executable is unavailable in this environment; visual and interactive navigation qualification is pending.
+- Added navigation-browser-smoke.cjs for a real Chromium test (in-memory test folder; not native Windows permission qualification). Local Chromium executable is unavailable in this environment. The deployed first revision was visually inspected and feature selection, category collapse, Preview Data, Split CSV shortcut, and Grouped Describe selection passed in the remote browser. The full automated browser test with certified test folder and narrow viewport remains pending.
 
 Run from repository checkout:
     node candidate/cp042-build46-work-order-navigation/verify-composition.cjs
