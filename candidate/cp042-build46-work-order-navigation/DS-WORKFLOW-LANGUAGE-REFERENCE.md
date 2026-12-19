@@ -2,7 +2,7 @@
 
 **Red5Sorcery Data Sculptor | CP042 Build 46 Work Order Navigation LABS candidate**
 
-Documentation revision: 2026-12-19 r03 (DS-CALC three-layer quoting example). Applies to the isolated Build 46 candidate, not production Build 28.
+Documentation revision: 2026-12-19 r04 (DS-CALC fragment boundary qualification). Applies to the isolated Build 46 candidate, not production Build 28.
 
 Build 46 introduces persistent Work Order and feature navigation while retaining the Build 45 execution engine, DS-WORKFLOW and DS-STEPS formats, and row-wise DS-CALC 1. Builds 30–45 introduced console presentation, workflow editing, normalization, masks, CSV assembly, preview, frequency, transformations, descriptive statistics, standalone CSV file utilities and calculated columns. The Build 46 navigation change does not introduce new workflow commands. The dependency-free Rust/WASM kernel owns calendar normalization, streaming CSV decoding, row counts and output verification; browser JavaScript manages GUI, file access and governance. The Rust field limit is 1 MiB; input is streamed in 4 MiB chunks. The candidate has passed local functional tests and a composed-engine synthetic-fixture smoke test; full browser qualification with a certified Suitcase and narrow viewport is pending. It is not production or native Windows/Edge qualified. Do not use a candidate-created successor SMAP with an older build.
 
@@ -42,7 +42,9 @@ JSON value:        "RETURN 'A\\nB';"
 Workflow fragment: 'mode":"row","program":"RETURN ''A\\nB'';","outputType":"TEXT",'
 ```
 
-The outer workflow fragment doubles the two apostrophes around the DS-CALC string; its backslashes are the JSON representation. Remove the outer quotes and collapse doubled apostrophes in each workflow fragment; concatenate the decoded fragments in order, then parse the JSON to recover the first line exactly. Executing it yields A, a newline, then B.
+The fragment doubles the source apostrophes; its backslashes belong to JSON. To decode, remove each fragment's outer quotes and collapse doubled apostrophes, join the decoded fragments in order, then parse JSON to recover the first line exactly. Executing it yields A, a newline, then B.
+
+To encode: serialize the complete configuration (including the exact program) as JSON, split the unquoted JSON text into fragments, then double apostrophes within each fragment and enclose it in single quotes. The canonical serializer splits at 60 Unicode code points before workflow quoting. Never split an already-quoted fragment or a doubled apostrophe pair.
 
 ```text
 // Source and derived columns: literal, exact aliases.

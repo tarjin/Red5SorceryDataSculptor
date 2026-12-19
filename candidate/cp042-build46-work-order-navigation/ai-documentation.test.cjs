@@ -87,8 +87,8 @@ test("documented literal DS-CALC escapes execute correctly and survive workflow 
   assert.equal(programs[1],"RETURN 'A"+slash+slash+"nB';");
   await verify(programs[0],"A\nB");
   await verify(programs[1],"A"+slash+"nB");
-  assert.match(md,/2026-12-19 r03 \(DS-CALC three-layer quoting example\)/);
-  assert.match(html.toString(),/2026-12-19 r03 \(DS-CALC three-layer quoting example\)/);
+  assert.match(md,/2026-12-19 r04 \(DS-CALC fragment boundary qualification\)/);
+  assert.match(html.toString(),/2026-12-19 r04 \(DS-CALC fragment boundary qualification\)/);
 });
 
 test("worked three-layer example matches canonical serialization and executes after import",async()=>{
@@ -122,5 +122,60 @@ test("worked three-layer example matches canonical serialization and executes af
   const chunks=[];
   await calc.run(imported,[],{expected:1,write:async(i,b)=>chunks.push(Buffer.from(b))});
   assert.equal(Buffer.concat(chunks).toString(),'"A\nB"\n',"The imported documented example must produce an actual newline");
+});
+
+test("split unquoted JSON at Unicode code-point boundaries before doubling apostrophes",async()=>{
+  const calc=require("./calc-core"),wf=require("./workflow-core");
+  const md=source.toString();
+  const encode=md.split("\n").find(line=>line.startsWith("To encode:"));
+  assert(encode,"Missing encoding procedure");
+  assert.match(encode,/serialize the complete configuration .* as JSON, split the unquoted JSON text into fragments, then double apostrophes within each fragment and enclose it in single quotes/);
+  const size=Number(encode.match(/canonical serializer splits at (\d+) Unicode code points before workflow quoting/)[1]);
+  assert.equal(size,60);
+  assert.match(encode,/Never split an already-quoted fragment or a doubled apostrophe pair/);
+  function fixture(kind,target){
+    for(let n=0;n<size;n++){
+      const padding="x".repeat(n);
+      const program=kind==="consecutive"?'RETURN "🍁'+padding+"''B\";":"/* 🍁"+padding+" */ RETURN 'A';";
+      const model=calc.model({outputs:["Result"],settings:{...calc.defaults(),program,outputType:"TEXT"}});
+      const raw=Array.from(JSON.stringify(model));
+      const position=raw.indexOf("'");
+      if(position%size===target)return {program,model,raw,position,expected:kind==="consecutive"?"🍁"+padding+"''B":"A"};
+    }
+    assert.fail("Could not place raw apostrophe at requested boundary");
+  }
+  for(const [kind,target] of [["single",size-1],["single",0],["consecutive",size-1]]){
+    const {program,model,raw,position,expected}=fixture(kind,target);
+    const sub={shape:"calc",name:"Calc",store:"Store",...model,notes:""};
+    const canonical=wf.serialize({main:["Master"],procedures:[{name:"Master",calls:[sub.name]}],subprocedures:[sub]});
+    const rawParts=[];
+    for(let i=0;i<raw.length;i+=size)rawParts.push(raw.slice(i,i+size).join(""));
+    // Encode according to the published procedure, independently of the serializer.
+    const quoted=rawParts.map(part=>"'"+part.replaceAll("'","''")+"'");
+    const configuration=canonical.split("CALCULATE COLUMN CONFIGURATION\n")[1].split(";\nEND;")[0];
+    assert.deepEqual(configuration.split("\n").map(line=>line.trim()),quoted);
+    const boundary=Math.floor(position/size);
+    if(target===size-1)assert(rawParts[boundary].endsWith("'"));
+    else assert(rawParts[boundary].startsWith("'"));
+    if(kind==="consecutive"){
+      assert.equal(raw[position+1],"'");
+      assert(rawParts[boundary+1].startsWith("'"));
+      // An invalid encoder splitting an already-doubled pair creates a malformed fragment.
+      const escapedBody=quoted[boundary].slice(1,-1);
+      const pair=escapedBody.indexOf("''");
+      assert(pair>=0);
+      const bad="'"+escapedBody.slice(0,pair+1)+"'\n        '"+escapedBody.slice(pair+1)+"'";
+      const broken=canonical.replace("        "+quoted[boundary],"        "+bad);
+      assert.notEqual(broken,canonical);
+      assert.throws(()=>wf.parse(broken),/Multiline quoted text|Unclosed quoted text|Expected|JSON|Unexpected/);
+    }
+    const independent=canonical.replace(configuration,quoted.map(part=>"        "+part).join("\n"));
+    const parsed=wf.parse(independent).jobs[0];
+    assert.equal(parsed.settings.program,program);
+    const imported=calc.model({columns:parsed.columns,outputs:parsed.outputs,settings:parsed.settings});
+    const chunks=[];
+    await calc.run(imported,[],{expected:1,write:async(i,b)=>chunks.push(Buffer.from(b))});
+    assert.equal(Buffer.concat(chunks).toString(),expected+"\n");
+  }
 });
 
