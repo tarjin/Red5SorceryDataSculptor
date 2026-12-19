@@ -1,0 +1,23 @@
+REQUIRES
+    STORE 'Example';
+
+BEGIN
+    EXECUTE 'Clean addresses';
+END;
+
+MASTER WORK ORDER 'Clean addresses';
+BEGIN
+    EXECUTE 'Replace address punctuation';
+END;
+
+WORK ORDER 'Replace address punctuation';
+{
+Preserve the original address column.
+}
+BEGIN
+    USE STORE 'Example';
+    REPLACE TEXT CONFIGURATION
+        '{"columns":["Address"],"outputs":["Address Cleaned"],"settin'
+        'gs":{"find":";","replacement":",","occurrence":"all","sensit'
+        'ive":true,"whitespace":"both"}}';
+END;
