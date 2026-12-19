@@ -73,3 +73,21 @@ test("guard cancellation and bounded cache eviction",async()=>{
  cancel=true;await assert.rejects(s.page([0]),/cancelled/);
  const cache=new preview.IndexCache(32768);for(let i=0;i<20;i++)cache.get(String(i),1_000_000,5);assert(cache.bytes<=32768);assert(cache.entries.size<20);
 });
+
+test("500 available columns, viewport jumps and decoded payload budget",async()=>{
+ const n=250,total=500,entries=Array.from({length:total},(_,i)=>col("C"+(i+1),Array.from({length:n},(_,r)=>i+":"+r)));
+ const first=preview.columnWindow(total,n,0,960),last=preview.columnWindow(total,n,(total-1)*preview.COL_WIDTH,960);
+ assert.equal(first.start,0);assert.equal(last.end,total);assert(last.start>32);
+ assert(first.end-first.start<32&&last.end-last.start<32);
+ const wide=preview.columnWindow(total,n,0,100000);
+ assert((wide.end-wide.start)*n*preview.DISPLAY<=preview.PAGE_BYTES);
+ const cache=new preview.IndexCache(),identity=rid(n);
+ for(const w of [first,last]){
+   const s=await session({n,columns:entries.slice(w.start,w.end),identity,cache});
+   const page=await s.page([0,249]);
+   assert.equal(page[0].cells[0].text,w.start+":0");assert.equal(page[1].cells.at(-1).text,(w.end-1)+":249");
+   assert.equal(s.columns.length,w.end-w.start);
+ }
+ const over=await session({n,columns:entries.slice(0,33),identity});
+ await assert.rejects(over.page(Array.from({length:n},(_,i)=>i)),/viewport byte budget/);
+});

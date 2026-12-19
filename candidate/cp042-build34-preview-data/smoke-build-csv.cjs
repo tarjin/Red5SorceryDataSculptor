@@ -247,6 +247,13 @@ console.log("Suitcase:",root);
  console.log("PASS — composed Build 34 certified preview first/last/range, decoded original Row Number, filters, no filesystem changes");
  // Add a second disposable Store to exercise 500-row pagination and clipboard.
  fs.writeFileSync(path.join(root,"Preview500.csv"),"ID,Text\n"+Array.from({length:500},(_,i)=>i+",value "+i+"\n").join(""));
+ // Synthetic governed Store independent of Build CSV's separate operation limits.
+ const stamp=new Date().toISOString().replace(/[-:.]/g,""),governed=kind=>"__DS__"+kind+"__"+stamp+"__"+crypto.randomUUID()+".csv";
+ const wideRid=governed("SRID"),wideMap=governed("SMAP"),wideHeaders=Array.from({length:500},(_,i)=>"C"+String(i+1).padStart(3,"0"));
+ fs.writeFileSync(path.join(root,wideRid),"\uFEFFN=2\nA\nB\n");
+ fs.writeFileSync(path.join(root,"Wide500.csv"),wideHeaders.join(",")+"\n"+wideHeaders.map(h=>h+"-0").join(",")+"\n"+wideHeaders.map(h=>h+"-1").join(",")+"\n");
+ const wideRows=wideHeaders.map((h,i)=>{const name=governed("COLM");fs.writeFileSync(path.join(root,name),"\uFEFF"+h+"\n"+h+"-0\n"+h+"-1\n");return ["Wide500",wideRid,"RID","Wide500.csv",i+1,h,h,name].join(",")});
+ fs.writeFileSync(path.join(root,wideMap),"store_alias,rid_filename,rid_alias,source_filename,source_column_number,source_header,alias,column_filename\n"+wideRows.join("\n")+"\n");
  const build500=core.serialize({main:["Prepare 500"],procedures:[{name:"Prepare 500",calls:["Materialize 500"]}],subprocedures:[{name:"Materialize 500",source:"Preview500.csv",store:"Preview500",columns:[{ordinal:1,alias:"ID"},{ordinal:2,alias:"Text"}]}]});
  await importProgram(build500);await certifyRun();await get("ds30-run").onclick();assert.match(get("ds30-status").textContent,/Workflow completed/);
  const map500=fs.readdirSync(root).filter(n=>n.startsWith("__DS__SMAP__")&&fs.readFileSync(path.join(root,n),"utf8").includes("Preview500,")).sort().at(-1);assert(map500);
@@ -266,6 +273,31 @@ console.log("Suitcase:",root);
  assert.deepEqual(fs.readdirSync(root).sort(),[...before500.keys()]);
  for(const [n,h] of before500)assert.equal(sha(fs.readFileSync(path.join(root,n))),h,"500-row preview changed "+n);
  console.log("PASS — composed 500-row Store, 50/250 page navigation, copy page exact decimal identities and text, immutable Suitcase");
+
+ // The complete logical selection spans many independent horizontal viewport windows.
+ get("ds34Map").onchange({target:{value:wideMap}});
+ assert.match(get("content").innerHTML,/500 selected \/ 500 available/);
+ get("ds34AllArtifacts").onclick();await get("ds34Run").onclick();
+ assert.match(get("ds34Status").textContent,/2 displayed · Row Numbers 0–1/);
+ assert.match(get("content").innerHTML,/data-ds34-cell="0:1"[^>]*>C001-0<\/button>/);
+ assert.doesNotMatch(get("content").innerHTML,/data-ds34-cell="0:500"/);
+ get("ds34ColJump").value="500";await get("ds34GoCol").onclick();
+ assert.match(get("ds34Status").textContent,/2 displayed · Row Numbers 0–1/);
+ assert.match(get("content").innerHTML,/data-ds34-cell="0:500"[^>]*>C500-0<\/button>/);
+ assert.doesNotMatch(get("content").innerHTML,/data-ds34-cell="0:1"/);
+ await get("ds34CopyVisible").onclick();
+ assert.match(get("ds34Status").textContent,/Copied selection/);
+ assert(clipboard.split("\n")[0].split("\t").length<32);
+ assert(clipboard.split("\n").at(-1).endsWith("C500-1"));
+ await get("ds34CopyPage").onclick();
+ assert.match(get("ds34Status").textContent,/Copied selection/);
+ assert.equal(clipboard.split("\n").length,3);
+ assert.deepEqual(clipboard.split("\n")[0].split("\t"),["Row Number",...wideHeaders]);
+ assert.deepEqual(clipboard.split("\n")[1].split("\t"),["0",...wideHeaders.map(h=>h+"-0")]);
+ assert.deepEqual(clipboard.split("\n")[2].split("\t"),["1",...wideHeaders.map(h=>h+"-1")]);
+ assert.deepEqual(fs.readdirSync(root).sort(),[...before500.keys()]);
+ for(const [n,h] of before500)assert.equal(sha(fs.readFileSync(path.join(root,n))),h,"wide preview changed "+n);
+ console.log("PASS — 500-column Store, jump to column 500, independent bounded viewport, exact full-selection clipboard, immutable Suitcase");
 
  console.log("PASS — nested multi-mask, zero matches and unfiltered CSV; reordered source + derived columns, UTF-8/quotes/multiline, original inputs immutable, no intermediate masks, Receipt and workflow snapshot");
  console.log("PASS — numeric, datetime and combined masks; one new MASK each, immutable SRID/COLM/SMAP/history, comments round-trip, receipt retained");
