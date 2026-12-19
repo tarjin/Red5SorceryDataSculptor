@@ -53,3 +53,41 @@ test("Copy AI Documentation and manual fallback use exactly the canonical Markdo
   assert.equal(els["manual-text"].selected,true);
   assert.equal(els["copy-status"].dataset.error,"true");
 });
+test("documented literal DS-CALC escapes execute correctly and survive workflow serialization",async()=>{
+  const calc=require("./calc-core"),wf=require("./workflow-core");
+  const md=source.toString(),tick=String.fromCharCode(96),slash=String.fromCharCode(92);
+  const line=md.split("\n").find(l=>l.includes("Single/double quoted strings with "));
+  assert(line,"Missing literal escape specification");
+  const list=line.split("Single/double quoted strings with ")[1].split(" escapes.")[0];
+  const escapes=list.split(tick).filter((_,i)=>i%2===1);
+  assert.deepEqual(escapes,[slash+"n",slash+"r",slash+"t",slash+slash,slash+"'",slash+'"']);
+  const decoded=["\n","\r","\t",slash,"'",'"'];
+  const csv=value=>(/[,\"\n\r]/.test(value)?'"'+value.replaceAll('"','""')+'"':value)+"\n";
+  async function verify(program,expected){
+    const settings={...calc.defaults(),program,outputType:"TEXT"};
+    const model=calc.model({outputs:["Result"],settings});
+    const sub={shape:"calc",name:"Calc",store:"Store",...model,notes:"Escape qualification"};
+    const workflow=wf.serialize({main:["Master"],procedures:[{name:"Master",calls:[sub.name]}],subprocedures:[sub]});
+    const job=wf.parse(workflow).jobs[0];
+    assert.equal(job.settings.program,program,"JSON/workflow quote round trip altered source");
+    const m=calc.model({outputs:job.outputs,settings:job.settings,columns:job.columns});
+    const chunks=[];
+    await calc.run(m,[],{expected:1,write:async(i,b)=>chunks.push(Buffer.from(b))});
+    assert.equal(Buffer.concat(chunks).toString(),csv(expected),program);
+  }
+  for(let i=0;i<escapes.length;i++){
+    const quote=i===5?'"':"'";
+    await verify("RETURN "+quote+"A"+escapes[i]+"B"+quote+";","A"+decoded[i]+"B");
+  }
+  const examples=md.split("\n").find(l=>l.startsWith("The escapes above are literal DS-CALC source"));
+  assert(examples,"Missing escape examples");
+  const programs=examples.split(tick).filter((_,i)=>i%2===1);
+  assert.equal(programs.length,2);
+  assert.equal(programs[0],"RETURN 'A"+slash+"nB';");
+  assert.equal(programs[1],"RETURN 'A"+slash+slash+"nB';");
+  await verify(programs[0],"A\nB");
+  await verify(programs[1],"A"+slash+"nB");
+  assert.match(md,/2026-12-19 r02 \(DS-CALC escape syntax correction\)/);
+  assert.match(html.toString(),/2026-12-19 r02 \(DS-CALC escape syntax correction\)/);
+});
+
