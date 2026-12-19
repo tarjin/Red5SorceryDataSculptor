@@ -1,4 +1,4 @@
-# CP042 Build 41 — Describe Column (development candidate)
+# CP042 Build 42 — Split CSV Files (development candidate)
 
 Cumulative continuation of Build 40 public commit bdd94d93c50699c40752775ccf43ce37c71edb23. The new candidate is isolated in this directory on feature/describe-column. Production, benchmark and historical candidates are unchanged.
 
