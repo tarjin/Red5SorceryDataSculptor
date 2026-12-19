@@ -1,7 +1,7 @@
 {
   "qualification": "PASS",
   "rows": 1000000,
-  "elapsedSeconds": 1.2714040759999998,
+  "elapsedSeconds": 1.6006878820000001,
   "peakWasmBytes": 15073280,
   "readCount": 4,
   "inputBytes": 12461458,

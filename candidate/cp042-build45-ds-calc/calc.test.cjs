@@ -53,3 +53,32 @@ test("fully embedded workflow and DS-STEPS program, quotes, comments and policy 
  const text=wf.serialize({main:["Master"],procedures:[{name:"Master",calls:[sub.name]}],subprocedures:[sub]});
  assert.match(text,/CALCULATE COLUMN CONFIGURATION/);const j=wf.parse(text).jobs[0];assert.equal(j.shape,"calc");assert.deepEqual(j.settings,sub.settings);assert.deepEqual(j.columns,["A"]);assert.equal(j.notes,sub.notes);assert.match(wf.stepText(sub),/CALCULATE COLUMN CONFIGURATION/);
 });
+async function normalized(alias,values){const e=col(alias,values);e.dateProof={policy:"DS-DATETIME-2-RUST-WASM-DOTTED",sha256:crypto.createHash("sha256").update(Buffer.from(await e.file.arrayBuffer())).digest("hex")};return e}
+test("DATETIME inputs require verified normalization, even canonical-looking text and empty Stores",async()=>{
+ const p="LET d: DATETIME = COL('D'); RETURN DATE_ADD_DAYS(d, 1);",v="2024.02.29.13.14.15.016";
+ await assert.rejects(()=>run(p,[col("D",[v])],1,{outputType:"DATETIME"}),/DATETIME assignment.*Normalize Date\/Time/);
+ await assert.rejects(()=>run(p,[col("D",[])],0,{outputType:"DATETIME",errorPolicy:"blank"}),/DATETIME assignment/);
+ const e=await normalized("D",[v]);assert.equal((await run(p,[e],1,{outputType:"DATETIME"})).value,"2024.03.01.13.14.15.016\n");
+ assert.equal((await run("RETURN DATE(2024,2,29);",[],1,{outputType:"DATETIME"})).value,"2024.02.29.00.00.00.000\n");
+});
+test("raw text cannot bypass DATETIME provenance through any variable, explicit conversion, text round-trip or list",async()=>{
+ const a=col("Raw",["2024.01.01.00.00.00.000"]);
+ for(const p of ["RETURN DATETIME(COL('Raw'));","LET x=COL('Raw'); RETURN YEAR(x);","FOR x IN [COL('Raw')] { RETURN DATETIME(x); } RETURN MISSING;","RETURN COL('Raw');"]){
+  await assert.rejects(()=>run(p,[a],1,{outputType:p==="RETURN COL('Raw');"?"DATETIME":"ANY",errorPolicy:"blank"}),/DATETIME.*Normalize Date\/Time/);
+ }
+ await assert.rejects(()=>run("RETURN DATETIME(TEXT(DATE(2024,1,1)));",[],1,{errorPolicy:"blank"}),/DATETIME requires/);
+ await assert.rejects(()=>run("RETURN DATETIME('2024.01.01.00.00.00.000');",[],0),/DATETIME requires/);
+ const e=await normalized("D",["2024.02.29.00.00.00.000"]);assert.equal((await run("LET d=COL('D'); FOR item IN [d] { RETURN YEAR(item); } RETURN 0;",[e],1)).value,"2024\n");
+});
+test("normalized BLK is missing, TXT/UNK/AMB classify as errors except explicit markers; invalid canonical bytes always abort",async()=>{
+ const p="RETURN YEAR(COL('D'));",v=await normalized("D",["2024.02.29.00.00.00.000","BLK","TXT","UNK","AMB"]);
+ const result=await run(p,[v],5,{errorPolicy:"blank",missingMarkers:["AMB"],blankIsMissing:false});
+ assert.equal(result.value,'2024\n""\n""\n""\n""\n');assert.equal(result.missing,2);assert.equal(result.errors,2);
+ await assert.rejects(()=>run(p,[v],5),/Normalization exception TXT/);
+ await assert.rejects(()=>run(p,[v],5,{missingPolicy:"abort",errorPolicy:"blank"}),/missing result refused/);
+ for(const raw of ["2023.02.29.00.00.00.000"," 2024.01.01.00.00.00.000","bogus",""]){const e=await normalized("D",[raw]);await assert.rejects(()=>run(p,[e],1,{errorPolicy:"blank",whitespace:"both",missingMarkers:[raw]}),/Corrupt normalized DATETIME/)}
+});
+test("verified normalized input hash is rechecked after streaming",async()=>{
+ const e=await normalized("D",["2024.01.01.00.00.00.000"]);e.dateProof.sha256="0".repeat(64);
+ await assert.rejects(()=>run("RETURN YEAR(COL('D'));",[e],1),/SHA-256 changed/);
+});

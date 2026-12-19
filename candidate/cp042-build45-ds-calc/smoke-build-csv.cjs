@@ -572,6 +572,25 @@ console.log("Suitcase:",root);
  const manualJob={...refuseJob,name:"Manual row number",outputs:["Manual Row Number"],settings:{...calcSettings,program:"RETURN ROW_NUMBER();"}};await importProgram(serializeCalc(manualJob));await certifyRun();get("ds30-unload").onclick();
  const manualBefore=artifactNames();await get("ds38Run").onclick();assert.match(get("ds38Status").textContent,/14 rows.*Receipt committed/);
  const manualCol=artifactNames().filter(n=>!manualBefore.includes(n)&&n.startsWith("__DS__COLM__"));assert.equal(manualCol.length,1);assert.equal(fs.readFileSync(path.join(root,manualCol[0]),"utf8"),"\uFEFFManual Row Number\n"+Array.from({length:14},(_,i)=>i+"\n").join(""));
+ // Date provenance is certified before validation, preview, or publication.
+ get("ds30-unload").onclick();
+ const dateJob={...calcJob,name:"Governed date offset",columns:["Reference Date Normalized"],outputs:["Verified Date Year"],settings:{...calcSettings,program:'LET d: DATETIME = COL("Reference Date Normalized"); RETURN YEAR(d);',missingMarkers:["TXT","UNK","AMB"]}};
+ const dateRun=async(job,method)=>{await importProgram(serializeCalc(job));await certifyRun();const prior=artifactNames();await get("ds45Validate").onclick();assert.match(get("ds38Status").textContent,/Validated syntax and 1 governed DATETIME/);assert.deepEqual(artifactNames(),prior);await get("ds38Preview").onclick();assert.deepEqual(artifactNames(),prior);await get("ds38Run").onclick();assert.match(get("ds30-status").textContent,/Workflow completed/);const result=artifactNames().filter(n=>!prior.includes(n)&&n.startsWith("__DS__COLM__"));assert.equal(result.length,1);assert.equal(fs.readFileSync(path.join(root,result[0]),"utf8"),"\uFEFF"+job.outputs[0]+"\n"+expected.map(v=>v.length===23?v.slice(0,4):'""').join("\n")+"\n");const r=fs.readFileSync(path.join(root,get("ds30-result-receipt").textContent),"utf8");assert(r.includes("DATETIME_PROVENANCE:")&&r.includes(method));get("ds30-unload").onclick();return r};
+ const dateReceipt=await dateRun(dateJob,"receipt-sha256");
+ assert(dateReceipt.includes(sha(fs.readFileSync(path.join(root,added[0])))));
+ // Reproduce the earlier legitimate dotted normalizer receipt format in disposable test data.
+ const legacyReceiptName=fs.readdirSync(root).find(n=>n.startsWith("__DS__RCPT__")&&fs.readFileSync(path.join(root,n),"utf8").includes('OUTPUT_COL_ALIAS: "Manual Normalized"'));
+ assert(legacyReceiptName);const legacyReceiptPath=path.join(root,legacyReceiptName),legacyText=fs.readFileSync(legacyReceiptPath,"utf8");assert.match(legacyText,/OUTPUT_SHA256:/);fs.writeFileSync(legacyReceiptPath,legacyText.replace(/^OUTPUT_(SHA256|VERIFICATION):.*\n/gm,""));
+ const legacyJob={...dateJob,name:"Legacy verified date",columns:["Manual Normalized"],outputs:["Legacy Verified Year"],settings:{...dateJob.settings,program:dateJob.settings.program.replace("Reference Date Normalized","Manual Normalized")}};
+ await dateRun(legacyJob,"legacy-normalization-replay");
+ const rawJob={...dateJob,name:"Date-like plain text",columns:[],outputs:["Plain Date Lookalike"],settings:{...dateJob.settings,program:"RETURN '2024.01.01.00.00.00.000';",outputType:"TEXT"}};
+ await importProgram(serializeCalc(rawJob));await certifyRun();await get("ds38Run").onclick();assert.match(get("ds30-status").textContent,/Workflow completed/);get("ds30-unload").onclick();
+ const rawReject={...dateJob,name:"Refuse text date",columns:["Plain Date Lookalike"],outputs:["Refused Lookalike"],settings:{...dateJob.settings,program:dateJob.settings.program.replace("Reference Date Normalized","Plain Date Lookalike"),errorPolicy:"blank"}};
+ await importProgram(serializeCalc(rawReject));await certifyRun(false);const priorReject=artifactNames();assert.match(get("ds30-status").textContent,/DATETIME|date|type/i);assert.deepEqual(artifactNames(),priorReject);get("ds30-unload").onclick();
+ const legacyCol=fs.readdirSync(root).find(n=>n.startsWith("__DS__COLM__")&&fs.readFileSync(path.join(root,n),"utf8").startsWith("\uFEFFManual Normalized\n"));assert(legacyCol);
+ const legacyPath=path.join(root,legacyCol),legacyBytes=fs.readFileSync(legacyPath,"utf8");fs.writeFileSync(legacyPath,legacyBytes.replace("2024.01.01","2025.01.01"));
+ await importProgram(serializeCalc({...legacyJob,name:"Refuse tampered legacy date",outputs:["Tampered Legacy Year"]}));await certifyRun(false);assert.match(get("ds30-status").textContent,/legacy|DATETIME|replay/i);get("ds30-unload").onclick();fs.writeFileSync(legacyPath,legacyBytes);
+ console.log("PASS — governed DATETIME binding, read-only validation and preview, exact year COL with exception markers, SHA-256 Receipt and legacy deterministic replay, raw lookalike and tamper refusal");
  console.log("PASS — Build 45 composed editor, source and derived bindings, read-only preview, nested program execution, exact COL bytes, successor SMAP, program/output hashes, refusal cleanup, manual constant calculation and executed workflow source");
  }
  console.log("PASS — Build 41 exact numeric report and governed histogram/box plots, workflow execution and edited comment, output hashes, immutable source COL/SRID/MASK/Store SMAP");

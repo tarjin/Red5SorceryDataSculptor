@@ -103,7 +103,7 @@ async function ds31Transform({dir,parsed,uuid,guard=()=>{},beginCommit=()=>{},pr
  let committed=false,committing=false;
  try{
   for(const name of [col.stage,col.final,mp.stage,mp.final])await absent(name);
-  const st=await stage(col);let bytes=0;const sha=parsed.mode==="trim"?new ds35Core.Sha256():null;
+  const st=await stage(col);let bytes=0;const sha=new ds35Core.Sha256();
   const write=async text=>{guard();const b=typeof text==="string"?cp025Encoder.encode(text):text;if(sha)sha.update(b);await st.w.write(b);bytes+=b.length;};
   await write("\uFEFF"+cp025Quote(parsed.output)+"\n");
   perf?.mark("Rust WASM normalization and COL write");const result=await ds31Scan(file,row[5],ds31Config(parsed),guard,write,progress,n,stats,perf);
@@ -112,7 +112,7 @@ async function ds31Transform({dir,parsed,uuid,guard=()=>{},beginCommit=()=>{},pr
   const closed=await st.item.h.getFile();if(closed.size!==bytes)throw Error("Closed COL byte reconciliation refused");
   await cp027Tier1Col(closed,parsed.output,guard);
   perf?.mark("Rust WASM normalized COL readback");const readback={input:0,reads:0};const verified=await ds31Scan(closed,parsed.output,{code:parsed.mode==="trim"?7:5,parameter:0,whitespace:parsed.mode==="trim"?parsed.whitespace:undefined},guard,()=>{throw Error("Verification emitted output");},()=>{},n,readback,perf);stats.verifyBytes=readback.input;stats.verifyReads=readback.reads;
-  if(sha){const digest=sha.digest();if(await ds35Core.shaFile(closed,guard)!==digest)throw Error("Trimmed COL SHA-256 readback mismatch");facts.outputSha256=digest;}
+  if(sha){const digest=sha.digest();if(await ds35Core.shaFile(closed,guard)!==digest)throw Error("Normalized or trimmed COL SHA-256 readback mismatch");facts.outputSha256=digest;}
   if(JSON.stringify(verified.counts)!==JSON.stringify(result.counts))throw Error("Normalized COL content reconciliation refused");
   perf?.mark("Successor SMAP and publication");const sm=await stage(mp);await sm.w.write(mapBytes);await close(sm.w);await cp025VerifyChunks(await sm.item.h.getFile(),[mapBytes],guard);
   await health.check();const latest=await handle.getFile();if(latest.size!==file.size||latest.lastModified!==file.lastModified||latest.name!==file.name)throw Error("Source COL changed");

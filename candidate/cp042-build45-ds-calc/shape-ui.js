@@ -26,7 +26,7 @@ function ds38Model(r,validate=true){
  return {shape:kind,name:r.node.name,store:map.store,...m,notes};
 }
 function ds38Draft(r,m,live){
- const c={policy:ds38Core.policy(m.shape),wasm:ds38Core.hash(m.shape),columns:live.selected.map(x=>x[7]),outputs:m.outputs,settings:m.settings,notes:m.notes};
+ const c={policy:ds38Core.policy(m.shape),wasm:ds38Core.hash(m.shape),columns:live.selected.map(x=>x[7]),outputs:m.outputs,settings:m.settings,notes:m.notes,...(m.shape==="calc"?{dateBindings:live.dateBindings}: {})};
  return ["SUITCASE: .","WORK ORDER AS "+cp031Literal(m.name),"MAP "+cp031Literal(live.map.name),"CONFIGURATION "+JSON.stringify(c),ds38Op(m.shape)].join("\n");
 }
 cp029ParseWko=function(name,raw){
@@ -36,13 +36,71 @@ cp029ParseWko=function(name,raw){
  if(!id||id.cls!=="WKO"||id.ext!=="txt"||raw.length>CP029_LIMIT||l.length!==6||l[0]!=="SUITCASE: .")throw Error("Invalid column shaping Work Order");
  const lit=(v,p)=>{const m=new RegExp("^"+p+' "([^"\\x00-\\x1f]+)"'+String.fromCharCode(36)).exec(v);if(!m||!m[1].trim())throw Error("Invalid "+p);return m[1]};
  const alias=lit(l[1],"WORK ORDER AS"),map=lit(l[2],"MAP"),c=JSON.parse(l[3].slice(14));
- if(!c||Object.keys(c).length!==6||l[3]!=="CONFIGURATION "+JSON.stringify(c)||cp026Identity(map)?.cls!=="MAP"||!Array.isArray(c.columns)||c.columns.some(x=>cp026Identity(x)?.cls!=="COL")||c.policy!==ds38Core.policy(kind)||c.wasm!==ds38Core.hash(kind)||typeof c.notes!=="string"||c.notes.length>10000)throw Error("Invalid column shaping configuration");
+ const legacyCalc=kind==="calc"&&c?.policy==="DS-CALC-1-RUST-WASM"&&c?.wasm==="ed044070e4d1f6122e4d3eb6390772dd801c07006958359dcd797aac3675187c";
+ if(!c||Object.keys(c).length!==(kind==="calc"&&!legacyCalc?7:6)||l[3]!=="CONFIGURATION "+JSON.stringify(c)||cp026Identity(map)?.cls!=="MAP"||!Array.isArray(c.columns)||c.columns.some(x=>cp026Identity(x)?.cls!=="COL")||(!legacyCalc&&(c.policy!==ds38Core.policy(kind)||c.wasm!==ds38Core.hash(kind)))||typeof c.notes!=="string"||c.notes.length>10000)throw Error("Invalid column shaping configuration");
+ const dateBindings=kind==="calc"&&!legacyCalc?ds45EvidenceSchema(c.dateBindings):[];if(dateBindings.some(d=>!c.columns.includes(d.filename)))throw Error("Unbound DATETIME provenance");
  const settings=ds38Core.config(kind,c.settings);if(JSON.stringify(settings)!==JSON.stringify(c.settings)||!Array.isArray(c.outputs))throw Error("Noncanonical shape settings");
  // Validate the schema using logical dummy aliases; governed input IDs are separately validated.
  if(kind==="calc"){const m=ds45CalcCore().model({settings,outputs:c.outputs});if(m.columns.length!==c.columns.length)throw Error("DS-CALC physical reference count differs");}else ds38Core.model(kind,{columns:c.columns.map((_,i)=>{let a="Input "+i;while(c.outputs.some(x=>ds31Key(x)===ds31Key(a)))a+="!";return a}),outputs:c.outputs,settings});
  if(new Set(c.columns).size!==c.columns.length)throw Error("Duplicate physical column");
- return {operation:ds38Op(kind),shape:kind,alias,map,columns:c.columns,outputs:c.outputs,settings,notes:c.notes,text};
+ return {operation:ds38Op(kind),shape:kind,alias,map,columns:c.columns,outputs:c.outputs,settings,notes:c.notes,text,...(kind==="calc"?{dateBindings,legacyCalc}: {})};
 };
+// Physical DATETIME eligibility is established only from the certified Suitcase.
+// Never accept a date type asserted in logical workflow JSON, a column name, or a value.
+function ds45ParseReceipt(text,name){
+ const fields=new Map();if(!text.endsWith("\n"))throw Error("Normalization Receipt is truncated");
+ for(const line of text.slice(0,-1).split("\n")){const at=line.indexOf(": ");if(at<1)throw Error("Malformed normalization Receipt");const key=line.slice(0,at);if(fields.has(key))throw Error("Duplicate normalization Receipt field: "+key);fields.set(key,line.slice(at+2))}
+ if(fields.get("RECEIPT_VERSION")!=="1"||fields.get("RECEIPT_FILENAME")!==cp030Q(name)||fields.get("OPERATION")!=="NORMALIZE DATETIME"||fields.get("RESULT")!=="SUCCESS"||fields.get("DIAGNOSTIC_ID")!=="NONE")throw Error("Normalization Receipt envelope or success evidence refused");
+ return fields;
+}
+function ds45Unquote(v){if(typeof v!=="string"||!/^"(?:[^"\r\n]|"")*"$/.test(v))throw Error("Invalid quoted normalization evidence");return v.slice(1,-1).replaceAll('""','"')}
+function ds45EvidenceSchema(v){
+ if(!Array.isArray(v)||v.length>32)throw Error("Invalid DATETIME provenance binding list");
+ const keys=["filename","alias","receipt","workOrder","predecessor","successor","policy","normalizationWasmSha256","method","sha256"];
+ for(const e of v){if(!e||typeof e!=="object"||Object.keys(e).join("|")!==keys.join("|")||cp026Identity(e.filename)?.cls!=="COL"||typeof e.alias!=="string"||!e.alias||cp026Identity(e.receipt)?.cls!=="RCP"||cp026Identity(e.workOrder)?.cls!=="WKO"||cp026Identity(e.predecessor)?.cls!=="MAP"||cp026Identity(e.successor)?.cls!=="MAP"||e.policy!==ds31Norm.version||!["receipt-sha256","legacy-normalization-replay"].includes(e.method)||!/^([a-f0-9]{64})$/.test(e.normalizationWasmSha256)||!/^([a-f0-9]{64})$/.test(e.sha256))throw Error("Invalid DATETIME provenance binding");}
+ if(new Set(v.map(e=>e.filename)).size!==v.length)throw Error("Duplicate DATETIME evidence");return v;
+}
+async function ds45BindDates(target,initial,map,selected,entries,bind,guard){
+ const candidates=target.files.filter(f=>f.type==="RCP"&&typeof f.rcpText==="string"&&f.rcpText.includes("\nOPERATION: NORMALIZE DATETIME\n"));
+ const proofs=[];let registry,n;
+ for(let i=0;i<entries.length;i++){
+  const e=entries[i],row=selected[i],found=candidates.filter(f=>f.rcpText.includes("\nPUBLISHED_COL_FILENAME: "+cp030Q(e.name)+"\n")&&f.rcpText.includes("\nRESULT: SUCCESS\n"));
+  if(!found.length)continue;
+  if(found.length!==1)throw Error("Ambiguous Normalize Date/Time Receipts for "+e.alias);
+  const record=found[0],re=await bind(record.name,"Normalization Receipt for "+e.alias);if(re.file.size>CP029_LIMIT)throw Error("Normalization Receipt exceeds review bound");
+  const raw=cp029Text(new Uint8Array(await re.file.arrayBuffer()));if(raw!==record.rcpText)throw Error("Normalization Receipt changed since certified scan");
+  const f=ds45ParseReceipt(raw,re.name),q=k=>ds45Unquote(f.get(k)),g=k=>f.get(k);
+  const rn=cp026Identity(re.name),wkoName=q("WORK_ORDER_FILENAME"),wkoId=cp026Identity(wkoName),started=Date.parse(g("RUN_STARTED_UTC")),finished=Date.parse(g("RUN_FINISHED_UTC"));
+  if(!rn||rn.cls!=="RCP"||!wkoId||wkoId.cls!=="WKO"||rn.ms!==Date.parse(g("RECEIPT_UTC"))||!(wkoId.ms<=started&&started<=finished&&finished<=rn.ms))throw Error("Normalization Receipt chronology refused");
+  if(q("STORE_ALIAS")!==map.store||q("RID_FILENAME")!==map.rid||g("RID_ACTION")!=="REUSED"||q("OUTPUT_COL_ALIAS")!==row[5]||row[5]!==row[6]||q("PUBLISHED_COL_FILENAME")!==e.name||g("NORMALIZATION_POLICY")!==ds31Norm.version||q("NORMALIZATION_OUTPUT_FORMAT")!==ds31Norm.outputFormat||g("NORMALIZATION_OUTPUT_WIDTH")!==String(ds31Norm.outputWidth))throw Error("Incompatible normalized DATETIME provenance: "+e.alias);
+  const predecessor=q("BASE_MAP_FILENAME"),successor=q("SUCCESSOR_MAP_FILENAME"),source=q("SOURCE_COL_FILENAME");
+  const base=initial.maps.find(x=>x.name===predecessor),next=initial.maps.find(x=>x.name===successor);
+  if(!base||!next||base.store!==map.store||next.store!==map.store||base.rid!==map.rid||next.rid!==map.rid||!(base.ms<next.ms&&next.ms<=map.ms&&started<=next.ms&&next.ms<=finished)||cp026Identity(e.name)?.ms!==next.ms)throw Error("Normalized DATETIME predecessor/successor lineage refused");
+  const src=base.rows.find(x=>cp032IsCol(x)&&x[7]===source);if(!src||!map.rows.some(x=>JSON.stringify(x)===JSON.stringify(src))||!next.rows.some(x=>JSON.stringify(x)===JSON.stringify(row)))throw Error("Normalized DATETIME physical source or output lineage refused");
+  const baseEntry=await bind(base.name,"Normalization predecessor SMAP"),nextEntry=await bind(next.name,"Normalization successor SMAP");
+  // Exact historical successor creation, not merely a matching column name.
+  const expectedMap=ds31Successor(base,row[6],{COLS:[{final:e.name}],MAP:{final:next.name}});
+  if(!cp025Equal(expectedMap,new Uint8Array(await nextEntry.file.arrayBuffer()))||JSON.stringify(cp026ParseMap(base.name,new Uint8Array(await baseEntry.file.arrayBuffer())))!==JSON.stringify(base))throw Error("Normalization successor SMAP is not the canonical lineage");
+  if(!registry){registry=await cp029Inventory(target.handle,guard);if(!registry.current||registry.missing.length||registry.unknown.length||registry.warnings.length)throw Error("Normalization Work Order registry unavailable");await bind(registry.current.name,"Normalization Work Order registry")}
+  const wko=await bind(wkoName,"Normalization Work Order");if(wko.file.size>CP029_LIMIT)throw Error("Normalization Work Order too large");
+  const parsed=cp029ParseWko(wkoName,new Uint8Array(await wko.file.arrayBuffer()));
+  if(!registry.current.rows.some(x=>["CURRENT","DEPRECATED"].includes(x[0])&&x[1]===parsed.alias&&x[2]===wkoName)||parsed.operation!=="NORMALIZE DATETIME"||parsed.version!==ds31Norm.version||parsed.outputFormat!==ds31Norm.outputFormat||parsed.wasmSha256!==ds31Norm.hashFor(parsed.whitespace)||g("NORMALIZATION_WASM_SHA256")!==parsed.wasmSha256||parsed.map!==base.name||parsed.col!==source||parsed.output!==row[6]||q("INPUT_MODE")!==parsed.mode||q("INPUT_MODE_ARGUMENT")!==(parsed.arg||"")||g("WHITESPACE_POLICY")!==parsed.whitespace)throw Error("Normalization Work Order evidence mismatch: "+e.alias);
+  if(n===undefined){const rf=await bind(map.rid,"Normalization SRID");n=await cp027Tier1Rid(rf.file,guard);if(n>BigInt(Number.MAX_SAFE_INTEGER))throw Error("Normalization SRID row bound");}
+  const counts={valid:Number(g("NORMALIZED_COUNT"))};for(const code of ds31Norm.codes)counts[code]=Number(g(code+"_COUNT"));
+  if(Object.entries(counts).some(([k,v])=>!Number.isSafeInteger(v)||v<0||String(v)!==g(k==="valid"?"NORMALIZED_COUNT":k+"_COUNT"))||Object.values(counts).reduce((a,b)=>a+b,0)!==Number(n)||g("EXPECTED_ROWS")!==String(n)||g("ROWS_PROCESSED")!==String(n)||g("OUTPUT_BYTES_WRITTEN")!==String(e.file.size))throw Error("Normalization Receipt row/byte accounting refused: "+e.alias);
+  const hash=await ds35Core.shaFile(e.file,guard);let method;
+  if(f.has("OUTPUT_SHA256")||f.has("OUTPUT_VERIFICATION")){
+   if(g("OUTPUT_VERIFICATION")!=="SHA256_PASS"||g("OUTPUT_SHA256")!==hash)throw Error("Normalized DATETIME output SHA-256 mismatch: "+e.alias);method="receipt-sha256";
+  }else{
+   // Old dotted normalization receipts did not pin the result hash. Replay the exact registered kernel.
+   const original=await bind(source,"Original normalization input"),sha=new ds35Core.Sha256(),header=cp025Encoder.encode("\uFEFF"+cp025Quote(row[6])+"\n");sha.update(header);let bytes=header.length;
+   const replay=await ds31Scan(original.file,src[5],ds31Config(parsed),guard,b=>{sha.update(b);bytes+=b.length},()=>{},n,{},undefined);
+   if(sha.digest()!==hash||bytes!==e.file.size||Object.keys(counts).some(k=>replay.counts[k]!==counts[k]))throw Error("Legacy normalized DATETIME replay mismatch: "+e.alias);method="legacy-normalization-replay";
+  }
+  const proof={filename:e.name,alias:e.alias,receipt:re.name,workOrder:wkoName,predecessor,successor,policy:ds31Norm.version,normalizationWasmSha256:parsed.wasmSha256,method,sha256:hash};e.dateProof=proof;proofs.push(proof);
+ }
+ return ds45EvidenceSchema(proofs);
+}
 async function ds38Preflight(target,m,guard=()=>{},checkAliases=true){
  const dir=target.handle,initial=await cp031Maps(dir,guard);
  if(initial.names.some(n=>/^__DS__(?:SCR|SCRT)__/i.test(n)))throw Error("Unresolved scratch evidence");
@@ -56,7 +114,9 @@ async function ds38Preflight(target,m,guard=()=>{},checkAliases=true){
  const entries=[];for(const row of selected){const head=cp025Encoder.encode("\uFEFF"+(row[5]===""?'""':cp025Quote(row[5]))+"\n");const e=await bind(row[7],row[6],head);await cp027Tier1Col(e.file,row[5],guard);entries.push(e)}
  await bind(map.rid,"SRID");await bind(map.name,"Store SMAP");await bind(target.certificate,"Suitcase certificate");
  async function check(){for(const e of bound){guard();const h=await dir.getFileHandle(e.name),file=await h.getFile();if(!await h.isSameEntry(e.handle)||file.name!==e.name||file.size!==e.file.size||file.lastModified!==e.file.lastModified)throw Error("Governed input changed: "+e.alias)}guard()}
- await check();return {initial,map,selected,entries,bound,check};
+ const dateBindings=m.shape==="calc"?await ds45BindDates(target,initial,map,selected,entries,bind,guard):[];
+ if(m.shape==="calc")ds45CalcCore().validate(m,entries);
+ await check();return {initial,map,selected,entries,bound,check,dateBindings};
 }
 function ds38Successor(map,outputs,names){
  ds38ValidateAliases(map,outputs);
@@ -70,7 +130,7 @@ async function ds38Transform({target,parsed,live,uuid,guard=()=>{},beginCommit=(
  const dir=target.handle,{map,initial,selected,entries}=live,stats=facts.stats;
  if(parsed.map!==map.name||JSON.stringify(parsed.columns)!==JSON.stringify(selected.map(x=>x[7])))throw Error("Saved Work Order differs from validated inputs");
  const model=ds38Core.model(parsed.shape,{...parsed,columns:selected.map(x=>x[6])});
- if(parsed.shape==="calc"){const h=new ds35Core.Sha256();h.update(cp025Encoder.encode(model.settings.program));facts.programSha256=h.digest();}
+ if(parsed.shape==="calc"){if(parsed.legacyCalc||JSON.stringify(parsed.dateBindings)!==JSON.stringify(live.dateBindings))throw Error("Saved Work Order DATETIME provenance differs from verified Store bindings; save a new version");facts.dateBindings=live.dateBindings;const h=new ds35Core.Sha256();h.update(cp025Encoder.encode(model.settings.program));facts.programSha256=h.digest();}
  facts.store=map.store;facts.map=map.name;facts.rid=map.rid;facts.sourceCols=parsed.columns;facts.outputs=parsed.outputs;facts.settings=parsed.settings;
  const health=await cp027ValidateBase(dir,map,engine,guard,()=>{}),n=health.count;if(n>BigInt(Number.MAX_SAFE_INTEGER))throw Error("SRID exceeds safe row bound");
  await cp038VerifyRid(health.rf,n,guard);facts.expected=String(n);
@@ -111,7 +171,7 @@ cp030Receipt=function(f,name,utc){
  if(!["MERGE COLUMNS","SPLIT COLUMNS","REPLACE TEXT","CALCULATE COLUMN"].includes(f.operation))return ds38PriorReceipt(f,name,utc);
  const id=cp026Identity(name),w=cp026Identity(f.wko);
  if(!id||id.cls!=="RCP"||id.ext!=="txt"||!w||w.cls!=="WKO"||w.ext!=="txt"||id.ms!==Date.parse(utc)||w.ms>Date.parse(f.started)||Date.parse(f.started)>Date.parse(f.finished)||Date.parse(f.finished)>id.ms)throw Error("Receipt chronology/identity refused");
- const s=f.stats,q=cp030Q,pairs=[["RECEIPT_VERSION",1],["RECEIPT_FILENAME",q(name)],["RECEIPT_UTC",utc],["WORK_ORDER_FILENAME",q(f.wko)],["OPERATION",f.operation],["RUN_STARTED_UTC",f.started],["RUN_FINISHED_UTC",f.finished],["DURATION_MS",f.durationMs],["RESULT",f.result],["DIAGNOSTIC_ID","NONE"],["POLICY",ds38Core.policy(f.shape)],["SHAPE_WASM_SHA256",ds38Core.hash(f.shape)],["STORE_ALIAS",q(f.store)],["BASE_MAP_FILENAME",q(f.map)],["RID_FILENAME",q(f.rid)],["RID_ACTION","REUSED"],["SOURCE_COL_FILENAMES",JSON.stringify(f.sourceCols)],["SOURCE_COLUMNS",JSON.stringify(f.sourceDetails)],["SUITCASE_CERTIFICATE",q(f.certificate)],["OUTPUT_COLUMNS",JSON.stringify(f.outputDetails)],["SUCCESSOR_MAP_FILENAME",q(f.successor)],["SETTINGS",JSON.stringify(f.settings)],["COMMENTS",JSON.stringify(f.notes)],["EXPECTED_ROWS",f.expected],["ROWS_PROCESSED",s.rows],["EMPTY_OUTPUT_FIELDS",s.empty],...(f.shape==="calc"?[["DS_CALC_VERSION",1],["DS_CALC_MODE","ROW"],["PROGRAM_SHA256",f.programSha256],["MISSING_RESULT_ROWS",s.missing],["ROW_ERRORS_WRITTEN_BLANK",s.errors],["PEAK_WASM_BYTES",s.peakWasm]]:f.shape==="split"?[["PADDED_OUTPUT_FIELDS",s.padded],["OVERFLOW_ROWS",s.overflow],["OBSERVED_MAX_REQUIRED_COLUMNS",s.maxWidth]]:f.shape==="text"?[["MATCHED_ROWS",s.matched],["UNMATCHED_ROWS",s.unmatched],["REPLACEMENT_OCCURRENCES",s.occurrences],["CHANGED_ROWS",s.changed],["UNCHANGED_ROWS",s.unchanged]]:[]),["OUTPUT_BYTES_WRITTEN",s.output],["OUTPUT_VERIFICATION","SHA256_PASS"],["IDENTITY_COLLISION_RETRIES",f.retries]];
+ const s=f.stats,q=cp030Q,pairs=[["RECEIPT_VERSION",1],["RECEIPT_FILENAME",q(name)],["RECEIPT_UTC",utc],["WORK_ORDER_FILENAME",q(f.wko)],["OPERATION",f.operation],["RUN_STARTED_UTC",f.started],["RUN_FINISHED_UTC",f.finished],["DURATION_MS",f.durationMs],["RESULT",f.result],["DIAGNOSTIC_ID","NONE"],["POLICY",ds38Core.policy(f.shape)],["SHAPE_WASM_SHA256",ds38Core.hash(f.shape)],["STORE_ALIAS",q(f.store)],["BASE_MAP_FILENAME",q(f.map)],["RID_FILENAME",q(f.rid)],["RID_ACTION","REUSED"],["SOURCE_COL_FILENAMES",JSON.stringify(f.sourceCols)],["SOURCE_COLUMNS",JSON.stringify(f.sourceDetails)],["SUITCASE_CERTIFICATE",q(f.certificate)],["OUTPUT_COLUMNS",JSON.stringify(f.outputDetails)],["SUCCESSOR_MAP_FILENAME",q(f.successor)],["SETTINGS",JSON.stringify(f.settings)],["COMMENTS",JSON.stringify(f.notes)],["EXPECTED_ROWS",f.expected],["ROWS_PROCESSED",s.rows],["EMPTY_OUTPUT_FIELDS",s.empty],...(f.shape==="calc"?[["DS_CALC_VERSION",1],["DS_CALC_MODE","ROW"],["PROGRAM_SHA256",f.programSha256],["DATETIME_PROVENANCE",JSON.stringify(f.dateBindings)],["MISSING_RESULT_ROWS",s.missing],["ROW_ERRORS_WRITTEN_BLANK",s.errors],["PEAK_WASM_BYTES",s.peakWasm]]:f.shape==="split"?[["PADDED_OUTPUT_FIELDS",s.padded],["OVERFLOW_ROWS",s.overflow],["OBSERVED_MAX_REQUIRED_COLUMNS",s.maxWidth]]:f.shape==="text"?[["MATCHED_ROWS",s.matched],["UNMATCHED_ROWS",s.unmatched],["REPLACEMENT_OCCURRENCES",s.occurrences],["CHANGED_ROWS",s.changed],["UNCHANGED_ROWS",s.unchanged]]:[]),["OUTPUT_BYTES_WRITTEN",s.output],["OUTPUT_VERIFICATION","SHA256_PASS"],["IDENTITY_COLLISION_RETRIES",f.retries]];
  return cp025Encoder.encode(pairs.map(([k,v])=>k+": "+v).join("\n")+"\n");
 };
 function ds38Status(p,text){p.mat={text};if($("ds38Status"))$("ds38Status").textContent=text}

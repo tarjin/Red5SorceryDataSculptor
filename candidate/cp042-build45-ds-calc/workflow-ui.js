@@ -888,6 +888,7 @@ function ds30Install() {
       if(j.shape){
         const live=inputs.get("SHAPE:"+ds30.key(j.name)),previous=[...verifiedInputs.values()].find(v=>v.map?.name===live?.map.name&&v.entries&&v.bound);
         if(!previous||!live)throw Error("Column shaping Store changed after validation; certify again");
+        if(j.shape==="calc"&&JSON.stringify(previous.dateBindings)!==JSON.stringify(live.dateBindings))throw Error("Governed DATETIME provenance changed after validation; verify again");
         for(const e of live.bound){const p=previous.bound.find(x=>x.name===e.name);if(p&&(!await e.handle.isSameEntry(p.handle)||e.file.size!==p.file.size||e.file.lastModified!==p.file.lastModified))throw Error("Column shaping input changed after validation")}
         if(!contextMatches(executionApproval)||lock()||exportWorkspace(bindingOrders(),false)!==text)throw Error("Workspace or certification changed before execution");
         executionStage="Executing…";update();ds30WorkflowRefs.add(r);const f=await ds38Run(r);
