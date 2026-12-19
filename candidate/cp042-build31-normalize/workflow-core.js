@@ -1,0 +1,159 @@
+/* DS-WORKFLOW: deliberately non-Turing-complete, no eval, no network or paths. */
+function ds30Core() {
+  "use strict";
+  const LIMIT = 1024 * 1024, NAME_LIMIT = 120;
+  const key = s => s.normalize("NFC").toLocaleLowerCase("en-US");
+  const quote = s => "'" + s.replaceAll("'", "''") + "'";
+  function name(s) {
+    if (typeof s !== "string" || !s.trim() || s !== s.trim() || s.length > NAME_LIMIT || /[\u0000-\u001f\u007f]/u.test(s)) throw Error("Invalid name (1–120 characters, no surrounding whitespace or controls)");
+    return s;
+  }
+  function alias(s) {
+    if(typeof s!=="string" || !s.length || [...s].length>1024 || /[\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]/u.test(s)) throw Error("Invalid alias: expected 1–1024 Unicode scalar values without controls");
+    return s;
+  }
+  function filename(s) {
+    alias(s);
+    if (/[\\/:*?"<>|]/u.test(s) || s.endsWith(".") || !/\.csv$/i.test(s) || /^(?:__DS__|CP023_EXPERIMENT_)/i.test(s)) throw Error("Expected an ordinary local CSV filename, not a path or governed file: " + s);
+    return s;
+  }
+  function tokenize(input) {
+    if (typeof input !== "string" || input.length > LIMIT) throw Error("Workflow exceeds the 1 MiB limit");
+    const tokens = []; let i = input.charCodeAt(0) === 0xfeff ? 1 : 0, line = 1, col = 1;
+    function take() { const c = input[i++]; if(c === "\n") {line++; col=1;} else col++; return c; }
+    function error(msg) { throw Error("Line " + line + ", column " + col + ": " + msg); }
+    while (i < input.length) {
+      const c = input[i], at = {line, col};
+      if (/\s/u.test(c)) { take(); continue; }
+      if (c === "{") {
+        take(); let value = "";
+        let closed=false;
+        while (i < input.length) {
+          const x=take();
+          if (x!=="}") value+=x;
+          else if(input[i]==="}") {take();value+="}";}
+          else {closed=true;break;}
+        }
+        if(!closed) error("Unclosed comment");
+        tokens.push({type:"comment", value, ...at}); continue;
+      }
+      if (c === "'") {
+        take(); let value = "", closed = false;
+        while (i < input.length) {
+          const x = take();
+          if (x !== "'") { if (x === "\n" || x === "\r") error("Multiline quoted text"); value += x; }
+          else if (input[i] === "'") { take(); value += "'"; }
+          else { closed = true; break; }
+        }
+        if (!closed) error("Unclosed quoted text");
+        tokens.push({type:"string", value, ...at}); continue;
+      }
+      if (c === ";") {take(); tokens.push({type:";", value:";", ...at}); continue;}
+      if (/[A-Za-z0-9_]/.test(c)) {
+        let value = ""; while (i < input.length && /[A-Za-z0-9_]/.test(input[i])) value += take();
+        tokens.push({type:/^[0-9]+$/.test(value)?"number":"word", value:value.toUpperCase(), ...at}); continue;
+      }
+      error("Unexpected character " + JSON.stringify(c));
+    }
+    tokens.push({type:"eof", value:"",line,col}); return tokens;
+  }
+  function parse(text) {
+    const ts = tokenize(text); let i = 0;
+    function raw() {return ts[i];}
+    function comments() {const a=[]; while(raw().type==="comment") a.push(ts[i++].value); return a;}
+    function peek() {comments();return raw();}
+    function fail(msg,t=raw()) {throw Error("Line "+t.line+", column "+t.col+": "+msg);}
+    function expect(v) {const t=peek(); if(t.value!==v||!(t.type==="word"||t.type===";")) fail("Expected "+v,t); i++; return t;}
+    function str(validate=name) {const t=peek(); if(t.type!=="string") fail("Expected single-quoted text",t); i++; return validate(t.value);}
+    function is(v) {return peek().value===v&&peek().type==="word";}
+    function calls() {const a=[];expect("BEGIN");while(is("CALL")) {expect("CALL");a.push(str());expect(";");}expect("END");expect(";");if(!a.length) fail("Empty CALL block");return a;}
+    function steps(notes) {
+      expect("BEGIN");
+      if(is("USE")){
+        expect("USE");expect("STORE");const store=str(alias);if(!store.trim()||/^__DS__/i.test(store))fail("Invalid logical Store alias");expect(";");
+        expect("NORMALIZE");expect("DATETIME");expect("COLUMN");const column=str(alias);expect("AS");const output=str(alias);if(!output.trim()||key(output)==="rid")fail("Invalid or reserved output alias");
+        expect("USING");let mode="automatic",arg="";
+        if(is("AUTOMATIC")){expect("AUTOMATIC");if(is("PREFER")){expect("PREFER");if(is("DMY")){expect("DMY");mode="dmy";}else{expect("MDY");mode="mdy";}}}
+        else if(is("FORMAT")){expect("FORMAT");mode="format";arg=str(alias);}
+        else if(is("EXCEL")){expect("EXCEL");const t=peek();if(t.type!=="number")fail("Expected Excel date system",t);i++;mode="excel";arg=t.value;}
+        else fail("Expected AUTOMATIC, FORMAT or EXCEL");
+        (typeof ds31NormalizeCore==="function"?ds31NormalizeCore():require("./normalize-core.js")).config(mode,arg);
+        expect(";");expect("END");expect(";");return {normalize:true,store,column,output,mode,arg,notes};
+      }
+      expect("SOURCE");const source=str(filename);expect(";");
+      expect("STORE");expect("AS");const store=str(alias);if(!store.trim())fail("Store alias cannot be blank");expect(";");
+      expect("KEEP");let columns=null;
+      if(is("ALL")) {expect("ALL");expect(";");}
+      else {
+        columns=[];const ord=new Set(),aliases=new Set();
+        while(is("COLUMN")) {
+          expect("COLUMN");const t=peek();if(t.type!=="number") fail("Expected a column ordinal",t);i++;
+          const ordinal=Number(t.value);if(!Number.isSafeInteger(ordinal)||ordinal<1||ord.has(ordinal)) fail("Invalid or duplicate column ordinal",t);
+          expect("AS");const columnAlias=str(alias), k=key(columnAlias);
+          if(k==="rid"||aliases.has(k)) fail("Duplicate or reserved column alias: "+columnAlias);
+          ord.add(ordinal);aliases.add(k);columns.push({ordinal,alias:columnAlias});expect(";");
+        }
+        if(!columns.length||columns.length>32) fail("KEEP must specify 1–32 columns");
+      }
+      expect("MATERIALIZE");expect(";");expect("END");expect(";");
+      return {source,store,columns,notes};
+    }
+    expect("REQUIRES");
+    const requires=[], requiresStores=[], declared=new Set(), dependencyKeys=new Set(), storeKeys=new Set();
+    while(is("FILE")||is("STORE")){
+      if(is("STORE")){expect("STORE");const a=str(alias);expect(";");if(!a.trim()||/^__DS__/i.test(a)||storeKeys.has(key(a)))fail("Invalid or duplicate STORE dependency: "+a);storeKeys.add(key(a));requiresStores.push(a);continue;}
+      expect("FILE");const f=str(filename);expect(";");
+      if(dependencyKeys.has(key(f)))fail("Duplicate or ambiguous FILE dependency: "+f);
+      dependencyKeys.add(key(f));declared.add(f);requires.push(f);
+    }
+    if(!requires.length&&!requiresStores.length)fail("REQUIRES must declare at least one FILE or STORE");
+    const main=calls(), procedures=[], subprocedures=[], byName=new Map();
+    while(peek().type!=="eof") {
+      const t=peek();if(!["PROCEDURE","SUBPROCEDURE"].includes(t.value)) fail("Expected PROCEDURE or SUBPROCEDURE",t);i++;
+      const n=str();expect(";");const notes=comments().map(x=>x.replace(/^\r?\n/,"").replace(/\r?\n$/,"")).join("\n\n");
+      if(notes.length>10000) fail("Configuration notes exceed 10,000 characters");
+      if(byName.has(key(n))) fail("Duplicate Work Order name: "+n);
+      const d=t.value==="PROCEDURE"?{kind:"procedure",name:n,notes,calls:calls()}:{kind:"subprocedure",name:n,...steps(notes)};
+      byName.set(key(n),d);(d.kind==="procedure"?procedures:subprocedures).push(d);
+    }
+    const seen=new Set(), jobs=[];
+    function resolve(n, kind) {const d=byName.get(key(n)); if(!d||d.kind!==kind) throw Error("CALL "+quote(n)+" must refer to a defined "+kind); if(seen.has(key(n))) throw Error("Repeated CALL is not supported: "+n);seen.add(key(n));return d;}
+    for(const n of main) {const p=resolve(n,"procedure");for(const c of p.calls) {const sub=resolve(c,"subprocedure"); jobs.push({...sub,master:p.name});}}
+    if(seen.size!==byName.size) throw Error("Every declared Work Order must be called exactly once");
+    const sources=new Set(jobs.filter(j=>!j.normalize).map(j=>j.source));
+    for(const source of sources)if(!declared.has(source))throw Error("SOURCE not declared in REQUIRES (exact filename required): "+source);
+    for(const file of requires)if(!sources.has(file))throw Error("Unused FILE dependency: "+file);
+    const usedStores=new Set(),generatedStores=new Set();
+    for(const j of jobs){if(j.normalize){if(!generatedStores.has(j.store)){if(!requiresStores.includes(j.store))throw Error("STORE not declared in REQUIRES: "+j.store);usedStores.add(j.store);}}else generatedStores.add(j.store);}
+    for(const st of requiresStores)if(!usedStores.has(st))throw Error("Unused STORE dependency: "+st);
+    return {requires,...(requiresStores.length?{requiresStores}:{}),main,procedures,subprocedures,jobs};
+  }
+  function note(s) {
+    if (!s || !s.trim()) return "";
+    return "{\n"+s.replaceAll("}","}}")+"\n}\n";
+  }
+  function stepText(d) {
+    if(d.normalize){const mode=d.mode==="dmy"?"AUTOMATIC PREFER DMY":d.mode==="mdy"?"AUTOMATIC PREFER MDY":d.mode==="format"?"FORMAT "+quote(d.arg):d.mode==="excel"?"EXCEL "+d.arg:"AUTOMATIC";return note(d.notes)+"BEGIN\n    USE STORE "+quote(d.store)+";\n    NORMALIZE DATETIME COLUMN "+quote(d.column)+" AS "+quote(d.output)+" USING "+mode+";\nEND;\n";}
+    return note(d.notes)+"BEGIN\n    SOURCE "+quote(d.source)+";\n    STORE AS "+quote(d.store)+";\n    KEEP"+(d.columns===null?" ALL;": "\n"+d.columns.map(c=>"        COLUMN "+c.ordinal+" AS "+quote(c.alias)+";").join("\n"))+"\n    MATERIALIZE;\nEND;\n";
+  }
+  function serialize(model) {
+    const block = calls=>"BEGIN\n"+calls.map(n=>"    CALL "+quote(n)+";").join("\n")+"\nEND;\n";
+    // Generate the manifest from the external sources in main-program call order.
+    // Imported files are re-exported verbatim by the adapter, not via this serializer.
+    const procedures=new Map(model.procedures.map(p=>[key(p.name),p]));
+    const subs=new Map(model.subprocedures.map(p=>[key(p.name),p]));
+    const files=[],stores=[],generated=new Set();
+    for(const n of model.main){
+      const p=procedures.get(key(n));if(!p)throw Error("Undefined PROCEDURE: "+n);
+      for(const c of p.calls){
+        const sub=subs.get(key(c));if(!sub)throw Error("Undefined SUBPROCEDURE: "+c);
+        if(sub.normalize){if(!generated.has(sub.store))stores.push(sub.store);}else{files.push(filename(sub.source));generated.add(sub.store);}
+      }
+    }
+    const manifest="REQUIRES\n"+[...[...new Set(files)].map(f=>"    FILE "+quote(f)+";"),...[...new Set(stores)].map(st=>"    STORE "+quote(st)+";")].join("\n")+"\n\n";
+    const text=manifest+block(model.main)+"\n"+model.procedures.map(p=>"PROCEDURE "+quote(p.name)+";\n"+note(p.notes)+block(p.calls)).join("\n")+"\n"+model.subprocedures.map(p=>"SUBPROCEDURE "+quote(p.name)+";\n"+stepText(p)).join("\n");
+    parse(text);return text;
+  }
+  return Object.freeze({parse,serialize,stepText,key,name,filename,LIMIT});
+}
+if (typeof module==="object" && module.exports) module.exports=ds30Core();

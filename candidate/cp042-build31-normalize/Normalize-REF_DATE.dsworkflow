@@ -1,0 +1,15 @@
+REQUIRES
+    STORE 'Fixture_500.csv';
+BEGIN
+    CALL 'Prepare crime dates';
+END;
+PROCEDURE 'Prepare crime dates';
+BEGIN
+    CALL 'Normalize reference date';
+END;
+SUBPROCEDURE 'Normalize reference date';
+{ Normalize annual dates for temporal filtering. }
+BEGIN
+    USE STORE 'Fixture_500.csv';
+    NORMALIZE DATETIME COLUMN 'REF_DATE' AS 'REF_DATE_Normalized' USING AUTOMATIC;
+END;
