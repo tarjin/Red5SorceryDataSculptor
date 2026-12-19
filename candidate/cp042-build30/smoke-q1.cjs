@@ -64,7 +64,7 @@ class El {
   showModal(){this.open=true;}close(){this.open=false;this.listeners?.close?.();}
 }
 const get=id=>{if(!elements.has(id))elements.set(id,new El(id));return elements.get(id);};
-const document={getElementById:get,querySelectorAll:()=>[],querySelector:()=>new El(),createElement:()=>new El(),body:new El("body"),documentElement:new El("html"),addEventListener(){},execCommand(){return false;},visibilityState:"visible"};
+const document={getElementById:get,querySelectorAll:()=>[],querySelector:()=>new El(),createElement:()=>new El(),createDocumentFragment:()=>new El(),createTextNode:text=>Object.assign(new El(),{textContent:text}),body:new El("body"),documentElement:new El("html"),addEventListener(){},execCommand(){return false;},visibilityState:"visible"};
 const decode=s=>s.replace(/&(?:amp|lt|gt|quot|#39|#x27);/g,k=>({"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"',"&#39;":"'","&#x27;":"'"}[k]||k));
 class DOMParser{parseFromString(s){return {getElementById(id){const m=new RegExp('<([a-z0-9]+)[^>]*\\bid=["\']'+id+'["\'][^>]*>([\\s\\S]*?)<\\/\\1>','i').exec(s);return m?{textContent:decode(m[2].replace(/<[^>]*>/g,""))}:null;}};}}
 const blobs=new Map();let serial=0;

@@ -6,7 +6,7 @@ function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,certified
  const els=new Map(),events=[];
  class El {
   constructor(){this.children=[];this.style={};this.value="";this.textContent="";this.hidden=false;this.attributes={};}
-  setAttribute(k,v){this.attributes[k]=v;} getAttribute(k){return this.attributes[k];} addEventListener(){} append(...nodes){this.children.push(...nodes);} appendChild(n){this.append(n);return n;} replaceChildren(){this.children=[];} before(){} remove(){} click(){} close(){} scrollIntoView(){this.scrolled=true;}
+  setAttribute(k,v){this.attributes[k]=v;} getAttribute(k){return this.attributes[k];} addEventListener(){} append(...nodes){this.children.push(...nodes);} appendChild(n){this.append(n);return n;} replaceChildren(...nodes){this.children=[];this.textContent="";this.append(...nodes.flatMap(n=>n.fragment?n.children:[n]));} before(){} remove(){} click(){} close(){} scrollIntoView(){this.scrolled=true;}
   set innerHTML(s){for(const m of s.matchAll(/id="([^"]+)"/g))els.set(m[1],new El());}
  }
  for(const id of ["tree","content","nameForm","nameDialog","draftName","nameError","chooseSuitcase","cp040Context","cp040Purpose","cp041PurposeCount","heading"])els.set(id,new El());
@@ -23,7 +23,7 @@ function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,certified
   getFileHandle:async name=>{assert.equal(name,source);events.push("preflight");scans++;if(unavailable)throw Error("NotFoundError");return fileHandle;}
  },files:missingIndex?[]:[{name:source,size:123,modified:5}]};
  const c=vm.createContext({
-   console,TextDecoder,TextEncoder,URL,Blob,setTimeout,document:{createElement:()=>new El(),getElementById:get,querySelector:()=>new El(),querySelectorAll:()=>[],body:new El()},
+   console,TextDecoder,TextEncoder,URL,Blob,setTimeout,document:{createElement:()=>new El(),createDocumentFragment:()=>Object.assign(new El(),{fragment:true}),createTextNode:text=>Object.assign(new El(),{textContent:text}),getElementById:get,querySelector:()=>new El(),querySelectorAll:()=>[],body:new El()},
    suitcase:noSuitcase?null:suitcase,orders:[],cp040Context:noSuitcase?null:{dir:{name:suitcase.name},previousName:certified?"old-cert":"",purpose:certified?"Test context purpose":""},noticeText:"",authorizeSuitcase:async()=>{events.push("choose");if(cancelChoose||refuseChoose){c.noticeText=cancelChoose?"Folder selection cancelled.":"Folder selection did not complete: Write permission was not granted";return;}c.cp040Context={dir:{name:suitcase.name},previousName:"",purpose:""};c.suitcase=null;c.render();},ds30PendingCertification:()=>false,cp041PurposeValid:p=>p.trim().length>=10&&p.length<=8000&&!p.includes("\u0000"),cp040Paint(){},cp040Dirty:()=>isDirty,lock:()=>false,view:"Suitcases",selection:null,render(){},nameDialog(){},nameCallback:null,addProcedure(){},selectEditor:()=>"",bindSelect(){},confirm:()=>{throw Error("Unexpected generic workflow confirmation");},
    uid:()=>String(++id),eligibleSource:()=>true,state:r=>({target:suitcase,items:[],opened:new Set()}),
    cp019Inspect:async(r,s)=>{events.push("inspect");s.items[0].ok=true;s.items[0].fileHandle=changedIdentity?{isSameEntry:async()=>false}:fileHandle;s.items[0].headers=Array.from({length:headerCount},(_,i)=>"H"+i);},
@@ -38,7 +38,13 @@ function setup({noSuitcase=false,cancelChoose=false,refuseChoose=false,certified
  const certifyForTest=async()=>{suitcase.certificate={};c.suitcase=suitcase;c.cp040Context.previousName="fresh-cert-"+(++certSerial);isDirty=false;c.render();assert.equal(get("ds30-run").disabled,true);await new Promise(setImmediate);};
  const execute=async()=>{await run();await certifyForTest();if(get("ds30-run").textContent==="Execute Workflow")await run();};
  const changeContext=()=>{c.cp040Context={dir:{name:"Other Suitcase"},previousName:"other-cert",purpose:"Other context purpose"};c.render();};
- return {get,events,importText,run,execute,certifyForTest,changeContext,setPurpose:(value)=>{c.cp040Context.purpose=value;c.cp040Paint();},view:()=>c.view};
+ const manualPreview=(item,notes="")=>{
+  const r={node:{enabled:true,fxId:"select",name:"Manual Work Order",notes}};
+  c.state=()=>({items:item?[item]:[]});
+  get("content").innerHTML=c.selectEditor(r);c.bindSelect(r);
+  return get("ds30-steps");
+ };
+ return {get,events,importText,run,execute,certifyForTest,changeContext,manualPreview,setPurpose:(value)=>{c.cp040Context.purpose=value;c.cp040Paint();},view:()=>c.view};
 }
 test("workflow file actions stay grouped next to AI Assistance",()=>{const src=require("./read-active-ui.cjs")().bytes.toString("utf8");const header=src.slice(src.indexOf("<h2"),src.indexOf("id=\"ds30-file\""));assert.match(header,/id="ds30-ai-assistance"[\s\S]*role="group" aria-label="Workflow file actions"[\s\S]*id="ds30-open"[\s\S]*id="ds30-export"[\s\S]*Author anywhere/);assert.doesNotMatch(header,/flex:1/);});
 test("import does not inspect or write; authorized explicit Run dispatches existing engine",async()=>{const x=setup();await x.importText();assert.equal(x.get("ds30-run").disabled,false);assert.equal(x.get("ds30-dependencies").children[0].textContent,"Fixture_29M_Plus.csv");assert.deepEqual(x.events,[]);await x.execute();assert.deepEqual(x.events,["preflight","preflight","inspect","draft","preflight","materialize"]);assert.match(x.get("ds30-status").textContent,/Workflow completed/);assert.equal(x.get("ds30-result").hidden,false);assert.equal(x.get("ds30-result").scrolled,true);assert.equal(x.get("ds30-result-data").textContent,"500 rows × 16 columns");assert.equal(x.get("ds30-result-receipt").textContent,"retained-receipt.txt");assert.equal(x.get("ds30-result-suitcase").textContent,"Test Suitcase");x.get("ds30-result-directory").onclick();assert.equal(x.view(),"Directory");});
@@ -166,4 +172,41 @@ test("parse refusal is visible in drop target and retry clears it",async()=>{
  await x.importText();
  assert.match(x.get("ds30-drop").textContent,/^✓ Workflow validated:/);
  assert.deepEqual(x.events,[]);
+});
+
+test("Workflow and imported Work Order previews preserve source and distinguish syntax from literal text",async()=>{
+ const x=setup();
+ const note="{\r\n  SOURCE <img src=x onerror=alert(1)> and escaped }} brace\r\n}";
+ const text=sample.replace("{",note+"\n{").replace("CALL '","call '").replace("REF_DATE","O''Brien & KEEP");
+ await x.importText(text);
+ assert.equal(x.get("ds30-run").disabled,false);
+ const preview=x.get("ds30-preview");
+ const readPreview=n=>n.children.map(t=>t.textContent).join("");
+ assert.equal(readPreview(preview),text);
+ const tokens=preview.children;
+ assert(tokens.some(n=>n.className==="ds30-token-structure"&&n.textContent==="REQUIRES"));
+ assert(tokens.some(n=>n.className==="ds30-token-command"&&n.textContent==="call"));
+ assert(tokens.some(n=>n.className==="ds30-token-string"&&n.textContent==="'O''Brien & KEEP'"));
+ assert(tokens.some(n=>n.className==="ds30-token-comment"&&n.textContent===note));
+ assert(tokens.some(n=>n.className==="ds30-token-number"&&n.textContent==="1"));
+ assert(tokens.some(n=>n.className==="ds30-token-punctuation"&&n.textContent===";"));
+ const workOrder=x.get("ds30-outline").children[0].children[1].children[1];
+ assert.equal(workOrder.className,"ds30-code-preview");
+ assert.equal(workOrder.tabIndex,0);
+ assert.match(workOrder.getAttribute("aria-label"),/read only/);
+ const model=require("./workflow-core.js").parse(text);
+ assert.equal(readPreview(workOrder),require("./workflow-core.js").stepText(model.subprocedures[0]));
+ assert(workOrder.children.some(n=>n.className==="ds30-token-string"&&n.textContent==="'O''Brien & KEEP'"));
+});
+test("manual DS-STEPS uses the same syntax palette and retains existing readiness diagnostic",()=>{
+ const x=setup();
+ const item={ok:true,headers:Array.from({length:16},(_,i)=>"H"+i),chosen:Array.from({length:16},(_,i)=>i+1),edits:{0:"<b>KEEP</b>"},alias:"Store",name:"Fixture.csv"};
+ const manual=x.manualPreview(item,"Call SOURCE in a note");
+ assert(manual.children.some(n=>n.className==="ds30-token-command"&&n.textContent==="MATERIALIZE"));
+ assert(manual.children.some(n=>n.className==="ds30-token-string"&&n.textContent===" '<b>KEEP</b>'".trim()));
+ assert(manual.children.some(n=>n.className==="ds30-token-comment"&&n.textContent.includes("Call SOURCE")));
+ const notReady=x.manualPreview(null);
+ assert.equal(notReady.children.length,1);
+ assert.equal(notReady.children[0].className,"ds30-token-diagnostic");
+ assert.match(notReady.children[0].textContent,/DS-STEPS not ready/);
 });

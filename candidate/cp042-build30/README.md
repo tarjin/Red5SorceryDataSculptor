@@ -45,6 +45,12 @@ The file is ordinary user-owned UTF-8 text, not a governed __DS__ object. The so
 
 The first program is [DS-Data-Games.dsworkflow](DS-Data-Games.dsworkflow), matching the approved 16-column 29M fixture. [DS-Q1.dsworkflow](DS-Q1.dsworkflow) is the 500-row smoke-test program, with an explicit REQUIRES manifest. Build 28 designations in that sample deliberately identify the frozen benchmark trial being reproduced.
 
+## Syntax-highlighted, read-only previews
+
+The full imported DS-WORKFLOW program, its individual Work Order DS-STEPS previews, and the generated manual Work Order DS-STEPS panel share the same local, dependency-free highlighter. Structure keywords, commands, modifiers, quoted values, column ordinals, comments and punctuation have distinct, high-contrast colours. Previews remain selectable, keyboard-scrollable and non-editable; the original workflow import/export text and existing parser/readiness diagnostics are unchanged. No HTML from workflow text is interpreted, and highlighting never authorizes execution.
+
+**Preview update verification (18 December 2026, Dartmouth local date):** all 68 candidate Node tests passed, including exact-text/token classification and all three preview surfaces. The launcher syntax and new immutable UI asset fingerprint passed. Native-browser and real-engine requalification of this visual update were not run; Chromium's wrapper could not launch because its executable is absent.
+
 ## Immutable preview UI asset
 
 The launcher fetches the active immutable `workflow-ui-<first 16 SHA-256 hex digits>.js` source and checks its complete SHA-256 fingerprint. When changing the UI, create a new content-addressed copy and update the launcher pin together; never overwrite earlier versioned assets or the legacy `workflow-ui.js` compatibility asset. Tests resolve the active source from the launcher pin and verify its full fingerprint. This avoids mixing cached launcher/UI revisions during deployment.
