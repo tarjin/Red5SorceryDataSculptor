@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-19",
-  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 15 reviewed engine/arena combinations (including N100 dplyr/readr). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 18, 2026 (Halifax). December 19 eligibility-only update: pandas 3.1.2 disqualified programme-wide at the N100 Q6 time limit; no new formal measurements, scores or rankings.",
+  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 15 reviewed engine/arena combinations (including N100 dplyr/readr). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 18, 2026 (Halifax). December 19 eligibility-only update: pandas 3.1.2 and Dask DataFrame 2026.11.0 disqualified programme-wide at the N100 Q6 time limit; no new formal measurements, scores or rankings.",
   "classes": [
     {
       "id": "500",
@@ -302,25 +302,31 @@
       "campaign": "*",
       "hardware": "n100",
       "engine": "dask",
-      "status": "Pending N100 qualification and formal data",
-      "source": "#expanded-engine-roster",
-      "disqualified": false
+      "status": "Disqualified — N100 heavyweight time gate",
+      "source": "#dask-n100-qualification",
+      "disqualified": true,
+      "reason": "Dask DataFrame 2026.11.0 remained running at the N100 Q6 300-second deadline (observed 300.0099816 s; censored, not a completed timing). Native canonical multiline and multi-partition smoke tests passed; sixteen output files existed, completeness and Q6 correctness unverified. Controlled process-tree termination succeeded; zero formal trials. Programme-wide DQ under Methods v1.8.",
+      "version": "2026.11.0"
     },
     {
       "campaign": "*",
       "hardware": "i7",
       "engine": "dask",
-      "status": "Pending N100 gate and arena qualification",
-      "source": "#expanded-engine-roster",
-      "disqualified": false
+      "status": "Disqualified — N100 heavyweight time gate",
+      "source": "#dask-n100-qualification",
+      "disqualified": true,
+      "reason": "Dask DataFrame 2026.11.0 remained running at the N100 Q6 300-second deadline (observed 300.0099816 s; censored, not a completed timing). Native canonical multiline and multi-partition smoke tests passed; sixteen output files existed, completeness and Q6 correctness unverified. Controlled process-tree termination succeeded; zero formal trials. Programme-wide DQ under Methods v1.8.",
+      "version": "2026.11.0"
     },
     {
       "campaign": "*",
       "hardware": "ryzen7",
       "engine": "dask",
-      "status": "Pending N100 gate and arena qualification",
-      "source": "#expanded-engine-roster",
-      "disqualified": false
+      "status": "Disqualified — N100 heavyweight time gate",
+      "source": "#dask-n100-qualification",
+      "disqualified": true,
+      "reason": "Dask DataFrame 2026.11.0 remained running at the N100 Q6 300-second deadline (observed 300.0099816 s; censored, not a completed timing). Native canonical multiline and multi-partition smoke tests passed; sixteen output files existed, completeness and Q6 correctness unverified. Controlled process-tree termination succeeded; zero formal trials. Programme-wide DQ under Methods v1.8.",
+      "version": "2026.11.0"
     },
     {
       "campaign": "*",
@@ -2180,7 +2186,7 @@
       "pandas": "DQ",
       "clickhouse": "PENDING_REVIEW",
       "julia": "PENDING_REVIEW",
-      "dask": "PENDING_REVIEW",
+      "dask": "DQ",
       "sqlite": "PENDING_REVIEW"
     },
     "postgresqlReferenceQualification": [
@@ -2305,6 +2311,160 @@
         {
           "file": "reference_summary.zip",
           "sha256": "15c0386cbe6de7a9f0ce8d6be53b828c365d3dbaeba24aeff6fcbec48e71dc82"
+        }
+      ],
+      "evidenceScope": "Operator-supplied harness console, cutoff.json and partial_artifact_fingerprints.json; harness-reported local/remote SHA-256 confirmation, not independently rehashed here."
+    },
+    "daskHeavyweightScreen": {
+      "engine": "dask",
+      "version": "2026.11.0",
+      "date": "2026-12-19",
+      "source": "#dask-n100-qualification",
+      "hardware": "n100",
+      "logicalCPUs": 4,
+      "ramGiB": 15.8,
+      "python": "3.14.10",
+      "pandas": "3.1.2",
+      "numpy": "2.5.5",
+      "pyarrow": "26.0.1",
+      "pythonDateutil": "4.0.0",
+      "tzdata": "2026.6",
+      "adapter": "Dask_N100_Q6_Screen_r01",
+      "implementation": "dask.dataframe.read_csv -> shared delayed partition graph -> 16 native single_file to_csv writers, jointly computed",
+      "nativeDefaults": true,
+      "fixtureRows": 29014718,
+      "fixtureBytes": 7250808204,
+      "status": "DQ",
+      "outcome": "DNF_TIME_LIMIT_EXCEEDED",
+      "limitSeconds": 300,
+      "observedElapsedSeconds": 300.0099816,
+      "observedUtc": "2026-12-19T18:42:57.897Z",
+      "materializationCompleted": false,
+      "completionSeconds": null,
+      "censored": true,
+      "sourceIntegrity": "PASS",
+      "nativeCanonicalSmoke": "PASS",
+      "multiPartitionCanonicalSmoke": "PASS",
+      "fullHeavyweightCanonicalVerification": "NOT_PERFORMED",
+      "terminationConfirmed": true,
+      "terminationReturnedUtc": "2026-12-19T18:42:58.161Z",
+      "createdOutputs": 16,
+      "expectedOutputs": 16,
+      "partialOutputBytes": 2062753903,
+      "partialOutputs": [
+        {
+          "file": "COORDINATE.csv",
+          "bytes": 90870970,
+          "sha256": "5c362a6605cf307c22c037837183f68962acad7fbb116e8b330bde587eef3675",
+          "completenessVerified": false
+        },
+        {
+          "file": "DECIMALS.csv",
+          "bytes": 26250802,
+          "sha256": "82242df17df7a7621746622d2e72d98f7637e9752c012a777217d30734d7b8ad",
+          "completenessVerified": false
+        },
+        {
+          "file": "DGUID.csv",
+          "bytes": 136397999,
+          "sha256": "4749cf1299b3efb0005961688180b611694d8c6cd94d5433a3722a864480490a",
+          "completenessVerified": false
+        },
+        {
+          "file": "GEO.csv",
+          "bytes": 635565965,
+          "sha256": "0e543d4a91e333ad21a1ff3bbd3344c6e9755bc550e9242bf43f182530341843",
+          "completenessVerified": false
+        },
+        {
+          "file": "REF_DATE.csv",
+          "bytes": 52501594,
+          "sha256": "cc21f5c74c7810f80846fb22ed201e07b87017279f0da0c33b9b3516470a2481",
+          "completenessVerified": false
+        },
+        {
+          "file": "SCALAR_FACTOR.csv",
+          "bytes": 58082039,
+          "sha256": "64451421266c70c54a6b12a19085a1eb2f5afe250c82ba76d9cfe8a4e749db6f",
+          "completenessVerified": false
+        },
+        {
+          "file": "SCALAR_ID.csv",
+          "bytes": 24628832,
+          "sha256": "0d583de20ca99cccca92f7a13f38df126c70facaa132451f5f96d096c57176f2",
+          "completenessVerified": false
+        },
+        {
+          "file": "Statistics.csv",
+          "bytes": 318954162,
+          "sha256": "e5655a9d7218894ccd601ff37f6618840e9d68084b7a9a46a55ad9c934eeb982",
+          "completenessVerified": false
+        },
+        {
+          "file": "STATUS.csv",
+          "bytes": 34979118,
+          "sha256": "6e06b4efdd3838a15605034edd221933d6f5fb42f66c326a38539a9b76f93eaf",
+          "completenessVerified": false
+        },
+        {
+          "file": "SYMBOL.csv",
+          "bytes": 35001064,
+          "sha256": "646e0e9eeb4a4b1f7740ce8fa290787647c1cd9f8e7ceacdcf47f35ec2435eda",
+          "completenessVerified": false
+        },
+        {
+          "file": "TERMINATED.csv",
+          "bytes": 35001068,
+          "sha256": "de99d1dd92590868e43d092bf875b108b459411905f5c3ea3faa2f4a11f6d28d",
+          "completenessVerified": false
+        },
+        {
+          "file": "UOM.csv",
+          "bytes": 64492346,
+          "sha256": "9df3cba8c9ac6ee9f270f496d2ac00c5cbecf1923429adf1cb1a63dda6485501",
+          "completenessVerified": false
+        },
+        {
+          "file": "UOM_ID.csv",
+          "bytes": 43751328,
+          "sha256": "e1e541923746eb72df2c4fe38c74ef3e19d61a361b5845eafeefd8bae9786867",
+          "completenessVerified": false
+        },
+        {
+          "file": "VALUE.csv",
+          "bytes": 37419168,
+          "sha256": "b0801142429aa5cde7c7801db511bfab53dcb40f76777184f1763a628e92b712",
+          "completenessVerified": false
+        },
+        {
+          "file": "VECTOR.csv",
+          "bytes": 90464375,
+          "sha256": "e5b6cc2ec69705723737d19e85b2ad6859951ec362c15897151056d71cebd701",
+          "completenessVerified": false
+        },
+        {
+          "file": "Violations.csv",
+          "bytes": 378393073,
+          "sha256": "5c716af8df4b73eb0b0cc8b67941cad85b213463b64c260431b15c70e4071d77",
+          "completenessVerified": false
+        }
+      ],
+      "qualificationAttempts": 1,
+      "completedQualificationTrials": 0,
+      "formalTrials": 0,
+      "excludedArenas": [
+        "n100",
+        "i7",
+        "ryzen7"
+      ],
+      "archives": [
+        {
+          "file": "Q6.zip",
+          "sha256": "5a35926de93b4f8ee0c1c5de24aca6140db41cc4ab209716e5e843596e799920"
+        },
+        {
+          "file": "reference_summary.zip",
+          "sha256": "847bec726766fbc61317e27fab4b1fce91566fb320077d07c7f4b6393fa6baa4"
         }
       ],
       "evidenceScope": "Operator-supplied harness console, cutoff.json and partial_artifact_fingerprints.json; harness-reported local/remote SHA-256 confirmation, not independently rehashed here."
