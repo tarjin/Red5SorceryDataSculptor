@@ -1,0 +1,18 @@
+{
+  "qualification": "PASS",
+  "rows": 1000000,
+  "elapsedSeconds": 1.2714040759999998,
+  "peakWasmBytes": 15073280,
+  "readCount": 4,
+  "inputBytes": 12461458,
+  "outputBytes": 15462416,
+  "outputSha256": "762ebb55bbcb0f5a8c3fe8f786517d6b0f695a9a9fdfc27a29ca05e92097075c",
+  "independentOracleSha256": "762ebb55bbcb0f5a8c3fe8f786517d6b0f695a9a9fdfc27a29ca05e92097075c",
+  "inputSha256": [
+    "a57516adf9fda0c084908ed194134175e96e9ab78a3c55a2d2837b60f5400ab4",
+    "82a799ec990efe51dd812778c0de1a2d64e5c6bef1ca58b583205193cdd7cc38"
+  ],
+  "missing": 0,
+  "errors": 0,
+  "scope": "Real local files through Node WASM; no native Windows/Edge or Data Games performance claim"
+}

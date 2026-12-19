@@ -1,0 +1,26 @@
+REQUIRES
+    FILE 'crime_data_0001.csv';
+    FILE 'crime_data_0002.csv';
+    FILE 'crime_data_split.manifest.json';
+
+BEGIN
+    EXECUTE 'CSV combine';
+END;
+
+MASTER WORK ORDER 'CSV combine';
+BEGIN
+    EXECUTE 'Reconstruct split CSV';
+END;
+
+WORK ORDER 'Reconstruct split CSV';
+{
+Two-part example; match actual manifest inventory.
+}
+BEGIN
+    COMBINE CSV FILES CONFIGURATION
+        '{"mode":"combine","sources":["crime_data_0001.csv","crime_da'
+        'ta_0002.csv"],"output":"crime_combined.csv","manifestName":"'
+        'crime_data_split.manifest.json","alias":"Verified reconstruc'
+        'tion","comments":"Select the complete set recorded by this m'
+        'anifest; this example assumes two parts."}';
+END;
