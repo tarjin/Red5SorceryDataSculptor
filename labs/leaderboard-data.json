@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "updated": "2026-12-18",
-  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 15 reviewed engine/arena combinations (including N100 dplyr/readr). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 18, 2026 (Halifax).",
+  "updated": "2026-12-19",
+  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 15 reviewed engine/arena combinations (including N100 dplyr/readr). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 18, 2026 (Halifax). December 19 eligibility-only update: pandas 3.1.2 disqualified programme-wide at the N100 Q6 time limit; no new formal measurements, scores or rankings.",
   "classes": [
     {
       "id": "500",
@@ -224,25 +224,31 @@
       "campaign": "*",
       "hardware": "n100",
       "engine": "pandas",
-      "status": "Pending N100 qualification and formal data",
-      "source": "#expanded-engine-roster",
-      "disqualified": false
+      "status": "Disqualified — N100 heavyweight time gate",
+      "source": "#pandas-n100-qualification",
+      "disqualified": true,
+      "reason": "pandas 3.1.2 remained running at the N100 Q6 300-second deadline (observed 300.0511761 s; censored, not a completed timing). Native canonical smoke test passed; five output files existed, completeness and Q6 correctness unverified. Controlled process-tree termination succeeded; zero formal trials. Programme-wide DQ under Methods v1.8.",
+      "version": "3.1.2"
     },
     {
       "campaign": "*",
       "hardware": "i7",
       "engine": "pandas",
-      "status": "Pending N100 gate and arena qualification",
-      "source": "#expanded-engine-roster",
-      "disqualified": false
+      "status": "Disqualified — N100 heavyweight time gate",
+      "source": "#pandas-n100-qualification",
+      "disqualified": true,
+      "reason": "pandas 3.1.2 remained running at the N100 Q6 300-second deadline (observed 300.0511761 s; censored, not a completed timing). Native canonical smoke test passed; five output files existed, completeness and Q6 correctness unverified. Controlled process-tree termination succeeded; zero formal trials. Programme-wide DQ under Methods v1.8.",
+      "version": "3.1.2"
     },
     {
       "campaign": "*",
       "hardware": "ryzen7",
       "engine": "pandas",
-      "status": "Pending N100 gate and arena qualification",
-      "source": "#expanded-engine-roster",
-      "disqualified": false
+      "status": "Disqualified — N100 heavyweight time gate",
+      "source": "#pandas-n100-qualification",
+      "disqualified": true,
+      "reason": "pandas 3.1.2 remained running at the N100 Q6 300-second deadline (observed 300.0511761 s; censored, not a completed timing). Native canonical smoke test passed; five output files existed, completeness and Q6 correctness unverified. Controlled process-tree termination succeeded; zero formal trials. Programme-wide DQ under Methods v1.8.",
+      "version": "3.1.2"
     },
     {
       "campaign": "*",
@@ -2171,7 +2177,7 @@
       "duckdb-web": "NOT_ASSESSED",
       "df": "PASS",
       "dplyr": "PASS",
-      "pandas": "PENDING_REVIEW",
+      "pandas": "DQ",
       "clickhouse": "PENDING_REVIEW",
       "julia": "PENDING_REVIEW",
       "dask": "PENDING_REVIEW",
@@ -2220,6 +2226,88 @@
       "formalTrials": 0,
       "timeGate": "NOT_ASSESSED",
       "upstreamIssue": "https://github.com/Rdatatable/data.table/issues/1109"
+    },
+    "pandasHeavyweightScreen": {
+      "engine": "pandas",
+      "version": "3.1.2",
+      "date": "2026-12-19",
+      "source": "#pandas-n100-qualification",
+      "hardware": "n100",
+      "logicalCPUs": 4,
+      "ramGiB": 15.8,
+      "python": "3.14.10",
+      "numpy": "2.5.5",
+      "pyarrowInstalled": false,
+      "adapter": "Pandas_N100_Q6_Screen_r01",
+      "fixtureRows": 29014718,
+      "fixtureBytes": 7250808204,
+      "status": "DQ",
+      "outcome": "DNF_TIME_LIMIT_EXCEEDED",
+      "limitSeconds": 300,
+      "observedElapsedSeconds": 300.05117609999996,
+      "observedUtc": "2026-12-19T18:16:06.402Z",
+      "materializationCompleted": false,
+      "completionSeconds": null,
+      "censored": true,
+      "sourceIntegrity": "PASS",
+      "nativeCanonicalSmoke": "PASS",
+      "fullHeavyweightCanonicalVerification": "NOT_PERFORMED",
+      "terminationConfirmed": true,
+      "terminationReturnedUtc": "2026-12-19T18:16:06.966Z",
+      "createdOutputs": 5,
+      "expectedOutputs": 16,
+      "partialOutputBytes": 4267108758,
+      "partialOutputs": [
+        {
+          "file": "REF_DATE.csv",
+          "bytes": 174088318,
+          "sha256": "03f53d429040ea0c3f36a61fc7faeede2e58a1caa004631aeb0a12312bd3b6f5",
+          "completenessVerified": false
+        },
+        {
+          "file": "GEO.csv",
+          "bytes": 2164720037,
+          "sha256": "4895e2cb5e75984da886a308c52dff2714000da46cefd1150e4f8a34767a3eea",
+          "completenessVerified": false
+        },
+        {
+          "file": "DGUID.csv",
+          "bytes": 462917295,
+          "sha256": "9fb80615415a8b84b4707c03ad85010ae4de5c3399d12098d8d5b657d741239a",
+          "completenessVerified": false
+        },
+        {
+          "file": "Violations.csv",
+          "bytes": 1400868216,
+          "sha256": "6850729f924f3acdd1e4e017c7b681ebfe5a878dae7645490c5240f3b44763eb",
+          "completenessVerified": false
+        },
+        {
+          "file": "Statistics.csv",
+          "bytes": 64514892,
+          "sha256": "31b50c8b6ced3d567860e1239107ffa29af1bd8cbf2a60056bdbe331225a3c78",
+          "completenessVerified": false
+        }
+      ],
+      "qualificationAttempts": 1,
+      "completedQualificationTrials": 0,
+      "formalTrials": 0,
+      "excludedArenas": [
+        "n100",
+        "i7",
+        "ryzen7"
+      ],
+      "archives": [
+        {
+          "file": "Q6.zip",
+          "sha256": "e39a7107d04501a6bc3e26455811f5db33d19a00ca76727ffd0e3ac20e15e7ff"
+        },
+        {
+          "file": "reference_summary.zip",
+          "sha256": "15c0386cbe6de7a9f0ce8d6be53b828c365d3dbaeba24aeff6fcbec48e71dc82"
+        }
+      ],
+      "evidenceScope": "Operator-supplied harness console, cutoff.json and partial_artifact_fingerprints.json; harness-reported local/remote SHA-256 confirmation, not independently rehashed here."
     }
   },
   "candidatePreflight": {
