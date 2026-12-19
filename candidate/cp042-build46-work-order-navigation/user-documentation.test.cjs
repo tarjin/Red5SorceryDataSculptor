@@ -16,10 +16,10 @@ test("user catalogue source, generated pages and manifest agree",()=>{
  for(const t of tasks){assert.equal((html.match(new RegExp('id="task-'+t.id+'"',"g"))||[]).length,1);for(const f of t.features.split(","))assert(ids.has(f));}
 });
 test("all unsupported or incomplete topics explicitly mark TBD; planned features have no executable example",()=>{
- for(const t of tasks.filter(t=>t.status!=="Supported"))assert.match(t.detail,/TBD/);
+ for(const t of tasks.filter(t=>t.status!=="Supported"))assert.match(t.detail+recipes[t.id].note,/TBD/);
  for(const f of features.filter(f=>f.status==="Planned")){for(const k of ["inputs","procedure","output"])assert.equal(f[k],"TBD");assert.equal(f.example,"");assert.match(f.limits,/TBD/)}
  for(const f of features.filter(f=>f.example)){assert.equal(f.status,"Supported");assert(fs.existsSync(path.join(base,f.example)))}
- assert.match(html,/not production Build 28/);assert.match(html,/Proposed build numbers are provisional/);assert.match(html,/no runnable command in Build 46/);
+ assert.match(html,/not production Build 28/);assert.match(html,/Planned capabilities are proposed and unscheduled/);assert.match(html,/no runnable command in Build 46/);
 });
 test("all relative and internal help links resolve; human guide reachable from AI Assistance",()=>{
  const anchors=new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]));
@@ -68,41 +68,103 @@ test("all 59 articles have ordered steps, actual matched runnable examples and e
    assert.deepEqual(wf.parse(wf.serialize(parsed)).jobs,parsed.jobs,t.id);
   });
  }
- assert.equal(total,60);assert.equal(manifest.workflow_examples,total);
+ assert.equal(total,61);assert.equal(manifest.workflow_examples,total);
  assert.match(html,/HOW-TO-EXAMPLES\.zip/);assert.equal(fs.readFileSync(path.join(docs,"HOW-TO-EXAMPLES.zip")).subarray(0,2).toString(),"PK");
 });
 const calcCases={
- "extract":{in:["Halifax"],out:"Hal"},
- "interior-space":{in:["A   B"],out:"A B"},
- "case":{in:["Halifax"],out:"HALIFAX"},
- "markers":{in:["NA","NS"],out:['','NS']},
- "default":{in:["","NA","NS"],out:["Unknown","Unknown","NS"]},
- "parse-number":{in:["1234"],out:"1234"},
- "conversion-errors":{in:["123","oops"],out:["123",""]},
- "convert":{in:["1","0"],out:["TRUE","FALSE"]},
- "date-parts":{in:["2026.12.19.00.00.00.000"],out:"2026",date:true},
- "date-days":{in:["2026.12.19.00.00.00.000"],out:"2026.12.26.00.00.00.000",date:true},
- "index":{in:["","",""],out:["0","1","2"]},
- "first-n":{in:["",""],out:["0","1"]},
- "calculate":{in:["3"],out:"6"},
- "conditional":{in:["60","59"],out:["Pass","Review"]},
- "bin":{in:["9","10"],out:["Under 10","10 or more"]}
+ "rename-column":{in:["001","","  NS  ","NA","a,\n\"b"],out:["001","","  NS  ","NA","a,\n\"b"],missing:0,errors:0},
+ "extract":{in:["Halifax","","A","🍁éZx","A,B"],out:["Hal","","A","🍁éZ","A,B"],missing:1,errors:0},
+ "interior-space":{in:["A   B","","   "," A B ","A\tB","🍁  é",Array(1000).fill("").join(" ")],out:["A B","","","A B","A\tB","🍁 é",""],missing:1,errors:0},
+ "case":{in:["Halifax","","é","a\nb","NA"],out:["HALIFAX","","É","A\nB","NA"],missing:1,errors:0},
+ "markers":{in:["NA","NS","","N/A","NULL","na"," NA "],out:["","NS","","","","na"," NA "],missing:4,errors:0},
+ "default":{in:["","NA","NS","N/A","na"," NA "],out:["Unknown","Unknown","NS","Unknown","na"," NA "],missing:0,errors:0},
+ "parse-number":{in:["1234","","oops","-2.5","0","1e999"],out:["1234","","","-2.5","0",""],missing:1,errors:2},
+ "conversion-errors":{in:["123","oops","","0","-2.5","Infinity"],out:["123","","","0","-2.5",""],missing:1,errors:2},
+ "convert":{in:["1","0","","TRUE","false","2","oops"],out:["TRUE","FALSE","","TRUE","FALSE","",""],missing:1,errors:2},
+ "date-parts":{in:["2026.12.19.00.00.00.000","BLK","UNK","AMB","TXT","0001.01.01.00.00.00.000","2024.02.29.23.59.59.999"],out:["2026","","","","","1","2024"],date:true,missing:4,errors:0},
+ "date-days":{in:["2026.12.19.00.00.00.000","BLK","UNK","AMB","TXT","2024.02.23.23.59.59.999","9999.12.24.00.00.00.000"],out:["2026.12.26.00.00.00.000","","","","","2024.03.01.23.59.59.999","9999.12.31.00.00.00.000"],date:true,missing:4,errors:0},
+ "index":{in:["","x","oops"],out:["0","1","2"],missing:0,errors:0},
+ "first-n":{in:Array(101).fill(""),out:Array.from({length:101},(_,i)=>String(i)),missing:0,errors:0},
+ "calculate":{in:["3","","oops","-1.5","0","1e308"],out:["6","","","-3","0",""],missing:1,errors:2},
+ "conditional":{in:["60","59","","oops","60.01","59.99","0"],out:["Pass","Review","","","Pass","Review","Review"],missing:1,errors:1},
+ "bin":{in:["9","10","","oops","9.99","10.01","-1"],out:["Under 10","10 or more","","","Under 10","10 or more","Under 10"],missing:1,errors:1}
 };
 const csv=s=>!s||/[,"\n\r]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;
-test("all 15 doc DS-CALC examples execute with synthetic inputs and expected outputs",async()=>{
- let completed=0;
- for(const [id,r] of Object.entries(recipes))for(const s of r.steps.filter(s=>s.program)){
-  const j=wf.parse(s.workflow).jobs[0],t=calcCases[id];assert(t,id);
-  const m=calc.model({columns:j.columns,outputs:j.outputs,settings:j.settings}),entries=[];
-  assert.equal(j.settings.program,s.program);
-  for(const alias of j.columns){
-   const header=new TextEncoder().encode("\uFEFF"+csv(alias)+"\n"),file=new Blob([header,t.in.map(v=>csv(v)+"\n").join("")]),e={alias,header,file};
-   if(t.date)e.dateProof={policy:"DS-DATETIME-2-RUST-WASM-DOTTED",sha256:crypto.createHash("sha256").update(Buffer.from(await file.arrayBuffer())).digest("hex")};
-   entries.push(e);
-  }
-  const chunks=[];await calc.run(m,entries,{expected:t.in.length,write:async(i,b)=>chunks.push(Buffer.from(b))});
-  const expected=(Array.isArray(t.out)?t.out:[t.out]).map(v=>csv(v)+"\n").join("");
-  assert.equal(Buffer.concat(chunks).toString(),expected,id);completed++;
+async function runCalc(s,values,{date=false,override={},malformed=false,wrongHash=false}={}){
+ const j=wf.parse(s.workflow).jobs[0],m=calc.model({columns:j.columns,outputs:j.outputs,settings:{...j.settings,...override}}),entries=[];
+ assert.equal(j.settings.program,s.program);
+ for(const alias of j.columns){
+  const header=new TextEncoder().encode("\uFEFF"+csv(alias)+"\n"),file=new Blob([header,malformed?"a,b\n":values.map(v=>csv(v)+"\n").join("")]),e={alias,header,file};
+  if(date)e.dateProof={policy:"DS-DATETIME-2-RUST-WASM-DOTTED",sha256:wrongHash?"0".repeat(64):crypto.createHash("sha256").update(Buffer.from(await file.arrayBuffer())).digest("hex")};
+  entries.push(e);
  }
- assert.equal(completed,15);
+ const chunks=[],result=await calc.run(m,entries,{expected:values.length,write:async(i,b)=>chunks.push(Buffer.from(b))});
+ return {...result,value:Buffer.concat(chunks).toString()};
+}
+const calcExamples=Object.fromEntries(Object.entries(recipes).flatMap(([id,r])=>r.steps.filter(s=>s.program).map(s=>[id,s])));
+test("every advertised DS-CALC example has an independent safety fixture",()=>{
+ assert.equal(Object.keys(calcExamples).length,16);
+ assert.deepEqual(Object.keys(calcExamples).sort(),Object.keys(calcCases).sort());
+});
+for(const [id,t] of Object.entries(calcCases))test("documentation DS-CALC safety: "+id,async()=>{
+ const s=calcExamples[id],r=await runCalc(s,t.in,{date:t.date});
+ assert.equal(r.value,t.out.map(v=>csv(v)+"\n").join(""),id);
+ assert.equal(r.rows,t.in.length);assert.equal(r.missing,t.missing,id);assert.equal(r.errors,t.errors,id);assert.equal(r.empty,t.out.filter(x=>x==="").length,id);
+ const empty=await runCalc(s,[],{date:t.date});assert.equal(empty.rows,0);assert.equal(empty.value,"");
+ const j=wf.parse(s.workflow).jobs[0];if(j.columns.length)await assert.rejects(()=>runCalc(s,[""],{date:t.date,malformed:true}),/canonical CSV|Corrupt normalized|Invalid CSV/i);
+});
+test("missing guards remain safe with the strict abort policy; malformed numeric values still refuse",async()=>{
+ for(const id of ["conditional","bin","interior-space"]){
+  const s=calcExamples[id];assert.match(s.program,/IS_MISSING/);
+  const r=await runCalc(s,[""],{override:{errorPolicy:"abort"}});assert.equal(r.missing,1);assert.equal(r.errors,0);assert.equal(r.value,'""\n');
+ }
+ for(const id of ["conditional","bin","parse-number","calculate","convert"])await assert.rejects(()=>runCalc(calcExamples[id],["oops"],{override:{errorPolicy:"abort"}}),/Row 0:/);
+});
+test("documentation examples preserve hard resource limits and date provenance refusals",async()=>{
+ await assert.rejects(()=>runCalc(calcExamples["interior-space"],[Array(1001).fill("").join(" ")],{override:{errorPolicy:"blank"}}),/Resource limit/);
+ for(const id of ["date-parts","date-days"]){
+  const s=calcExamples[id];await assert.rejects(()=>runCalc(s,["2023.02.29.00.00.00.000"],{date:true,override:{errorPolicy:"blank"}}),/Corrupt normalized DATETIME/);
+  await assert.rejects(()=>runCalc(s,["2026.12.19.00.00.00.000"],{date:true,wrongHash:true}),/SHA-256 changed/);
+  await assert.rejects(()=>runCalc(s,["2026.12.19.00.00.00.000"]),/DATETIME.*Normalize Date\/Time/);
+ }
+ await assert.rejects(()=>runCalc(calcExamples["date-days"],["9999.12.25.00.00.00.000"],{date:true}),/Row 0:/);
+});
+test("d03 usability contracts stay consistent across guide, workflow filenames, source and dictionary",()=>{
+ assert.match(manifest.revision,/d03$/);
+ assert.equal((md.match(/Before every governed task:/g)||[]).length,1);
+ assert.equal((html.match(/Before every governed task:/g)||[]).length,1);
+ assert(!md.includes("Choose and certify the Suitcase and select or create a Master Work Order"));
+ assert.match(md,/\[space\]\[space\]NS\[space\]\[space\]\[space\] → NS/);
+ assert.match(md,/A\[space\]\[space\]\[space\]B → A\[space\]B/);
+ for(const f of features.filter(f=>f.status==="Planned"))assert.equal(f.build,"Proposed, unscheduled");
+ assert(!/\d+ proposed/.test(md));assert(!/\d+ proposed/.test(html));
+ const replace=features.find(f=>f.id==="replace-text");assert.match(replace.inputs,/Replacement may be empty/);assert(!replace.procedure.includes("whole-word"));assert.match(replace.limits,/no regex or whole-word option/);
+ assert(!tasks.find(t=>t.id==="replace-substring").instructions.includes("whole-word"));
+ for(const id of ["materialize","preview","trim","mask","combine-masks","build-csv","frequency","workflow"]){
+  const a=html.split('id="feature-'+id+'"')[1].split("</article>")[0];assert.match(a,/Worked example:.*href="#task-/);assert(!a.includes("Detailed example: TBD"));
+ }
+ for(const [id,r] of Object.entries(recipes))for(const s of r.steps.filter(s=>s.workflow)){
+  assert(md.includes("Example file: ["+s.filename+"]"),id);
+  assert(html.includes("Download "+s.filename),id);
+ }
+ assert.equal((html.match(/<h4>Considerations<\/h4>/g)||[]).length,tasks.filter(t=>t.detail).length);
+ assert(tasks.filter(t=>!t.detail).length>=20);
+ const rename=wf.parse(calcExamples["rename-column"].workflow).jobs[0];
+ assert.equal(rename.settings.blankIsMissing,false);assert.equal(rename.settings.whitespace,"preserve");assert.deepEqual(rename.settings.missingMarkers,[]);assert.deepEqual(rename.outputs,["New"]);
+});
+test("literal empty replacement in published tab-removal workflow is accepted and deletes only tabs",async()=>{
+ const s=recipes.stray.steps.find(s=>s.workflow),j=wf.parse(s.workflow).jobs[0],core=require("./shape-core");
+ assert.equal(j.settings.find,"\t");assert.equal(j.settings.replacement,"");const header=new TextEncoder().encode("\uFEFF"+csv(j.columns[0])+"\n"),values=["A\tB","\t","","A B","A\t\tB"];const chunks=[];
+ await core.run("text",core.model("text",{columns:j.columns,outputs:j.outputs,settings:j.settings}),[{header,alias:j.columns[0],file:new Blob([header,values.map(v=>csv(v)+"\n").join("")])}],{expected:values.length,write:async(i,b)=>chunks.push(Buffer.from(b))});
+ assert.equal(Buffer.concat(chunks).toString(),["AB","","","A B","AB"].map(v=>csv(v)+"\n").join(""));
+});
+test("published ZIP contains the exact 61 runnable examples and PDF preserves filenames, code blocks and visible spaces",()=>{
+ const expected=Object.values(recipes).flatMap(r=>r.steps.filter(s=>s.workflow));
+ const python="import zipfile,json,sys\nr=json.load(open(sys.argv[1],encoding='utf8'))\nwith zipfile.ZipFile(sys.argv[2]) as z:\n e={s['filename']:s['workflow'].encode() for v in r.values() for s in v['steps'] if 'workflow' in s}; assert set(z.namelist())==set(e)|{'README.txt'}; assert z.testzip() is None; assert all(z.read(n)==b for n,b in e.items())";
+ cp.execFileSync("python3",["-c",python,path.join(docs,"how-to-recipes.json"),path.join(docs,"HOW-TO-EXAMPLES.zip")]);
+ const pages=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"}).split("\f");
+ const text=pages.join("\n");assert.match(text,/Before every governed task:/);assert.match(text,/Build 46 LABS \| d03/);
+ for(const marker of ["[space][space]NS[space][space][space]","A[space][space][space]B","IF IS_MISSING(v)","IF IS_MISSING(name)","RETURN COL(\"Old\");","Proposed, unscheduled","Replacement may be empty"])assert(text.includes(marker),marker);
+ for(const r of Object.values(recipes))r.steps.forEach((s,i)=>{if(s.workflow){const hits=pages.filter(p=>p.includes(s.filename));assert.equal(hits.length,1,s.filename);assert(hits[0].includes("DS-STEPS for step "+(i+1))&&hits[0].includes("BEGIN")&&hits[0].includes("END;"),s.filename)}});
+ assert.equal(expected.length,61);
 });

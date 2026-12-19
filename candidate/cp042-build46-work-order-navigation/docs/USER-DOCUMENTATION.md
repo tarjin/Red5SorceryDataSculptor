@@ -1,10 +1,12 @@
 # Data Sculptor user documentation
 
-Build 46 LABS candidate | Human documentation 2026-12-19 d02 | Language reference r04
+Build 46 LABS candidate | Human documentation 2026-12-19 d03 | Language reference r04
 
 Not production Build 28. Supported = available in Build 46; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
-Before a governed task, choose/certify the Suitcase, select or create a Master Work Order, browse the Feature catalogue, explicitly Add Work Order, configure the actual Store/aliases and explicitly Run. Confirm each operation before creating a dependent one. Preview is read-only and file utilities use explicit local authorization. A proposed workflow is not execution evidence. Example values and aliases are illustrative; adapt to verified inputs. Each downloadable DS-WORKFLOW is independently parser/serializer qualified, not proof of a run in your Suitcase. Run one Work Order at a time; confirm each dependency. Read-only and setup actions have no DS-STEPS command. Download the [complete example bundle](HOW-TO-EXAMPLES.zip).
+> **Before every governed task:** Choose and certify the Suitcase; select or create a Master Work Order. Browse the Feature catalogue, explicitly Add Work Order, select the actual Store and aliases, review settings and Run. Confirm each output and Receipt before a dependent Work Order.
+
+Preview is read-only; standalone CSV utilities require explicit local authorization. Examples use illustrative names and are parser/serializer qualified, not proof of execution. Explicitly review missing and row-error policies; counted errors are distinct from missing values. Resource and provenance failures still refuse. For offline use, download the [complete example bundle](HOW-TO-EXAMPLES.zip); find the exact filename printed at each step. [space] denotes one literal space.
 
 ## How-To Guide
 
@@ -26,15 +28,13 @@ Before a governed task, choose/certify the Suitcase, select or create a Master W
 
 **Scope:** GUI-only: Preview Data is read-only and has no DS-STEPS command.
 
-**Considerations:** Read-only; original zero-based row numbers; no output artifact.
-
 Features: Preview Data. Power Query: Data preview. R / tidyverse: head(), glimpse().
 
 #### Profile missing, distinct and numeric values — Supported
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Describe Column and select Value; choose Auto mode, whitespace Preserve and missing markers NA, N/A.
 
@@ -51,13 +51,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-profile).
+Example file: [profile-step-3.dsworkflow](index.html#task-profile) (in the example ZIP).
 
 **4.** Inspect completeness, distinct counts and numeric results where applicable. Keep the report and Receipt.
 
 **Expected result:** For values 2, 2, 4, NA, three nonmissing observations and two distinct nonmissing values; the marker is missing.
-
-**Considerations:** Counts and statistics are governed report outputs, not changes to the column.
 
 Features: Describe Column. Power Query: Column profile. R / tidyverse: summary(), skimr::skim().
 
@@ -65,7 +63,7 @@ Features: Describe Column. Power Query: Column profile. R / tidyverse: summary()
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Frequency Distributions; choose Region, categorical mode, count descending and include empty values.
 
@@ -82,13 +80,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-count-values).
+Example file: [count-values-step-3.dsworkflow](index.html#task-count-values) (in the example ZIP).
 
 **4.** Open the counts/percentages report and inspect variants; keep its Receipt.
 
 **Expected result:** For NS, NS, ns, counts are NS=2 and ns=1 with case-sensitive distinct values.
-
-**Considerations:** For input NS, NS, ns the case-sensitive categorical counts are NS=2, ns=1 (preserve whitespace).
 
 Features: Frequency Distributions. Power Query: Column distribution. R / tidyverse: count().
 
@@ -96,7 +92,7 @@ Features: Frequency Distributions. Power Query: Column distribution. R / tidyver
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Describe Column, choose Value and Numeric mode; choose histogram and boxplot.
 
@@ -113,13 +109,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-outliers).
+Example file: [outliers-step-3.dsworkflow](index.html#task-outliers) (in the example ZIP).
 
 **4.** Review valid/invalid counts and the histogram/boxplot; no data is removed.
 
 **Expected result:** Numeric report with spread statistics and enabled charts; invalid or nonfinite values are reported.
-
-**Considerations:** Invalid/nonfinite values and missing markers are reported; outliers are not removed.
 
 Features: Describe Column. Power Query: Column profile. R / tidyverse: ggplot2 histogram/boxplot.
 
@@ -127,7 +121,7 @@ Features: Describe Column. Power Query: Column profile. R / tidyverse: ggplot2 h
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Choose Grouped Describe Column (Describe Column with Group By). Select Value and group key Region; set Numeric mode and group limits.
 
@@ -147,13 +141,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-by-group).
+Example file: [by-group-step-3.dsworkflow](index.html#task-by-group) (in the example ZIP).
 
 **4.** Read the long-form report by Group ID and Region; keep Receipt.
 
 **Expected result:** An independently computed statistical report for each eligible Region.
-
-**Considerations:** Set group and chart limits; review governed group report.
 
 Features: Grouped Describe Column. Power Query: Group By. R / tidyverse: group_by() + summarise().
 
@@ -163,7 +155,7 @@ Features: Grouped Describe Column. Power Query: Group By. R / tidyverse: group_b
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Build CSV. Choose registered columns Region then ID, in that order; set no masks.
 
@@ -182,7 +174,7 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-select-columns).
+Example file: [select-columns-step-3.dsworkflow](index.html#task-select-columns) (in the example ZIP).
 
 **4.** Check the new CSV header and original Store immutability.
 
@@ -196,13 +188,43 @@ Features: Select Source & Materialize, Build CSV. Power Query: Choose Columns. R
 
 **GUI instructions**
 
-**1.** Choose a certified Suitcase and Add Select Source & Materialize for a new Store.
+**1.** Complete the common setup (Getting started); use the actual Store.
 
-**2.** Select Source.csv and explicitly map its first column to Person ID; name the new Store Example.csv.
+**2.** Existing Store, ordinary text column Old: add Create Calculated Column; choose TEXT and new unique alias New. Set whitespace Preserve, blank-is-missing off, and no missing markers.
 
-**3.** Review the column ordinal and new Store name, then Run.
+**3.** Enter the copy program, validate/preview and Run.
 
 **DS-STEPS for step 3**
+
+DS-CALC source:
+
+```text
+RETURN COL("Old");
+```
+
+```text
+BEGIN
+    USE STORE 'Example.csv';
+    CALCULATE COLUMN CONFIGURATION
+        '{"columns":["Old"],"outputs":["New"],"settings":{"version":1'
+        ',"mode":"row","program":"RETURN COL(\"Old\");","outputType":'
+        '"TEXT","whitespace":"preserve","blankIsMissing":false,"missi'
+        'ngMarkers":[],"missingPolicy":"blank","errorPolicy":"abort"}'
+        '}';
+END;
+```
+
+Example file: [rename-column-step-3.dsworkflow](index.html#task-rename-column) (in the example ZIP).
+
+**4.** Confirm New contains the same decoded text values and the original Old remains. Stop here for an existing Store.
+
+**5.** Alternative for a new Store only: choose a certified Suitcase and Add Select Source & Materialize; do not run this as a dependent step of the copy.
+
+**6.** Select Source.csv and explicitly map its first column to Person ID; name the new Store Example.csv.
+
+**7.** Review the column ordinal and new Store name, then Run.
+
+**DS-STEPS for step 7**
 
 ```text
 BEGIN
@@ -214,15 +236,13 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-rename-column).
+Example file: [rename-column-step-7.dsworkflow](index.html#task-rename-column) (in the example ZIP).
 
-**4.** Inspect the registered alias. The existing source is not renamed.
+**8.** Inspect the new Store alias; do not overwrite an existing Store.
 
-**Expected result:** New Store with Person ID alias at materialization; no post-materialization rename.
+**Expected result:** Existing Store: Old=001 becomes New=001, with Old retained. New Store alternative: source column 1 is registered as Person ID.
 
-**Scope:** TBD: governed renaming after materialization.
-
-**Considerations:** TBD — governed post-materialization rename.
+**Scope:** TBD: in-place rename after materialization. This is a governed text copy, not a rename or preservation of governed DATETIME provenance. For normalized DATETIME, intentional TEXT conversion requires explicit exception handling; re-normalize before date calculations.
 
 Features: Select Source & Materialize, Create Calculated Column (DS-CALC), Rename an existing column. Power Query: Rename. R / tidyverse: rename().
 
@@ -230,7 +250,7 @@ Features: Select Source & Materialize, Create Calculated Column (DS-CALC), Renam
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Split Columns; select Location, literal comma, method First, two output aliases and Preserve.
 
@@ -248,13 +268,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-split-delimiter).
+Example file: [split-delimiter-step-3.dsworkflow](index.html#task-split-delimiter) (in the example ZIP).
 
 **4.** Preview both derived columns and keep Receipt.
 
 **Expected result:** A,B,C → Place A and Remainder B,C.
-
-**Considerations:** Example A,B with comma, first → A and B.
 
 Features: Split Columns. Power Query: Split Column by Delimiter. R / tidyverse: separate_wider_delim().
 
@@ -262,7 +280,7 @@ Features: Split Columns. Power Query: Split Column by Delimiter. R / tidyverse: 
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Split Columns. Select Location; fixed width 2 Unicode scalar values; two aliases; remainder overflow.
 
@@ -280,13 +298,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-split-width).
+Example file: [split-width-step-3.dsworkflow](index.html#task-split-width) (in the example ZIP).
 
 **4.** Inspect padded and overflow values.
 
 **Expected result:** ABCD → AB and CD; width is not bytes.
-
-**Considerations:** Check padding/overflow; positions are not bytes.
 
 Features: Split Columns. Power Query: Split by Number of Characters. R / tidyverse: separate_wider_position().
 
@@ -294,7 +310,7 @@ Features: Split Columns. Power Query: Split by Number of Characters. R / tidyver
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Split Columns. Select Location, digit-to-nondigit transition and two aliases.
 
@@ -312,7 +328,7 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-split-transition).
+Example file: [split-transition-step-3.dsworkflow](index.html#task-split-transition) (in the example ZIP).
 
 **4.** Inspect actual boundaries; digits are ASCII.
 
@@ -326,7 +342,7 @@ Features: Split Columns. Power Query: Split by digit/case transitions. R / tidyv
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Merge Columns; select City then Region; separator comma-space; whitespace Both, Skip empty enabled.
 
@@ -344,13 +360,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-merge).
+Example file: [merge-step-3.dsworkflow](index.html#task-merge) (in the example ZIP).
 
 **4.** Preview the output; original columns remain.
 
 **Expected result:** Halifax + NS → Halifax, NS.
-
-**Considerations:** Example Halifax and NS with comma-space → Halifax, NS.
 
 Features: Merge Columns. Power Query: Merge Columns. R / tidyverse: unite(), paste().
 
@@ -358,7 +372,7 @@ Features: Merge Columns. Power Query: Merge Columns. R / tidyverse: unite(), pas
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Calculated Column. Select TEXT output, alias Prefix; supply exact Name alias in program.
 
@@ -384,15 +398,13 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-extract).
+Example file: [extract-step-3.dsworkflow](index.html#task-extract) (in the example ZIP).
 
 **4.** Inspect the derived values.
 
 **Expected result:** Halifax → Hal.
 
 **Scope:** TBD: arbitrary pattern extraction; this is literal positional extraction.
-
-**Considerations:** TBD — arbitrary pattern extraction.
 
 Features: Create Calculated Column (DS-CALC), Split Columns, Pattern-based text transformations. Power Query: Extract. R / tidyverse: str_sub(), str_extract().
 
@@ -402,7 +414,7 @@ Features: Create Calculated Column (DS-CALC), Split Columns, Pattern-based text 
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Trim Whitespace; select Name and Both ends.
 
@@ -418,13 +430,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-trim-text).
+Example file: [trim-text-step-3.dsworkflow](index.html#task-trim-text) (in the example ZIP).
 
 **4.** Preview values and keep Receipt.
 
-**Expected result:**   NS   → NS; interior spaces remain.
-
-**Considerations:** Example '  NS  ' with both → 'NS'; output is a new column.
+**Expected result:** [space][space]NS[space][space][space] → NS; [space] denotes one literal space.
 
 Features: Trim Whitespace. Power Query: Format > Trim. R / tidyverse: str_trim().
 
@@ -432,9 +442,9 @@ Features: Trim Whitespace. Power Query: Format > Trim. R / tidyverse: str_trim()
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
-**2.** Add Create Calculated Column. Choose TEXT output, Name Squished alias, literal space as separator. Leave missing handling explicit.
+**2.** Add Create Calculated Column. Choose TEXT output, Name Squished alias, literal space as separator. Set missing result policy Blank and blank-is-missing on.
 
 **3.** Enter this bounded row-wise workaround, validate and preview, then Run.
 
@@ -443,8 +453,10 @@ Features: Trim Whitespace. Power Query: Format > Trim. R / tidyverse: str_trim()
 DS-CALC source:
 
 ```text
+LET name: TEXT = COL("Name");
+IF IS_MISSING(name) { RETURN MISSING; }
 LET result: TEXT = "";
-FOR part IN SPLIT(COL("Name"), " ") {
+FOR part IN SPLIT(name, " ") {
     IF part != "" {
         IF result == "" { result = part; }
         ELSE { result = CONCAT(result, " ", part); }
@@ -458,25 +470,24 @@ BEGIN
     USE STORE 'Example.csv';
     CALCULATE COLUMN CONFIGURATION
         '{"columns":["Name"],"outputs":["Name Squished"],"settings":{'
-        '"version":1,"mode":"row","program":"LET result: TEXT = \"\";'
-        '\nFOR part IN SPLIT(COL(\"Name\"), \" \") {\n    IF part != '
-        '\"\" {\n        IF result == \"\" { result = part; }\n      '
-        '  ELSE { result = CONCAT(result, \" \", part); }\n    }\n}\n'
-        'RETURN result;","outputType":"TEXT","whitespace":"preserve",'
-        '"blankIsMissing":true,"missingMarkers":[],"missingPolicy":"b'
-        'lank","errorPolicy":"abort"}}';
+        '"version":1,"mode":"row","program":"LET name: TEXT = COL(\"N'
+        'ame\");\nIF IS_MISSING(name) { RETURN MISSING; }\nLET result'
+        ': TEXT = \"\";\nFOR part IN SPLIT(name, \" \") {\n    IF par'
+        't != \"\" {\n        IF result == \"\" { result = part; }\n '
+        '       ELSE { result = CONCAT(result, \" \", part); }\n    }'
+        '\n}\nRETURN result;","outputType":"TEXT","whitespace":"prese'
+        'rve","blankIsMissing":true,"missingMarkers":[],"missingPolic'
+        'y":"blank","errorPolicy":"abort"}}';
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-interior-space).
+Example file: [interior-space-step-3.dsworkflow](index.html#task-interior-space) (in the example ZIP).
 
 **4.** Check output and bounded-loop errors; do not treat every Unicode whitespace scalar as a literal space.
 
-**Expected result:** A   B → A B.
+**Expected result:** A[space][space][space]B → A[space]B; a blank input remains blank.
 
-**Scope:** TBD: general whitespace-collapse helper; loop collection is bounded.
-
-**Considerations:** TBD — dedicated collapse-whitespace helper; literal space is not every Unicode whitespace character.
+**Scope:** TBD: general whitespace-collapse helper; splitting is limited to 1,000 collection members; resource-limit breaches refuse the Work Order.
 
 Features: Create Calculated Column (DS-CALC), Additional text, numeric and date helpers. Power Query: Custom Column. R / tidyverse: str_squish().
 
@@ -484,7 +495,7 @@ Features: Create Calculated Column (DS-CALC), Additional text, numeric and date 
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Calculated Column. Choose TEXT output and unique alias Name Upper; use exact Name alias.
 
@@ -510,7 +521,7 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-case).
+Example file: [case-step-3.dsworkflow](index.html#task-case) (in the example ZIP).
 
 **4.** For lowercase, use LOWER instead in a separate calculation.
 
@@ -518,15 +529,13 @@ END;
 
 **Scope:** TBD: title-case and locale-specific behavior.
 
-**Considerations:** TBD — title case; no locale inference.
-
 Features: Create Calculated Column (DS-CALC), Additional text, numeric and date helpers. Power Query: Format > lowercase/UPPERCASE. R / tidyverse: str_to_upper(), str_to_lower().
 
 #### Replace a substring or character — Supported
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Replace Text; choose Name, literal find '-', replacement space; all occurrences, case-sensitive, Preserve.
 
@@ -544,13 +553,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-replace-substring).
+Example file: [replace-substring-step-3.dsworkflow](index.html#task-replace-substring) (in the example ZIP).
 
 **4.** Inspect the derived output.
 
 **Expected result:** A-B → A B; no regex.
-
-**Considerations:** Example A-B with find - and replacement space → A B.
 
 Features: Replace Text. Power Query: Replace Values. R / tidyverse: str_replace_all() (pattern semantics differ).
 
@@ -560,7 +567,7 @@ Features: Replace Text. Power Query: Replace Values. R / tidyverse: str_replace_
 
 **1.** Prepare Replacements.csv with exact header Original Value,Replacement Value and a row NS,Nova Scotia. Place it in the Suitcase before certification.
 
-**2.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**2.** Complete the common setup (Getting started); use the actual Store.
 
 **3.** Add Replace Values; select Region and dictionary; case Sensitive, whitespace Both.
 
@@ -577,13 +584,11 @@ BEGIN
 END;
 ```
 
-[Download step 4 DS-WORKFLOW example from the web article](index.html#task-recode).
+Example file: [recode-step-4.dsworkflow](index.html#task-recode) (in the example ZIP).
 
 **5.** Preview the new column and keep Receipt.
 
 **Expected result:** NS → Nova Scotia; simultaneous exact lookup.
-
-**Considerations:** Example NS,Nova Scotia maps NS to Nova Scotia.
 
 Features: Replace Values. Power Query: Replace Values (whole cell). R / tidyverse: recode(), case_match().
 
@@ -591,7 +596,7 @@ Features: Replace Values. Power Query: Replace Values (whole cell). R / tidyvers
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Replace Text; choose Name; set Find to a literal tab character (not the two characters backslash-t), Replacement empty. Select all occurrences.
 
@@ -609,7 +614,7 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-stray).
+Example file: [stray-step-3.dsworkflow](index.html#task-stray) (in the example ZIP).
 
 **4.** Check output. For another literal, use a new Work Order after confirming this one.
 
@@ -617,7 +622,7 @@ END;
 
 **Scope:** TBD: generalized control-character cleaning.
 
-**Considerations:** TBD — character classes and generalized cleaning; UI entry of control characters must be checked for each case.
+**Considerations:** TBD — character classes; confirm control-character entry rather than typing escape notation.
 
 Features: Replace Text, Pattern-based text transformations. Power Query: Format > Clean. R / tidyverse: str_replace_all().
 
@@ -633,8 +638,6 @@ Features: Replace Text, Pattern-based text transformations. Power Query: Format 
 
 **Scope:** DS-STEPS: TBD (not executable in Build 46).
 
-**Considerations:** TBD — feature details; not an executable Build 46 operation.
-
 Features: Pattern-based text transformations. Power Query: Text.Remove / Text.Select. R / tidyverse: str_remove_all().
 
 ### Missing values and data types
@@ -643,7 +646,7 @@ Features: Pattern-based text transformations. Power Query: Text.Remove / Text.Se
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Calculated Column; select TEXT output; configure NA, N/A, NULL as missing markers; blank missing is true.
 
@@ -669,7 +672,7 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-markers).
+Example file: [markers-step-3.dsworkflow](index.html#task-markers) (in the example ZIP).
 
 **4.** Inspect blanks and keep error/missing counts. To map whole values instead, use Replace Values.
 
@@ -683,7 +686,7 @@ Features: Replace Values, Describe Column, Create Calculated Column (DS-CALC). P
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Calculated Column; choose TEXT, Region Filled alias; define NA and N/A as missing markers.
 
@@ -709,13 +712,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-default).
+Example file: [default-step-3.dsworkflow](index.html#task-default) (in the example ZIP).
 
 **4.** Check the missing replacement rather than forward-filling.
 
 **Expected result:** Blank or NA → Unknown; NS → NS.
-
-**Considerations:** Returns default for configured missing values; does not forward-fill.
 
 Features: Create Calculated Column (DS-CALC). Power Query: Replace null values. R / tidyverse: coalesce().
 
@@ -723,7 +724,7 @@ Features: Create Calculated Column (DS-CALC). Power Query: Replace null values. 
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Filter Mask; choose Region, Blank mode, IS_BLANK, whitespace Both.
 
@@ -739,13 +740,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-flag).
+Example file: [flag-step-3.dsworkflow](index.html#task-flag) (in the example ZIP).
 
 **4.** Verify compatible governed mask bits in Preview Data.
 
 **Expected result:** Blank → 1; NS → 0. No source records deleted.
-
-**Considerations:** Produces a governed mask, not deletion.
 
 Features: Create Filter Mask. Power Query: Conditional Column. R / tidyverse: is.na().
 
@@ -769,7 +768,7 @@ Features: Fill Down / Fill Up. Power Query: Fill Down / Up. R / tidyverse: tidyr
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Replace Text; select Value; remove literal comma only after confirming it is a thousands separator, not a decimal marker.
 
@@ -787,11 +786,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-parse-number).
+Example file: [parse-number-step-3.dsworkflow](index.html#task-parse-number) (in the example ZIP).
 
-**4.** Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Create Calculated Column, choose NUMBER and alias Value Number.
+**4.** Confirm the previous output and its exact registered alias. Add Create Calculated Column, choose NUMBER and alias Value Number.
 
-**5.** Enter NUMBER conversion with abort on errors; validate/preview and Run.
+**5.** Set row-error policy Blank (counted) and missing result policy Blank. Validate/preview and Run.
 
 **DS-STEPS for step 5**
 
@@ -809,19 +808,17 @@ BEGIN
         '"settings":{"version":1,"mode":"row","program":"RETURN NUMBE'
         'R(COL(\"Value Unformatted\"));","outputType":"NUMBER","white'
         'space":"preserve","blankIsMissing":true,"missingMarkers":[],'
-        '"missingPolicy":"blank","errorPolicy":"abort"}}';
+        '"missingPolicy":"blank","errorPolicy":"blank"}}';
 END;
 ```
 
-[Download step 5 DS-WORKFLOW example from the web article](index.html#task-parse-number).
+Example file: [parse-number-step-5.dsworkflow](index.html#task-parse-number) (in the example ZIP).
 
 **6.** Inspect failures and verify numeric interpretation.
 
-**Expected result:** 1,234 → text 1234 → numeric 1234.
+**Expected result:** 1,234 → text 1234 → numeric 1234; blank stays blank; invalid text yields a counted blank error.
 
 **Scope:** TBD: locale-aware, currency and percentage conversion. Percentages may require division by 100.
-
-**Considerations:** TBD — locale-aware parsing, currency and percentage helpers; percent conversion may require division by 100.
 
 Features: Create Calculated Column (DS-CALC), Replace Text, Additional text, numeric and date helpers. Power Query: Change Type / Using Locale. R / tidyverse: parse_number(), as.numeric().
 
@@ -829,7 +826,7 @@ Features: Create Calculated Column (DS-CALC), Replace Text, Additional text, num
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Calculated Column; select NUMBER output; set error policy blank, missing policy blank; use Value.
 
@@ -855,7 +852,7 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-conversion-errors).
+Example file: [conversion-errors-step-3.dsworkflow](index.html#task-conversion-errors) (in the example ZIP).
 
 **4.** Read the actual Receipt error counts; invalid rows become blank under this setting. Hard failures still refuse.
 
@@ -869,11 +866,11 @@ Features: Create Calculated Column (DS-CALC), Describe Column. Power Query: Remo
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Calculated Column; select BOOLEAN output, alias Value Boolean; supply Value alias.
 
-**3.** Validate/preview the BOOLEAN conversion and Run.
+**3.** Set row-error policy Blank (counted), missing result Blank; validate/preview the BOOLEAN conversion and Run.
 
 **DS-STEPS for step 3**
 
@@ -891,17 +888,15 @@ BEGIN
         '{"version":1,"mode":"row","program":"RETURN BOOLEAN(COL(\"Va'
         'lue\"));","outputType":"BOOLEAN","whitespace":"preserve","bl'
         'ankIsMissing":true,"missingMarkers":[],"missingPolicy":"blan'
-        'k","errorPolicy":"abort"}}';
+        'k","errorPolicy":"blank"}}';
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-convert).
+Example file: [convert-step-3.dsworkflow](index.html#task-convert) (in the example ZIP).
 
 **4.** For a text result, choose TEXT output and TEXT() on an appropriate expression.
 
-**Expected result:** 1 → TRUE; 0 → FALSE; invalid input follows error policy.
-
-**Considerations:** Text TRUE/FALSE and 1/0 conversion is defined in language reference.
+**Expected result:** 1 → TRUE; 0 → FALSE; missing stays blank; invalid input yields a counted blank error.
 
 Features: Create Calculated Column (DS-CALC). Power Query: Change Type. R / tidyverse: as.character(), as.logical().
 
@@ -911,7 +906,7 @@ Features: Create Calculated Column (DS-CALC). Power Query: Change Type. R / tidy
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Normalize Date/Time. Select Date, Automatic, whitespace Both.
 
@@ -927,13 +922,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-mixed-dates).
+Example file: [mixed-dates-step-3.dsworkflow](index.html#task-mixed-dates) (in the example ZIP).
 
 **4.** Inspect exception counts and preview the date columns.
 
 **Expected result:** 2026-12-19 → 2026.12.19.00.00.00.000; ambiguous dates may yield AMB.
-
-**Considerations:** 2024-12-18 becomes 2024.12.18.00.00.00.000; ambiguous formats may produce AMB.
 
 Features: Normalize Date/Time. Power Query: Change Type > Date. R / tidyverse: lubridate::parse_date_time().
 
@@ -941,7 +934,7 @@ Features: Normalize Date/Time. Power Query: Change Type > Date. R / tidyverse: l
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Normalize Date/Time. Select Date. Confirm that the source convention uses day/month/year, then choose Automatic Prefer DMY.
 
@@ -957,7 +950,7 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-day-month).
+Example file: [day-month-step-3.dsworkflow](index.html#task-day-month) (in the example ZIP).
 
 **4.** Inspect output and exceptions; choose MDY instead only if justified.
 
@@ -971,7 +964,7 @@ Features: Normalize Date/Time. Power Query: Change Type Using Locale. R / tidyve
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Normalize Date/Time for Date, select explicit YYYY-MM-DD and whitespace Both.
 
@@ -987,13 +980,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-known-format).
+Example file: [known-format-step-3.dsworkflow](index.html#task-known-format) (in the example ZIP).
 
 **4.** Confirm mismatches are classified without fallback.
 
 **Expected result:** 2026-12-19 → 2026.12.19.00.00.00.000.
-
-**Considerations:** Nonmatching values are classified, not guessed.
 
 Features: Normalize Date/Time. Power Query: Change Type Using Locale. R / tidyverse: as.Date(format=...).
 
@@ -1001,7 +992,7 @@ Features: Normalize Date/Time. Power Query: Change Type Using Locale. R / tidyve
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Confirm the workbook's date system. Add Normalize Date/Time; choose Excel Serial and Excel 1900.
 
@@ -1017,7 +1008,7 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-excel-date).
+Example file: [excel-date-step-3.dsworkflow](index.html#task-excel-date) (in the example ZIP).
 
 **4.** Check exceptions, including unsupported Excel dates; use 1904 only for a confirmed 1904 workbook.
 
@@ -1031,7 +1022,7 @@ Features: Normalize Date/Time. Power Query: Change Type. R / tidyverse: janitor:
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Normalize Date/Time; select Date and Automatic.
 
@@ -1047,9 +1038,9 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-bad-dates).
+Example file: [bad-dates-step-3.dsworkflow](index.html#task-bad-dates) (in the example ZIP).
 
-**4.** Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Create Filter Mask; select Date Normalized, exception mode and UNK, AMB, TXT.
+**4.** Confirm the previous output and its exact registered alias. Add Create Filter Mask; select Date Normalized, exception mode and UNK, AMB, TXT.
 
 **5.** Set Review Dates and Run.
 
@@ -1063,13 +1054,11 @@ BEGIN
 END;
 ```
 
-[Download step 5 DS-WORKFLOW example from the web article](index.html#task-bad-dates).
+Example file: [bad-dates-step-5.dsworkflow](index.html#task-bad-dates) (in the example ZIP).
 
 **6.** Use Preview Data with Review Dates; inspect raw and normalized values. BLK may be reviewed separately.
 
 **Expected result:** Rows with UNK, AMB or TXT receive mask 1.
-
-**Considerations:** Governed review mask retains original row identity.
 
 Features: Create Filter Mask, Normalize Date/Time. Power Query: Keep Errors. R / tidyverse: filter(is.na(parsed)).
 
@@ -1077,7 +1066,7 @@ Features: Create Filter Mask, Normalize Date/Time. Power Query: Keep Errors. R /
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Normalize Date/Time, select Date and Automatic.
 
@@ -1093,11 +1082,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-date-parts).
+Example file: [date-parts-step-3.dsworkflow](index.html#task-date-parts) (in the example ZIP).
 
-**4.** Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Create Calculated Column, select NUMBER output and Date Year alias. Bind only the governed normalized output.
+**4.** Confirm the previous output and its exact registered alias. Add Create Calculated Column, select NUMBER output and Date Year alias. Bind only the governed normalized output.
 
-**5.** Enter the program, validate/preview and Run.
+**5.** Set missing markers UNK, AMB, TXT and missing result Blank; validate/preview and Run.
 
 **DS-STEPS for step 5**
 
@@ -1119,13 +1108,13 @@ BEGIN
 END;
 ```
 
-[Download step 5 DS-WORKFLOW example from the web article](index.html#task-date-parts).
+Example file: [date-parts-step-5.dsworkflow](index.html#task-date-parts) (in the example ZIP).
 
 **6.** Inspect the year; configure missing exception markers deliberately. MONTH and DAY are alternate functions.
 
-**Expected result:** 2026-12-19 → normalized date → 2026.
+**Expected result:** 2026-12-19 → normalized date → 2026; BLK and configured exception markers yield blank.
 
-**Considerations:** Raw text is not DATETIME; define exception handling.
+**Considerations:** Require verified normalization provenance; raw text cannot bind as DATETIME.
 
 Features: Create Calculated Column (DS-CALC), Normalize Date/Time. Power Query: Date > Year/Month/Day. R / tidyverse: lubridate::year(), month(), day().
 
@@ -1133,7 +1122,7 @@ Features: Create Calculated Column (DS-CALC), Normalize Date/Time. Power Query: 
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Normalize Date/Time with Date and Automatic.
 
@@ -1149,11 +1138,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-date-days).
+Example file: [date-days-step-3.dsworkflow](index.html#task-date-days) (in the example ZIP).
 
-**4.** Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Create Calculated Column; choose DATETIME output and Date Plus 7 alias. Bind the governed normalized column.
+**4.** Confirm the previous output and its exact registered alias. Add Create Calculated Column; choose DATETIME output and Date Plus 7 alias. Bind the governed normalized column.
 
-**5.** Enter DATE_ADD_DAYS, validate/preview and Run.
+**5.** Set missing markers UNK, AMB, TXT and missing result Blank; validate/preview and Run DATE_ADD_DAYS. Out-of-range dates abort this example.
 
 **DS-STEPS for step 5**
 
@@ -1176,13 +1165,13 @@ BEGIN
 END;
 ```
 
-[Download step 5 DS-WORKFLOW example from the web article](index.html#task-date-days).
+Example file: [date-days-step-5.dsworkflow](index.html#task-date-days) (in the example ZIP).
 
 **6.** Use DATE_DIFF_DAYS for two governed DATETIME inputs. Re-normalize calculated date output before reuse as a governed DATETIME input.
 
-**Expected result:** 2026-12-19 → 2026-12-26 (canonical dotted timestamp).
+**Expected result:** 2026-12-19 → 2026-12-26 (canonical dotted timestamp); BLK and configured exception markers yield blank.
 
-**Considerations:** A calculated date must be normalized again before reuse as a governed DATETIME column.
+**Considerations:** Malformed normalized bytes or failed provenance refuse regardless of row-error policy; dates beyond the supported range may abort.
 
 Features: Create Calculated Column (DS-CALC), Normalize Date/Time. Power Query: Date.AddDays / Duration.Days. R / tidyverse: lubridate::days(), date subtraction.
 
@@ -1224,7 +1213,7 @@ Features: Normalize Date/Time. Power Query: DateTimeZone. R / tidyverse: lubrida
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Filter Mask; select ID, Numeric mode, AT_LEAST 7.
 
@@ -1239,9 +1228,9 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-filter-rows).
+Example file: [filter-rows-step-3.dsworkflow](index.html#task-filter-rows) (in the example ZIP).
 
-**4.** Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Build CSV; choose ID and Region and apply the exact registered ID7 mask.
+**4.** Confirm the previous output and its exact registered alias. Add Build CSV; choose ID and Region and apply the exact registered ID7 mask.
 
 **5.** Set Filtered.csv and Run.
 
@@ -1259,13 +1248,11 @@ BEGIN
 END;
 ```
 
-[Download step 5 DS-WORKFLOW example from the web article](index.html#task-filter-rows).
+Example file: [filter-rows-step-5.dsworkflow](index.html#task-filter-rows) (in the example ZIP).
 
 **6.** Verify output counts and Receipt; the source remains immutable.
 
 **Expected result:** ID 6 excluded, ID 7 included.
-
-**Considerations:** If predicate matches, MASK value 1; source rows remain unchanged.
 
 Features: Create Filter Mask, Build CSV. Power Query: Filter Rows. R / tidyverse: filter().
 
@@ -1273,7 +1260,7 @@ Features: Create Filter Mask, Build CSV. Power Query: Filter Rows. R / tidyverse
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Filter Mask for ID, Numeric AT_LEAST 7.
 
@@ -1288,9 +1275,9 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-compound).
+Example file: [compound-step-3.dsworkflow](index.html#task-compound) (in the example ZIP).
 
-**4.** Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Create Filter Mask for Region, Text EQUALS NS, case Sensitive.
+**4.** Confirm the previous output and its exact registered alias. Add Create Filter Mask for Region, Text EQUALS NS, case Sensitive.
 
 **5.** Set RegionNS and Run.
 
@@ -1304,9 +1291,9 @@ BEGIN
 END;
 ```
 
-[Download step 5 DS-WORKFLOW example from the web article](index.html#task-compound).
+Example file: [compound-step-5.dsworkflow](index.html#task-compound) (in the example ZIP).
 
-**6.** Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Build CSV; choose ID, Region and set the Boolean expression ID7 AND NOT RegionNS.
+**6.** Confirm the previous output and its exact registered alias. Add Build CSV; choose ID, Region and set the Boolean expression ID7 AND NOT RegionNS.
 
 **7.** Set Compound.csv and Run.
 
@@ -1324,7 +1311,7 @@ BEGIN
 END;
 ```
 
-[Download step 7 DS-WORKFLOW example from the web article](index.html#task-compound).
+Example file: [compound-step-7.dsworkflow](index.html#task-compound) (in the example ZIP).
 
 **8.** Verify output; OR is another supported operator, and Combine Masks can save a new compatible mask.
 
@@ -1338,7 +1325,7 @@ Features: Combine Masks, Build CSV. Power Query: Advanced Filter. R / tidyverse:
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Filter Mask; select Region, Text EQUALS NS, case Sensitive.
 
@@ -1354,9 +1341,9 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-in-list).
+Example file: [in-list-step-3.dsworkflow](index.html#task-in-list) (in the example ZIP).
 
-**4.** Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add another text mask for NB.
+**4.** Confirm the previous output and its exact registered alias. Add another text mask for NB.
 
 **5.** Set RegionNB and Run.
 
@@ -1370,9 +1357,9 @@ BEGIN
 END;
 ```
 
-[Download step 5 DS-WORKFLOW example from the web article](index.html#task-in-list).
+Example file: [in-list-step-5.dsworkflow](index.html#task-in-list) (in the example ZIP).
 
-**6.** Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Build CSV; select ID and Region; apply OR expression.
+**6.** Confirm the previous output and its exact registered alias. Add Build CSV; select ID and Region; apply OR expression.
 
 **7.** Set Regions.csv and Run.
 
@@ -1390,7 +1377,7 @@ BEGIN
 END;
 ```
 
-[Download step 7 DS-WORKFLOW example from the web article](index.html#task-in-list).
+Example file: [in-list-step-7.dsworkflow](index.html#task-in-list) (in the example ZIP).
 
 **8.** Confirm only selected values appear.
 
@@ -1398,15 +1385,13 @@ END;
 
 **Scope:** TBD: direct list-membership predicate.
 
-**Considerations:** TBD — direct membership list/checklist predicate.
-
 Features: Create Filter Mask, Combine Masks, Build CSV. Power Query: Filter multiple values. R / tidyverse: filter(x %in% values).
 
 #### Remove blank rows from an export — Partial
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Filter Mask; select Region, IS_BLANK, whitespace Both.
 
@@ -1422,9 +1407,9 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-drop-blank).
+Example file: [drop-blank-step-3.dsworkflow](index.html#task-drop-blank) (in the example ZIP).
 
-**4.** Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Build CSV; select ID and Region and complement the saved mask.
+**4.** Confirm the previous output and its exact registered alias. Add Build CSV; select ID and Region and complement the saved mask.
 
 **5.** Set Nonblank.csv and Run.
 
@@ -1442,7 +1427,7 @@ BEGIN
 END;
 ```
 
-[Download step 5 DS-WORKFLOW example from the web article](index.html#task-drop-blank).
+Example file: [drop-blank-step-5.dsworkflow](index.html#task-drop-blank) (in the example ZIP).
 
 **6.** Check retained rows. For several fields explicitly decide any versus all and combine masks.
 
@@ -1450,15 +1435,13 @@ END;
 
 **Scope:** TBD: dedicated whole-row blank removal.
 
-**Considerations:** TBD — dedicated whole-row blank removal; define whether any or all selected fields must be blank.
-
 Features: Create Filter Mask, Build CSV. Power Query: Remove Blank Rows. R / tidyverse: tidyr::drop_na().
 
 #### Add a row index — Supported
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Calculated Column; choose NUMBER and Row Index alias.
 
@@ -1484,13 +1467,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-index).
+Example file: [index-step-3.dsworkflow](index.html#task-index) (in the example ZIP).
 
 **4.** Inspect zero-based original row positions; not a filtered renumbering.
 
 **Expected result:** Original first three rows → 0, 1, 2.
-
-**Considerations:** Original zero-based row number, not a newly renumbered filtered row.
 
 Features: Create Calculated Column (DS-CALC). Power Query: Add Index Column. R / tidyverse: row_number().
 
@@ -1498,7 +1479,7 @@ Features: Create Calculated Column (DS-CALC). Power Query: Add Index Column. R /
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Calculated Column; choose NUMBER and Row Index.
 
@@ -1524,9 +1505,9 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-first-n).
+Example file: [first-n-step-3.dsworkflow](index.html#task-first-n) (in the example ZIP).
 
-**4.** Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add numeric filter mask, Row Index LESS_THAN 100.
+**4.** Confirm the previous output and its exact registered alias. Add numeric filter mask, Row Index LESS_THAN 100.
 
 **5.** Set First100 and Run.
 
@@ -1540,9 +1521,9 @@ BEGIN
 END;
 ```
 
-[Download step 5 DS-WORKFLOW example from the web article](index.html#task-first-n).
+Example file: [first-n-step-5.dsworkflow](index.html#task-first-n) (in the example ZIP).
 
-**6.** Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Build CSV; choose ID, Region and First100.
+**6.** Confirm the previous output and its exact registered alias. Add Build CSV; choose ID, Region and First100.
 
 **7.** Set First100.csv and Run.
 
@@ -1560,7 +1541,7 @@ BEGIN
 END;
 ```
 
-[Download step 7 DS-WORKFLOW example from the web article](index.html#task-first-n).
+Example file: [first-n-step-7.dsworkflow](index.html#task-first-n) (in the example ZIP).
 
 **8.** Verify at most 100 original rows.
 
@@ -1568,15 +1549,13 @@ END;
 
 **Scope:** TBD: direct top-N by row or sorted value.
 
-**Considerations:** TBD — direct top-N by row or by sorted value.
-
 Features: Create Calculated Column (DS-CALC), Create Filter Mask, Build CSV. Power Query: Keep Top Rows. R / tidyverse: slice_head().
 
 #### Find duplicate values — Partial
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Frequency Distributions; choose Region, categorical mode, count-descending order and include blanks as appropriate.
 
@@ -1593,7 +1572,7 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-duplicates-find).
+Example file: [duplicates-find-step-3.dsworkflow](index.html#task-duplicates-find) (in the example ZIP).
 
 **4.** Inspect counts greater than 1. This identifies repeated values, not individual duplicate rows.
 
@@ -1601,7 +1580,7 @@ END;
 
 **Scope:** TBD: exact multi-column duplicate row selection.
 
-**Considerations:** TBD — exact multi-column duplicate row selection; avoid merging with ambiguous delimiters as a substitute.
+**Considerations:** Avoid merging multiple columns with ambiguous delimiters as a substitute for exact multi-column keys.
 
 Features: Frequency Distributions, Describe Column, Remove Duplicate Rows. Power Query: Keep Duplicates. R / tidyverse: count() + filter(n > 1).
 
@@ -1643,11 +1622,11 @@ Features: Sort Rows. Power Query: Sort Ascending/Descending. R / tidyverse: arra
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Calculated Column; use actual ID alias; choose NUMBER and Double ID.
 
-**3.** Enter the calculation, validate/preview and Run.
+**3.** Set row-error policy Blank (counted), missing result Blank; validate/preview and Run.
 
 **DS-STEPS for step 3**
 
@@ -1665,17 +1644,15 @@ BEGIN
         'on":1,"mode":"row","program":"RETURN NUMBER(COL(\"ID\")) * 2'
         ';","outputType":"NUMBER","whitespace":"preserve","blankIsMis'
         'sing":true,"missingMarkers":[],"missingPolicy":"blank","erro'
-        'rPolicy":"abort"}}';
+        'rPolicy":"blank"}}';
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-calculate).
+Example file: [calculate-step-3.dsworkflow](index.html#task-calculate) (in the example ZIP).
 
 **4.** Check the result and its Receipt.
 
-**Expected result:** ID 3 → 6.
-
-**Considerations:** Example RETURN NUMBER(COL("ID")) * 2; with ID=3 produces 6, assuming valid numeric text.
+**Expected result:** ID 3 → 6; missing stays blank; invalid or overflowing numbers yield a counted blank error.
 
 Features: Create Calculated Column (DS-CALC). Power Query: Custom Column. R / tidyverse: mutate().
 
@@ -1683,18 +1660,20 @@ Features: Create Calculated Column (DS-CALC). Power Query: Custom Column. R / ti
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Calculated Column; choose TEXT output, Score Band, exact Value alias.
 
-**3.** Enter conditional branches, validate/preview and Run.
+**3.** Set row-error policy Blank (counted), missing result Blank. Enter guarded branches, validate/preview and Run.
 
 **DS-STEPS for step 3**
 
 DS-CALC source:
 
 ```text
-IF NUMBER(COL("Value")) >= 60 { RETURN "Pass"; } ELSE { RETURN "Review"; }
+LET v: NUMBER = NUMBER(COL("Value"));
+IF IS_MISSING(v) { RETURN MISSING; }
+IF v >= 60 { RETURN "Pass"; } ELSE { RETURN "Review"; }
 ```
 
 ```text
@@ -1702,21 +1681,22 @@ BEGIN
     USE STORE 'Example.csv';
     CALCULATE COLUMN CONFIGURATION
         '{"columns":["Value"],"outputs":["Score Band"],"settings":{"v'
-        'ersion":1,"mode":"row","program":"IF NUMBER(COL(\"Value\")) '
-        '>= 60 { RETURN \"Pass\"; } ELSE { RETURN \"Review\"; }","out'
-        'putType":"TEXT","whitespace":"preserve","blankIsMissing":tru'
-        'e,"missingMarkers":[],"missingPolicy":"blank","errorPolicy":'
-        '"abort"}}';
+        'ersion":1,"mode":"row","program":"LET v: NUMBER = NUMBER(COL'
+        '(\"Value\"));\nIF IS_MISSING(v) { RETURN MISSING; }\nIF v >='
+        ' 60 { RETURN \"Pass\"; } ELSE { RETURN \"Review\"; }","outpu'
+        'tType":"TEXT","whitespace":"preserve","blankIsMissing":true,'
+        '"missingMarkers":[],"missingPolicy":"blank","errorPolicy":"b'
+        'lank"}}';
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-conditional).
+Example file: [conditional-step-3.dsworkflow](index.html#task-conditional) (in the example ZIP).
 
 **4.** Inspect branch results and configure missing/error handling appropriately.
 
-**Expected result:** 60 → Pass; 59 → Review.
+**Expected result:** 60 → Pass; 59 → Review; missing stays blank; invalid numeric text yields a counted blank error.
 
-**Considerations:** Explicit types, missing conditions and case branches; see Calculate-Score example.
+**Considerations:** Missing results and counted conversion errors are distinct. Choose abort instead for fail-fast requirements.
 
 Features: Create Calculated Column (DS-CALC). Power Query: Conditional Column. R / tidyverse: case_when(), if_else().
 
@@ -1724,18 +1704,20 @@ Features: Create Calculated Column (DS-CALC). Power Query: Conditional Column. R
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Create Calculated Column; use numeric Value, choose TEXT and Value Band; define boundary at 10.
 
-**3.** Validate and Run the row-wise classification.
+**3.** Set row-error policy Blank (counted), missing result Blank. Validate/preview and Run the guarded classification.
 
 **DS-STEPS for step 3**
 
 DS-CALC source:
 
 ```text
-CASE WHEN NUMBER(COL("Value")) < 10 { RETURN "Under 10"; }
+LET v: NUMBER = NUMBER(COL("Value"));
+IF IS_MISSING(v) { RETURN MISSING; }
+CASE WHEN v < 10 { RETURN "Under 10"; }
 ELSE { RETURN "10 or more"; }
 ```
 
@@ -1744,17 +1726,18 @@ BEGIN
     USE STORE 'Example.csv';
     CALCULATE COLUMN CONFIGURATION
         '{"columns":["Value"],"outputs":["Value Band"],"settings":{"v'
-        'ersion":1,"mode":"row","program":"CASE WHEN NUMBER(COL(\"Val'
-        'ue\")) < 10 { RETURN \"Under 10\"; }\nELSE { RETURN \"10 or '
-        'more\"; }","outputType":"TEXT","whitespace":"preserve","blan'
-        'kIsMissing":true,"missingMarkers":[],"missingPolicy":"blank"'
-        ',"errorPolicy":"abort"}}';
+        'ersion":1,"mode":"row","program":"LET v: NUMBER = NUMBER(COL'
+        '(\"Value\"));\nIF IS_MISSING(v) { RETURN MISSING; }\nCASE WH'
+        'EN v < 10 { RETURN \"Under 10\"; }\nELSE { RETURN \"10 or mo'
+        're\"; }","outputType":"TEXT","whitespace":"preserve","blankI'
+        'sMissing":true,"missingMarkers":[],"missingPolicy":"blank","'
+        'errorPolicy":"blank"}}';
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-bin).
+Example file: [bin-step-3.dsworkflow](index.html#task-bin) (in the example ZIP).
 
-**4.** Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Frequency Distributions for Value Band; categorical, count descending.
+**4.** Confirm the previous output and its exact registered alias. Add Frequency Distributions for Value Band; categorical, count descending.
 
 **5.** Set Band Counts and Run.
 
@@ -1769,13 +1752,13 @@ BEGIN
 END;
 ```
 
-[Download step 5 DS-WORKFLOW example from the web article](index.html#task-bin).
+Example file: [bin-step-5.dsworkflow](index.html#task-bin) (in the example ZIP).
 
 **6.** Verify threshold inclusion and counts.
 
-**Expected result:** 9 → Under 10; 10 → 10 or more.
+**Expected result:** 9 → Under 10; 10 → 10 or more; missing stays blank; invalid numeric text yields a counted blank error.
 
-**Considerations:** Define boundary inclusion explicitly for categories; histogram is a distribution report.
+**Considerations:** The frequency report includes blanks as configured; review calculation error counts before reporting categories.
 
 Features: Create Calculated Column (DS-CALC), Frequency Distributions. Power Query: Conditional Column. R / tidyverse: cut(), case_when().
 
@@ -1783,7 +1766,7 @@ Features: Create Calculated Column (DS-CALC), Frequency Distributions. Power Que
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Frequency Distributions; choose Region, categorical mode, count descending and compatible masks if required.
 
@@ -1800,13 +1783,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-count-group).
+Example file: [count-group-step-3.dsworkflow](index.html#task-count-group) (in the example ZIP).
 
 **4.** Inspect the complete frequency CSV and percentage fields.
 
 **Expected result:** NS, NS, NB → counts 2 and 1.
-
-**Considerations:** Exact output table counts and percentages.
 
 Features: Frequency Distributions. Power Query: Group By Count Rows. R / tidyverse: count().
 
@@ -1814,7 +1795,7 @@ Features: Frequency Distributions. Power Query: Group By Count Rows. R / tidyver
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Describe Column with Group By; choose Value, Numeric, group key Region and group limits.
 
@@ -1834,15 +1815,13 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-summary-group).
+Example file: [summary-group-step-3.dsworkflow](index.html#task-summary-group) (in the example ZIP).
 
 **4.** Read the long-form per-group statistics and Receipt.
 
 **Expected result:** A statistical report by Region, not a reusable aggregate Store.
 
 **Scope:** TBD: custom aggregations and reusable aggregate-table transformations.
-
-**Considerations:** TBD — custom group aggregation and reusable aggregate-table transformations; output is a long-form report.
 
 Features: Grouped Describe Column, Group-wise DS-CALC. Power Query: Group By summarization. R / tidyverse: group_by() + summarise().
 
@@ -1857,8 +1836,6 @@ Features: Grouped Describe Column, Group-wise DS-CALC. Power Query: Group By sum
 **Expected result:** TBD — feature details and output semantics await implementation and qualification.
 
 **Scope:** DS-STEPS: TBD (not executable in Build 46).
-
-**Considerations:** TBD — group-wise operations.
 
 Features: Group-wise DS-CALC. Power Query: Group By All Rows + custom columns. R / tidyverse: group_by() + mutate().
 
@@ -1900,13 +1877,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-stack).
+Example file: [stack-step-3.dsworkflow](index.html#task-stack) (in the example ZIP).
 
 **4.** Check combined counts/fingerprints and standalone Receipt; no schema union.
 
 **Expected result:** For two one-row files with identical headers, one header and two data rows.
-
-**Considerations:** No schema union; optional verified split manifest.
 
 Features: Combine CSV Files. Power Query: Append Queries. R / tidyverse: bind_rows().
 
@@ -1931,13 +1906,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-split-large).
+Example file: [split-large-step-3.dsworkflow](index.html#task-split-large) (in the example ZIP).
 
 **4.** Inspect each output header, manifest and standalone Receipt.
 
 **Expected result:** 2,001 data rows → parts with 1,000, 1,000 and 1 rows.
-
-**Considerations:** Each part retains header; original input remains intact.
 
 Features: Split CSV Files. Power Query: No direct equivalent. R / tidyverse: group_split() + write_csv().
 
@@ -1947,7 +1920,7 @@ Features: Split CSV Files. Power Query: No direct equivalent. R / tidyverse: gro
 
 **1.** Make a two-column Replacements.csv with exact Original Value,Replacement Value headers; each key must map unambiguously. Example NS,Nova Scotia. Place it in Suitcase before certification.
 
-**2.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**2.** Complete the common setup (Getting started); use the actual Store.
 
 **3.** Add Replace Values for Region, dictionary Replacements.csv, case Sensitive, whitespace Both.
 
@@ -1964,7 +1937,7 @@ BEGIN
 END;
 ```
 
-[Download step 4 DS-WORKFLOW example from the web article](index.html#task-lookup).
+Example file: [lookup-step-4.dsworkflow](index.html#task-lookup) (in the example ZIP).
 
 **5.** Inspect unmatched and replaced values; this is whole-value lookup, not a join.
 
@@ -2030,7 +2003,7 @@ Features: Pivot. Power Query: Pivot Column. R / tidyverse: pivot_wider().
 
 **GUI instructions**
 
-**1.** Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv).
+**1.** Complete the common setup (Getting started); use the actual Store.
 
 **2.** Add Build CSV; choose ID, Region and Date in that order. Choose masks only if they already exist and are compatible.
 
@@ -2050,13 +2023,11 @@ BEGIN
 END;
 ```
 
-[Download step 3 DS-WORKFLOW example from the web article](index.html#task-export-csv).
+Example file: [export-csv-step-3.dsworkflow](index.html#task-export-csv) (in the example ZIP).
 
 **4.** Open the output and check the header, counts, hash and Receipt; no overwrite.
 
 **Expected result:** CSV with ID,Region,Date in selected column order.
-
-**Considerations:** CSV deliverable with Receipt; no overwrite or change to source Store.
 
 Features: Build CSV. Power Query: Close & Load / export. R / tidyverse: write_csv().
 
@@ -2077,7 +2048,7 @@ BEGIN
 END;
 ```
 
-[Download step 2 DS-WORKFLOW example from the web article](index.html#task-keep-record).
+Example file: [keep-record-step-2.dsworkflow](index.html#task-keep-record) (in the example ZIP).
 
 **3.** After confirmed success, open Last GUI Work Order in DS-WORKFLOW, inspect the actual executed program and export it.
 
@@ -2087,8 +2058,6 @@ END;
 
 **Scope:** Export/receipt inspection and certification are GUI actions, not commands.
 
-**Considerations:** Generated workflow alone is not evidence of execution; store actual completed artifacts.
-
 Features: DS-WORKFLOW / DS-STEPS. Power Query: Applied Steps. R / tidyverse: R script (not equivalent governance).
 
 ## Feature Dictionary
@@ -2097,304 +2066,304 @@ Features: DS-WORKFLOW / DS-STEPS. Power Query: Applied Steps. R / tidyverse: R s
 
 #### Select Source & Materialize — Supported
 
-Work Order; introduced/proposed: 30 or earlier.
+Work Order; Introduced: 30 or earlier.
 
 - Inputs: Ordinary source CSV; current certified Suitcase; Store alias.
 - Procedure: Select the file, choose all or explicit source ordinals and aliases, configure the Store, then Run.
 - Outputs and governance: Registered Store, original SRID and selected COLs; Receipt.
 - Limits: Explicit selection 1–32 source columns; exact unique aliases; source remains unchanged.
-- Detailed example: TBD
+- Worked example: [Rename a column](index.html#task-rename-column) — New-Store alternative, steps 5–8
 
 #### Preview Data — Supported
 
-Read-only workspace; introduced/proposed: 34.
+Read-only workspace; Introduced: 34.
 
 - Inputs: Current certified Store; compatible source/derived columns and masks.
 - Procedure: Choose columns and order; select first/last 1,000 or an inclusive row-number range; optionally apply existing masks; paginate or copy.
 - Outputs and governance: Read-only sample and decoded zero-based original row numbers; no Receipt or artifact.
 - Limits: Up to 100 displayed compatible columns/masks excluding Row Number and filter-only masks; clipboard bound 8 MiB.
-- Detailed example: TBD
+- Worked example: [Preview rows](index.html#task-inspect-rows) — read-only GUI walkthrough
 
 #### Split CSV Files — Supported
 
-Standalone utility; introduced/proposed: 42.
+Standalone utility; Introduced: 42.
 
 - Inputs: Local CSV and explicitly authorized destination folder.
 - Procedure: Set maximum data rows per part, prefix, numbering width and optional manifest; Run.
 - Outputs and governance: Header-bearing chunks, optional manifest and standalone Receipt.
 - Limits: No overwrite; maximum 10,000 parts; strict CSV validation; no Suitcase required.
-- Detailed example: Split-Crime-CSV.dsworkflow
+- Worked example: [Split-Crime-CSV.dsworkflow](../Split-Crime-CSV.dsworkflow)
 
 #### Combine CSV Files — Supported
 
-Standalone utility; introduced/proposed: 43.
+Standalone utility; Introduced: 43.
 
 - Inputs: Local CSVs with exact matching headers; destination folder and filename; optional split manifest.
 - Procedure: Select files, verify or adjust order, optionally select manifest, and Run.
 - Outputs and governance: Combined CSV, standalone Receipt and verified output fingerprint.
 - Limits: Strict header compatibility; no schema union or join; no overwrite; no Suitcase required.
-- Detailed example: Combine-CSV-Files.dsworkflow
+- Worked example: [Combine-CSV-Files.dsworkflow](../Combine-CSV-Files.dsworkflow)
 
 ### Transformations
 
 #### Normalize Date/Time — Supported
 
-Work Order; introduced/proposed: 31.
+Work Order; Introduced: 31.
 
 - Inputs: Current Store and one source/derived column; output alias.
 - Procedure: Choose Automatic, preferred DMY/MDY, a listed format, or explicit Excel 1900/1904; choose whitespace policy and Run.
 - Outputs and governance: New aligned COL and successor SMAP; Receipt reports counts and hash.
 - Limits: Dotted 23-character local timestamp; BLK/TXT/UNK/AMB; no timezone inference or conversion.
-- Detailed example: Normalize-REF_DATE.dsworkflow
+- Worked example: [Normalize-REF_DATE.dsworkflow](../Normalize-REF_DATE.dsworkflow)
 
 #### Trim Whitespace — Supported
 
-Work Order; introduced/proposed: 36.
+Work Order; Introduced: 36.
 
 - Inputs: One compatible column and unique output alias.
 - Procedure: Select leading, trailing, or both ends and Run.
 - Outputs and governance: Aligned derived COL, successor SMAP and Receipt.
 - Limits: Does not collapse interior spaces; existing source remains unchanged.
-- Detailed example: TBD
+- Worked example: [Trim leading or trailing whitespace](index.html#task-trim-text) — Trim Whitespace example
 
 #### Replace Values — Supported
 
-Work Order; introduced/proposed: 37.
+Work Order; Introduced: 37.
 
 - Inputs: One compatible column and certified ordinary dictionary CSV with exact Original Value,Replacement Value headers.
 - Procedure: Select dictionary, case and whitespace policies; set unique output alias and Run.
 - Outputs and governance: Aligned derived COL, successor SMAP and Receipt.
 - Limits: Exact simultaneous whole-value replacement; conflicting normalized mappings refuse; empty keys/replacements allowed.
-- Detailed example: Replace-Province-Codes.dsworkflow
+- Worked example: [Replace-Province-Codes.dsworkflow](../Replace-Province-Codes.dsworkflow)
 
 #### Merge Columns — Supported
 
-Work Order; introduced/proposed: 38.
+Work Order; Introduced: 38.
 
 - Inputs: Ordered compatible columns in the same Store and one output alias.
 - Procedure: Set literal separator, whitespace and optional skipEmpty; Run.
 - Outputs and governance: One aligned derived COL, successor SMAP and Receipt.
 - Limits: No cross-Store merge; inputs retained; separator may occur within values.
-- Detailed example: Merge-Address.dsworkflow
+- Worked example: [Merge-Address.dsworkflow](../Merge-Address.dsworkflow)
 
 #### Split Columns — Supported
 
-Work Order; introduced/proposed: 39.
+Work Order; Introduced: 39.
 
 - Inputs: One compatible column and unique output aliases.
 - Procedure: Choose delimiter first/last/all, width/positions, digit transitions or case transitions; set overflow and optional quote handling; Run.
 - Outputs and governance: Two or more aligned derived COLs, successor SMAP and Receipt.
 - Limits: 2–100 output aliases; Unicode scalar positions; ASCII digit transitions; no regex.
-- Detailed example: Split-Location.dsworkflow
+- Worked example: [Split-Location.dsworkflow](../Split-Location.dsworkflow)
 
 #### Replace Text — Supported
 
-Work Order; introduced/proposed: 40.
+Work Order; Introduced: 40.
 
-- Inputs: One compatible column; nonempty literal find and replacement; output alias.
-- Procedure: Choose all/first/last, case/whole-word options and whitespace policy; Run.
+- Inputs: One compatible column; nonempty literal Find text; Replacement may be empty (deletes matches); unique output alias.
+- Procedure: Choose all/first/last occurrence, case sensitivity and whitespace policy; Run.
 - Outputs and governance: One aligned derived COL, successor SMAP and Receipt.
-- Limits: Literal matching only, not regex; replacements are not recursively processed.
-- Detailed example: Replace-Text.dsworkflow
+- Limits: Literal matching only; no regex or whole-word option. Find and Replacement are each limited to 4,096 UTF-8 bytes; replacements are not recursively processed.
+- Worked example: [Replace-Text.dsworkflow](../Replace-Text.dsworkflow)
 
 #### Create Calculated Column (DS-CALC) — Supported
 
-Work Order; introduced/proposed: 45.
+Work Order; Introduced: 45.
 
 - Inputs: Current Store; exact logical COL aliases as needed; program and unique output alias.
 - Procedure: Enter/import program; choose output type, missing/error policies and whitespace; validate and optionally preview; explicitly Run.
 - Outputs and governance: One scalar per original SRID in new governed COL; successor SMAP and Receipt.
 - Limits: Row-wise only; up to 32 COL references, 64 KiB program, bounded loops; governed date provenance required.
-- Detailed example: Calculate-Score.dsworkflow
+- Worked example: [Calculate-Score.dsworkflow](../Calculate-Score.dsworkflow)
 
 ### Filtering & output
 
 #### Create Filter Mask — Supported
 
-Work Order; introduced/proposed: 32.
+Work Order; Introduced: 32.
 
 - Inputs: Selected current Store and compatible column; predicate; unique mask alias.
 - Procedure: Select text, numeric, date/time, blank or exception predicate with exact values and applicable policies; Run.
 - Outputs and governance: One aligned 1/0 MASK and Receipt; reusable on compatible Store/SRID.
 - Limits: No row deletion; not arbitrary code; existing aliases required.
-- Detailed example: TBD
+- Worked example: [Filter rows on a condition](index.html#task-filter-rows) — numeric mask example
 
 #### Combine Masks — Supported
 
-Work Order; introduced/proposed: 32.
+Work Order; Introduced: 32.
 
 - Inputs: Existing compatible mask aliases in the same Store/SRID.
 - Procedure: Choose AND, OR, AND_NOT, XOR or unary NOT; name the output mask and Run.
 - Outputs and governance: New aligned MASK and Receipt.
 - Limits: Multi-stage expressions may need independent confirmed Work Orders.
-- Detailed example: TBD
+- Worked example: [Combine AND, OR and NOT conditions](index.html#task-compound) — Boolean mask expression in Build CSV; standalone Combine Masks example TBD
 
 #### Build CSV — Supported
 
-Work Order; introduced/proposed: 33.
+Work Order; Introduced: 33.
 
 - Inputs: Current certified Store and existing compatible COL aliases, optional masks.
 - Procedure: Select/reorder columns, optionally use Boolean mask expression, set new filename, then Run.
 - Outputs and governance: New CSV deliverable; Receipt; source Store not changed.
 - Limits: 1–32 columns; up to 32 distinct masks; preserves original row order; no overwrite.
-- Detailed example: TBD
+- Worked example: [Choose and reorder columns](index.html#task-select-columns) — select and reorder columns example
 
 ### Analytics
 
 #### Frequency Distributions — Supported
 
-Work Order; introduced/proposed: 35.
+Work Order; Introduced: 35.
 
 - Inputs: Current Store and one compatible column; optional masks.
 - Procedure: Select categorical or numeric settings, whitespace policy, ordering/bins, chart output and alias; Run.
 - Outputs and governance: Governed distribution CSV, optional SVG/PNG and Receipt.
 - Limits: Exact counts; categorical blanks and literal strings distinct unless configured otherwise; not a row selection.
-- Detailed example: TBD
+- Worked example: [Count values to detect variants and typos](index.html#task-count-values) — categorical counts example
 
 #### Describe Column — Supported
 
-Work Order; introduced/proposed: 41.
+Work Order; Introduced: 41.
 
 - Inputs: One compatible column; optional masks, missing markers and whitespace.
 - Procedure: Choose automatic/general/numeric subset and statistical/chart settings; Run.
 - Outputs and governance: Governed descriptive report CSV, optional charts and Receipt.
 - Limits: Distinct/singleton/duplicate counts are summaries; numeric subset and chart bounds do not change original data.
-- Detailed example: Describe-ID.dsworkflow
+- Worked example: [Describe-ID.dsworkflow](../Describe-ID.dsworkflow)
 
 #### Grouped Describe Column — Supported
 
-Work Order shortcut; introduced/proposed: 44.
+Work Order shortcut; Introduced: 44.
 
 - Inputs: One target and 1–8 distinct ordered grouping columns; optional masks.
 - Procedure: Open Describe Column and configure Group By, key whitespace, group and chart limits; Run.
 - Outputs and governance: Long-form grouped statistics report, optional charts and Receipt.
 - Limits: Up to 256 groups (128 default); 32 charts maximum; not group-wise DS-CALC or custom aggregation.
-- Detailed example: Describe-By-Group.dsworkflow
+- Worked example: [Describe-By-Group.dsworkflow](../Describe-By-Group.dsworkflow)
 
 ### Automation & governance
 
 #### DS-WORKFLOW / DS-STEPS — Supported
 
-Interface & language; introduced/proposed: 30 or earlier.
+Interface & language; Introduced: 30 or earlier.
 
 - Inputs: Actual declared files/Store aliases and a supported single-operation program.
 - Procedure: Open or drop UTF-8 workflow, resolve dependencies, certify as applicable, inspect and explicitly Run. Or export the reviewed GUI Work Order.
 - Outputs and governance: Validation/populated Work Order; successful execution retains actual output evidence and Receipt.
 - Limits: Multi-Work-Order programs may parse but cannot execute yet; navigation, certification and Preview are not commands.
-- Detailed example: TBD
+- Worked example: [Keep a reproducible record of every operation](index.html#task-keep-record) — export an actual executed Work Order
 
 ### Planned capabilities
 
 #### Sort Rows — Planned
 
-Not available; introduced/proposed: 47 proposed.
+Not available; Proposed, unscheduled.
 
 - Inputs: TBD
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — investigate stable governed row-order vectors; not a committed design.
-- Detailed example: TBD
+- Worked example: TBD — no runnable command in Build 46
 
 #### Remove Duplicate Rows — Planned
 
-Not available; introduced/proposed: 48 proposed.
+Not available; Proposed, unscheduled.
 
 - Inputs: TBD
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — investigate reusable governed keep masks and deterministic survivor rules.
-- Detailed example: TBD
+- Worked example: TBD — no runnable command in Build 46
 
 #### Vector Joins — Planned
 
-Not available; introduced/proposed: 49 proposed.
+Not available; Proposed, unscheduled.
 
 - Inputs: TBD
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — key matching, join cardinality and output identities.
-- Detailed example: TBD
+- Worked example: TBD — no runnable command in Build 46
 
 #### Fill Down / Fill Up — Planned
 
-Not available; introduced/proposed: 50 proposed.
+Not available; Proposed, unscheduled.
 
 - Inputs: TBD
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — traversal, blank and grouping policies.
-- Detailed example: TBD
+- Worked example: TBD — no runnable command in Build 46
 
 #### Group-wise DS-CALC — Planned
 
-Not available; introduced/proposed: 51 proposed.
+Not available; Proposed, unscheduled.
 
 - Inputs: TBD
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — group context and custom aggregations.
-- Detailed example: TBD
+- Worked example: TBD — no runnable command in Build 46
 
 #### Sequential DS-CALC — Planned
 
-Not available; introduced/proposed: 52 proposed.
+Not available; Proposed, unscheduled.
 
 - Inputs: TBD
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — deterministic row order and sequence context.
-- Detailed example: TBD
+- Worked example: TBD — no runnable command in Build 46
 
 #### Pivot — Planned
 
-Not available; introduced/proposed: 53 proposed.
+Not available; Proposed, unscheduled.
 
 - Inputs: TBD
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — aggregation, collision and width policies.
-- Detailed example: TBD
+- Worked example: TBD — no runnable command in Build 46
 
 #### Unpivot — Planned
 
-Not available; introduced/proposed: 54 proposed.
+Not available; Proposed, unscheduled.
 
 - Inputs: TBD
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — row identity and output layout.
-- Detailed example: TBD
+- Worked example: TBD — no runnable command in Build 46
 
 #### Pattern-based text transformations — Planned
 
-Not available; introduced/proposed: 55 proposed.
+Not available; Proposed, unscheduled.
 
 - Inputs: TBD
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — bounded pattern syntax and character classes.
-- Detailed example: TBD
+- Worked example: TBD — no runnable command in Build 46
 
 #### Rename an existing column — Planned
 
-Not available; introduced/proposed: TBD.
+Not available; Proposed, unscheduled.
 
 - Inputs: TBD
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — a new governed alias is not an in-place rename.
-- Detailed example: TBD
+- Worked example: TBD — no runnable command in Build 46
 
 #### Additional text, numeric and date helpers — Planned
 
-Not available; introduced/proposed: TBD.
+Not available; Proposed, unscheduled.
 
 - Inputs: TBD
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — title case, interior space normalization, formatted numbers, months/years and week numbering.
-- Detailed example: TBD
+- Worked example: TBD — no runnable command in Build 46
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [22-page PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide does not change the r04 language contract. The provisional roadmap is not a release commitment.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [22-page PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide does not change the r04 language contract. Planned capabilities are unscheduled; no future release is committed.
