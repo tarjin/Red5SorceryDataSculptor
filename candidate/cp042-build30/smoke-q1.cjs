@@ -46,7 +46,7 @@ const dir=new Dir(root);
 const elements=new Map();
 class El {
   constructor(id=""){this.id=id;this.children=[];this.style={};this.dataset={};this.classList={toggle(){},add(){},remove(){},contains(){return false;}};this.value="";this._text="";this.hidden=false;this.isConnected=true;this.disabled=false;this.open=false;this.attributes={};this.scrollTop=0;}
-  get textContent(){return this._text;}set textContent(t){this._text=String(t);}
+  get textContent(){return this.children.length?this.children.map(n=>n.textContent).join(""):this._text;}set textContent(t){this._text=String(t);this.children=[];}
   set innerHTML(s){this._html=String(s);for(const m of this._html.matchAll(/\bid=["']([^"']+)["']/g)){if(!elements.has(m[1]))elements.set(m[1],new El(m[1]));}}
   get innerHTML(){return this._html||"";}
   get parentElement(){return this._parent||new El();}
@@ -58,13 +58,13 @@ class El {
   removeEventListener(){} querySelectorAll(){return [];}querySelector(){return new El();}
   append(...nodes){this.children.push(...nodes);for(const el of nodes)if(el&&typeof el==="object"){el._parent=this;if(el.id)elements.set(el.id,el);}}
   appendChild(n){this.append(n);return n;}
-  replaceChildren(...nodes){this.children=[];this.append(...nodes);}
+  replaceChildren(...nodes){this.children=[];this._text="";this.append(...nodes.flatMap(n=>n.fragment?n.children:[n]));}
   before(n){if(n.id)elements.set(n.id,n);}
   remove(){} focus(){}select(){}scrollIntoView(){} click(){return this.onclick?.();}
   showModal(){this.open=true;}close(){this.open=false;this.listeners?.close?.();}
 }
 const get=id=>{if(!elements.has(id))elements.set(id,new El(id));return elements.get(id);};
-const document={getElementById:get,querySelectorAll:()=>[],querySelector:()=>new El(),createElement:()=>new El(),body:new El("body"),documentElement:new El("html"),addEventListener(){},execCommand(){return false;},visibilityState:"visible"};
+const document={getElementById:get,querySelectorAll:()=>[],querySelector:()=>new El(),createElement:()=>new El(),createDocumentFragment:()=>Object.assign(new El(),{fragment:true}),createTextNode:text=>Object.assign(new El(),{textContent:text}),body:new El("body"),documentElement:new El("html"),addEventListener(){},execCommand(){return false;},visibilityState:"visible"};
 const decode=s=>s.replace(/&(?:amp|lt|gt|quot|#39|#x27);/g,k=>({"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"',"&#39;":"'","&#x27;":"'"}[k]||k));
 class DOMParser{parseFromString(s){return {getElementById(id){const m=new RegExp('<([a-z0-9]+)[^>]*\\bid=["\']'+id+'["\'][^>]*>([\\s\\S]*?)<\\/\\1>','i').exec(s);return m?{textContent:decode(m[2].replace(/<[^>]*>/g,""))}:null;}};}}
 const blobs=new Map();let serial=0;
@@ -141,7 +141,7 @@ console.log("Suitcase:",root);
  await importProgram(workflow);
  const beforeViewer=fs.readdirSync(root).sort();
  get("ds30-view").onclick();assert.equal(get("ds30-workflow-viewer").open,true);
- assert.equal(get("ds30-preview").value,workflow);assert.equal(get("ds30-view-current").disabled,true);
+ assert.equal(get("ds30-preview").textContent,workflow);assert.equal(get("ds30-view-current").disabled,true);
  await get("ds30-viewer-copy").onclick();assert.match(get("ds30-viewer-copy-status").textContent,/Automatic copy unavailable/);
  get("ds30-viewer-close").onclick();assert.equal(get("ds30-workflow-viewer").open,false);
  assert.deepEqual(fs.readdirSync(root).sort(),beforeViewer,"original view must not write");
@@ -164,9 +164,9 @@ console.log("Suitcase:",root);
  console.log("PASS — workflow populated the native editable Workspace before execution");
  const beforeCurrentViewer=fs.readdirSync(root).sort();
  get("ds30-view").onclick();get("ds30-view-current").onclick();
- const viewed=require("./workflow-core.js").parse(get("ds30-current-preview").value);
+ const viewed=require("./workflow-core.js").parse(get("ds30-current-preview").textContent);
  assert.equal(viewed.jobs[0].notes,"Edited in native Workspace before execution");
- get("ds30-view-original").onclick();assert.equal(get("ds30-preview").value,workflow);
+ get("ds30-view-original").onclick();assert.equal(get("ds30-preview").textContent,workflow);
  get("ds30-viewer-close").onclick();
  assert.deepEqual(fs.readdirSync(root).sort(),beforeCurrentViewer,"viewer must not write");
  console.log("PASS — Original and Current Workflow viewer reflects native edits without governed writes");
@@ -221,13 +221,13 @@ console.log("Suitcase:",root);
  await c.ds30TestManual();
  assert.equal(get("ds30-manual-result").hidden,false);
  get("ds30-manual-view").onclick();
- const captured=get("ds30-manual-preview").value,parsed=require("./workflow-core.js").parse(captured);
+ const captured=get("ds30-manual-preview").textContent,parsed=require("./workflow-core.js").parse(captured);
  assert.equal(parsed.jobs[0].master,"GUI master");assert.equal(parsed.jobs[0].name,"GUI first three columns");
  assert.equal(parsed.jobs[0].source,"Fixture_500.csv");assert.equal(parsed.jobs[0].notes,"GUI snapshot smoke");
  assert.deepEqual(parsed.jobs[0].columns,[{ordinal:1,alias:"REF_DATE"},{ordinal:2,alias:"GEO"},{ordinal:3,alias:"DGUID"}]);
  const afterManual=fs.readdirSync(root).sort();await importProgram(captured);
  assert.deepEqual(fs.readdirSync(root).sort(),afterManual,"reimport must not write");
- assert.equal(get("ds30-preview").value,captured);
+ assert.equal(get("ds30-preview").textContent,captured);
  console.log("PASS — actual GUI materializer retained a Store and Receipt; captured immutable canonical workflow reimports without governed writes");
  console.log("Disposable evidence directory: "+root);
  for(const w of allWorkers)w.terminate();

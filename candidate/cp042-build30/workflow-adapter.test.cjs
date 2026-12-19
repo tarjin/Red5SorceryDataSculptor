@@ -6,7 +6,8 @@ function setup({clipboard="available",noSuitcase=false,cancelChoose=false,refuse
  const els=new Map(),events=[],downloads=[],copies=[];
  class El {
   constructor(){this.children=[];this.style={};this.value="";this.textContent="";this.hidden=false;this.attributes={};this.open=false;}
-  setAttribute(k,v){this.attributes[k]=v;} getAttribute(k){return this.attributes[k];} addEventListener(k,fn){(this.listeners??={})[k]=fn;} append(...nodes){this.children.push(...nodes);} appendChild(n){this.append(n);return n;} replaceChildren(){this.children=[];} before(){} remove(){} click(){return this.onclick?.();} showModal(){this.open=true;} close(){this.open=false;this.listeners?.close?.();} focus(){this.focused=true;} select(){this.selected=true;} scrollIntoView(){this.scrolled=true;}
+  get textContent(){return this.children.length?this.children.map(n=>n.textContent).join(""):this._text||"";}set textContent(t){this._text=String(t);this.children=[];}
+  setAttribute(k,v){this.attributes[k]=v;} getAttribute(k){return this.attributes[k];} addEventListener(k,fn){(this.listeners??={})[k]=fn;} append(...nodes){this.children.push(...nodes);} appendChild(n){this.append(n);return n;} replaceChildren(...nodes){this.children=[];this._text="";this.append(...nodes.flatMap(n=>n.fragment?n.children:[n]));} before(){} remove(){} click(){return this.onclick?.();} showModal(){this.open=true;} close(){this.open=false;this.listeners?.close?.();} focus(){this.focused=true;} select(){this.selected=true;} scrollIntoView(){this.scrolled=true;}
   set innerHTML(s){for(const m of s.matchAll(/id="([^"]+)"/g))els.set(m[1],new El());}
  }
  for(const id of ["tree","content","nameForm","nameDialog","draftName","nameError","chooseSuitcase","cp040Context","cp040Purpose","cp041PurposeCount","heading"])els.set(id,new El());
@@ -23,7 +24,7 @@ function setup({clipboard="available",noSuitcase=false,cancelChoose=false,refuse
   getFileHandle:async name=>{assert(name===source||otherHandles.has(name));events.push("preflight");scans++;if(unavailable)throw Error("NotFoundError");return otherHandles.get(name)||fileHandle;}
  },files:missingIndex?[]:[{name:source,size:123,modified:5},...extraFiles.map(name=>({name,size:123,modified:5}))]};
  const c=vm.createContext({
-   console,TextDecoder,TextEncoder,navigator:clipboard==="unavailable"?{}:{clipboard:{writeText:async t=>{if(clipboard==="denied")throw Error("denied");copies.push(t);}}},URL:{createObjectURL:blob=>{downloads.push(blob);return "blob:fixture";},revokeObjectURL(){}},Blob,setTimeout,document:{createElement:()=>new El(),getElementById:get,querySelector:()=>new El(),querySelectorAll:()=>[],body:new El()},
+   console,TextDecoder,TextEncoder,navigator:clipboard==="unavailable"?{}:{clipboard:{writeText:async t=>{if(clipboard==="denied")throw Error("denied");copies.push(t);}}},URL:{createObjectURL:blob=>{downloads.push(blob);return "blob:fixture";},revokeObjectURL(){}},Blob,setTimeout,document:{createElement:()=>new El(),createDocumentFragment:()=>Object.assign(new El(),{fragment:true}),createTextNode:text=>Object.assign(new El(),{textContent:text}),createRange:()=>({selectNodeContents(n){this.node=n;}}),getSelection:()=>({removeAllRanges(){},addRange(r){r.node.selected=true;}}),getElementById:get,querySelector:()=>new El(),querySelectorAll:()=>[],body:new El()},
    suitcase:noSuitcase?null:suitcase,orders:[],cp040Context:noSuitcase?null:{dir:{name:suitcase.name},previousName:certified?"old-cert":"",purpose:certified?"Test context purpose":""},noticeText:"",authorizeSuitcase:async()=>{events.push("choose");if(cancelChoose||refuseChoose){c.noticeText=cancelChoose?"Folder selection cancelled.":"Folder selection did not complete: Write permission was not granted";return;}c.cp040Context={dir:{name:suitcase.name},previousName:"",purpose:""};c.suitcase=null;c.render();},ds30PendingCertification:()=>false,cp041PurposeValid:p=>p.trim().length>=10&&p.length<=8000&&!p.includes("\u0000"),cp040Paint(){},cp040Dirty:()=>isDirty,lock:()=>false,view:"Suitcases",selection:null,render(){},nameDialog(){},nameCallback:null,addProcedure(){},selectEditor:()=>"",bindSelect(){},confirm:()=>{throw Error("Unexpected generic workflow confirmation");},
    uid:()=>String(++id),eligibleSource:()=>true,
    state:r=>{if(!states.has(r.node))states.set(r.node,{target:suitcase,items:[],opened:new Set()});return states.get(r.node);},
@@ -177,7 +178,7 @@ test("GUI completion displays and exports immutable authorized selection, not un
  x.c.manualSuccess(r,s,j);x.c.render();
  assert.equal(x.get("ds30-manual-result").hidden,false);
  r.node.notes="Changed later";j.auth.parsed.columns[0].alias="Changed later";
- x.get("ds30-manual-view").onclick();const text=x.get("ds30-manual-preview").value;
+ x.get("ds30-manual-view").onclick();const text=x.get("ds30-manual-preview").textContent;
  assert.equal(x.get("ds30-manual-preview-box").hidden,false);
  const model=require("./workflow-core.js").parse(text);
  assert.deepEqual(model.requires,["Fixture_29M_Plus.csv"]);assert.equal(model.jobs[0].master,"T's Master");assert.equal(model.jobs[0].store,"Inherited Store");assert.equal(model.jobs[0].notes,"Executed note }");
@@ -235,12 +236,12 @@ test("multi-Work Order scripts populate all native orders in execution order but
 });
 test("View Workflow opens original read-only text immediately after import; copying is explicit and no source is inspected",async()=>{
  const x=setup({noSuitcase:true}),src=require("./read-active-ui.cjs")().bytes.toString("utf8");
- assert.match(src,/<dialog id="ds30-workflow-viewer"/);assert.match(src,/<textarea id="ds30-preview" readonly/);assert.match(src,/<textarea id="ds30-current-preview" hidden readonly/);
+ assert.match(src,/<dialog id="ds30-workflow-viewer"/);assert.match(src,/<pre id="ds30-preview" class="ds30-code-preview"/);assert.match(src,/<pre id="ds30-current-preview" hidden class="ds30-code-preview"/);
  assert.equal(x.get("ds30-view").disabled,true);
  const original=sample.replaceAll("\n","\r\n");
  await x.importText(original);assert.equal(x.get("ds30-view").disabled,false);
  x.get("ds30-view").onclick();
- assert.equal(x.get("ds30-workflow-viewer").open,true);assert.equal(x.get("ds30-preview").value,original);
+ assert.equal(x.get("ds30-workflow-viewer").open,true);assert.equal(x.get("ds30-preview").textContent,original);
  assert.equal(x.get("ds30-view-original").getAttribute("aria-pressed"),"true");assert.equal(x.get("ds30-view-current").disabled,true);
  assert.deepEqual(x.copies,[]);assert.deepEqual(x.events,[]);
  await x.get("ds30-viewer-copy").onclick();assert.deepEqual(x.copies,[original]);assert.match(x.get("ds30-viewer-copy-status").textContent,/Workflow copied/);
@@ -255,9 +256,9 @@ test("viewer exposes the current edited GUI script while preserving the original
  x.get("ds30-view").onclick();assert.equal(x.get("ds30-view-current").disabled,false);
  x.get("ds30-view-current").onclick();
  assert.equal(x.get("ds30-current-preview").hidden,false);assert.equal(x.get("ds30-preview").hidden,true);
- const current=x.get("ds30-current-preview").value;assert.equal(W.parse(current).jobs[0].columns[0].alias,"Viewer alias");assert.equal(W.parse(current).jobs[0].notes,"Viewer edit");
+ const current=x.get("ds30-current-preview").textContent;assert.equal(W.parse(current).jobs[0].columns[0].alias,"Viewer alias");assert.equal(W.parse(current).jobs[0].notes,"Viewer edit");
  await x.get("ds30-viewer-copy").onclick();assert.equal(x.copies.at(-1),current);
- x.get("ds30-view-original").onclick();assert.equal(x.get("ds30-preview").value,sample);
+ x.get("ds30-view-original").onclick();assert.equal(x.get("ds30-preview").textContent,sample);
  await x.get("ds30-viewer-copy").onclick();assert.equal(x.copies.at(-1),sample);
  p.chosen=[];x.get("ds30-view-current").onclick();assert.equal(x.get("ds30-viewer-copy").disabled,true);assert.match(x.get("ds30-viewer-error").textContent,/Current workflow not ready/);
  const copied=x.copies.length;await x.get("ds30-viewer-copy").onclick();assert.equal(x.copies.length,copied);assert.deepEqual(x.events,before);
@@ -273,6 +274,37 @@ test("GUI-only drafts can be inspected in current view before export",async()=>{
  const x=setup(),W=require("./workflow-core.js"),model=W.parse(sample),node={id:"man-child",name:"Manual Work Order",enabled:true,fxId:"select",notes:"GUI notes"},order={id:"man",name:"Manual master",workOrders:[node]};
  x.c.orders.push(order);x.c.state(x.c.lookup(node.id)).items=[{name:model.jobs[0].source,alias:"Manual store",ok:true,headers:["One"],chosen:[1],edits:{0:"One"}}];x.c.render();
  x.get("ds30-view").onclick();assert.equal(x.get("ds30-view-original").disabled,true);
- assert.equal(W.parse(x.get("ds30-current-preview").value).jobs[0].name,"Manual Work Order");
+ assert.equal(W.parse(x.get("ds30-current-preview").textContent).jobs[0].name,"Manual Work Order");
  assert.deepEqual(x.events,[]);
+});
+
+test("original and Work Order previews have the same safe token palette and preserve exact script",async()=>{
+ const x=setup({noSuitcase:true});
+ const text=sample.replaceAll("\n","\r\n").replace("REF_DATE","O''Brien & KEEP").replace("{","{SOURCE <img src=x> and escaped }} brace}\r\n{");
+ await x.importText(text);x.get("ds30-view").onclick();
+ const preview=x.get("ds30-preview");
+ assert.equal(preview.textContent,text);
+ for(const kind of ["structure","command","string","number","comment","punctuation"])assert(preview.children.some(n=>n.className==="ds30-token-"+kind),kind);
+ assert(preview.children.some(n=>n.className==="ds30-token-structure"&&n.textContent==="MASTER"));
+ assert(preview.children.some(n=>n.className==="ds30-token-string"&&n.textContent==="'O''Brien & KEEP'"));
+ assert(preview.children.some(n=>n.className==="ds30-token-comment"&&n.textContent.includes("<img src=x>")));
+ const job=x.get("ds30-outline").children[0].children[1].children[1],W=require("./workflow-core.js");
+ assert.equal(job.textContent,W.stepText(W.parse(text).subprocedures[0]));assert.equal(job.className,"ds30-code-preview");
+});
+test("edited Current Workflow uses the same highlighter",async()=>{
+ const x=setup();await x.importText();await x.run();await x.certifyForTest();
+ x.get("ds30-view").onclick();x.get("ds30-view-current").onclick();
+ assert(x.get("ds30-current-preview").children.some(n=>n.className==="ds30-token-command"&&n.textContent==="MATERIALIZE"));
+});
+test("manual DS-STEPS and readiness errors share the new display",()=>{
+ const x=setup(),r={node:{enabled:true,fxId:"select",name:"Manual",notes:"Comment SOURCE"}};
+ const state=x.c.state(r);
+ state.items=[{ok:true,headers:["H"],chosen:[1],edits:{0:"O'Brien"},alias:"Manual Store",name:"Fixture.csv"}];
+ x.get("content").innerHTML=x.c.selectEditor(r);x.c.bindSelect(r);
+ const steps=x.get("ds30-steps");
+ assert(steps.children.some(n=>n.className==="ds30-token-string"&&n.textContent==="'O''Brien'"));
+ assert(steps.children.some(n=>n.className==="ds30-token-comment"));
+ state.items=[];x.c.bindSelect(r);
+ assert.equal(steps.children[0].className,"ds30-token-diagnostic");
+ assert.match(steps.textContent,/DS-STEPS not ready/);
 });
