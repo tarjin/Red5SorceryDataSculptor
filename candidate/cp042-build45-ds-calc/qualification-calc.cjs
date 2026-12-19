@@ -1,0 +1,16 @@
+// Independent 1M-row disk-streamed numerical/text oracle; not Data Games timing.
+const fs=require("node:fs"),fsp=fs.promises,os=require("node:os"),path=require("node:path"),crypto=require("node:crypto"),assert=require("node:assert/strict"),{performance}=require("node:perf_hooks");
+const c=require("./calc-core"),q=x=>!x||/[,"\r\n]/.test(x)?'"'+x.replaceAll('"','""')+'"':x;
+const root=fs.mkdtempSync(path.join(os.tmpdir(),"ds45-qualification-")),n=1000000;
+const file=async p=>({size:(await fsp.stat(p)).size,slice(start,end){return {async arrayBuffer(){const h=await fsp.open(p,"r");try{const b=Buffer.alloc(end-start);const {bytesRead}=await h.read(b,0,b.length,start);assert.equal(bytesRead,b.length);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}finally{await h.close()}}}}});
+(async()=>{try{
+ const names=["ID","Text"],paths=names.map(x=>path.join(root,x+".csv")),heads=names.map(x=>Buffer.from("\uFEFF"+x+"\n")),handles=paths.map((p,i)=>{const h=fs.openSync(p,"w");fs.writeSync(h,heads[i]);return h}),oracle=crypto.createHash("sha256");
+ const label='é🍁,"quoted"\nrow',srcHash=paths.map(()=>crypto.createHash("sha256"));
+ for(let i=0;i<n;i+=5000){let a="",b="",out="";for(let j=i;j<Math.min(n,i+5000);j++){let x=j%1000,txt=j%7===0?label:"value";a+=x+"\n";b+=q(txt)+"\n";out+=q(String(x+6+j)+"|"+txt.toUpperCase())+"\n"}fs.writeSync(handles[0],a);fs.writeSync(handles[1],b);oracle.update(out)}
+ handles.forEach(h=>fs.closeSync(h));const entries=await Promise.all(paths.map(async(p,i)=>({file:await file(p),header:heads[i],alias:names[i]})));
+ const program="LET x: NUMBER=NUMBER(COL('ID')); FOR i IN [1,2,3] { x=x+i; } LET label=UPPER(COL('Text')); RETURN CONCAT(TEXT(x+ROW_NUMBER()), '|', label);",m=c.model({outputs:["Calculated"],settings:{...c.defaults(),program,outputType:"TEXT"}});
+ const out=path.join(root,"result.csv"),stat={},t=performance.now(),r=await c.run(m,entries,{expected:n,stats:stat,sourceHashes:srcHash.map(x=>({update:b=>x.update(b)})),write:async(i,b)=>fsp.appendFile(out,b)});
+ const sha=crypto.createHash("sha256");for await(const b of fs.createReadStream(out))sha.update(b);const actual=sha.digest("hex"),expected=oracle.digest("hex");assert.equal(actual,expected);assert.equal(r.rows,n);assert.equal(r.missing,0);assert.equal(r.errors,0);assert(r.peakWasm<=128*1024*1024);assert(stat.reads>2);
+ const inputSha=[];for(let i=0;i<paths.length;i++){const h=crypto.createHash("sha256");for await(const b of fs.createReadStream(paths[i]))h.update(b);const x=h.digest("hex");assert.equal(x,srcHash[i].digest("hex"));inputSha.push(x)}
+ const evidence={qualification:"PASS",rows:n,elapsedSeconds:(performance.now()-t)/1000,peakWasmBytes:r.peakWasm,readCount:stat.reads,inputBytes:stat.input,outputBytes:(await fsp.stat(out)).size,outputSha256:actual,independentOracleSha256:expected,inputSha256:inputSha,missing:r.missing,errors:r.errors,scope:"Real local files through Node WASM; no native Windows/Edge or Data Games performance claim"};fs.writeFileSync(path.join(__dirname,"qualification-calc-result.json"),JSON.stringify(evidence,null,2)+"\n");console.log(evidence)
+ }finally{await fsp.rm(root,{recursive:true,force:true})}})().catch(e=>{console.error(e);process.exitCode=1});
