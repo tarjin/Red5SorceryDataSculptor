@@ -2,15 +2,15 @@ REQUIRES
     FILE 'Fixture_500.csv';
 
 BEGIN
-    CALL 'Build 30 DS-Q1 500-row smoke test';
+    EXECUTE 'Build 30 DS-Q1 500-row smoke test';
 END;
 
-PROCEDURE 'Build 30 DS-Q1 500-row smoke test';
+MASTER WORK ORDER 'Build 30 DS-Q1 500-row smoke test';
 BEGIN
-    CALL 'Select Source and Materialize Columns';
+    EXECUTE 'Select Source and Materialize Columns';
 END;
 
-SUBPROCEDURE 'Select Source and Materialize Columns';
+WORK ORDER 'Select Source and Materialize Columns';
 {
     Red5Sorcery DS Data Games
     Purpose: Materialize the Statistics Canada crime dataset.

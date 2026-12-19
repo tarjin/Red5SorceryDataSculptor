@@ -52,3 +52,5 @@ test("Rust WASM rejects malformed COL and invalid normalized output",async()=>{
 test("two digit year and standalone clock dispositions",()=>{
  assert.equal(n.classify("18/12/24","format","DD/MM/YYYY"),"AMB");assert.equal(n.classify("10 AM"),"UNK");assert.equal(n.classify("March meeting"),"TXT");
 });
+
+test("current Work Order syntax plus legacy import compatibility",()=>{const current=w.serialize(base);assert.match(current,/MASTER WORK ORDER 'Prepare'/);assert.match(current,/WORK ORDER 'Normalize'/);assert.match(current,/EXECUTE 'Normalize'/);const legacy=current.replaceAll("MASTER WORK ORDER ","PROCEDURE ").replaceAll("WORK ORDER ","SUBPROCEDURE ").replaceAll("EXECUTE ","CALL ");assert.deepEqual(w.parse(current),w.parse(legacy));});

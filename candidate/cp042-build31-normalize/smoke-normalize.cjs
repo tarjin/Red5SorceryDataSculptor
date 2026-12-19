@@ -107,7 +107,7 @@ console.log("Suitcase:",root);
  };
  const core=require("./workflow-core");
  const build=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls:["Materialize"]}],subprocedures:[{name:"Materialize",source:"Fixture.csv",store:"Fixture.csv",columns:[{ordinal:1,alias:"REF_DATE"},{ordinal:2,alias:"ID"}],notes:"Synthetic fixture"}]});
- const normalize=core.serialize({main:["Prepare dates"],procedures:[{name:"Prepare dates",calls:["Normalize reference date"]}],subprocedures:[{normalize:true,name:"Normalize reference date",store:"Fixture.csv",column:"REF_DATE",output:"Reference Date Normalized",mode:"automatic",arg:"",notes:"Normalize mixed values; keep source } unchanged."}]});
+ const normalize=core.serialize({main:["Prepare dates"],procedures:[{name:"Prepare dates",calls:["Normalize reference date"]}],subprocedures:[{normalize:true,name:"Normalize reference date",store:"Fixture.csv",column:"REF_DATE",output:"Draft date alias",mode:"automatic",arg:"",notes:"Normalize mixed values; keep source } unchanged."}]});
  const importProgram=async text=>{
    const before=fs.readdirSync(root).sort();
    const wf=new File([text],"Candidate.dsworkflow");
@@ -121,7 +121,13 @@ console.log("Suitcase:",root);
  const before=fs.readdirSync(root),rid=before.find(n=>n.startsWith("__DS__SRID__")),cols=before.filter(n=>n.startsWith("__DS__COLM__")),initialMap=before.filter(n=>n.startsWith("__DS__SMAP__")).find(n=>fs.readFileSync(path.join(root,n),"utf8").startsWith("store_alias"));
  assert(rid&&initialMap&&cols.length===2,"expected source materialization");
  const preserved=new Map([rid,...cols,initialMap].map(n=>[n,sha(fs.readFileSync(path.join(root,n)))]));
- await importProgram(normalize);await certifyRun();await get("ds30-run").onclick();
+ await importProgram(normalize);await certifyRun();
+ // Editing the populated native normalization Work Order must affect actual execution.
+ assert.equal(typeof get("ds31Alias").oninput,"function","native normalization Work Order not populated");
+ get("ds31Alias").oninput({target:{value:"Reference Date Normalized"}});
+ get("ds31Notes").oninput({target:{value:"Edited in Workspace before executing"}});
+ await get("ds31Run").onclick();
+
  console.log("NORMALIZATION STATUS",get("ds30-status").textContent,"LOG",get("log").textContent);
  assert.match(get("ds30-status").textContent,/Workflow completed/);
  const after=fs.readdirSync(root),added=after.filter(n=>!before.includes(n)&&n.startsWith("__DS__COLM__"));assert.equal(added.length,1);
@@ -131,8 +137,26 @@ console.log("Suitcase:",root);
  const map=fs.readFileSync(path.join(root,newMaps[0]),"utf8");assert(map.includes(rid)&&map.includes(added[0])&&map.includes("Reference Date Normalized")&&map.includes("16385"));
  const receipt=fs.readFileSync(path.join(root,get("ds30-result-receipt").textContent),"utf8");for(const field of ["RESULT: SUCCESS","NORMALIZED_COUNT: 6","AMB_COUNT: 2","UNK_COUNT: 3","BLK_COUNT: 1","TXT_COUNT: 2"])assert(receipt.includes(field),field);
  assert(receipt.includes(added[0])&&receipt.includes(rid)&&receipt.includes(newMaps[0]));
+ assert.match(get("perfLog").textContent,/Normalize Date\/Time/);assert.match(get("perfLog").textContent,/Rows processed: 14/);
+ const beforeExport=new Set(blobs.keys());get("ds30-result-export").onclick();
+ const exported=[...blobs.entries()].filter(([k,v])=>!beforeExport.has(k)&&v.type.includes("text/plain"));assert.equal(exported.length,1);
+ const executed=core.parse(await exported[0][1].text());assert.equal(executed.jobs[0].output,"Reference Date Normalized");assert.equal(executed.jobs[0].notes,"Edited in Workspace before executing");
+
  assert(after.filter(n=>n.startsWith("__DS__SRID__")).length===1);
  assert(!after.some(n=>n.startsWith("__DS__SCR")));
+ // The latest Build 30 post-run snapshot is available for the normalized GUI operation too.
+ get("ds30-unload").onclick();
+ get("renameNode").onclick();get("draftName").value="Manual Normalize Work Order";get("nameForm").onsubmit({preventDefault(){}});
+ get("ds31Alias").oninput({target:{value:"Manual Normalized"}});
+ await get("ds31Run").onclick();
+ assert.match(get("ds30-manual-summary").textContent,/Manual Normalized/);
+ assert.equal(get("ds30-manual-export").hidden,false);
+ const manualBefore=new Set(blobs.keys());get("ds30-manual-export").onclick();
+ const manual=[...blobs.entries()].filter(([k,v])=>!manualBefore.has(k)&&v.type.includes("text/plain"));assert.equal(manual.length,1);assert.equal(core.parse(await manual[0][1].text()).jobs[0].output,"Manual Normalized");
+ for(const [name,hash] of preserved)assert.equal(sha(fs.readFileSync(path.join(root,name))),hash);
+ assert(!fs.readdirSync(root).some(n=>n.startsWith("__DS__SCR")));
+ console.log("PASS — edited imported Work Order executed; retained workflow snapshot, Normalize performance report and manual-workflow snapshot verified");
+
  console.log("PASS — actual composed candidate, synthetic mixed-date CSV, 14 rows; original SRID/COL/SMAP unchanged; one normalized COL and successor SMAP, retained receipt, no scratch");
  console.log("Evidence directory:",root);
  for(const w of allWorkers)w.terminate();process.exit(0);

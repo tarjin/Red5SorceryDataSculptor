@@ -1,6 +1,6 @@
 # CP042 Build 31 — Normalize Date/Time (development candidate)
 
-Isolated from Build 30 and all production and benchmark builds. Uses its frozen base engine and fingerprints, adding a separate Rust/WASM normalization kernel. Do not merge, deploy or use with a production Suitcase until qualified.
+Isolated from Build 30 and all production and benchmark builds. Integrates the latest Build 30 from main commit 9b1c5b251704dc01e21ff9acacf566d07893cdd5 (active UI 8adf99f10df60c81), retains its frozen base engine and fingerprints, and adds a separate Rust/WASM normalization kernel. Do not merge, deploy or use with a production Suitcase until qualified.
 
 ## Implementation
 
@@ -8,6 +8,7 @@ Isolated from Build 30 and all production and benchmark builds. Uses its frozen 
 - Browser JS only hosts the verified WASM module, transports bounded chunks, presents the GUI/sample, and uses the existing certified Suitcase, publication, Work Order and Receipt machinery.
 - 17-digit successful output: YYYYMMDDHHmmssSSS. BLK, TXT, UNK and AMB are three-letter exception tokens in the same column. No timezone assumptions or conversion.
 - One new COLM with UTC/UUID identity and one successor SMAP, sharing the existing SRID; originals remain untouched. Optional alias and comments; DS-STEPS, DS-WORKFLOW and AI assistance are updated.
+- Latest Build 30 presentation preserved: syntax-highlighted DS-STEPS and workflow viewer (Original/Current, Copy), both syntax-highlighted consoles with self-contained offline HTML exports, editable populated Workspace, canonical MASTER WORK ORDER / WORK ORDER / EXECUTE syntax with legacy imports, and manually executed workflow snapshots. Normalize Date/Time also reports processing and phase timing to the Performance Console.
 - Automatic, preferred DMY/MDY, enumerated explicit formats, and explicitly selected Excel 1900 or 1904 modes.
 - Module uses 4 MiB input/output buffers and a 1 MiB canonical source record bound. An invalid governed source or bounded-record violation refuses the Work Order rather than silently changing row cardinality.
 - Rust source and reproducible build recipe reside in the private source repository branch feature/normalize-datetime; WASM payload and its SHA-256 are embedded in normalize-core.js and pinned by the candidate launcher. The Receipt records the WASM SHA-256.
@@ -16,13 +17,14 @@ Isolated from Build 30 and all production and benchmark builds. Uses its frozen 
 
 From repository root:
 ```sh
-node --test candidate/cp042-build31-normalize/normalize.test.cjs
+node --test candidate/cp042-build31-normalize/*.test.cjs
+node candidate/cp042-build31-normalize/latest-build30-regression.cjs
 node --test candidate/cp042-build30/*.test.cjs
 node candidate/cp042-build31-normalize/verify-composition.cjs
 node candidate/cp042-build31-normalize/smoke-normalize.cjs
 ```
 
-Local results: 3 Rust native tests, 58 Rust/WASM and workflow tests (including one million rows and byte-boundary tests), 68 unchanged Build 30 tests, composed launcher/engine syntax and fingerprint verification, and a 14-row mixed-format full composed-engine smoke test using Node browser filesystem shims and real temporary filesystem files. Smoke test asserts exact output, original SRID/COL/SMAP bytes, the successor mapping, retained Receipt, and no scratch residue.
+Local results: 3 Rust native tests, 64 Rust/WASM, workflow and console tests (including one million rows, byte-boundary tests and both HTML console exports), 85 unchanged latest Build 30 tests, 74 latest Build 30 parser/adapter regression tests against integrated Build 31 (with one deliberately updated user-facing message expectation), composed launcher/engine syntax and fingerprint verification, and a 14-row mixed-format full composed-engine smoke test using Node browser filesystem shims and real temporary filesystem files. Smoke test asserts exact output, original SRID/COL/SMAP bytes, the successor mapping, retained Receipt, and no scratch residue. The expanded smoke test also verifies imported Workspace edits drive execution, current executed-workflow export, Normalize performance report and a subsequent manual Work Order snapshot.
 
 ## Qualification limits
 

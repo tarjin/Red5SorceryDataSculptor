@@ -27,7 +27,7 @@ const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
   }
   const composed=await evaluate(outer);
   const inner=await evaluate(composed);
-  assert(inner.includes("ds30Install();"));assert(inner.includes("function ds31Transform"));assert(inner.includes("if(node.fxId==='normalizedatetime')return ds31Editor(r);"));assert(inner.includes("n>32768||String(n)!==row[4]"));
+  assert(inner.includes("ds30Install();"));assert(inner.includes("ds30InstallConsolePresentation();"));assert(inner.includes("function ds30ConsoleReportHtml"));assert(inner.includes("let ds31Editor,ds31Bind;"));assert(inner.includes("ds30ManualSuccess(r,s,j)"));assert(inner.includes("ds30-view-current"));assert(inner.includes("function ds31Transform"));assert(inner.includes("if(node.fxId==='normalizedatetime')return ds31Editor(r);"));assert(inner.includes("n>32768||String(n)!==row[4]"));
   assert(inner.includes("ds30WorkflowRefs.has(r)"));
   assert(inner.includes("j.p.ds30ReceiptRetained=true;"));
   assert(!inner.includes("DS-STEPS and DS-SQL are proposed"));

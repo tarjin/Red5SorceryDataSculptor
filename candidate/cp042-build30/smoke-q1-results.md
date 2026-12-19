@@ -52,3 +52,23 @@ The revised candidate uses `REQUIRES FILE 'Fixture_500.csv';` in the [DS-Q1 work
 ## AI Assistance UI regression — PASS (16 December 2026, Dartmouth local date)
 
 After adding the separate static AI Assistance page, the automated suite passed all 52 tests, including the exact Markdown payload, generated PDF manifest and clipboard success/denial/fallback contract. Composition passed the original engine fingerprints and the revised pinned UI asset. The genuine 500-row DS-Q1 test was rerun with both negative dependency preflights and the same authorized materialization: 16/16 frozen canonical column SHA-256 fingerprints matched, 500 permanent row IDs were verified, applicable governed files and the SUCCESS Receipt were retained, and no scratch residue remained. The PDF was inspected across all ten pages; all five source code blocks were present without splitting across pages and text stayed inside page bounds. Native Edge and real clipboard/download permission and rendering qualification remain outstanding. No performance claim is made.
+
+## 17 December 2026 — workflow vocabulary and GUI snapshot regression
+
+- 69 automated tests passed, including canonical grammar, old syntax compatibility, immutable executed-workflow snapshot/export, and multi-source scope refusal.
+- Composed Build 30 launcher and frozen engine fingerprints passed.
+- Real DS-Q1 JS/WASM compatibility-harness smoke passed: 500 rows × 16 columns; all 16 frozen column SHA-256 fingerprints matched; Store and SUCCESS Receipt retained. Missing declared and removed live sources were refused without governed writes.
+- A real manual Workspace reference executed the first three columns through the same governed materializer. The completed operation retained a Store and Receipt. Its captured workflow reported the exact source, committed Store alias, authorized ordinals/aliases and notes, despite subsequent draft edits; reimport created no governed files.
+- This is a Node-hosted compatibility harness with simulated browser APIs, not a Windows/Edge qualification. The Chromium executable is unavailable in this environment.
+
+## 17 December 2026 — native editable Workspace import
+
+- 73 automated tests passed, including actual Workspace draft population, editable configuration and revised export, immutable executed export, preservation of existing conflicting drafts, KEEP ALL defaults, multi-Work Order population without sequence execution, and no partial Workspace publication on invalid ordinals.
+- The composed launcher passed frozen fingerprint and generated runtime checks. The real JS/WASM DS-Q1 compatibility-harness smoke verified the native Workspace source, Store alias, Master Work Order, Work Order, configuration notes and all 16 selected columns before explicit execution. A subsequent edit in the native Workspace was preserved in the retained governed WKO. All 16 frozen logical column fingerprints matched and the SUCCESS Receipt was retained.
+- Original import remains read-only; after explicit fresh certification, bounded read-only header inspection populates ordinary session drafts. The compatibility harness simulates browser APIs, so Windows/Edge and native-browser UI qualification remain pending; no performance claim is made.
+
+## 17 December 2026 — prominent read-only workflow viewer
+
+- 77 automated tests passed, including immediate Original Workflow viewing, live Current Workflow rendering after GUI edits, clipboard success and permission-denial/unavailability fallback, invalid-current-script copy refusal, and inspection of GUI-only drafts.
+- The DS-Q1 real-engine compatibility-harness smoke opened the original viewer before certification, then the current viewer after a native Workspace edit. Both views were verified against their corresponding configurations and added no governed files. All 16 frozen column fingerprints matched after explicit execution; Store and SUCCESS Receipt retained.
+- Native Windows/Edge UI and clipboard qualification remain pending. The local Chromium executable is unavailable.

@@ -548,7 +548,9 @@ function cp030WorkflowOuter(launcher,normCore,core,normUI,ui){
  const literal=line.slice(line.indexOf(',"')+1,line.lastIndexOf("+cp042Anchor"));
  let runtime=JSON.parse(literal);
  runtime=exact(runtime,'!lookup(r.node.id)||!r.node.enabled','(!lookup(r.node.id)&&!ds30WorkflowRefs.has(r))||!r.node.enabled');
- runtime=exact(runtime,'j.receipt=rc.filename;','j.receipt=rc.filename;j.p.ds30ReceiptRetained=true;j.p.ds30ReceiptFilename=rc.filename;');
+ runtime=exact(runtime,'j.receipt=rc.filename;','j.receipt=rc.filename;j.p.ds30ReceiptRetained=true;j.p.ds30ReceiptFilename=rc.filename;ds30ManualSuccess(r,s,j);');
+ runtime=exact(runtime,'s.busy=true;certBusy=true;s.summary="Preparing governed Work Orders…";','ds30ManualStart(r,s);s.busy=true;certBusy=true;s.summary="Preparing governed Work Orders…";');
+ runtime=exact(runtime,'p.materializationCommitted=false;p.cleanup=[];','p.materializationCommitted=false;p.ds30ReceiptRetained=false;p.ds30ReceiptFilename=null;p.cleanup=[];');
  runtime=exact(runtime,'maps.add(x.names.MAP.final);j.result=x;p.materializationCommitted=true;','maps.add(x.names.MAP.final);j.result=x;p.materializationCommitted=true;p.ds30CommittedRows=x.rows;');
  const end=runtime.lastIndexOf("})();");
  if(end<0||runtime.slice(end).trim()!=="})();")throw Error("Build 30 closure boundary mismatch");
@@ -559,7 +561,7 @@ function cp030WorkflowOuter(launcher,normCore,core,normUI,ui){
  ["seenMask||!Number.isInteger(n)||n<=previous||n>16384","seenMask||!Number.isInteger(n)||n<=previous||n>32768"],
  ["if(node.fxId==='filtertext')return cp032Editor(r);","if(node.fxId==='filtertext')return cp032Editor(r);if(node.fxId==='normalizedatetime')return ds31Editor(r);"],
  ["if(kind==='procedure'&&node.fxId==='filtertext')cp032Bind(r);","if(kind==='procedure'&&node.fxId==='filtertext')cp032Bind(r);if(kind==='procedure'&&node.fxId==='normalizedatetime')ds31Bind(r);"],
- ["const fx=[","const fx=[{id:'normalizedatetime',name:'Normalize Date/Time',group:'Data shaping',icon:'▦',sub:'Normalize mixed temporal values',status:'Available',desc:'Create one governed normalized date/time COL in the original Store.'},"]
+ ["const fx=[","let ds31Editor,ds31Bind;const fx=[{id:'normalizedatetime',name:'Normalize Date/Time',group:'Data shaping',icon:'▦',sub:'Normalize mixed temporal values',status:'Available',desc:'Create one governed normalized date/time COL in the original Store.'},"]
  ];
  const ds31PatchCode="for(const [a,b] of "+JSON.stringify(ds31Patches)+"){if(html.split(a).length!==2)throw Error('Normalize candidate anchor mismatch: '+a);html=html.replace(a,()=>b);}\n";
  const ds30RecertCode="for(const [a,b] of "+JSON.stringify(ds30RecertPatches)+"){if(html.split(a).length!==2)throw Error('Build 30 Suitcase certification anchor mismatch: '+a);html=html.replace(a,()=>b);}\n";
@@ -583,9 +585,9 @@ function cp030WorkflowOuter(launcher,normCore,core,normUI,ui){
   const decorated=candidate.split(footerWrite).length===2?candidate.replace(footerWrite,()=>"html=html.replace(\"<footer class=\\\"footer\\\">\",\"<footer class=\\\"footer\\\"><span id=\\\"ds-build-label\\\">CP042 · Build 31 Normalize candidate</span>\");\ndocument.open();document.write(html);document.close();"):candidate;
   const assets=await Promise.all([
    ["normalize-core.js","aa329b9b04905bd98b8acacea278ce172e606dd7abe764d39f9b43a4c377a187"],
-   ["workflow-core.js","ec9da67bae284d97458109c37941d18365c31f7057bf7efa46c080e82b8dd4bf"],
-   ["normalize-ui.js","f886a3718f5c0421c7ac3850d58e487263424dca7e2ff78964c811d3ee884955"],
-   ["workflow-ui.js","3b7939e6c9c4e8e0f621a4daf436c0a777a3e8999583a07d0395f39d3cf5eefe"]
+   ["workflow-core.js","90bc1b45db48aef17676a3155980668e6f356d2579d3a99b5c27c666a3e28b7d"],
+   ["normalize-ui.js","96b7159467a00250a688e466d85f40d618603b76245ce80fd993d74375f0d7fa"],
+   ["workflow-ui.js","9b7995e01e73ad7ee324c931b22a4eb9bdc075f8bf34c78a943356b2f3531588"]
   ].map(async ([name,expected])=>{
    const r=await fetch(new URL(name,location.href),{cache:"no-store"});
    if(!r.ok)throw Error("Build 30 workflow asset unavailable: "+name);

@@ -41,8 +41,8 @@ async function ds31Preflight(dir,p,guard=()=>{}){
  await cp027Tier1Col(file,row[5],guard);
  return {initial,map,row,handle,file};
 }
-async function ds31Scan(file,header,conf,guard,write,progress,n,stats){
- const k=await ds31Norm.create();
+async function ds31Scan(file,header,conf,guard,write,progress,n,stats,perf){
+ const k=await ds31Norm.create();perf?.wasmSample(k);
  if(k.init(conf.code,conf.parameter)!==1)throw Error("Rust WASM mode refused");
  const cap=k.capacity(),head=cp025Encoder.encode("\uFEFF"+(header===""?'""':cp025Quote(header))+"\n");
  const actual=new Uint8Array(await file.slice(0,head.length).arrayBuffer());
@@ -65,15 +65,15 @@ async function ds31Scan(file,header,conf,guard,write,progress,n,stats){
    await write(new Uint8Array(k.memory.buffer,k.output_ptr(),size).slice());
    k.drain();
   }else throw Error("Unknown Rust WASM status");
-  if(k.rows()>n)throw Error("COL exceeds SRID cardinality");
+  perf?.wasmSample(k);if(k.rows()>n)throw Error("COL exceeds SRID cardinality");
   if(performance.now()-last>120){progress(Number(k.rows()),Number(n));await new Promise(r=>setTimeout(r,0));last=performance.now();}
  }
  const rows=Number(k.rows()),counts=ds31Counts();["valid",...ds31Norm.codes].forEach((key,i)=>counts[key]=Number(k.count(i)));
  if(k.rows()!==n||Object.values(counts).reduce((a,b)=>a+b,0)!==rows)throw Error("COL row count does not match SRID");
  return {counts,rows};
 }
-async function ds31Transform({dir,parsed,uuid,guard=()=>{},beginCommit=()=>{},progress=()=>{},facts,engine,now=()=>new Date()}){
- const {initial,map,row,handle,file}=await ds31Preflight(dir,parsed,guard),stats=facts.stats;
+async function ds31Transform({dir,parsed,uuid,guard=()=>{},beginCommit=()=>{},progress=()=>{},facts,engine,perf,now=()=>new Date()}){
+ perf?.mark("Source and SRID validation");const {initial,map,row,handle,file}=await ds31Preflight(dir,parsed,guard),stats=facts.stats;
  facts.map=map.name;facts.rid=map.rid;facts.sourceCol=row[7];facts.store=map.store;
  const health=await cp027ValidateBase(dir,map,engine,guard,()=>{}),n=health.count;
  if(n>BigInt(Number.MAX_SAFE_INTEGER))throw Error("RID exceeds safe row bound");
@@ -96,14 +96,14 @@ async function ds31Transform({dir,parsed,uuid,guard=()=>{},beginCommit=()=>{},pr
   const st=await stage(col);let bytes=0;
   const write=async text=>{guard();const b=typeof text==="string"?cp025Encoder.encode(text):text;await st.w.write(b);bytes+=b.length;};
   await write("\uFEFF"+cp025Quote(parsed.output)+"\n");
-  const result=await ds31Scan(file,row[5],ds31Config(parsed),guard,write,progress,n,stats);
+  perf?.mark("Rust WASM normalization and COL write");const result=await ds31Scan(file,row[5],ds31Config(parsed),guard,write,progress,n,stats,perf);
   facts.counts=result.counts;stats.rows=result.rows;stats.output=bytes;
   await close(st.w);
   const closed=await st.item.h.getFile();if(closed.size!==bytes)throw Error("Closed COL byte reconciliation refused");
   await cp027Tier1Col(closed,parsed.output,guard);
-  const verified=await ds31Scan(closed,parsed.output,{code:5,parameter:0},guard,()=>{throw Error("Verification emitted output");},()=>{},n,{input:0,reads:0});
+  perf?.mark("Rust WASM normalized COL readback");const readback={input:0,reads:0};const verified=await ds31Scan(closed,parsed.output,{code:5,parameter:0},guard,()=>{throw Error("Verification emitted output");},()=>{},n,readback,perf);stats.verifyBytes=readback.input;stats.verifyReads=readback.reads;
   if(JSON.stringify(verified.counts)!==JSON.stringify(result.counts))throw Error("Normalized COL content reconciliation refused");
-  const sm=await stage(mp);await sm.w.write(mapBytes);await close(sm.w);await cp025VerifyChunks(await sm.item.h.getFile(),[mapBytes],guard);
+  perf?.mark("Successor SMAP and publication");const sm=await stage(mp);await sm.w.write(mapBytes);await close(sm.w);await cp025VerifyChunks(await sm.item.h.getFile(),[mapBytes],guard);
   await health.check();const latest=await handle.getFile();if(latest.size!==file.size||latest.lastModified!==file.lastModified||latest.name!==file.name)throw Error("Source COL changed");
   const final=await cp031Maps(dir,guard);if(signature(final.maps)!==signature(initial.maps))throw Error("Store SMAP changed");
   const scratch=final.names.filter(n=>/^__DS__(?:SCR|SCRT)__/i.test(n));if(scratch.length!==2||scratch.some(x=>x!==col.stage&&x!==mp.stage))throw Error("Unexpected scratch evidence");
@@ -127,11 +127,11 @@ cp030Receipt=function(f,name,utc){
  return cp025Encoder.encode(pairs.map(([k,v])=>k+": "+v).join("\n")+"\n");
 };
 function ds31State(r){return r.node.ds31??(r.node.ds31={map:"",col:"",output:"",mode:"automatic",arg:"",mat:null});}
-function ds31Model(r){
+function ds31Model(r,validate=true){
  const p=ds31State(r),map=cp031CurrentGUI().find(m=>m.name===p.map||m.store===p.map);
  if(!map||!p.col||!p.output.trim())throw Error("Select Store, source column and output alias");
  const row=map.rows.find(x=>cp032IsCol(x)&&(x[7]===p.col||x[6]===p.col));if(!row)throw Error("Source column not found");
- ds31ValidateAlias(map,p.output);ds31Config(p);const notes=r.node.notes||"";if(notes.length>10000)throw Error("Comments exceed 10,000 characters");
+ if(validate)ds31ValidateAlias(map,p.output);else cp025Alias(p.output);ds31Config(p);const notes=r.node.notes||"";if(notes.length>10000)throw Error("Comments exceed 10,000 characters");
  return {kind:"normalize",name:r.node.name,store:map.store,column:row[6],output:p.output,mode:p.mode,arg:p.arg,notes};
 }
 function ds31Draft(r){
@@ -139,16 +139,16 @@ function ds31Draft(r){
  const row=map.rows.find(x=>cp032IsCol(x)&&(x[6]===p.col||x[7]===p.col));
  return ["SUITCASE: .","WORK ORDER AS "+cp031Literal(r.node.name),"MAP "+cp031Literal(map.name),"COL "+cp031Literal(row[7]),"COLUMN AS "+cp031Literal(m.output),"INTERPRETATION "+JSON.stringify({mode:m.mode,arg:m.arg,version:ds31Norm.version}),"CONFIGURATION NOTES "+JSON.stringify(m.notes),"NORMALIZE DATETIME"].join("\n");
 }
-function ds31Editor(r){
+function ds31EditorInner(r){
  const p=ds31State(r),maps=cp031CurrentGUI(),map=maps.find(x=>x.name===p.map||x.store===p.map),busy=!!activeMat||!!activeUtf8||certBusy;
  const opt=(val,label,chosen)=>'<option value="'+esc(val)+'" '+(val===chosen?'selected':'')+'>'+esc(label)+'</option>';
  const modes=[["automatic","Automatic"],["dmy","Automatic — prefer day/month/year"],["mdy","Automatic — prefer month/day/year"],["format","Specified input format"],["excel","Excel serial dates (explicit)"]];
  const args=p.mode==="format"?ds31Norm.formats:p.mode==="excel"?["1900","1904"]:[];
  let valid=true;try{ds31Draft(r);}catch(_){valid=false;}
- return '<div class="section wo-section"><div class="sectionhead"><h3>Normalize Date/Time</h3></div><div class="sectionbody"><label class="field"><span>Store</span><select id="ds31Map">'+opt("","Choose Store…",p.map)+maps.map(m=>opt(m.name,m.store,p.map)).join("")+'</select></label><label class="field"><span>Source column</span><select id="ds31Col">'+opt("","Choose column…",p.col)+(map?.rows||[]).filter(cp032IsCol).map(x=>opt(x[7],x[6],p.col)).join("")+'</select></label><label class="field"><span>Column Alias</span><input id="ds31Alias" value="'+esc(p.output)+'" placeholder="Normalized column alias"></label><label class="field"><span>Input interpretation</span><select id="ds31Mode">'+modes.map(x=>opt(x[0],x[1],p.mode)).join("")+'</select></label>'+(args.length?'<label class="field"><span>Input format / date system</span><select id="ds31Arg">'+args.map(a=>opt(a,a,p.arg)).join("")+'</select></label>':'')+'<p class="muted small">Output: YYYYMMDDHHmmssSSS. Missing trailing components default to the beginning of the period. No timezone conversion.</p><label class="field"><span>Comments (optional)</span><textarea id="ds31Notes" maxlength="10000" rows="3">'+esc(r.node.notes||"")+'</textarea></label><p id="ds31Hint" class="muted small"></p><button id="ds31Sample" '+(busy||!valid?'disabled':'')+'>Preview sample</button><pre id="ds31Preview" style="white-space:pre-wrap"></pre><div class="actions"><button id="ds31Run" class="primary" '+(busy||!valid||!r.node.enabled?'disabled':'')+'>Run Normalize Date/Time</button></div><p class="small">'+esc(p.mat?.text||"")+'</p></div></div><div class="section wo-section"><div class="sectionhead"><h3>DS-STEPS (read only)</h3></div><div class="sectionbody"><pre id="ds31Steps" class="ds30-code-preview" tabindex="0"></pre></div></div>';
+ return (typeof ds31ManualAvailable==="function"&&ds31ManualAvailable(r)?'<div class="section wo-section"><div class="sectionhead"><h3>Executed workflow</h3></div><div class="sectionbody"><button id="ds31ExecutedView" type="button">View Workflow</button> <button id="ds31ExecutedExport" type="button">Export Workflow</button></div></div>':'')+'<div class="section wo-section"><div class="sectionhead"><h3>Normalize Date/Time</h3></div><div class="sectionbody"><label class="field"><span>Store</span><select id="ds31Map">'+opt("","Choose Store…",p.map)+maps.map(m=>opt(m.name,m.store,p.map)).join("")+'</select></label><label class="field"><span>Source column</span><select id="ds31Col">'+opt("","Choose column…",p.col)+(map?.rows||[]).filter(cp032IsCol).map(x=>opt(x[7],x[6],p.col)).join("")+'</select></label><label class="field"><span>Column Alias</span><input id="ds31Alias" value="'+esc(p.output)+'" placeholder="Normalized column alias"></label><label class="field"><span>Input interpretation</span><select id="ds31Mode">'+modes.map(x=>opt(x[0],x[1],p.mode)).join("")+'</select></label>'+(args.length?'<label class="field"><span>Input format / date system</span><select id="ds31Arg">'+args.map(a=>opt(a,a,p.arg)).join("")+'</select></label>':'')+'<p class="muted small">Output: YYYYMMDDHHmmssSSS. Missing trailing components default to the beginning of the period. No timezone conversion.</p><label class="field"><span>Comments (optional)</span><textarea id="ds31Notes" maxlength="10000" rows="3">'+esc(r.node.notes||"")+'</textarea></label><p id="ds31Hint" class="muted small"></p><button id="ds31Sample" '+(busy||!valid?'disabled':'')+'>Preview sample</button><pre id="ds31Preview" style="white-space:pre-wrap"></pre><div class="actions"><button id="ds31Run" class="primary" '+(busy||!valid||!r.node.enabled?'disabled':'')+'>Run Normalize Date/Time</button></div><p class="small">'+esc(p.mat?.text||"")+'</p></div></div><div class="section wo-section"><div class="sectionhead"><h3>DS-STEPS (read only)</h3></div><div class="sectionbody"><pre id="ds31Steps" class="ds30-code-preview" tabindex="0"></pre></div></div>';
 }
-function ds31Bind(r){
- const p=ds31State(r),update=()=>{let ready=false;try{ds31Draft(r);ds30PaintPreview($("ds31Steps"),ds30.stepText(ds31Model(r)));$("ds31Hint").textContent="Ready — one new governed column.";ready=true;}catch(e){ds30PaintPreview($("ds31Steps"),e.message,true);$("ds31Hint").textContent=e.message;}$("ds31Run").disabled=!ready||!r.node.enabled||!!activeMat||!!activeUtf8||certBusy;$("ds31Sample").disabled=!ready||!!activeMat||!!activeUtf8||certBusy;};
+function ds31BindInner(r){
+ const p=ds31State(r),update=()=>{let ready=false;try{ds31Draft(r);ds30PaintPreview($("ds31Steps"),ds30.stepText({...ds31Model(r),normalize:true}));$("ds31Hint").textContent="Ready — one new governed column.";ready=true;}catch(e){ds30PaintPreview($("ds31Steps"),e.message,true);$("ds31Hint").textContent=e.message;}$("ds31Run").disabled=!ready||!r.node.enabled||!!activeMat||!!activeUtf8||certBusy;$("ds31Sample").disabled=!ready||!!activeMat||!!activeUtf8||certBusy;ds31WorkspaceChanged();};
  $("ds31Map").onchange=e=>{p.map=e.target.value;p.col="";p.output="";render();};
  $("ds31Col").onchange=e=>{p.col=e.target.value;const m=cp031CurrentGUI().find(x=>x.name===p.map);const row=m?.rows.find(x=>x[7]===p.col);p.output=row?row[6]+"_Normalized":"";render();};
  $("ds31Alias").oninput=e=>{p.output=e.target.value;update();};
@@ -156,26 +156,31 @@ function ds31Bind(r){
  if($("ds31Arg"))$("ds31Arg").onchange=e=>{p.arg=e.target.value;update();};
  $("ds31Notes").oninput=e=>{r.node.notes=e.target.value;update();};
  $("ds31Sample").onclick=async()=>{try{const target=suitcase,draft=ds31Draft(r),m=ds31Model(r),map=cp031CurrentGUI().find(x=>x.name===p.map),row=map.rows.find(x=>x[7]===p.col),file=await (await target.handle.getFileHandle(row[7])).getFile(),reader=cp031Reader(cp031Body(file),()=>{if(target!==suitcase)throw Error("Suitcase changed");},{input:0,reads:0});await reader.next();const kernel=await ds31Norm.create(),records=[];for(let i=0;i<10;i++){const raw=await reader.next();if(raw===null)break;const v=ds31Value(raw);records.push(JSON.stringify(v.slice(0,160))+" → "+ds31Norm.classify(v,m.mode,m.arg,kernel));}if(draft===ds31Draft(r)&&$("ds31Preview"))$("ds31Preview").textContent=records.join("\n")||"No data rows.";}catch(e){if($("ds31Preview"))$("ds31Preview").textContent=e.message;}};
- $("ds31Run").onclick=async()=>{try{await ds31Run(r);}catch(e){appendLog("[Normalize Date/Time] "+e.message);cp026Error(e.message);p.mat={text:e.message};render();}};update();
+ if($("ds31ExecutedView"))$("ds31ExecutedView").onclick=()=>{$("ds30-manual-view").onclick();$("ds30-manual-result").scrollIntoView?.({block:"center",behavior:"smooth"});};
+ if($("ds31ExecutedExport"))$("ds31ExecutedExport").onclick=()=>$("ds30-manual-export").onclick();
+ $("ds31Run").onclick=async()=>{try{const route=ds31ImportedRun(r);if(route)return await route;await ds31Run(r);}catch(e){appendLog("[Normalize Date/Time] "+e.message);cp026Error(e.message);p.mat={text:e.message};render();}};update();
 }
 async function ds31Run(r){
  const target=suitcase,p=ds31State(r),draft=ds31Draft(r),model=ds31Model(r);
  if(!target?.certificate||target.scanError||cp040Dirty(cp040Context)||activeMat||activeUtf8||certBusy||!r.node.enabled)throw Error("A certified available Suitcase is required");
  if(await target.handle.queryPermission({mode:"readwrite"})!=="granted")throw Error("Suitcase read/write permission required");
  const job={p,cancel:false,committing:false},guard=()=>{if(job.cancel||target!==suitcase||!target.certificate||cp040Dirty(cp040Context))throw Error("Run cancelled or Suitcase changed");};
- cp026ClearError();activeMat=job;cp026ElapsedBegin();p.mat={text:"Validating Store and saving Work Order…"};render();let facts;
+ ds31ManualStart(r);const perf=dsPerfStart("Normalize Date/Time",model.store+" / "+model.column);cp026ClearError();activeMat=job;cp026ElapsedBegin();p.mat={text:"Validating Store and saving Work Order…"};render();let facts;
  try{
-  await ds31Preflight(target.handle,{map:p.map,col:p.col,output:p.output,mode:p.mode,arg:p.arg},guard);
+  await perf.begin();perf.mark("Work Order preflight and save");await ds31Preflight(target.handle,{map:p.map,col:p.col,output:p.output,mode:p.mode,arg:p.arg},guard);
   const auth=await cp030SaveOrReuse({dir:target.handle,draft,uuid:newUuidV4,choose:(alias,filename)=>cp031Choose(alias,filename,p,"Normalize Date/Time"),guard});
   if(auth.cancelled)throw Error("Work Order save cancelled; no Run invoked");
   facts={operation:"NORMALIZE DATETIME",wko:auth.name,mode:model.mode,arg:model.arg,output:model.output,result:"REFUSED",started:new Date().toISOString(),retries:0,stats:{input:0,reads:0,output:0,rows:0}};
   try{
    const wasm=Uint8Array.from(atob(CP025_WASM_BASE64),c=>c.charCodeAt(0)),hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",wasm)),b=>b.toString(16).padStart(2,"0")).join("");if(hash!==CP025_WASM_SHA256)throw Error("Validation WASM fingerprint mismatch");const engine=(await WebAssembly.instantiate(wasm)).instance.exports;
-   await ds31Transform({dir:target.handle,parsed:auth.parsed,uuid:newUuidV4,guard,facts,engine,progress:(i,n)=>{p.mat={text:i.toLocaleString()+" / "+n.toLocaleString()+" rows"};},beginCommit:()=>{job.committing=true;}});
+   await ds31Transform({dir:target.handle,parsed:auth.parsed,uuid:newUuidV4,guard,facts,engine,perf,progress:(i,n)=>{p.mat={text:i.toLocaleString()+" / "+n.toLocaleString()+" rows"};},beginCommit:()=>{job.committing=true;}});
   }catch(e){facts.reason=e.message;throw e;}
-  finally{facts.finished=new Date().toISOString();job.committing=true;const receipt=await cp030Publish(target.handle,facts,newUuidV4);facts.receipt=receipt.filename;}
+  finally{perf.mark("Receipt publication");facts.finished=new Date().toISOString();job.committing=true;const receipt=await cp030Publish(target.handle,facts,newUuidV4);facts.receipt=receipt.filename;}
   if(facts.result!=="SUCCESS")throw Error(facts.reason||"Conversion refused");
-  p.mat={text:"Normalized "+facts.counts.valid.toLocaleString()+" / "+facts.stats.rows.toLocaleString()+" rows · "+ds31Norm.codes.map(k=>k+" "+facts.counts[k]).join(" · ")+" · Receipt committed."};appendLog("[Normalize Date/Time] "+p.mat.text);
+  p.map=facts.successor;p.mat={text:"Normalized "+facts.counts.valid.toLocaleString()+" / "+facts.stats.rows.toLocaleString()+" rows · "+ds31Norm.codes.map(k=>k+" "+facts.counts[k]).join(" · ")+" · Receipt committed."};appendLog("[Normalize Date/Time] "+p.mat.text);ds31ManualSuccess(r,model,facts,target);
   return facts;
- }finally{try{await scanSuitcase(target);}catch(e){failScan(target,e);}activeMat=null;updateSuitcaseChrome();try{render();}finally{cp026ElapsedEnd();$("runConsole").hidden=true;}}
+ }finally{const st=facts?.stats||{},c=facts?.counts||ds31Counts();dsPerfEnd(perf,facts?.result==="SUCCESS"&&facts?.receipt?"success":"fail",{"Rows processed":dsPerfNum(st.rows||0),"Source COL body bytes":dsPerfNum(st.input||0),"Source COL chunk reads":dsPerfNum(st.reads||0),"Output COL bytes":dsPerfNum(st.output||0),"Readback body bytes":dsPerfNum(st.verifyBytes||0),"Readback chunk reads":dsPerfNum(st.verifyReads||0),"Normalized rows":dsPerfNum(c.valid),"UNK":dsPerfNum(c.UNK),"AMB":dsPerfNum(c.AMB),"BLK":dsPerfNum(c.BLK),"TXT":dsPerfNum(c.TXT)});try{await scanSuitcase(target);}catch(e){failScan(target,e);}activeMat=null;updateSuitcaseChrome();try{render();}finally{cp026ElapsedEnd();$("runConsole").hidden=true;}}
 }
+
+// Connect only the GUI editor hooks to the outer legacy Workspace closure.
+ds31Editor=ds31EditorInner;ds31Bind=ds31BindInner;

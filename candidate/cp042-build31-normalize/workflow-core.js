@@ -66,7 +66,7 @@ function ds30Core() {
     function expect(v) {const t=peek(); if(t.value!==v||!(t.type==="word"||t.type===";")) fail("Expected "+v,t); i++; return t;}
     function str(validate=name) {const t=peek(); if(t.type!=="string") fail("Expected single-quoted text",t); i++; return validate(t.value);}
     function is(v) {return peek().value===v&&peek().type==="word";}
-    function calls() {const a=[];expect("BEGIN");while(is("CALL")) {expect("CALL");a.push(str());expect(";");}expect("END");expect(";");if(!a.length) fail("Empty CALL block");return a;}
+    function calls() {const a=[];expect("BEGIN");while(is("EXECUTE")||is("CALL")) {expect(is("EXECUTE")?"EXECUTE":"CALL");a.push(str());expect(";");}expect("END");expect(";");if(!a.length) fail("Empty EXECUTE block");return a;}
     function steps(notes) {
       expect("BEGIN");
       if(is("USE")){
@@ -109,17 +109,21 @@ function ds30Core() {
     if(!requires.length&&!requiresStores.length)fail("REQUIRES must declare at least one FILE or STORE");
     const main=calls(), procedures=[], subprocedures=[], byName=new Map();
     while(peek().type!=="eof") {
-      const t=peek();if(!["PROCEDURE","SUBPROCEDURE"].includes(t.value)) fail("Expected PROCEDURE or SUBPROCEDURE",t);i++;
+      const t=peek();let master;
+      if(is("MASTER")) {expect("MASTER");expect("WORK");expect("ORDER");master=true;}
+      else if(is("WORK")) {expect("WORK");expect("ORDER");master=false;}
+      else if(is("PROCEDURE")||is("SUBPROCEDURE")) {master=is("PROCEDURE");i++;}
+      else fail("Expected MASTER WORK ORDER or WORK ORDER",t);
       const n=str();expect(";");const notes=comments().map(x=>x.replace(/^\r?\n/,"").replace(/\r?\n$/,"")).join("\n\n");
       if(notes.length>10000) fail("Configuration notes exceed 10,000 characters");
       if(byName.has(key(n))) fail("Duplicate Work Order name: "+n);
-      const d=t.value==="PROCEDURE"?{kind:"procedure",name:n,notes,calls:calls()}:{kind:"subprocedure",name:n,...steps(notes)};
+      const d=master?{kind:"procedure",name:n,notes,calls:calls()}:{kind:"subprocedure",name:n,...steps(notes)};
       byName.set(key(n),d);(d.kind==="procedure"?procedures:subprocedures).push(d);
     }
     const seen=new Set(), jobs=[];
-    function resolve(n, kind) {const d=byName.get(key(n)); if(!d||d.kind!==kind) throw Error("CALL "+quote(n)+" must refer to a defined "+kind); if(seen.has(key(n))) throw Error("Repeated CALL is not supported: "+n);seen.add(key(n));return d;}
+    function resolve(n, kind) {const d=byName.get(key(n)); if(!d||d.kind!==kind) throw Error("EXECUTE "+quote(n)+" must refer to a defined "+(kind==="procedure"?"Master Work Order":"Work Order")); if(seen.has(key(n))) throw Error("Repeated EXECUTE is not supported: "+n);seen.add(key(n));return d;}
     for(const n of main) {const p=resolve(n,"procedure");for(const c of p.calls) {const sub=resolve(c,"subprocedure"); jobs.push({...sub,master:p.name});}}
-    if(seen.size!==byName.size) throw Error("Every declared Work Order must be called exactly once");
+    if(seen.size!==byName.size) throw Error("Every declared Work Order must be executed exactly once");
     const sources=new Set(jobs.filter(j=>!j.normalize).map(j=>j.source));
     for(const source of sources)if(!declared.has(source))throw Error("SOURCE not declared in REQUIRES (exact filename required): "+source);
     for(const file of requires)if(!sources.has(file))throw Error("Unused FILE dependency: "+file);
@@ -137,21 +141,21 @@ function ds30Core() {
     return note(d.notes)+"BEGIN\n    SOURCE "+quote(d.source)+";\n    STORE AS "+quote(d.store)+";\n    KEEP"+(d.columns===null?" ALL;": "\n"+d.columns.map(c=>"        COLUMN "+c.ordinal+" AS "+quote(c.alias)+";").join("\n"))+"\n    MATERIALIZE;\nEND;\n";
   }
   function serialize(model) {
-    const block = calls=>"BEGIN\n"+calls.map(n=>"    CALL "+quote(n)+";").join("\n")+"\nEND;\n";
+    const block = calls=>"BEGIN\n"+calls.map(n=>"    EXECUTE "+quote(n)+";").join("\n")+"\nEND;\n";
     // Generate the manifest from the external sources in main-program call order.
     // Imported files are re-exported verbatim by the adapter, not via this serializer.
     const procedures=new Map(model.procedures.map(p=>[key(p.name),p]));
     const subs=new Map(model.subprocedures.map(p=>[key(p.name),p]));
     const files=[],stores=[],generated=new Set();
     for(const n of model.main){
-      const p=procedures.get(key(n));if(!p)throw Error("Undefined PROCEDURE: "+n);
+      const p=procedures.get(key(n));if(!p)throw Error("Undefined MASTER WORK ORDER: "+n);
       for(const c of p.calls){
-        const sub=subs.get(key(c));if(!sub)throw Error("Undefined SUBPROCEDURE: "+c);
+        const sub=subs.get(key(c));if(!sub)throw Error("Undefined WORK ORDER: "+c);
         if(sub.normalize){if(!generated.has(sub.store))stores.push(sub.store);}else{files.push(filename(sub.source));generated.add(sub.store);}
       }
     }
     const manifest="REQUIRES\n"+[...[...new Set(files)].map(f=>"    FILE "+quote(f)+";"),...[...new Set(stores)].map(st=>"    STORE "+quote(st)+";")].join("\n")+"\n\n";
-    const text=manifest+block(model.main)+"\n"+model.procedures.map(p=>"PROCEDURE "+quote(p.name)+";\n"+note(p.notes)+block(p.calls)).join("\n")+"\n"+model.subprocedures.map(p=>"SUBPROCEDURE "+quote(p.name)+";\n"+stepText(p)).join("\n");
+    const text=manifest+block(model.main)+"\n"+model.procedures.map(p=>"MASTER WORK ORDER "+quote(p.name)+";\n"+note(p.notes)+block(p.calls)).join("\n")+"\n"+model.subprocedures.map(p=>"WORK ORDER "+quote(p.name)+";\n"+stepText(p)).join("\n");
     parse(text);return text;
   }
   return Object.freeze({parse,serialize,stepText,key,name,filename,LIMIT});
