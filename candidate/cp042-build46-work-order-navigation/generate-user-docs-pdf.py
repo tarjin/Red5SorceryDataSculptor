@@ -24,7 +24,7 @@ styles["body"].spaceAfter=6
 styles["h3"].fontSize=12.1;styles["h3"].leading=15.8
 styles["group"]=ParagraphStyle("group",parent=styles["h3"],fontSize=13.4,leading=17,textColor=renderer.PURPLE,spaceBefore=12)
 styles["entry"]=ParagraphStyle("entry",parent=styles["h3"],spaceBefore=10,spaceAfter=4)
-styles["toc"]=ParagraphStyle("toc",parent=styles["body"],fontSize=10,leading=15,spaceAfter=3)
+styles["toc"]=ParagraphStyle("toc",parent=styles["body"],fontSize=9.8,leading=13.2,spaceAfter=1.5)
 styles["tocsub"]=ParagraphStyle("tocsub",parent=styles["toc"],leftIndent=14,textColor=renderer.MUTED)
 styles["small"]=ParagraphStyle("small",parent=styles["body"],fontSize=9.2,leading=13,textColor=renderer.MUTED)
 class Doc(SimpleDocTemplate):
@@ -38,7 +38,7 @@ def page(c,_):
     c.saveState()
     c.setFont("DS",8.5);c.setFillColor(renderer.MUTED)
     c.drawString(50,letter[1]-31,"Red5Sorcery Data Sculptor")
-    c.drawRightString(letter[0]-50,letter[1]-31,"Build 46 LABS | d02")
+    c.drawRightString(letter[0]-50,letter[1]-31,"Build 46 LABS | d03")
     c.setStrokeColor(renderer.LINE);c.line(50,letter[1]-38,letter[0]-50,letter[1]-38);c.line(50,38,letter[0]-50,38)
     c.drawString(50,25,"How-To Guide and Feature Dictionary")
     c.drawRightString(letter[0]-50,25,str(c.getPageNumber()));c.restoreState()
@@ -60,10 +60,26 @@ def generate():
     toc=TableOfContents();toc.levelStyles=[styles["toc"],styles["tocsub"]]
     def flush():
         if entry:
-            if len(entry)<=12:
-                story.append(KeepTogether(entry.copy()))
+            # Keep a numbered executable step, its DS-CALC source (if any),
+            # DS-STEPS block and exact example filename together on one page.
+            grouped=[];i=0;has_example=False
+            while i<len(entry):
+                f=entry[i]
+                if isinstance(f,Paragraph) and f.getPlainText().startswith("DS-STEPS for step "):
+                    has_example=True
+                    start=[grouped.pop()] if grouped and isinstance(grouped[-1],Paragraph) and grouped[-1].getPlainText().split(".",1)[0].isdigit() else []
+                    block=start+[f];i+=1
+                    while i<len(entry):
+                        g=entry[i];block.append(g);i+=1
+                        if isinstance(g,Paragraph) and g.getPlainText().startswith("Example file:"):break
+                    assert isinstance(block[-1],Paragraph) and block[-1].getPlainText().startswith("Example file:")
+                    grouped.append(KeepTogether(block))
+                else:
+                    grouped.append(f);i+=1
+            if len(entry)<=12 and not has_example:
+                story.append(KeepTogether(grouped))
             else:
-                story.extend(entry)
+                story.extend(grouped)
             entry.clear()
     for node in ast["blocks"]:
         if node["t"]=="Header":
@@ -99,8 +115,8 @@ def generate():
             if entry:entry.extend(converted)
             else:story.extend(converted)
     flush()
-    story.append(Paragraph(f'<a href="{PUBLIC}" color="#532b86">Official searchable web documentation</a> | Revision d02. The AI language reference remains r04.',styles["small"]))
-    doc=Doc(str(DOCS/"USER-DOCUMENTATION.pdf"),pagesize=letter,leftMargin=50,rightMargin=50,topMargin=52,bottomMargin=51,title="Data Sculptor User Documentation — Build 46 d02",author="Red5Sorcery Data Sculptor",invariant=1,pageCompression=1)
+    story.append(Paragraph(f'<a href="{PUBLIC}" color="#532b86">Official searchable web documentation</a> | Revision d03. The AI language reference remains r04.',styles["small"]))
+    doc=Doc(str(DOCS/"USER-DOCUMENTATION.pdf"),pagesize=letter,leftMargin=50,rightMargin=50,topMargin=52,bottomMargin=51,title="Data Sculptor User Documentation — Build 46 d03",author="Red5Sorcery Data Sculptor",invariant=1,pageCompression=1)
     doc.multiBuild(story,onFirstPage=page,onLaterPages=page)
 
 if __name__=="__main__":generate()

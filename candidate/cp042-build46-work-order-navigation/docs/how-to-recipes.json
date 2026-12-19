@@ -20,7 +20,7 @@
   "profile": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Describe Column and select Value; choose Auto mode, whitespace Preserve and missing markers NA, N/A."
@@ -41,7 +41,7 @@
   "count-values": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Frequency Distributions; choose Region, categorical mode, count descending and include empty values."
@@ -62,7 +62,7 @@
   "outliers": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Describe Column, choose Value and Numeric mode; choose histogram and boxplot."
@@ -83,7 +83,7 @@
   "by-group": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Choose Grouped Describe Column (Describe Column with Group By). Select Value and group key Region; set Numeric mode and group limits."
@@ -104,7 +104,7 @@
   "select-columns": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Build CSV. Choose registered columns Region then ID, in that order; set no masks."
@@ -125,7 +125,23 @@
   "rename-column": {
     "steps": [
       {
-        "text": "Choose a certified Suitcase and Add Select Source & Materialize for a new Store."
+        "text": "Complete the common setup (Getting started); use the actual Store."
+      },
+      {
+        "text": "Existing Store, ordinary text column Old: add Create Calculated Column; choose TEXT and new unique alias New. Set whitespace Preserve, blank-is-missing off, and no missing markers."
+      },
+      {
+        "text": "Enter the copy program, validate/preview and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Old\"],\"outputs\":[\"New\"],\"settings\":{\"version\":1'\n        ',\"mode\":\"row\",\"program\":\"RETURN COL(\\\"Old\\\");\",\"outputType\":'\n        '\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissing\":false,\"missi'\n        'ngMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort\"}'\n        '}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example rename-column step 3';\nEND;\n\nWORK ORDER 'Example rename-column step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Old\"],\"outputs\":[\"New\"],\"settings\":{\"version\":1'\n        ',\"mode\":\"row\",\"program\":\"RETURN COL(\\\"Old\\\");\",\"outputType\":'\n        '\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissing\":false,\"missi'\n        'ngMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort\"}'\n        '}';\nEND;\n",
+        "filename": "rename-column-step-3.dsworkflow",
+        "program": "RETURN COL(\"Old\");"
+      },
+      {
+        "text": "Confirm New contains the same decoded text values and the original Old remains. Stop here for an existing Store."
+      },
+      {
+        "text": "Alternative for a new Store only: choose a certified Suitcase and Add Select Source & Materialize; do not run this as a dependent step of the copy."
       },
       {
         "text": "Select Source.csv and explicitly map its first column to Person ID; name the new Store Example.csv."
@@ -133,20 +149,20 @@
       {
         "text": "Review the column ordinal and new Store name, then Run.",
         "dssteps": "BEGIN\n    SOURCE 'Source.csv';\n    STORE AS 'Example.csv';\n    KEEP\n        COLUMN 1 AS 'Person ID';\n    MATERIALIZE;\nEND;\n",
-        "workflow": "REQUIRES\n    FILE 'Source.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example rename-column step 3';\nEND;\n\nWORK ORDER 'Example rename-column step 3';\nBEGIN\n    SOURCE 'Source.csv';\n    STORE AS 'Example.csv';\n    KEEP\n        COLUMN 1 AS 'Person ID';\n    MATERIALIZE;\nEND;\n",
-        "filename": "rename-column-step-3.dsworkflow"
+        "workflow": "REQUIRES\n    FILE 'Source.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example rename-column step 7';\nEND;\n\nWORK ORDER 'Example rename-column step 7';\nBEGIN\n    SOURCE 'Source.csv';\n    STORE AS 'Example.csv';\n    KEEP\n        COLUMN 1 AS 'Person ID';\n    MATERIALIZE;\nEND;\n",
+        "filename": "rename-column-step-7.dsworkflow"
       },
       {
-        "text": "Inspect the registered alias. The existing source is not renamed."
+        "text": "Inspect the new Store alias; do not overwrite an existing Store."
       }
     ],
-    "outcome": "New Store with Person ID alias at materialization; no post-materialization rename.",
-    "note": "TBD: governed renaming after materialization."
+    "outcome": "Existing Store: Old=001 becomes New=001, with Old retained. New Store alternative: source column 1 is registered as Person ID.",
+    "note": "TBD: in-place rename after materialization. This is a governed text copy, not a rename or preservation of governed DATETIME provenance. For normalized DATETIME, intentional TEXT conversion requires explicit exception handling; re-normalize before date calculations."
   },
   "split-delimiter": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Split Columns; select Location, literal comma, method First, two output aliases and Preserve."
@@ -167,7 +183,7 @@
   "split-width": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Split Columns. Select Location; fixed width 2 Unicode scalar values; two aliases; remainder overflow."
@@ -188,7 +204,7 @@
   "split-transition": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Split Columns. Select Location, digit-to-nondigit transition and two aliases."
@@ -209,7 +225,7 @@
   "merge": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Merge Columns; select City then Region; separator comma-space; whitespace Both, Skip empty enabled."
@@ -230,7 +246,7 @@
   "extract": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Calculated Column. Select TEXT output, alias Prefix; supply exact Name alias in program."
@@ -252,7 +268,7 @@
   "trim-text": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Trim Whitespace; select Name and Both ends."
@@ -267,35 +283,35 @@
         "text": "Preview values and keep Receipt."
       }
     ],
-    "outcome": "  NS   → NS; interior spaces remain.",
+    "outcome": "[space][space]NS[space][space][space] → NS; [space] denotes one literal space.",
     "note": ""
   },
   "interior-space": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
-        "text": "Add Create Calculated Column. Choose TEXT output, Name Squished alias, literal space as separator. Leave missing handling explicit."
+        "text": "Add Create Calculated Column. Choose TEXT output, Name Squished alias, literal space as separator. Set missing result policy Blank and blank-is-missing on."
       },
       {
         "text": "Enter this bounded row-wise workaround, validate and preview, then Run.",
-        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Name\"],\"outputs\":[\"Name Squished\"],\"settings\":{'\n        '\"version\":1,\"mode\":\"row\",\"program\":\"LET result: TEXT = \\\"\\\";'\n        '\\nFOR part IN SPLIT(COL(\\\"Name\\\"), \\\" \\\") {\\n    IF part != '\n        '\\\"\\\" {\\n        IF result == \\\"\\\" { result = part; }\\n      '\n        '  ELSE { result = CONCAT(result, \\\" \\\", part); }\\n    }\\n}\\n'\n        'RETURN result;\",\"outputType\":\"TEXT\",\"whitespace\":\"preserve\",'\n        '\"blankIsMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"b'\n        'lank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
-        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example interior-space step 3';\nEND;\n\nWORK ORDER 'Example interior-space step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Name\"],\"outputs\":[\"Name Squished\"],\"settings\":{'\n        '\"version\":1,\"mode\":\"row\",\"program\":\"LET result: TEXT = \\\"\\\";'\n        '\\nFOR part IN SPLIT(COL(\\\"Name\\\"), \\\" \\\") {\\n    IF part != '\n        '\\\"\\\" {\\n        IF result == \\\"\\\" { result = part; }\\n      '\n        '  ELSE { result = CONCAT(result, \\\" \\\", part); }\\n    }\\n}\\n'\n        'RETURN result;\",\"outputType\":\"TEXT\",\"whitespace\":\"preserve\",'\n        '\"blankIsMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"b'\n        'lank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Name\"],\"outputs\":[\"Name Squished\"],\"settings\":{'\n        '\"version\":1,\"mode\":\"row\",\"program\":\"LET name: TEXT = COL(\\\"N'\n        'ame\\\");\\nIF IS_MISSING(name) { RETURN MISSING; }\\nLET result'\n        ': TEXT = \\\"\\\";\\nFOR part IN SPLIT(name, \\\" \\\") {\\n    IF par'\n        't != \\\"\\\" {\\n        IF result == \\\"\\\" { result = part; }\\n '\n        '       ELSE { result = CONCAT(result, \\\" \\\", part); }\\n    }'\n        '\\n}\\nRETURN result;\",\"outputType\":\"TEXT\",\"whitespace\":\"prese'\n        'rve\",\"blankIsMissing\":true,\"missingMarkers\":[],\"missingPolic'\n        'y\":\"blank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example interior-space step 3';\nEND;\n\nWORK ORDER 'Example interior-space step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Name\"],\"outputs\":[\"Name Squished\"],\"settings\":{'\n        '\"version\":1,\"mode\":\"row\",\"program\":\"LET name: TEXT = COL(\\\"N'\n        'ame\\\");\\nIF IS_MISSING(name) { RETURN MISSING; }\\nLET result'\n        ': TEXT = \\\"\\\";\\nFOR part IN SPLIT(name, \\\" \\\") {\\n    IF par'\n        't != \\\"\\\" {\\n        IF result == \\\"\\\" { result = part; }\\n '\n        '       ELSE { result = CONCAT(result, \\\" \\\", part); }\\n    }'\n        '\\n}\\nRETURN result;\",\"outputType\":\"TEXT\",\"whitespace\":\"prese'\n        'rve\",\"blankIsMissing\":true,\"missingMarkers\":[],\"missingPolic'\n        'y\":\"blank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
         "filename": "interior-space-step-3.dsworkflow",
-        "program": "LET result: TEXT = \"\";\nFOR part IN SPLIT(COL(\"Name\"), \" \") {\n    IF part != \"\" {\n        IF result == \"\" { result = part; }\n        ELSE { result = CONCAT(result, \" \", part); }\n    }\n}\nRETURN result;"
+        "program": "LET name: TEXT = COL(\"Name\");\nIF IS_MISSING(name) { RETURN MISSING; }\nLET result: TEXT = \"\";\nFOR part IN SPLIT(name, \" \") {\n    IF part != \"\" {\n        IF result == \"\" { result = part; }\n        ELSE { result = CONCAT(result, \" \", part); }\n    }\n}\nRETURN result;"
       },
       {
         "text": "Check output and bounded-loop errors; do not treat every Unicode whitespace scalar as a literal space."
       }
     ],
-    "outcome": "A   B → A B.",
-    "note": "TBD: general whitespace-collapse helper; loop collection is bounded."
+    "outcome": "A[space][space][space]B → A[space]B; a blank input remains blank.",
+    "note": "TBD: general whitespace-collapse helper; splitting is limited to 1,000 collection members; resource-limit breaches refuse the Work Order."
   },
   "case": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Calculated Column. Choose TEXT output and unique alias Name Upper; use exact Name alias."
@@ -317,7 +333,7 @@
   "replace-substring": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Replace Text; choose Name, literal find '-', replacement space; all occurrences, case-sensitive, Preserve."
@@ -341,7 +357,7 @@
         "text": "Prepare Replacements.csv with exact header Original Value,Replacement Value and a row NS,Nova Scotia. Place it in the Suitcase before certification."
       },
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Replace Values; select Region and dictionary; case Sensitive, whitespace Both."
@@ -362,7 +378,7 @@
   "stray": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Replace Text; choose Name; set Find to a literal tab character (not the two characters backslash-t), Replacement empty. Select all occurrences."
@@ -395,7 +411,7 @@
   "markers": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; select TEXT output; configure NA, N/A, NULL as missing markers; blank missing is true."
@@ -417,7 +433,7 @@
   "default": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; choose TEXT, Region Filled alias; define NA and N/A as missing markers."
@@ -439,7 +455,7 @@
   "flag": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Filter Mask; choose Region, Blank mode, IS_BLANK, whitespace Both."
@@ -472,7 +488,7 @@
   "parse-number": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Replace Text; select Value; remove literal comma only after confirming it is a thousands separator, not a decimal marker."
@@ -484,12 +500,12 @@
         "filename": "parse-number-step-3.dsworkflow"
       },
       {
-        "text": "Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Create Calculated Column, choose NUMBER and alias Value Number."
+        "text": "Confirm the previous output and its exact registered alias. Add Create Calculated Column, choose NUMBER and alias Value Number."
       },
       {
-        "text": "Enter NUMBER conversion with abort on errors; validate/preview and Run.",
-        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value Unformatted\"],\"outputs\":[\"Value Number\"],'\n        '\"settings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBE'\n        'R(COL(\\\"Value Unformatted\\\"));\",\"outputType\":\"NUMBER\",\"white'\n        'space\":\"preserve\",\"blankIsMissing\":true,\"missingMarkers\":[],'\n        '\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
-        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example parse-number step 5';\nEND;\n\nWORK ORDER 'Example parse-number step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value Unformatted\"],\"outputs\":[\"Value Number\"],'\n        '\"settings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBE'\n        'R(COL(\\\"Value Unformatted\\\"));\",\"outputType\":\"NUMBER\",\"white'\n        'space\":\"preserve\",\"blankIsMissing\":true,\"missingMarkers\":[],'\n        '\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
+        "text": "Set row-error policy Blank (counted) and missing result policy Blank. Validate/preview and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value Unformatted\"],\"outputs\":[\"Value Number\"],'\n        '\"settings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBE'\n        'R(COL(\\\"Value Unformatted\\\"));\",\"outputType\":\"NUMBER\",\"white'\n        'space\":\"preserve\",\"blankIsMissing\":true,\"missingMarkers\":[],'\n        '\"missingPolicy\":\"blank\",\"errorPolicy\":\"blank\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example parse-number step 5';\nEND;\n\nWORK ORDER 'Example parse-number step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value Unformatted\"],\"outputs\":[\"Value Number\"],'\n        '\"settings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBE'\n        'R(COL(\\\"Value Unformatted\\\"));\",\"outputType\":\"NUMBER\",\"white'\n        'space\":\"preserve\",\"blankIsMissing\":true,\"missingMarkers\":[],'\n        '\"missingPolicy\":\"blank\",\"errorPolicy\":\"blank\"}}';\nEND;\n",
         "filename": "parse-number-step-5.dsworkflow",
         "program": "RETURN NUMBER(COL(\"Value Unformatted\"));"
       },
@@ -497,13 +513,13 @@
         "text": "Inspect failures and verify numeric interpretation."
       }
     ],
-    "outcome": "1,234 → text 1234 → numeric 1234.",
+    "outcome": "1,234 → text 1234 → numeric 1234; blank stays blank; invalid text yields a counted blank error.",
     "note": "TBD: locale-aware, currency and percentage conversion. Percentages may require division by 100."
   },
   "conversion-errors": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; select NUMBER output; set error policy blank, missing policy blank; use Value."
@@ -525,15 +541,15 @@
   "convert": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; select BOOLEAN output, alias Value Boolean; supply Value alias."
       },
       {
-        "text": "Validate/preview the BOOLEAN conversion and Run.",
-        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Boolean\"],\"settings\":'\n        '{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN BOOLEAN(COL(\\\"Va'\n        'lue\\\"));\",\"outputType\":\"BOOLEAN\",\"whitespace\":\"preserve\",\"bl'\n        'ankIsMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blan'\n        'k\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
-        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example convert step 3';\nEND;\n\nWORK ORDER 'Example convert step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Boolean\"],\"settings\":'\n        '{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN BOOLEAN(COL(\\\"Va'\n        'lue\\\"));\",\"outputType\":\"BOOLEAN\",\"whitespace\":\"preserve\",\"bl'\n        'ankIsMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blan'\n        'k\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
+        "text": "Set row-error policy Blank (counted), missing result Blank; validate/preview the BOOLEAN conversion and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Boolean\"],\"settings\":'\n        '{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN BOOLEAN(COL(\\\"Va'\n        'lue\\\"));\",\"outputType\":\"BOOLEAN\",\"whitespace\":\"preserve\",\"bl'\n        'ankIsMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blan'\n        'k\",\"errorPolicy\":\"blank\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example convert step 3';\nEND;\n\nWORK ORDER 'Example convert step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Boolean\"],\"settings\":'\n        '{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN BOOLEAN(COL(\\\"Va'\n        'lue\\\"));\",\"outputType\":\"BOOLEAN\",\"whitespace\":\"preserve\",\"bl'\n        'ankIsMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blan'\n        'k\",\"errorPolicy\":\"blank\"}}';\nEND;\n",
         "filename": "convert-step-3.dsworkflow",
         "program": "RETURN BOOLEAN(COL(\"Value\"));"
       },
@@ -541,13 +557,13 @@
         "text": "For a text result, choose TEXT output and TEXT() on an appropriate expression."
       }
     ],
-    "outcome": "1 → TRUE; 0 → FALSE; invalid input follows error policy.",
+    "outcome": "1 → TRUE; 0 → FALSE; missing stays blank; invalid input yields a counted blank error.",
     "note": ""
   },
   "mixed-dates": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Normalize Date/Time. Select Date, Automatic, whitespace Both."
@@ -568,7 +584,7 @@
   "day-month": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Normalize Date/Time. Select Date. Confirm that the source convention uses day/month/year, then choose Automatic Prefer DMY."
@@ -589,7 +605,7 @@
   "known-format": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Normalize Date/Time for Date, select explicit YYYY-MM-DD and whitespace Both."
@@ -610,7 +626,7 @@
   "excel-date": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Confirm the workbook's date system. Add Normalize Date/Time; choose Excel Serial and Excel 1900."
@@ -631,7 +647,7 @@
   "bad-dates": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Normalize Date/Time; select Date and Automatic."
@@ -643,7 +659,7 @@
         "filename": "bad-dates-step-3.dsworkflow"
       },
       {
-        "text": "Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Create Filter Mask; select Date Normalized, exception mode and UNK, AMB, TXT."
+        "text": "Confirm the previous output and its exact registered alias. Add Create Filter Mask; select Date Normalized, exception mode and UNK, AMB, TXT."
       },
       {
         "text": "Set Review Dates and Run.",
@@ -661,7 +677,7 @@
   "date-parts": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Normalize Date/Time, select Date and Automatic."
@@ -673,10 +689,10 @@
         "filename": "date-parts-step-3.dsworkflow"
       },
       {
-        "text": "Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Create Calculated Column, select NUMBER output and Date Year alias. Bind only the governed normalized output."
+        "text": "Confirm the previous output and its exact registered alias. Add Create Calculated Column, select NUMBER output and Date Year alias. Bind only the governed normalized output."
       },
       {
-        "text": "Enter the program, validate/preview and Run.",
+        "text": "Set missing markers UNK, AMB, TXT and missing result Blank; validate/preview and Run.",
         "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Date Normalized\"],\"outputs\":[\"Date Year\"],\"sett'\n        'ings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN YEAR(COL(\\'\n        '\"Date Normalized\\\"));\",\"outputType\":\"NUMBER\",\"whitespace\":\"p'\n        'reserve\",\"blankIsMissing\":true,\"missingMarkers\":[\"UNK\",\"AMB\"'\n        ',\"TXT\"],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
         "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example date-parts step 5';\nEND;\n\nWORK ORDER 'Example date-parts step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Date Normalized\"],\"outputs\":[\"Date Year\"],\"sett'\n        'ings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN YEAR(COL(\\'\n        '\"Date Normalized\\\"));\",\"outputType\":\"NUMBER\",\"whitespace\":\"p'\n        'reserve\",\"blankIsMissing\":true,\"missingMarkers\":[\"UNK\",\"AMB\"'\n        ',\"TXT\"],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
         "filename": "date-parts-step-5.dsworkflow",
@@ -686,13 +702,13 @@
         "text": "Inspect the year; configure missing exception markers deliberately. MONTH and DAY are alternate functions."
       }
     ],
-    "outcome": "2026-12-19 → normalized date → 2026.",
+    "outcome": "2026-12-19 → normalized date → 2026; BLK and configured exception markers yield blank.",
     "note": ""
   },
   "date-days": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Normalize Date/Time with Date and Automatic."
@@ -704,10 +720,10 @@
         "filename": "date-days-step-3.dsworkflow"
       },
       {
-        "text": "Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Create Calculated Column; choose DATETIME output and Date Plus 7 alias. Bind the governed normalized column."
+        "text": "Confirm the previous output and its exact registered alias. Add Create Calculated Column; choose DATETIME output and Date Plus 7 alias. Bind the governed normalized column."
       },
       {
-        "text": "Enter DATE_ADD_DAYS, validate/preview and Run.",
+        "text": "Set missing markers UNK, AMB, TXT and missing result Blank; validate/preview and Run DATE_ADD_DAYS. Out-of-range dates abort this example.",
         "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Date Normalized\"],\"outputs\":[\"Date Plus 7\"],\"se'\n        'ttings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN DATE_ADD'\n        '_DAYS(COL(\\\"Date Normalized\\\"), 7);\",\"outputType\":\"DATETIME\"'\n        ',\"whitespace\":\"preserve\",\"blankIsMissing\":true,\"missingMarke'\n        'rs\":[\"UNK\",\"AMB\",\"TXT\"],\"missingPolicy\":\"blank\",\"errorPolicy'\n        '\":\"abort\"}}';\nEND;\n",
         "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example date-days step 5';\nEND;\n\nWORK ORDER 'Example date-days step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Date Normalized\"],\"outputs\":[\"Date Plus 7\"],\"se'\n        'ttings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN DATE_ADD'\n        '_DAYS(COL(\\\"Date Normalized\\\"), 7);\",\"outputType\":\"DATETIME\"'\n        ',\"whitespace\":\"preserve\",\"blankIsMissing\":true,\"missingMarke'\n        'rs\":[\"UNK\",\"AMB\",\"TXT\"],\"missingPolicy\":\"blank\",\"errorPolicy'\n        '\":\"abort\"}}';\nEND;\n",
         "filename": "date-days-step-5.dsworkflow",
@@ -717,7 +733,7 @@
         "text": "Use DATE_DIFF_DAYS for two governed DATETIME inputs. Re-normalize calculated date output before reuse as a governed DATETIME input."
       }
     ],
-    "outcome": "2026-12-19 → 2026-12-26 (canonical dotted timestamp).",
+    "outcome": "2026-12-19 → 2026-12-26 (canonical dotted timestamp); BLK and configured exception markers yield blank.",
     "note": ""
   },
   "date-months": {
@@ -747,7 +763,7 @@
   "filter-rows": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Filter Mask; select ID, Numeric mode, AT_LEAST 7."
@@ -759,7 +775,7 @@
         "filename": "filter-rows-step-3.dsworkflow"
       },
       {
-        "text": "Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Build CSV; choose ID and Region and apply the exact registered ID7 mask."
+        "text": "Confirm the previous output and its exact registered alias. Add Build CSV; choose ID and Region and apply the exact registered ID7 mask."
       },
       {
         "text": "Set Filtered.csv and Run.",
@@ -777,7 +793,7 @@
   "compound": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Filter Mask for ID, Numeric AT_LEAST 7."
@@ -789,7 +805,7 @@
         "filename": "compound-step-3.dsworkflow"
       },
       {
-        "text": "Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Create Filter Mask for Region, Text EQUALS NS, case Sensitive."
+        "text": "Confirm the previous output and its exact registered alias. Add Create Filter Mask for Region, Text EQUALS NS, case Sensitive."
       },
       {
         "text": "Set RegionNS and Run.",
@@ -798,7 +814,7 @@
         "filename": "compound-step-5.dsworkflow"
       },
       {
-        "text": "Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Build CSV; choose ID, Region and set the Boolean expression ID7 AND NOT RegionNS."
+        "text": "Confirm the previous output and its exact registered alias. Add Build CSV; choose ID, Region and set the Boolean expression ID7 AND NOT RegionNS."
       },
       {
         "text": "Set Compound.csv and Run.",
@@ -816,7 +832,7 @@
   "in-list": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Filter Mask; select Region, Text EQUALS NS, case Sensitive."
@@ -828,7 +844,7 @@
         "filename": "in-list-step-3.dsworkflow"
       },
       {
-        "text": "Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add another text mask for NB."
+        "text": "Confirm the previous output and its exact registered alias. Add another text mask for NB."
       },
       {
         "text": "Set RegionNB and Run.",
@@ -837,7 +853,7 @@
         "filename": "in-list-step-5.dsworkflow"
       },
       {
-        "text": "Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Build CSV; select ID and Region; apply OR expression."
+        "text": "Confirm the previous output and its exact registered alias. Add Build CSV; select ID and Region; apply OR expression."
       },
       {
         "text": "Set Regions.csv and Run.",
@@ -855,7 +871,7 @@
   "drop-blank": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Filter Mask; select Region, IS_BLANK, whitespace Both."
@@ -867,7 +883,7 @@
         "filename": "drop-blank-step-3.dsworkflow"
       },
       {
-        "text": "Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Build CSV; select ID and Region and complement the saved mask."
+        "text": "Confirm the previous output and its exact registered alias. Add Build CSV; select ID and Region and complement the saved mask."
       },
       {
         "text": "Set Nonblank.csv and Run.",
@@ -885,7 +901,7 @@
   "index": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; choose NUMBER and Row Index alias."
@@ -907,7 +923,7 @@
   "first-n": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; choose NUMBER and Row Index."
@@ -920,7 +936,7 @@
         "program": "RETURN ROW_NUMBER();"
       },
       {
-        "text": "Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add numeric filter mask, Row Index LESS_THAN 100."
+        "text": "Confirm the previous output and its exact registered alias. Add numeric filter mask, Row Index LESS_THAN 100."
       },
       {
         "text": "Set First100 and Run.",
@@ -929,7 +945,7 @@
         "filename": "first-n-step-5.dsworkflow"
       },
       {
-        "text": "Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Build CSV; choose ID, Region and First100."
+        "text": "Confirm the previous output and its exact registered alias. Add Build CSV; choose ID, Region and First100."
       },
       {
         "text": "Set First100.csv and Run.",
@@ -947,7 +963,7 @@
   "duplicates-find": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Frequency Distributions; choose Region, categorical mode, count-descending order and include blanks as appropriate."
@@ -992,15 +1008,15 @@
   "calculate": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; use actual ID alias; choose NUMBER and Double ID."
       },
       {
-        "text": "Enter the calculation, validate/preview and Run.",
-        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"ID\"],\"outputs\":[\"Double ID\"],\"settings\":{\"versi'\n        'on\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"ID\\\")) * 2'\n        ';\",\"outputType\":\"NUMBER\",\"whitespace\":\"preserve\",\"blankIsMis'\n        'sing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"erro'\n        'rPolicy\":\"abort\"}}';\nEND;\n",
-        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example calculate step 3';\nEND;\n\nWORK ORDER 'Example calculate step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"ID\"],\"outputs\":[\"Double ID\"],\"settings\":{\"versi'\n        'on\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"ID\\\")) * 2'\n        ';\",\"outputType\":\"NUMBER\",\"whitespace\":\"preserve\",\"blankIsMis'\n        'sing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"erro'\n        'rPolicy\":\"abort\"}}';\nEND;\n",
+        "text": "Set row-error policy Blank (counted), missing result Blank; validate/preview and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"ID\"],\"outputs\":[\"Double ID\"],\"settings\":{\"versi'\n        'on\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"ID\\\")) * 2'\n        ';\",\"outputType\":\"NUMBER\",\"whitespace\":\"preserve\",\"blankIsMis'\n        'sing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"erro'\n        'rPolicy\":\"blank\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example calculate step 3';\nEND;\n\nWORK ORDER 'Example calculate step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"ID\"],\"outputs\":[\"Double ID\"],\"settings\":{\"versi'\n        'on\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"ID\\\")) * 2'\n        ';\",\"outputType\":\"NUMBER\",\"whitespace\":\"preserve\",\"blankIsMis'\n        'sing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"erro'\n        'rPolicy\":\"blank\"}}';\nEND;\n",
         "filename": "calculate-step-3.dsworkflow",
         "program": "RETURN NUMBER(COL(\"ID\")) * 2;"
       },
@@ -1008,48 +1024,48 @@
         "text": "Check the result and its Receipt."
       }
     ],
-    "outcome": "ID 3 → 6.",
+    "outcome": "ID 3 → 6; missing stays blank; invalid or overflowing numbers yield a counted blank error.",
     "note": ""
   },
   "conditional": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; choose TEXT output, Score Band, exact Value alias."
       },
       {
-        "text": "Enter conditional branches, validate/preview and Run.",
-        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Score Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"IF NUMBER(COL(\\\"Value\\\")) '\n        '>= 60 { RETURN \\\"Pass\\\"; } ELSE { RETURN \\\"Review\\\"; }\",\"out'\n        'putType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissing\":tru'\n        'e,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":'\n        '\"abort\"}}';\nEND;\n",
-        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example conditional step 3';\nEND;\n\nWORK ORDER 'Example conditional step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Score Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"IF NUMBER(COL(\\\"Value\\\")) '\n        '>= 60 { RETURN \\\"Pass\\\"; } ELSE { RETURN \\\"Review\\\"; }\",\"out'\n        'putType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissing\":tru'\n        'e,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":'\n        '\"abort\"}}';\nEND;\n",
+        "text": "Set row-error policy Blank (counted), missing result Blank. Enter guarded branches, validate/preview and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Score Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nIF v >='\n        ' 60 { RETURN \\\"Pass\\\"; } ELSE { RETURN \\\"Review\\\"; }\",\"outpu'\n        'tType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissing\":true,'\n        '\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"b'\n        'lank\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example conditional step 3';\nEND;\n\nWORK ORDER 'Example conditional step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Score Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nIF v >='\n        ' 60 { RETURN \\\"Pass\\\"; } ELSE { RETURN \\\"Review\\\"; }\",\"outpu'\n        'tType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissing\":true,'\n        '\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"b'\n        'lank\"}}';\nEND;\n",
         "filename": "conditional-step-3.dsworkflow",
-        "program": "IF NUMBER(COL(\"Value\")) >= 60 { RETURN \"Pass\"; } ELSE { RETURN \"Review\"; }"
+        "program": "LET v: NUMBER = NUMBER(COL(\"Value\"));\nIF IS_MISSING(v) { RETURN MISSING; }\nIF v >= 60 { RETURN \"Pass\"; } ELSE { RETURN \"Review\"; }"
       },
       {
         "text": "Inspect branch results and configure missing/error handling appropriately."
       }
     ],
-    "outcome": "60 → Pass; 59 → Review.",
+    "outcome": "60 → Pass; 59 → Review; missing stays blank; invalid numeric text yields a counted blank error.",
     "note": ""
   },
   "bin": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Create Calculated Column; use numeric Value, choose TEXT and Value Band; define boundary at 10."
       },
       {
-        "text": "Validate and Run the row-wise classification.",
-        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"CASE WHEN NUMBER(COL(\\\"Val'\n        'ue\\\")) < 10 { RETURN \\\"Under 10\\\"; }\\nELSE { RETURN \\\"10 or '\n        'more\\\"; }\",\"outputType\":\"TEXT\",\"whitespace\":\"preserve\",\"blan'\n        'kIsMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\"'\n        ',\"errorPolicy\":\"abort\"}}';\nEND;\n",
-        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example bin step 3';\nEND;\n\nWORK ORDER 'Example bin step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"CASE WHEN NUMBER(COL(\\\"Val'\n        'ue\\\")) < 10 { RETURN \\\"Under 10\\\"; }\\nELSE { RETURN \\\"10 or '\n        'more\\\"; }\",\"outputType\":\"TEXT\",\"whitespace\":\"preserve\",\"blan'\n        'kIsMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\"'\n        ',\"errorPolicy\":\"abort\"}}';\nEND;\n",
+        "text": "Set row-error policy Blank (counted), missing result Blank. Validate/preview and Run the guarded classification.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nCASE WH'\n        'EN v < 10 { RETURN \\\"Under 10\\\"; }\\nELSE { RETURN \\\"10 or mo'\n        're\\\"; }\",\"outputType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankI'\n        'sMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"'\n        'errorPolicy\":\"blank\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example bin step 3';\nEND;\n\nWORK ORDER 'Example bin step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nCASE WH'\n        'EN v < 10 { RETURN \\\"Under 10\\\"; }\\nELSE { RETURN \\\"10 or mo'\n        're\\\"; }\",\"outputType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankI'\n        'sMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"'\n        'errorPolicy\":\"blank\"}}';\nEND;\n",
         "filename": "bin-step-3.dsworkflow",
-        "program": "CASE WHEN NUMBER(COL(\"Value\")) < 10 { RETURN \"Under 10\"; }\nELSE { RETURN \"10 or more\"; }"
+        "program": "LET v: NUMBER = NUMBER(COL(\"Value\"));\nIF IS_MISSING(v) { RETURN MISSING; }\nCASE WHEN v < 10 { RETURN \"Under 10\"; }\nELSE { RETURN \"10 or more\"; }"
       },
       {
-        "text": "Confirm the previous Work Order succeeded and its exact output alias is registered before adding the next Work Order. Add Frequency Distributions for Value Band; categorical, count descending."
+        "text": "Confirm the previous output and its exact registered alias. Add Frequency Distributions for Value Band; categorical, count descending."
       },
       {
         "text": "Set Band Counts and Run.",
@@ -1061,13 +1077,13 @@
         "text": "Verify threshold inclusion and counts."
       }
     ],
-    "outcome": "9 → Under 10; 10 → 10 or more.",
+    "outcome": "9 → Under 10; 10 → 10 or more; missing stays blank; invalid numeric text yields a counted blank error.",
     "note": ""
   },
   "count-group": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Frequency Distributions; choose Region, categorical mode, count descending and compatible masks if required."
@@ -1088,7 +1104,7 @@
   "summary-group": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Describe Column with Group By; choose Value, Numeric, group key Region and group limits."
@@ -1178,7 +1194,7 @@
         "text": "Make a two-column Replacements.csv with exact Original Value,Replacement Value headers; each key must map unambiguously. Example NS,Nova Scotia. Place it in Suitcase before certification."
       },
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Replace Values for Region, dictionary Replacements.csv, case Sensitive, whitespace Both."
@@ -1235,7 +1251,7 @@
   "export-csv": {
     "steps": [
       {
-        "text": "Choose and certify the Suitcase and select or create a Master Work Order. In the Feature catalogue, browse to the named feature in the next step. Select the actual Store when configuring the Work Order (illustrated as Example.csv)."
+        "text": "Complete the common setup (Getting started); use the actual Store."
       },
       {
         "text": "Add Build CSV; choose ID, Region and Date in that order. Choose masks only if they already exist and are compatible."
