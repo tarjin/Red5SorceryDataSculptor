@@ -51,6 +51,14 @@ Original Workflow, Current Workflow, executed GUI workflow, imported Work Order 
 
 **Preview update verification (18 December 2026, Dartmouth local date):** 80 automated tests passed; the active immutable UI asset fingerprint and launcher/runtime syntax checks passed. Visual and full real-engine smoke qualification of this revision remain pending.
 
+## Execution and Performance Console presentation and HTML reports
+
+Both existing consoles now use a shared, dependency-free semantic highlighter for UTC timestamps, event and metric labels, statuses, report sections, and measured quantities. Colours are lexical cues, not a new validation or result-classification system. The original retained text, chronological ordering, clipboard actions, and execution/performance report generation are unchanged. Highlighting is deferred to an animation frame while a console is expanded; hidden consoles incur no token rendering. Open-console repainting is a UI cost and has not been benchmarked.
+
+**Export as HTML** sits beside each existing Copy Report action. It downloads a user-triggered, standalone UTF-8 HTML snapshot of the full currently retained console text, with the same palette, CP042 Build 30, and a UTC export timestamp. It has no script or external resources, escapes all log content, and writes no governed Suitcase files. The Performance Console's export action is disabled until a completed report exists, just like its Copy Report action. Reports may contain user-local filenames, Store names or diagnostics; review before sharing.
+
+**Console update verification (18 December 2026, Dartmouth local date):** 85 Node tests passed, including exact token reconstruction, real report shape, safe offline HTML, unchanged copy behavior, deferred repaint and download availability. The launcher/runtime syntax and active immutable UI asset fingerprint passed. Full real-engine and benchmark requalification remain pending.
+
 ## Immutable preview UI asset
 
 The launcher fetches the active immutable `workflow-ui-<first 16 SHA-256 hex digits>.js` source and checks its complete SHA-256 fingerprint. When changing the UI, create a new content-addressed copy and update the launcher pin together; never overwrite earlier versioned assets or the legacy `workflow-ui.js` compatibility asset. Tests resolve the active source from the launcher pin and verify its full fingerprint. This avoids mixing cached launcher/UI revisions during deployment.
