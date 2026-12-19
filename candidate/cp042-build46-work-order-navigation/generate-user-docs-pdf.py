@@ -38,7 +38,7 @@ def page(c,_):
     c.saveState()
     c.setFont("DS",8.5);c.setFillColor(renderer.MUTED)
     c.drawString(50,letter[1]-31,"Red5Sorcery Data Sculptor")
-    c.drawRightString(letter[0]-50,letter[1]-31,"Build 46 LABS | d01")
+    c.drawRightString(letter[0]-50,letter[1]-31,"Build 46 LABS | d02")
     c.setStrokeColor(renderer.LINE);c.line(50,letter[1]-38,letter[0]-50,letter[1]-38);c.line(50,38,letter[0]-50,38)
     c.drawString(50,25,"How-To Guide and Feature Dictionary")
     c.drawRightString(letter[0]-50,25,str(c.getPageNumber()));c.restoreState()
@@ -60,7 +60,11 @@ def generate():
     toc=TableOfContents();toc.levelStyles=[styles["toc"],styles["tocsub"]]
     def flush():
         if entry:
-            story.append(KeepTogether(entry.copy()));entry.clear()
+            if len(entry)<=12:
+                story.append(KeepTogether(entry.copy()))
+            else:
+                story.extend(entry)
+            entry.clear()
     for node in ast["blocks"]:
         if node["t"]=="Header":
             flush();lvl,_,inline=node["c"]
@@ -82,11 +86,21 @@ def generate():
                 entry.append(Paragraph(title,styles["entry"]))
         else:
             converted=renderer.blocks([node])
+            # Avoid detached code labels; renderer wraps code in KeepTogether,
+            # so unwrap it and let the label's keepWithNext glue the pair.
+            if node["t"]=="CodeBlock":
+                converted=[renderer.Preformatted(node["c"][1],styles["code"])]
+            elif node["t"] in ("Plain","Para"):
+                for f in converted:
+                    if isinstance(f,Paragraph):
+                        label=f.getPlainText()
+                        if label in ("GUI instructions","DS-CALC source:") or label.startswith("DS-STEPS for step "):
+                            f.keepWithNext=True
             if entry:entry.extend(converted)
             else:story.extend(converted)
     flush()
-    story.append(Paragraph(f'<a href="{PUBLIC}" color="#532b86">Official searchable web documentation</a> | Revision d01. The AI language reference remains r04.',styles["small"]))
-    doc=Doc(str(DOCS/"USER-DOCUMENTATION.pdf"),pagesize=letter,leftMargin=50,rightMargin=50,topMargin=52,bottomMargin=51,title="Data Sculptor User Documentation — Build 46 d01",author="Red5Sorcery Data Sculptor",invariant=1,pageCompression=1)
+    story.append(Paragraph(f'<a href="{PUBLIC}" color="#532b86">Official searchable web documentation</a> | Revision d02. The AI language reference remains r04.',styles["small"]))
+    doc=Doc(str(DOCS/"USER-DOCUMENTATION.pdf"),pagesize=letter,leftMargin=50,rightMargin=50,topMargin=52,bottomMargin=51,title="Data Sculptor User Documentation — Build 46 d02",author="Red5Sorcery Data Sculptor",invariant=1,pageCompression=1)
     doc.multiBuild(story,onFirstPage=page,onLaterPages=page)
 
 if __name__=="__main__":generate()
