@@ -1,0 +1,78 @@
+# CP042 Build 34 — Preview Data (development candidate)
+
+Isolated candidate from public Build 33 commit `92c17d77553337f102d50113a8ef5f383552b9e9`. No production, benchmark, or earlier candidate files changed.
+
+## New in Build 34
+
+- Standalone read-only Preview Data workspace, with entry points from Suitcases and the current Store/individual column or mask in Suitcase Directory. Select and reorder up to 32 registered source/derived columns and masks. A displayed mask is independent of filtering.
+- The user-facing column and inclusive range are **Row Number**, **Start Row Number**, and **End Row Number**. The exact existing custom Base64 SRID decodes to Base10 starting at **0**; filtered rows retain their original identity. No renumbering, rewrite or new SRID.
+- First/last 1,000 matching original rows, in original order, or a paginated inclusive Row Number Range. Reuse the Build 33 Boolean expression grammar, masks and limits. Default 50 rows; 100/250 optional. Cursor navigation for filtered ranges; unknown total is reported honestly. Pinned row numbers and headers, keyboard/shift-selection, expandable full cell, exact cell/selection/page copy (8 MiB clipboard bound and manual fallback). Empty and zero-match states remain read-only.
+- Dependency-free new Rust/WASM preview kernel owns strict canonical single-column CSV decoding, UTF-8/record validation, field prefixes, exact custom SRID decoding and identity reconciliation, logical record checkpoints and bounded match selection. The existing pinned Rust/WASM mask Boolean kernel is reused; direct fixed-width slices of SRID and masks validate all supplied tokens/identities. Browser JS handles reviewed file bindings, bounded asynchronous slices, expression structure, cancellation, UI and clipboard.
+- Volatile sparse checkpoints every 4,096 logical records, adaptive stride for very large counts, per-column max 512 KiB and global 4 MiB checkpoint cache. Checkpoints must be contiguous and validated, with cache eviction and invalidation after Suitcase scan/certification change or refusal. Reads up to 4 MiB, 1 MiB canonical record bound, 512 UTF-8-byte cell display prefixes (at a valid codepoint boundary), at most 250 × 32 displayed fields, lazy full-cell retrieval, no persistent index. Fixed-mask windows use 32,768 rows maximum; no original source CSV, intermediate file, dataframe, write API, new Work Order, Receipt or successor SMAP. 
+- Require certified Suitcase, current map, registered compatible identities and stable file snapshots; validate the actually inspected records and refuse corruption, changes or cancellation. A preview is not a whole-artifact integrity certification. Existing operations and syntax remain unchanged. The Performance Console reports request/phase, bytes, reads, logical records, mask rows, checkpoint hits/misses, combined WASM peak and zero outputs/writes.
+- Cold last preview uses a strict bounded forward pass from proven anchors to EOF to reconcile row count; fixed-width MASK matching scans backwards. Reverse parsing of variable-length COL records is intentionally not enabled before proof that cold tail alignment is correct. Warm tail/range pages seek from valid checkpoints without returning to the beginning.
+- Rust source and reproducible build recipe live in private source `feature/preview-data`, `cp042/preview-data`. WASM payload/fingerprint in preview-core.js, with both the kernel and new assets fingerprinted in the launcher. AI guide explicitly distinguishes read-only Preview Data from executable DS-WORKFLOW.
+
+## Build 34 verification
+
+From repository root:
+
+```sh
+node --test candidate/cp042-build34-preview-data/*.test.cjs
+node candidate/cp042-build34-preview-data/latest-build30-regression.cjs
+node --test candidate/cp042-build30/*.test.cjs
+node candidate/cp042-build34-preview-data/verify-composition.cjs
+node candidate/cp042-build34-preview-data/smoke-build-csv.cjs
+```
+
+Native Rust: 5 tests. Candidate: 83 tests (76 inherited and 7 preview-specific); 74 integrated prior workflow tests and 85 unchanged Build 30 tests. Composed application smoke uses real disposable synthetic files through a Node browser filesystem shim; confirms prior normalization, masks, Build CSV, workflows and retained Receipts, then verifies first/last/range preview with original decimal identities, filters, zero changed or added files, and Performance Console telemetry. A second actual materialized 500-row Store verifies 50/250-row navigation, exact copied page text, and byte-for-byte immutable files.
+
+Synthetic 1,000,000-record quoted multiline column: cold last scan read 10,000,006 COL bytes; warm nearby page read 46,726 COL bytes; checkpoint array 1,960 bytes. These are controlled I/O observations, not native-browser or formal DS Data Games timings. Corruption, sparse/zero masks, Unicode, clipboard quoting, large cell expansion and cancellation are covered by the new kernel/host tests.
+
+Native Windows/Edge, real File System Access API, interactive clipboard/layout qualification, the 29M fixture and formal Speed/Effort/Greed tests are pending. Local Chromium executable is unavailable, so the composed smoke is not a real browser UI test. Use disposable Suitcases only. No deployment or benchmark replacement.
+
+---
+
+## New in Build 33
+
+- Extend Build CSV Work Order: one current certified Store; select/reorder 1–32 original or derived columns; select reusable existing compatible masks, edit a Boolean expression using insertion controls (AND, OR, unary NOT, parentheses and XOR), see fully parenthesized logic and highlighted DS-STEPS, choose a new CSV filename and optional comments.
+- Up to 32 distinct mask streams, 127 expression nodes and depth 64. No masks means all rows. Source/derived values remain text, canonical CSV quoting and relative SRID order are preserved. A zero-match run writes a header-only CSV.
+- The verified Build 32 Rust/WASM Boolean kernel evaluates each expression operation over bounded mask windows; the unchanged CP033 Rust/WASM kernel performs ordered CSV reconstruction. JS only parses/compiles structure, binds artifacts and transports buffers. A virtual effective mask is streamed in memory; no intermediate mask file and no original source CSV read. Repeated mask aliases share one stream. Existing source and WASM binaries are unchanged (no new Rust compiler invocation required).
+- The inherited 4 MiB maximum input window and 1 MiB field limit remain; adaptive windows account for columns, distinct masks and expression depth. Strict validation includes every physical token and selected logical record, original SRID verification, output row/byte readback and input stability. Final deliverable is a new ordinary CSV; no successor Store SMAP, SRID, COLM or MASK. A saved Work Order registry SMAP may be added. Errors/cancellation refuse publication or report uncertain publication evidence.
+- Governed Receipt records Store/current SMAP/SRID, physical and logical expression, ordered input identities, output filename and bytes, rows examined/exported/excluded, comments, certification, both WASM fingerprints and I/O counters. A streaming output SHA-256 is deferred; structural readback and byte/row counts are mandatory.
+- DS-WORKFLOW import/export, GUI population/editing, current and executed snapshots, read-only syntax highlighted DS-STEPS, AI Markdown and PDF guide, Execution/Performance consoles and offline HTML export. Single executable Work Order guard remains. Historical parsers remain intact.
+
+## Build 32 addition
+
+Create Filter Mask and Combine Filter Masks are standalone Workspace Work Orders. They preserve every row and all input artifacts, generating one BOM + MSK + LF + 0/1 LF per source row, under __DS__MASK__YYYYMMDDTHHmmssSSSZ__UUID-v4.csv. A successor SMAP associates the alias with the existing Store and SRID. Comments round-trip in DS-STEPS and DS-WORKFLOW, are saved with the governed Work Order, and are not executed. Exact decimal comparisons, canonical date ranges, text comparisons, physical blanks and reserved exceptions are supported, as are AND/OR/NOT/AND_NOT/XOR of existing masks. Rust/WASM handles evaluation, strict streaming CSV decoding and independent output readback. The host controls file access, certification, receipts and GUI, with the same 4 MiB windows and 1 MiB source record bound. The mask policy is DS-MASK-1-RUST-WASM. The original Filter as Text remains for compatibility.
+
+The private Rust source is in feature/governed-filter-masks under cp042/governed-filter-masks; the WASM payload and fingerprint are embedded in mask-core.js. The source build recipe pins the checksum. Searchable distinct-value checklist and relative dates are deferred. The existing single-Work-Order execution guard remains.
+
+## Preserved Build 31 implementation
+
+- Rust owns canonical CSV record decoding, UTF-8 checks, calendar interpretation (including Gregorian leap years, fractions, Excel modes), output encoding, exception classification, streaming counters and independent output readback.
+- Browser JS only hosts the verified WASM module, transports bounded chunks, presents the GUI/sample, and uses the existing certified Suitcase, publication, Work Order and Receipt machinery.
+- 23-character successful output: YYYY.MM.DD.HH.mm.ss.SSS (17 ASCII digits and six periods). Policy DS-DATETIME-2-RUST-WASM-DOTTED replaces the earlier compact development policy; no historical COL is changed. The 23-character representation is canonical for all modes; automatic recognition accepts both dotted and supported compact input. BLK, TXT, UNK and AMB are three-letter exception tokens in the same column. No timezone assumptions or conversion.
+- One new COLM with UTC/UUID identity and one successor SMAP, sharing the existing SRID; originals remain untouched. Optional alias and comments; DS-STEPS, DS-WORKFLOW and AI assistance are updated.
+- Latest Build 30 presentation preserved: syntax-highlighted DS-STEPS and workflow viewer (Original/Current, Copy), both syntax-highlighted consoles with self-contained offline HTML exports, editable populated Workspace, canonical MASTER WORK ORDER / WORK ORDER / EXECUTE syntax with legacy imports, and manually executed workflow snapshots. Normalize Date/Time also reports processing and phase timing to the Performance Console.
+- Automatic, preferred DMY/MDY, enumerated explicit formats, and explicitly selected Excel 1900 or 1904 modes.
+- Module uses 4 MiB input/output buffers and a 1 MiB canonical source record bound. An invalid governed source or bounded-record violation refuses the Work Order rather than silently changing row cardinality.
+- Rust source and reproducible build recipe reside in the private source repository branch feature/normalize-datetime; WASM payload and its SHA-256 are embedded in normalize-core.js and pinned by the candidate launcher. The Work Order and Receipt record the policy, output format and WASM SHA-256. Historical compact-policy Work Orders remain inspectable, and must be replaced by a new version for execution.
+
+## Verification
+
+From repository root:
+
+```sh
+node --test candidate/cp042-build33-build-csv/*.test.cjs
+node candidate/cp042-build33-build-csv/latest-build30-regression.cjs
+node --test candidate/cp042-build30/*.test.cjs
+node candidate/cp042-build33-build-csv/verify-composition.cjs
+node candidate/cp042-build33-build-csv/smoke-build-csv.cjs
+```
+
+Local verification: 76 Rust/WASM, workflow and console tests, including one-million-row Boolean composition, strict malformed-token/short-read rejection, split windows, repeated masks and workflow round trip. Composed synthetic Suitcase (real files, Node browser filesystem shims) verifies Build 32 normalization/mask work orders, nested Boolean projection, zero-match header-only and unfiltered export, reordered source/derived COLs, UTF-8/quoted multiline fields, exact bytes, comments, edited imported workflow, manual executed snapshot, no overwrite, immutable original artifacts, retained Receipt and no intermediate MASK/scratch after success.
+
+## Qualification limits
+
+Native Windows/Edge, real File System Access API, GUI layout, 29M StatsCan, formal performance/benchmarks and production release are pending. Use only disposable Suitcases; older builds may reject successor Store SMAPs introduced by Build 31/32. No production or benchmark deployment has occurred.
