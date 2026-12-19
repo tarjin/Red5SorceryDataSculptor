@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-19",
-  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 15 reviewed engine/arena combinations (including N100 dplyr/readr). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 18, 2026 (Halifax). December 19 eligibility-only update: pandas 3.1.2 and Dask DataFrame 2026.11.0 disqualified programme-wide at the N100 Q6 time limit; no new formal measurements, scores or rankings.",
+  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 15 reviewed engine/arena combinations (including N100 dplyr/readr). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 18, 2026 (Halifax). December 19 eligibility-only update: pandas 3.1.2, Dask DataFrame 2026.11.0 and SQLite CLI 3.55.0 disqualified programme-wide at the N100 Q6 time limit; no new formal measurements, scores or rankings.",
   "classes": [
     {
       "id": "500",
@@ -332,25 +332,31 @@
       "campaign": "*",
       "hardware": "n100",
       "engine": "sqlite",
-      "status": "Pending N100 qualification and formal data",
-      "source": "#expanded-engine-roster",
-      "disqualified": false
+      "status": "Disqualified — N100 heavyweight time gate",
+      "source": "#sqlite-cli-n100-qualification",
+      "disqualified": true,
+      "reason": "SQLite CLI 3.55.0 remained running at the N100 Q6 300-second deadline (observed 300.0045165 s; censored, not a completed timing). Native canonical smoke passed. Last recorded stage IMPORT_STARTED, no import-completion marker or CSV outputs, stderr empty. Full Q6 correctness unverified; controlled termination succeeded; zero formal trials. Programme-wide DQ under Methods v1.8 for the native CLI configuration only.",
+      "version": "3.55.0"
     },
     {
       "campaign": "*",
       "hardware": "i7",
       "engine": "sqlite",
-      "status": "Pending N100 gate and arena qualification",
-      "source": "#expanded-engine-roster",
-      "disqualified": false
+      "status": "Disqualified — N100 heavyweight time gate",
+      "source": "#sqlite-cli-n100-qualification",
+      "disqualified": true,
+      "reason": "SQLite CLI 3.55.0 remained running at the N100 Q6 300-second deadline (observed 300.0045165 s; censored, not a completed timing). Native canonical smoke passed. Last recorded stage IMPORT_STARTED, no import-completion marker or CSV outputs, stderr empty. Full Q6 correctness unverified; controlled termination succeeded; zero formal trials. Programme-wide DQ under Methods v1.8 for the native CLI configuration only.",
+      "version": "3.55.0"
     },
     {
       "campaign": "*",
       "hardware": "ryzen7",
       "engine": "sqlite",
-      "status": "Pending N100 gate and arena qualification",
-      "source": "#expanded-engine-roster",
-      "disqualified": false
+      "status": "Disqualified — N100 heavyweight time gate",
+      "source": "#sqlite-cli-n100-qualification",
+      "disqualified": true,
+      "reason": "SQLite CLI 3.55.0 remained running at the N100 Q6 300-second deadline (observed 300.0045165 s; censored, not a completed timing). Native canonical smoke passed. Last recorded stage IMPORT_STARTED, no import-completion marker or CSV outputs, stderr empty. Full Q6 correctness unverified; controlled termination succeeded; zero formal trials. Programme-wide DQ under Methods v1.8 for the native CLI configuration only.",
+      "version": "3.55.0"
     },
     {
       "campaign": "2",
@@ -2187,7 +2193,7 @@
       "clickhouse": "PENDING_REVIEW",
       "julia": "PENDING_REVIEW",
       "dask": "DQ",
-      "sqlite": "PENDING_REVIEW"
+      "sqlite": "DQ"
     },
     "postgresqlReferenceQualification": [
       {
@@ -2468,6 +2474,80 @@
         }
       ],
       "evidenceScope": "Operator-supplied harness console, cutoff.json and partial_artifact_fingerprints.json; harness-reported local/remote SHA-256 confirmation, not independently rehashed here."
+    },
+    "sqliteCliHeavyweightScreen": {
+      "engine": "sqlite",
+      "configuration": "SQLite CLI",
+      "version": "3.55.0",
+      "date": "2026-12-19",
+      "source": "#sqlite-cli-n100-qualification",
+      "hardware": "n100",
+      "logicalCPUs": 4,
+      "ramGiB": 15.8,
+      "architecture": "Windows x64 PE",
+      "sqliteSourceId": "2026-12-07 14:18:39 c63252be05c68d554991a6c822b67595ea358916c16f2c27d1c611000e56a985",
+      "sqliteExecutableSHA256": "12fcfacba589ec810d824688074c7b5065e0f117378fc5a50a3816a9dc158b18",
+      "officialArchiveSHA3_256": "44f171f4e6a60b71f07863c30047862cf0a0d0dc980e9db2c11bb14ed447d890",
+      "adapter": "SQLite_CLI_N100_Q6_Screen_r01",
+      "adapterSHA256": "cd8042a2d9d4834f10a16d2d8529d3ca655e6096f361925ac556fbbbda5f12a2",
+      "implementation": "sqlite3 CLI: CREATE TEMP TABLE with 16 TEXT columns; native .import --csv --skip 1 --schema temp; 16 native .once / SELECT ORDER BY rowid exports",
+      "nativeDefaults": true,
+      "tempStoragePragma": 0,
+      "compileTimeTempStorage": 1,
+      "tempJournalMode": "delete",
+      "tempSynchronous": 0,
+      "fixtureRows": 29014718,
+      "fixtureBytes": 7250808204,
+      "status": "DQ",
+      "outcome": "DNF_TIME_LIMIT_EXCEEDED",
+      "limitSeconds": 300,
+      "observedElapsedSeconds": 300.0045165,
+      "observedUtc": "2026-12-19T19:10:43.996Z",
+      "materializationStartedUtc": "2026-12-19T19:05:43.988Z",
+      "materializationCompleted": false,
+      "completionSeconds": null,
+      "censored": true,
+      "sourceIntegrity": "PASS",
+      "nativeCanonicalSmoke": "PASS",
+      "fullHeavyweightCanonicalVerification": "NOT_PERFORMED",
+      "terminationConfirmed": true,
+      "terminationReturnedUtc": "2026-12-19T19:10:44.263Z",
+      "lastRecordedWorkloadStage": "IMPORT_STARTED",
+      "importCompletionObserved": false,
+      "stderrEmpty": true,
+      "createdOutputs": 0,
+      "expectedOutputs": 16,
+      "partialOutputBytes": 0,
+      "partialOutputs": [],
+      "partialArtifacts": [
+        {
+          "file": "sqlite-main.sqlite",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "kind": "empty main workspace database",
+          "completenessVerified": false
+        }
+      ],
+      "nativeTempArtifactsMayBeRemoved": true,
+      "qualificationAttempts": 1,
+      "completedQualificationTrials": 0,
+      "formalTrials": 0,
+      "excludedArenas": [
+        "n100",
+        "i7",
+        "ryzen7"
+      ],
+      "archives": [
+        {
+          "file": "Q6.zip",
+          "sha256": "e6c9a2fc95c9ba897f98b1adf5b36c81538abdc2605d5e6c4bfa7e82f5c1c7e1"
+        },
+        {
+          "file": "reference_summary.zip",
+          "sha256": "ee38b843d2883a9710a64accf6e1aeb71aeec4bf0575ad3044a72c612b5e6820"
+        }
+      ],
+      "evidenceScope": "Operator-supplied runtime preflight, harness console, cutoff.json, partial_artifact_fingerprints.json, stdout.txt and stderr.txt; harness-reported local/remote SHA-256 confirmation, not independently rehashed here. No inference of import progress, I/O or memory usage from the empty main database, and no conclusion about SQLite WASM."
     }
   },
   "candidatePreflight": {
