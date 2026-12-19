@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-19",
-  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 17 reviewed engine/arena combinations (including dplyr/readr on all three arenas; 2,040 formal observations). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7; 480 formal observations). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 19, 2026 (Halifax). New i7 and Ryzen 7 dplyr/readr: 288 trial archives independently rehashed, all 4,608 recorded native/canonical column comparisons reconciled. Julia full N100 Q01 passed (74.586919 s heavyweight); formal archive progress is unscored, not a completed campaign. pandas, Dask DataFrame and SQLite CLI remain disqualified programme-wide under the N100 time gate.",
+  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 17 reviewed engine/arena combinations (including dplyr/readr on all three arenas; 2,040 formal observations). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7; 480 formal observations). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 19, 2026 (Halifax). New i7 and Ryzen 7 dplyr/readr: 288 trial archives independently rehashed, all 4,608 recorded native/canonical column comparisons reconciled. Julia full N100 Q01 passed (74.586919 s heavyweight); an interim analysis of 83/120 N100 formal trials is reported separately and excluded from completed campaign rankings. pandas, Dask DataFrame and SQLite CLI remain disqualified programme-wide under the N100 time gate.",
   "classes": [
     {
       "id": "500",
@@ -262,8 +262,8 @@
       "campaign": "*",
       "hardware": "n100",
       "engine": "julia",
-      "status": "Full Q01 PASS — 71/120 formal archives synced; review pending",
-      "source": "#julia-n100-reference-and-progress",
+      "status": "83/120 formal trials — interim scores available; complete review pending",
+      "source": "#julia-n100-interim",
       "disqualified": false,
       "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
       "reason": "N100 Q6-only screen 103.059629 s; later full six-fixture Native Reference Q01 passed, heavyweight 74.586919 s with 16/16 canonical matches. The N100 formal campaign is incomplete; other arenas are not qualified by N100 evidence."
@@ -2991,15 +2991,297 @@
       "engine": "julia",
       "hardware": "n100",
       "campaign": "1",
-      "asOfUtc": "2026-12-19T23:25:59.517Z",
-      "formalArchives": 71,
+      "asOfUtc": "2026-12-19T23:48:14.372Z",
+      "formalArchives": 83,
       "qualificationArchives": 18,
       "expectedFormal": 120,
       "expectedQualification": 24,
-      "lastArchive": "S3-T11.zip",
+      "lastArchive": "S3-T23.zip",
       "completedSessionSummaries": 2,
       "scoringStatus": "UNSCORED_PARTIAL_CAMPAIGN",
-      "evidenceScope": "Count of synchronized archive filenames; session 2 summary reports 36 passes. Not live process telemetry or an independently audited complete formal campaign."
+      "evidenceScope": "83 formal and 18 session qualification archives inspected. All 101 recorded PASS; 72 archives independently matched to session-summary SHA-256 receipts; session 3 receipts pending. Interim descriptive calculations are separate from completed campaign rankings."
+    }
+  ],
+  "interimSnapshots": [
+    {
+      "engine": "julia",
+      "hardware": "n100",
+      "campaign": "1",
+      "asOfUtc": "2026-12-19T23:48:14.372Z",
+      "formal": 83,
+      "qualification": 18,
+      "expectedFormal": 120,
+      "expectedQualification": 24,
+      "source": "#julia-n100-interim",
+      "classification": "INCOMPLETE_CAMPAIGN_DESCRIPTIVE_ONLY",
+      "classes": {
+        "500": {
+          "speed": 2.92,
+          "effort": null,
+          "greed": 10.9,
+          "counts": {
+            "speed": 14,
+            "effort": 0,
+            "greed": 14
+          }
+        },
+        "500000": {
+          "speed": 4.665,
+          "effort": 0,
+          "greed": 254.7,
+          "counts": {
+            "speed": 13,
+            "effort": 13,
+            "greed": 13
+          }
+        },
+        "1000000": {
+          "speed": 5.753,
+          "effort": 0,
+          "greed": 420,
+          "counts": {
+            "speed": 14,
+            "effort": 14,
+            "greed": 14
+          }
+        },
+        "5000000": {
+          "speed": 15.244,
+          "effort": 23.29,
+          "greed": 1930.4,
+          "counts": {
+            "speed": 14,
+            "effort": 14,
+            "greed": 14
+          }
+        },
+        "10000000": {
+          "speed": 27.253,
+          "effort": 25.85,
+          "greed": 3289.5,
+          "counts": {
+            "speed": 14,
+            "effort": 14,
+            "greed": 14
+          }
+        },
+        "29014718": {
+          "speed": 76.939,
+          "effort": 31.87,
+          "greed": 7717.8,
+          "counts": {
+            "speed": 14,
+            "effort": 14,
+            "greed": 14
+          }
+        }
+      },
+      "overall": {
+        "speed": 85.67,
+        "effort": 28.55,
+        "greed": 5866.6
+      },
+      "resultsForScenario": {
+        "ds": {
+          "speed": 38,
+          "effort": 20,
+          "greed": 17,
+          "gold": 6,
+          "silver": 3,
+          "bronze": 0,
+          "total": 75
+        },
+        "duckdb": {
+          "speed": 14,
+          "effort": 26,
+          "greed": 22,
+          "gold": 6,
+          "silver": 5,
+          "bronze": 1,
+          "total": 62
+        },
+        "polars": {
+          "speed": 24,
+          "effort": 36,
+          "greed": 37,
+          "gold": 1,
+          "silver": 1,
+          "bronze": 6,
+          "total": 97
+        },
+        "arrow": {
+          "speed": 36,
+          "effort": 6,
+          "greed": 34,
+          "gold": 6,
+          "silver": 1,
+          "bronze": 0,
+          "total": 76
+        },
+        "df": {
+          "speed": 11,
+          "effort": 19,
+          "greed": 23,
+          "gold": 6,
+          "silver": 4,
+          "bronze": 2,
+          "total": 53
+        },
+        "dplyr": {
+          "speed": 46,
+          "effort": 14,
+          "greed": 40,
+          "gold": 2,
+          "silver": 0,
+          "bronze": 5,
+          "total": 100
+        },
+        "julia": {
+          "speed": 27,
+          "effort": 21,
+          "greed": 23,
+          "gold": 3,
+          "silver": 3,
+          "bronze": 4,
+          "total": 71
+        }
+      },
+      "engineEvents": [
+        [
+          "500",
+          "speed",
+          2.92,
+          6
+        ],
+        [
+          "500",
+          "greed",
+          10.9,
+          6
+        ],
+        [
+          "500000",
+          "speed",
+          4.665,
+          5
+        ],
+        [
+          "500000",
+          "effort",
+          0,
+          1
+        ],
+        [
+          "500000",
+          "greed",
+          254.7,
+          5
+        ],
+        [
+          "1000000",
+          "speed",
+          5.753,
+          5
+        ],
+        [
+          "1000000",
+          "effort",
+          0,
+          1
+        ],
+        [
+          "1000000",
+          "greed",
+          420,
+          3
+        ],
+        [
+          "5000000",
+          "speed",
+          15.244,
+          4
+        ],
+        [
+          "5000000",
+          "effort",
+          23.29,
+          4
+        ],
+        [
+          "5000000",
+          "greed",
+          1930.4,
+          2
+        ],
+        [
+          "10000000",
+          "speed",
+          27.253,
+          3
+        ],
+        [
+          "10000000",
+          "effort",
+          25.85,
+          5
+        ],
+        [
+          "10000000",
+          "greed",
+          3289.5,
+          2
+        ],
+        [
+          "29014718",
+          "speed",
+          76.939,
+          1
+        ],
+        [
+          "29014718",
+          "effort",
+          31.87,
+          5
+        ],
+        [
+          "29014718",
+          "greed",
+          7717.8,
+          3
+        ],
+        [
+          "overall",
+          "speed",
+          85.67,
+          3
+        ],
+        [
+          "overall",
+          "effort",
+          28.55,
+          5
+        ],
+        [
+          "overall",
+          "greed",
+          5866.6,
+          2
+        ]
+      ],
+      "audit": {
+        "fingerprints": 1616,
+        "retained sample files": 272,
+        "receipt matches": 72,
+        "Qualification": 18,
+        "Formal": 83,
+        "Baseline issues": 16,
+        "Baseline skipped ticks": 0,
+        "Workload issues": 0,
+        "Workload skipped ticks": 0,
+        "missing CPU intervals": 0,
+        "receipt pending": 29
+      },
+      "minimumObservedCpuCoveragePct": 98.52
     }
   ]
 }
