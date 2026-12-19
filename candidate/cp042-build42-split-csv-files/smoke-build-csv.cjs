@@ -58,6 +58,7 @@ class El {
   addEventListener(k,fn){(this.listeners??={})[k]=fn;}
   removeEventListener(){} querySelectorAll(selector){return selector==="[data-ds34-col]"?(this.previewChecks||[]):[];}querySelector(){return new El();}
   append(...nodes){this.children.push(...nodes);for(const el of nodes)if(el&&typeof el==="object"){el._parent=this;if(el.id)elements.set(el.id,el);}}
+  after(...nodes){this.parentElement.append(...nodes);}
   appendChild(n){this.append(n);return n;}
   replaceChildren(...nodes){this.children=[];this.append(...nodes);}
   before(n){if(n.id)elements.set(n.id,n);}
@@ -88,7 +89,7 @@ class WorkerShim{
  postMessage(data,transfer){this.ready.then(()=>{if(!this.dead)setImmediate(()=>{if(this.dead)return;try{Promise.resolve(this.c.onmessage({data})).catch(e=>this.onerror?.({message:e.stack}));}catch(e){this.onerror?.({message:e.stack});}});}).catch(()=>{});}
  terminate(){this.dead=true;allWorkers.delete(this);}
 }
-const c=vm.createContext({...shared,document,DOMParser,Image:ImageShim,Worker:WorkerShim,location:{origin:"http://localhost",pathname:"/candidate/cp042-build41-describe-column/",search:""},alert:msg=>console.log("alert",msg),confirm:msg=>{if(msg.startsWith("All ")&&msg.includes("required Suitcase file"))throw Error("Unexpected generic workflow confirmation");console.log("CONFIRM",msg);return true;},showDirectoryPicker:async()=>dir,fetch:async()=>{throw Error("network disabled for this smoke test");},addEventListener(){},removeEventListener(){},requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout,localStorage:{getItem:()=>null,setItem(){}},isSecureContext:true});
+const c=vm.createContext({...shared,document,DOMParser,Image:ImageShim,Worker:WorkerShim,location:{origin:"http://localhost",pathname:"/candidate/cp042-build42-split-csv-files/",search:""},alert:msg=>console.log("alert",msg),confirm:msg=>{if(msg.startsWith("All ")&&msg.includes("required Suitcase file"))throw Error("Unexpected generic workflow confirmation");console.log("CONFIRM",msg);return true;},showDirectoryPicker:async()=>dir,fetch:async()=>{throw Error("network disabled for this smoke test");},addEventListener(){},removeEventListener(){},requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout,localStorage:{getItem:()=>null,setItem(){}},isSecureContext:true});
 c.window=c;c.globalThis=c;
 const html=fs.readFileSync(rendered,"utf8");fs.unlinkSync(rendered);
 const source=html.slice(html.indexOf("<script>")+8,html.lastIndexOf("</script>"));
@@ -96,6 +97,16 @@ console.log("Suitcase:",root);
 (async()=>{
  vm.runInContext(source,c,{filename:"composed-build30.js"});
  console.log("Actual app booted",get("ds30-status").textContent);
+ const utilityRoot=fs.mkdtempSync(path.join(os.tmpdir(),"ds42-file-utility-")),utilityDir=new Dir(utilityRoot),origPicker=c.showDirectoryPicker;
+ c.showDirectoryPicker=async()=>utilityDir;
+ const raw=Buffer.from('\ufeffA,B\r\n"one\ntwo","é""x"\r\n,\r\nz,9');
+ get("ds42-source").files=[new File([raw],"a.csv")];get("ds42-rows").value="2";get("ds42-prefix").value="part";get("ds42-width").value="4";get("ds42-manifest").checked=true;get("ds42-alias").value="Split test";get("ds42-comments").value="Original notes";
+ await get("ds42-folder").onclick();await get("ds42-run").onclick();assert.match(get("ds42-status").textContent,/Completed: 3 data rows in 2 files/);
+ const readUtility=n=>fs.readFileSync(path.join(utilityRoot,n)),first=readUtility("part_0001.csv"),second=readUtility("part_0002.csv"),h=Buffer.from('\ufeffA,B\r\n');assert.deepEqual(Buffer.concat([first,second.subarray(h.length)]),raw);
+ const executedUtility=get("ds42-script").textContent;assert.match(executedUtility,/sourceSha256/);get("ds30-file").onchange({target:{files:[new File([executedUtility],"CSV-utility.dsworkflow")],value:""}});
+ for(let i=0;i<100&&!get("ds42-status").textContent.startsWith("Workflow loaded.");i++)await new Promise(r=>setTimeout(r,10));
+ assert.match(get("ds42-status").textContent,/Workflow loaded/);assert.equal(get("ds42-rows").value,2);c.showDirectoryPicker=origPicker;
+ console.log("PASS — standalone Split UI before Suitcase certification, exact raw bytes, executed workflow import and GUI population");
  const certifyRun=async(expectReady=true)=>{
    const before=fs.readdirSync(root).sort();
    await get("ds30-run").onclick();
