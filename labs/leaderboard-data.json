@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-19",
-  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 15 reviewed engine/arena combinations (including N100 dplyr/readr). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 18, 2026 (Halifax). December 19 eligibility-only update: pandas 3.1.2, Dask DataFrame 2026.11.0 and SQLite CLI 3.55.0 disqualified programme-wide at the N100 Q6 time limit; Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3 passed the N100 Q6 entry gate at 103.059629 seconds, with 16/16 canonical matches. No new formal measurements, scores or rankings.",
+  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 17 reviewed engine/arena combinations (including dplyr/readr on all three arenas; 2,040 formal observations). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7; 480 formal observations). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 19, 2026 (Halifax). New i7 and Ryzen 7 dplyr/readr: 288 trial archives independently rehashed, all 4,608 recorded native/canonical column comparisons reconciled. Julia full N100 Q01 passed (74.586919 s heavyweight); formal archive progress is unscored, not a completed campaign. pandas, Dask DataFrame and SQLite CLI remain disqualified programme-wide under the N100 time gate.",
   "classes": [
     {
       "id": "500",
@@ -206,22 +206,6 @@
     },
     {
       "campaign": "*",
-      "hardware": "i7",
-      "engine": "dplyr",
-      "status": "N100 gate passed; arena qualification and formal data pending",
-      "source": "#expanded-engine-roster",
-      "disqualified": false
-    },
-    {
-      "campaign": "*",
-      "hardware": "ryzen7",
-      "engine": "dplyr",
-      "status": "N100 gate passed; arena qualification and formal data pending",
-      "source": "#expanded-engine-roster",
-      "disqualified": false
-    },
-    {
-      "campaign": "*",
       "hardware": "n100",
       "engine": "pandas",
       "status": "Disqualified — N100 heavyweight time gate",
@@ -278,31 +262,31 @@
       "campaign": "*",
       "hardware": "n100",
       "engine": "julia",
-      "status": "N100 Q6 heavyweight gate PASS — 103.060 s; formal campaign pending",
-      "source": "#julia-n100-qualification",
+      "status": "Full Q01 PASS — 71/120 formal archives synced; review pending",
+      "source": "#julia-n100-reference-and-progress",
       "disqualified": false,
       "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
-      "reason": "One N100 Q6-only screen completed in 103.059629 seconds with all 16 canonical columns verified; no formal trials. Other arenas not qualified by this screen."
+      "reason": "N100 Q6-only screen 103.059629 s; later full six-fixture Native Reference Q01 passed, heavyweight 74.586919 s with 16/16 canonical matches. The N100 formal campaign is incomplete; other arenas are not qualified by N100 evidence."
     },
     {
       "campaign": "*",
       "hardware": "i7",
       "engine": "julia",
       "status": "N100 gate passed; arena qualification and formal data pending",
-      "source": "#julia-n100-qualification",
+      "source": "#julia-n100-reference-and-progress",
       "disqualified": false,
       "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
-      "reason": "One N100 Q6-only screen completed in 103.059629 seconds with all 16 canonical columns verified; no formal trials. Other arenas not qualified by this screen."
+      "reason": "N100 Q6-only screen 103.059629 s; later full six-fixture Native Reference Q01 passed, heavyweight 74.586919 s with 16/16 canonical matches. The N100 formal campaign is incomplete; other arenas are not qualified by N100 evidence."
     },
     {
       "campaign": "*",
       "hardware": "ryzen7",
       "engine": "julia",
       "status": "N100 gate passed; arena qualification and formal data pending",
-      "source": "#julia-n100-qualification",
+      "source": "#julia-n100-reference-and-progress",
       "disqualified": false,
       "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
-      "reason": "One N100 Q6-only screen completed in 103.059629 seconds with all 16 canonical columns verified; no formal trials. Other arenas not qualified by this screen."
+      "reason": "N100 Q6-only screen 103.059629 s; later full six-fixture Native Reference Q01 passed, heavyweight 74.586919 s with 16/16 canonical matches. The N100 formal campaign is incomplete; other arenas are not qualified by N100 evidence."
     },
     {
       "campaign": "*",
@@ -378,6 +362,38 @@
       "engine": "dplyr",
       "status": "Campaign 2 replication pending",
       "source": "#dplyr-n100-campaign1",
+      "disqualified": false
+    },
+    {
+      "campaign": "2",
+      "hardware": "i7",
+      "engine": "dplyr",
+      "status": "Campaign 2 replication pending",
+      "source": "#dplyr-i7-campaign1",
+      "disqualified": false
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "i7",
+      "engine": "dplyr",
+      "status": "Campaign 2 replication pending",
+      "source": "#dplyr-i7-campaign1",
+      "disqualified": false
+    },
+    {
+      "campaign": "2",
+      "hardware": "ryzen7",
+      "engine": "dplyr",
+      "status": "Campaign 2 replication pending",
+      "source": "#dplyr-ryzen7-campaign1",
+      "disqualified": false
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "ryzen7",
+      "engine": "dplyr",
+      "status": "Campaign 2 replication pending",
+      "source": "#dplyr-ryzen7-campaign1",
       "disqualified": false
     }
   ],
@@ -2129,6 +2145,242 @@
         "effort": 0,
         "greed": 3737.9
       }
+    },
+    {
+      "campaign": "1",
+      "hardware": "i7",
+      "engine": "dplyr",
+      "version": "R 4.6.2 · dplyr 1.2.1 / readr 2.2.0",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#dplyr-i7-campaign1",
+      "classes": {
+        "500": {
+          "speed": 1.077,
+          "effort": null,
+          "greed": 22.1,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 3.52,
+          "effort": 0,
+          "greed": 287.1,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 5.71,
+          "effort": 0,
+          "greed": 551,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 20.52,
+          "effort": 0,
+          "greed": 2551.4,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 35.591,
+          "effort": 5.71,
+          "greed": 4998.2,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 96.847,
+          "effort": 5.13,
+          "greed": 14407.5,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 69.67,
+        "effort": 4.52,
+        "greed": 10577.9
+      },
+      "audit": {
+        "archiveSha256": "7185cd5708a72f22c889fdf29e6a4ea84693fcd5d1c80b63cfcac230ec0571cd",
+        "formalArchiveRehashes": 120,
+        "qualificationArchiveRehashes": 24,
+        "canonicalAndRawChecks": 2304,
+        "formalColumnChecks": 1920,
+        "independentlyRehashedRetainedSamples": 384,
+        "issues": {
+          "Baseline_issues": 0,
+          "Baseline_skipped": 0,
+          "Baseline_observe_errors": 0,
+          "Baseline_missing_ram": 0,
+          "Baseline_missing_cpu_pos": 0,
+          "Workload_issues": 0,
+          "Workload_skipped": 0,
+          "Workload_observe_errors": 0,
+          "Workload_missing_ram": 0,
+          "Workload_missing_cpu_pos": 0
+        },
+        "minimumCoveragePct": 99.80033065925878,
+        "maxPhysicalMiB": 19532.5546875,
+        "sessionHeavyMedians": [
+          99.94124309999985,
+          96.59539309999998,
+          96.56185690000095,
+          95.96768070000037
+        ],
+        "heavySD": 1.6789219088059157,
+        "q6": [
+          101.66308930000005,
+          97.09163399999962,
+          96.33506090000085,
+          96.68835409999825
+        ],
+        "fullReferenceHeavySeconds": 104.30908479999995,
+        "scheduleSha256": "dc6540d27a69ff67f2cecbe14bfc7147dcefdf47a28223d440cd22c90daf6025",
+        "binaryArchiveSHA256": "ff1ae349f7ba8e6730865038c6b2cd7a6f0c2c279e8b066497503bb7ec410aca",
+        "nativeReferenceSHA256": "5d10260a49277eafb45169f41c3f5759c6b0d5ae3cb1143d069606f2dfda8613",
+        "coverageDefinition": "Valid positive collected CPU interval seconds / all positive recorded workload interval seconds, minimum across scored trials.",
+        "referenceFingerprintComparisons": "All recorded canonical and native raw fingerprints match frozen per-arena native reference; full non-retained output files unavailable for independent rehash.",
+        "completion": "COMPLETE"
+      }
+    },
+    {
+      "campaign": "1",
+      "hardware": "ryzen7",
+      "engine": "dplyr",
+      "version": "R 4.6.2 · dplyr 1.2.1 / readr 2.2.0",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#dplyr-ryzen7-campaign1",
+      "classes": {
+        "500": {
+          "speed": 0.962,
+          "effort": null,
+          "greed": 0.8,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 3.953,
+          "effort": 0,
+          "greed": 174,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 5.696,
+          "effort": 0,
+          "greed": 419.2,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 17.135,
+          "effort": 0,
+          "greed": 2167,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 28.346,
+          "effort": 0,
+          "greed": 5102.3,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 71.203,
+          "effort": 1.44,
+          "greed": 14031.4,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 89.36,
+        "effort": 0.92,
+        "greed": 10314.6
+      },
+      "audit": {
+        "archiveSha256": "9f4f2a59ad91cba9c560ebb420e8bfb8031183131c143ee8a8b9fba02b87bd68",
+        "formalArchiveRehashes": 120,
+        "qualificationArchiveRehashes": 24,
+        "canonicalAndRawChecks": 2304,
+        "formalColumnChecks": 1920,
+        "independentlyRehashedRetainedSamples": 384,
+        "issues": {
+          "Baseline_issues": 2010,
+          "Baseline_skipped": 0,
+          "Baseline_observe_errors": 0,
+          "Baseline_missing_ram": 0,
+          "Baseline_missing_cpu_pos": 4,
+          "Workload_issues": 2406,
+          "Workload_skipped": 0,
+          "Workload_observe_errors": 0,
+          "Workload_missing_ram": 0,
+          "Workload_missing_cpu_pos": 23
+        },
+        "minimumCoveragePct": 74.37617012443143,
+        "maxPhysicalMiB": 19914.16015625,
+        "sessionHeavyMedians": [
+          71.2583657999998,
+          71.20142579999938,
+          71.11397049999982,
+          71.2107787999995
+        ],
+        "heavySD": 7.6748372330480565,
+        "q6": [
+          71.67380959999998,
+          71.2620428000004,
+          71.18670050000027,
+          71.70568530000001
+        ],
+        "fullReferenceHeavySeconds": 71.87149549999997,
+        "scheduleSha256": "dc6540d27a69ff67f2cecbe14bfc7147dcefdf47a28223d440cd22c90daf6025",
+        "binaryArchiveSHA256": "ff1ae349f7ba8e6730865038c6b2cd7a6f0c2c279e8b066497503bb7ec410aca",
+        "nativeReferenceSHA256": "e0f564bb050adf1455b22c27690bcb8ff8ac297406dbf5f97e509849f5ebcc45",
+        "coverageDefinition": "Valid positive collected CPU interval seconds / all positive recorded workload interval seconds, minimum across scored trials.",
+        "referenceFingerprintComparisons": "All recorded canonical and native raw fingerprints match frozen per-arena native reference; full non-retained output files unavailable for independent rehash.",
+        "completion": "COMPLETE"
+      }
     }
   ],
   "entryGate": {
@@ -2146,7 +2398,7 @@
       "arrow": 133.04051719999995,
       "df": 79.47200109999993,
       "dplyr": 247.9834205,
-      "julia": 103.05962899999999
+      "julia": 74.58691870000004
     },
     "campaign1Qualification": {
       "ds": [
@@ -2625,6 +2877,83 @@
         }
       ],
       "evidenceScope": "Operator-supplied setup and runtime preflight, harness console, trial_status.json, stdout.txt and stderr.txt; canonical results and archive SHA-256 confirmations harness-reported, not independently rehashed here. Q6-only eligibility finding, not a formal observation or complete six-fixture qualification."
+    },
+    "juliaReferenceQualification": {
+      "status": "PASS",
+      "date": "2026-12-19",
+      "source": "#julia-n100-reference-and-progress",
+      "hardware": "n100",
+      "qualificationOnly": true,
+      "qualificationPassed": 6,
+      "formalTrials": 0,
+      "qualificationMeasurements": [
+        {
+          "rows": 500,
+          "seconds": 2.9360871000000044,
+          "canonicalColumns": 16
+        },
+        {
+          "rows": 500000,
+          "seconds": 4.640607400000008,
+          "canonicalColumns": 16
+        },
+        {
+          "rows": 1000000,
+          "seconds": 5.703536500000016,
+          "canonicalColumns": 16
+        },
+        {
+          "rows": 5000000,
+          "seconds": 15.093391700000037,
+          "canonicalColumns": 16
+        },
+        {
+          "rows": 10000000,
+          "seconds": 26.86314679999999,
+          "canonicalColumns": 16
+        },
+        {
+          "rows": 29014718,
+          "seconds": 74.58691870000004,
+          "canonicalColumns": 16
+        }
+      ],
+      "archiveHashes": [
+        {
+          "file": "Q1.zip",
+          "sha256": "49d0631e3db42761ef256c8b9d413e17b28658641d2c2bc3cf24571b26ab1ead"
+        },
+        {
+          "file": "Q2.zip",
+          "sha256": "ae86b7497de62facac76c1042fb74fb9b90c8aff8e32b7306f6bb483c50ff482"
+        },
+        {
+          "file": "Q3.zip",
+          "sha256": "69bc3718404af82c8276aea4151694a74423327f35eb0046a49c69486ac4d4ce"
+        },
+        {
+          "file": "Q4.zip",
+          "sha256": "658d60b8d30a5630dc2651a939b6bd44b2d5f460082208b9323eb7980dc7d5ff"
+        },
+        {
+          "file": "Q5.zip",
+          "sha256": "a599510b0ba313e945a2e235d59e29e72d9026e6c6b8e43adbce6f2b4c0c6454"
+        },
+        {
+          "file": "Q6.zip",
+          "sha256": "369ab54454e420512ee7fe6371dcf1d408a0ea8ca18768d344db9a41d941017a"
+        },
+        {
+          "file": "reference_summary.zip",
+          "sha256": "ec82c74c1f2bb50d5c0485ff5da6d139fffd01de9ed5d7e433ae60f456b38024"
+        }
+      ],
+      "nativeReferenceSHA256": "751d73a040c4d10e081e285409154191b3770df2d0acd0a068e7db0cddc0e85c",
+      "independentArchiveRehashes": 7,
+      "recordedCanonicalAndRawComparisons": 96,
+      "independentRetainedSampleRehashes": 16,
+      "acceptedForNativeFormalF02": true,
+      "limitation": "Full non-retained outputs were deleted after verification; their recorded fingerprints, not output files, were independently reconciled. Q1 retained samples were independently raw and canonical rehashed."
     }
   },
   "candidatePreflight": {
@@ -2656,5 +2985,21 @@
       }
     ]
   },
-  "pooledRankingsReleased": false
+  "pooledRankingsReleased": false,
+  "campaignProgress": [
+    {
+      "engine": "julia",
+      "hardware": "n100",
+      "campaign": "1",
+      "asOfUtc": "2026-12-19T23:25:59.517Z",
+      "formalArchives": 71,
+      "qualificationArchives": 18,
+      "expectedFormal": 120,
+      "expectedQualification": 24,
+      "lastArchive": "S3-T11.zip",
+      "completedSessionSummaries": 2,
+      "scoringStatus": "UNSCORED_PARTIAL_CAMPAIGN",
+      "evidenceScope": "Count of synchronized archive filenames; session 2 summary reports 36 passes. Not live process telemetry or an independently audited complete formal campaign."
+    }
+  ]
 }
