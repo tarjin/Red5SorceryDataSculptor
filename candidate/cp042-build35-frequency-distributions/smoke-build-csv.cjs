@@ -1,0 +1,362 @@
+const fs=require("node:fs"),fsp=fs.promises,path=require("node:path"),os=require("node:os"),vm=require("node:vm"),assert=require("node:assert/strict"),crypto=require("node:crypto");
+const {performance}=require("node:perf_hooks");
+const {File,Blob}=require("node:buffer");
+const {TextEncoder,TextDecoder}=require("node:util");
+// Run: node candidate/cp042-build30/smoke-q1.cjs /path/to/Fixture_500.csv
+// The browser APIs are simulated, but this executes the untouched composed JS/WASM
+// materializer and worker source against real local disk files, not mock engine functions.
+const {execFileSync}=require("node:child_process");
+const root=fs.mkdtempSync(path.join(os.tmpdir(),"ds30-q1-"));
+const values=["2024","2024-12-18","December 18, 2024","18 décembre 2024","03/04/2024","2024-02-30","", "Not applicable","2024-12-18T14:30:15.123456","2024-12-18T14:30:00-04:00","14:30","18/12/24","2024-02-29","quote, \" and newline\ntext"];
+const expected=["2024.01.01.00.00.00.000","2024.12.18.00.00.00.000","2024.12.18.00.00.00.000","2024.12.18.00.00.00.000","AMB","UNK","BLK","TXT","2024.12.18.14.30.15.123","UNK","UNK","AMB","2024.02.29.00.00.00.000","TXT"];
+const fields=values.map((v,i)=>'"'+v.replaceAll('"','""')+'",'+(i+1));
+fs.writeFileSync(path.join(root,"Fixture.csv"),"REF_DATE,ID\n"+fields.join("\n")+"\n");
+const rendered=path.join(root,"..",path.basename(root)+"-composed.html");
+const sha=b=>crypto.createHash("sha256").update(b).digest("hex");
+execFileSync(process.execPath,[path.join(__dirname,"verify-composition.cjs"),"--emit",rendered],{stdio:"inherit"});
+class Dir {
+  constructor(root){this.root=root;this.name=path.basename(root);this.kind="directory";this.handles=new Map();}
+  async getFileHandle(n,{create=false}={}){
+    if(n!==path.basename(n)||!n)throw Error("non-local path");
+    const p=path.join(this.root,n);
+    if(!fs.existsSync(p)){if(!create)throw new DOMException("Missing: "+n,"NotFoundError");fs.writeFileSync(p,"",{flag:"wx"});}
+    if(!this.handles.has(n))this.handles.set(n,new Handle(this,n));
+    return this.handles.get(n);
+  }
+  async *entries(){for(const n of fs.readdirSync(this.root))yield [n,await this.getFileHandle(n)];}
+  async *keys(){for(const n of fs.readdirSync(this.root))yield n;}
+  async *values(){for(const n of fs.readdirSync(this.root))yield await this.getFileHandle(n);}
+  async removeEntry(n){if(!fs.existsSync(path.join(this.root,n)))throw new DOMException("Missing","NotFoundError");fs.unlinkSync(path.join(this.root,n));this.handles.delete(n);}
+  async queryPermission(){return "granted";}
+  async requestPermission(){return "granted";}
+  async isSameEntry(other){return this===other;}
+  async resolve(h){return h.dir===this?[h.name]:null;}
+}
+class Handle{
+  constructor(dir,name){this.dir=dir;this.name=name;this.kind="file";}
+  get p(){return path.join(this.dir.root,this.name);}
+  async getFile(){const s=fs.statSync(this.p);return new File([fs.readFileSync(this.p)],this.name,{lastModified:Math.trunc(s.mtimeMs)});}
+  async isSameEntry(h){return this===h;}
+  async move(n){if(n!==path.basename(n))throw Error("non-local move");if(fs.existsSync(path.join(this.dir.root,n)))throw Error("target exists");fs.renameSync(this.p,path.join(this.dir.root,n));this.dir.handles.delete(this.name);this.name=n;this.dir.handles.set(n,this);}
+  async createWritable({keepExistingData=false}={}){
+    let chunks=keepExistingData?[fs.readFileSync(this.p)]:[],closed=false;
+    return {write:async data=>{if(closed)throw Error("closed");if(data instanceof Blob)data=await data.arrayBuffer();if(typeof data==="string")chunks.push(Buffer.from(data));else if(ArrayBuffer.isView(data))chunks.push(Buffer.from(data.buffer,data.byteOffset,data.byteLength).slice());else if(data instanceof ArrayBuffer)chunks.push(Buffer.from(data).slice());else throw Error("Unsupported write "+typeof data);},close:async()=>{if(closed)throw Error("closed");closed=true;fs.writeFileSync(this.p,Buffer.concat(chunks));},abort:async()=>{closed=true;chunks=[];}};
+  }
+}
+const dir=new Dir(root);
+const elements=new Map();
+class El {
+  constructor(id=""){this.id=id;this.children=[];this.style={};this.dataset={};this.classList={toggle(){},add(){},remove(){},contains(){return false;}};this.value="";this._text="";this.hidden=false;this.isConnected=true;this.disabled=false;this.open=false;this.attributes={};this.scrollTop=0;}
+  get textContent(){return this._text;}set textContent(t){this._text=String(t);}
+  set innerHTML(s){this._html=String(s);this.previewChecks=Array.from(this._html.matchAll(/<input type="checkbox" data-ds34-col="([^"]+)"([^>]*)>/g),m=>{const el=new El();el.dataset.ds34Col=m[1];el.checked=/\bchecked\b/.test(m[2]);el.disabled=/\bdisabled\b/.test(m[2]);return el;});for(const m of this._html.matchAll(/\bid=["']([^"']+)["']/g)){if(!elements.has(m[1]))elements.set(m[1],new El(m[1]));}}
+  get innerHTML(){return this._html||"";}
+  get parentElement(){return this._parent||new El();}
+  setAttribute(k,v){this.attributes[k]=v;}
+  getAttribute(k){return this.attributes[k]??null;}
+  removeAttribute(k){delete this.attributes[k];}
+  hasAttribute(k){return k in this.attributes;}
+  addEventListener(k,fn){(this.listeners??={})[k]=fn;}
+  removeEventListener(){} querySelectorAll(selector){return selector==="[data-ds34-col]"?(this.previewChecks||[]):[];}querySelector(){return new El();}
+  append(...nodes){this.children.push(...nodes);for(const el of nodes)if(el&&typeof el==="object"){el._parent=this;if(el.id)elements.set(el.id,el);}}
+  appendChild(n){this.append(n);return n;}
+  replaceChildren(...nodes){this.children=[];this.append(...nodes);}
+  before(n){if(n.id)elements.set(n.id,n);}
+  remove(){} focus(){}select(){}scrollIntoView(){} click(){return this.onclick?.();}
+  showModal(){this.open=true;}close(){this.open=false;this.listeners?.close?.();}
+}
+const get=id=>{if(!elements.has(id))elements.set(id,new El(id));return elements.get(id);};
+const document={getElementById:get,querySelectorAll:()=>[],querySelector:()=>new El(),createElement:()=>new El(),createDocumentFragment:()=>new El(),createTextNode:text=>Object.assign(new El(),{textContent:text}),body:new El("body"),documentElement:new El("html"),addEventListener(){},execCommand(){return false;},visibilityState:"visible"};
+const decode=s=>s.replace(/&(?:amp|lt|gt|quot|#39|#x27);/g,k=>({"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"',"&#39;":"'","&#x27;":"'"}[k]||k));
+class DOMParser{parseFromString(s){return {getElementById(id){const m=new RegExp('<([a-z0-9]+)[^>]*\\bid=["\']'+id+'["\'][^>]*>([\\s\\S]*?)<\\/\\1>','i').exec(s);return m?{textContent:decode(m[2].replace(/<[^>]*>/g,""))}:null;}};}}
+const blobs=new Map();let serial=0;
+class BlobURL extends URL{static createObjectURL(b){const n="blob:smoke/"+(++serial);blobs.set(n,b);return n;}static revokeObjectURL(n){blobs.delete(n);}}
+let nativeCanvas=null;try{nativeCanvas=require("@napi-rs/canvas")}catch(_){}
+class ImageShim{set src(url){const b=blobs.get(url);if(!b){this.onerror?.();return}b.arrayBuffer().then(x=>nativeCanvas.loadImage(Buffer.from(x))).then(x=>{this.image=x;this.onload?.()},()=>this.onerror?.())}}
+if(nativeCanvas){const create=document.createElement;document.createElement=tag=>{
+ if(tag!=="canvas")return create(tag);let canvas=nativeCanvas.createCanvas(1,1);
+ return {set width(w){canvas.width=w},set height(h){canvas.height=h},getContext(){const ctx=canvas.getContext("2d");return {drawImage:(im,...args)=>ctx.drawImage(im.image,...args)}},toBlob(cb){cb(new Blob([canvas.toBuffer("image/png")],{type:"image/png"}))}};
+};}
+const allWorkers=new Set();let workerCount=0;
+const shared={console,File,Blob,TextEncoder,TextDecoder,Uint8Array,Uint32Array,Int32Array,Uint16Array,Int16Array,Uint8ClampedArray,Float64Array,ArrayBuffer,SharedArrayBuffer,DataView,WebAssembly,performance,crypto:crypto.webcrypto,atob,btoa,DOMException,setTimeout,clearTimeout,setInterval,clearInterval,queueMicrotask,URL:BlobURL,URLSearchParams,structuredClone,FileSystemFileHandle:Handle,FileSystemDirectoryHandle:Dir,navigator:{hardwareConcurrency:4},crossOriginIsolated:false};
+class WorkerShim{
+ constructor(url){this.dead=false;allWorkers.add(this);workerCount++;const blob=blobs.get(url);if(!blob)throw Error("missing worker blob");
+ this.ready=blob.text().then(code=>{
+   const c=vm.createContext({...shared});c.self=c;c.globalThis=c;c.postMessage=(data,transfer)=>{if(data.type==="write"&&transfer?.length)data=structuredClone(data,{transfer});if(!this.dead)setImmediate(()=>{if(!this.dead)this.onmessage?.({data});});};
+   c.Worker=WorkerShim;this.c=c;vm.runInContext(code,c,{filename:"worker-"+workerCount+".js"});
+ }).catch(e=>{this.onerror?.({message:e.stack});throw e;});
+ }
+ postMessage(data,transfer){this.ready.then(()=>{if(!this.dead)setImmediate(()=>{if(this.dead)return;try{Promise.resolve(this.c.onmessage({data})).catch(e=>this.onerror?.({message:e.stack}));}catch(e){this.onerror?.({message:e.stack});}});}).catch(()=>{});}
+ terminate(){this.dead=true;allWorkers.delete(this);}
+}
+const c=vm.createContext({...shared,document,DOMParser,Image:ImageShim,Worker:WorkerShim,location:{origin:"http://localhost",pathname:"/candidate/cp042-build35-frequency-distributions/",search:""},alert:msg=>console.log("alert",msg),confirm:msg=>{if(msg.startsWith("All ")&&msg.includes("required Suitcase file"))throw Error("Unexpected generic workflow confirmation");console.log("CONFIRM",msg);return true;},showDirectoryPicker:async()=>dir,fetch:async()=>{throw Error("network disabled for this smoke test");},addEventListener(){},removeEventListener(){},requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout,localStorage:{getItem:()=>null,setItem(){}},isSecureContext:true});
+c.window=c;c.globalThis=c;
+const html=fs.readFileSync(rendered,"utf8");fs.unlinkSync(rendered);
+const source=html.slice(html.indexOf("<script>")+8,html.lastIndexOf("</script>"));
+console.log("Suitcase:",root);
+(async()=>{
+ vm.runInContext(source,c,{filename:"composed-build30.js"});
+ console.log("Actual app booted",get("ds30-status").textContent);
+ const certifyRun=async(expectReady=true)=>{
+   const before=fs.readdirSync(root).sort();
+   await get("ds30-run").onclick();
+   assert.equal(get("cp040Context").open,true,"workflow did not open certification panel");
+   assert.deepEqual(fs.readdirSync(root).sort(),before,"Run must not write without certification");
+   assert.equal(get("cp040Purpose").getAttribute("aria-required"),"true");
+   if(before.length===1)assert.equal(get("cp040Purpose").getAttribute("aria-invalid"),"true");
+   get("cp040Purpose").oninput({target:{value:"Build 30 DS-WORKFLOW real DS-Q1 fixture smoke test"}});
+   assert.equal(get("cp040Purpose").getAttribute("aria-invalid"),"false");
+   await get("cp040Certify").onclick();
+   for(let i=0;i<100&&get("ds30-run").textContent==="Checking required files…";i++)await new Promise(r=>setTimeout(r,10));
+   assert.equal(get("ds30-run").textContent,expectReady?"Execute Workflow":"Recheck Required Files");
+   assert.equal(fs.readdirSync(root).length,before.length+1,"one fresh CERT required");
+   return fs.readdirSync(root).sort();
+ };
+ const core=require("./workflow-core");
+ const build=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls:["Materialize"]}],subprocedures:[{name:"Materialize",source:"Fixture.csv",store:"Fixture.csv",columns:[{ordinal:1,alias:"REF_DATE"},{ordinal:2,alias:"ID"}],notes:"Synthetic fixture"}]});
+ const normalize=core.serialize({main:["Prepare dates"],procedures:[{name:"Prepare dates",calls:["Normalize reference date"]}],subprocedures:[{normalize:true,name:"Normalize reference date",store:"Fixture.csv",column:"REF_DATE",output:"Draft date alias",mode:"automatic",arg:"",notes:"Normalize mixed values; keep source } unchanged."}]});
+ const importProgram=async text=>{
+   const before=fs.readdirSync(root).sort();
+   const wf=new File([text],"Candidate.dsworkflow");
+   get("ds30-file").onchange({target:{files:[wf],value:""}});
+   for(let i=0;i<100&&get("ds30-run").disabled;i++)await new Promise(r=>setTimeout(r,10));
+   assert.equal(get("ds30-run").disabled,false,"run unavailable "+get("ds30-status").textContent);
+   assert.deepEqual(fs.readdirSync(root).sort(),before,"import must not write");
+ };
+ await importProgram(build);await certifyRun();await get("ds30-run").onclick();
+ assert.match(get("ds30-status").textContent,/Workflow completed/);
+ const before=fs.readdirSync(root),rid=before.find(n=>n.startsWith("__DS__SRID__")),cols=before.filter(n=>n.startsWith("__DS__COLM__")),initialMap=before.filter(n=>n.startsWith("__DS__SMAP__")).find(n=>fs.readFileSync(path.join(root,n),"utf8").startsWith("store_alias"));
+ assert(rid&&initialMap&&cols.length===2,"expected source materialization");
+ const preserved=new Map([rid,...cols,initialMap].map(n=>[n,sha(fs.readFileSync(path.join(root,n)))]));
+ await importProgram(normalize);await certifyRun();
+ // Editing the populated native normalization Work Order must affect actual execution.
+ assert.equal(typeof get("ds31Alias").oninput,"function","native normalization Work Order not populated");
+ get("ds31Alias").oninput({target:{value:"Reference Date Normalized"}});
+ get("ds31Notes").oninput({target:{value:"Edited in Workspace before executing"}});
+ await get("ds31Run").onclick();
+
+ console.log("NORMALIZATION STATUS",get("ds30-status").textContent,"LOG",get("log").textContent);
+ assert.match(get("ds30-status").textContent,/Workflow completed/);
+ const after=fs.readdirSync(root),added=after.filter(n=>!before.includes(n)&&n.startsWith("__DS__COLM__"));assert.equal(added.length,1);
+ const col=fs.readFileSync(path.join(root,added[0]),"utf8");assert.equal(col,"\uFEFFReference Date Normalized\n"+expected.join("\n")+"\n");
+ for(const [name,hash] of preserved) assert.equal(sha(fs.readFileSync(path.join(root,name))),hash,"source artifact changed "+name);
+ const newMaps=after.filter(n=>n!==initialMap&&n.startsWith("__DS__SMAP__")&&fs.readFileSync(path.join(root,n),"utf8").startsWith("store_alias"));assert.equal(newMaps.length,1);
+ const map=fs.readFileSync(path.join(root,newMaps[0]),"utf8");assert(map.includes(rid)&&map.includes(added[0])&&map.includes("Reference Date Normalized")&&map.includes("16385"));
+ const receipt=fs.readFileSync(path.join(root,get("ds30-result-receipt").textContent),"utf8");for(const field of ["RESULT: SUCCESS","NORMALIZATION_POLICY: DS-DATETIME-2-RUST-WASM-DOTTED","NORMALIZATION_OUTPUT_WIDTH: 23","YYYY.MM.DD.HH.mm.ss.SSS","NORMALIZED_COUNT: 6","AMB_COUNT: 2","UNK_COUNT: 3","BLK_COUNT: 1","TXT_COUNT: 2"])assert(receipt.includes(field),field);
+ assert(receipt.includes(added[0])&&receipt.includes(rid)&&receipt.includes(newMaps[0]));
+ const wasm=require("./normalize-core");assert(receipt.includes(wasm.wasmHash));
+ const work=after.filter(n=>n.startsWith("__DS__WORK__")).map(n=>fs.readFileSync(path.join(root,n),"utf8")).find(t=>t.includes("NORMALIZE DATETIME"));
+ assert(work.includes(wasm.version)&&work.includes(wasm.outputFormat)&&work.includes(wasm.wasmHash));
+ assert.match(get("perfLog").textContent,/Normalize Date\/Time/);assert.match(get("perfLog").textContent,/Rows processed: 14/);
+ const beforeExport=new Set(blobs.keys());get("ds30-result-export").onclick();
+ const exported=[...blobs.entries()].filter(([k,v])=>!beforeExport.has(k)&&v.type.includes("text/plain"));assert.equal(exported.length,1);
+ const executed=core.parse(await exported[0][1].text());assert.equal(executed.jobs[0].output,"Reference Date Normalized");assert.equal(executed.jobs[0].notes,"Edited in Workspace before executing");
+
+ assert(after.filter(n=>n.startsWith("__DS__SRID__")).length===1);
+ assert(!after.some(n=>n.startsWith("__DS__SCR")));
+ // The latest Build 30 post-run snapshot is available for the normalized GUI operation too.
+ get("ds30-unload").onclick();
+ get("renameNode").onclick();get("draftName").value="Manual Normalize Work Order";get("nameForm").onsubmit({preventDefault(){}});
+ get("ds31Alias").oninput({target:{value:"Manual Normalized"}});
+ await get("ds31Run").onclick();
+ assert.match(get("ds30-manual-summary").textContent,/Manual Normalized/);
+ assert.equal(get("ds30-manual-export").hidden,false);
+ const manualBefore=new Set(blobs.keys());get("ds30-manual-export").onclick();
+ const manual=[...blobs.entries()].filter(([k,v])=>!manualBefore.has(k)&&v.type.includes("text/plain"));assert.equal(manual.length,1);assert.equal(core.parse(await manual[0][1].text()).jobs[0].output,"Manual Normalized");
+ for(const [name,hash] of preserved)assert.equal(sha(fs.readFileSync(path.join(root,name))),hash);
+ assert(!fs.readdirSync(root).some(n=>n.startsWith("__DS__SCR")));
+ console.log("PASS — edited imported Work Order executed; retained workflow snapshot, Normalize performance report and manual-workflow snapshot verified");
+
+ const mk=(name,edit)=>core.serialize({main:["Mask analysis "+name],procedures:[{name:"Mask analysis "+name,calls:[name]}],subprocedures:[{mask:true,name,store:"Fixture.csv",column:"ID",other:"",output:name,mode:"NUMERIC",op:"AT_LEAST",a:"7",b:"",sensitive:false,codes:[],notes:"Filter } notes\nsecond line",...edit}]});
+ const runMask=async(name,edit,want)=>{
+   const prior=fs.readdirSync(root),keep=new Map(prior.filter(n=>/^__DS__(SRID|COLM|MASK|SMAP)__/.test(n)).map(n=>[n,sha(fs.readFileSync(path.join(root,n)))]));
+   await importProgram(mk(name,edit));await certifyRun();assert.equal(typeof get("ds32Notes").oninput,"function");
+   get("ds32Notes").oninput({target:{value:"Edited filter } comment\nmore"}});
+   await get("ds32Run").onclick();
+   assert.match(get("ds30-status").textContent,/Workflow completed/);
+   const list=fs.readdirSync(root),newmask=list.filter(n=>!prior.includes(n)&&n.startsWith("__DS__MASK__"));
+   assert.equal(newmask.length,1);assert.match(newmask[0],/^__DS__MASK__\d{8}T\d{9}Z__[0-9a-f-]{36}\.csv$/);
+   assert.equal(fs.readFileSync(path.join(root,newmask[0]),"utf8"),"\uFEFFMSK\n"+want.map(n=>n+"\n").join(""));
+   for(const [n,h] of keep)assert.equal(sha(fs.readFileSync(path.join(root,n))),h,n+" changed");
+   const rc=fs.readFileSync(path.join(root,get("ds30-result-receipt").textContent),"utf8");assert(rc.includes("RESULT: SUCCESS"));assert(rc.includes(newmask[0]));assert(rc.includes("MATCHED_ROWS: "+want.filter(x=>x===1).length));
+   const work=list.filter(n=>!prior.includes(n)&&n.startsWith("__DS__WORK__")).map(n=>fs.readFileSync(path.join(root,n),"utf8")).find(x=>x.includes("CREATE FILTER MASK"));assert(work.includes(JSON.stringify("Edited filter } comment\nmore")));
+   assert(!list.some(n=>n.startsWith("__DS__SCR")));
+   const prev=new Set(blobs.keys());get("ds30-result-export").onclick();const exp=[...blobs.entries()].filter(([k,v])=>!prev.has(k)&&v.type.includes("text/plain"));assert.equal(exp.length,1);assert.equal(core.parse(await exp[0][1].text()).jobs[0].notes,"Edited filter } comment\nmore");
+   get("ds30-unload").onclick();return newmask[0];
+ };
+ await runMask("ID7",{},Array.from({length:14},(_,i)=>+(i>=6)));
+ const validDates=expected.map(x=>+x.startsWith("2024."));
+ await runMask("Dates2024",{mode:"DATETIME",column:"Reference Date Normalized",op:"BETWEEN",a:"2024.01.01.00.00.00.000",b:"2024.12.31.23.59.59.999"},validDates);
+ await runMask("Both",{mode:"COMBINE",op:"AND",column:"ID7",other:"Dates2024",a:"",b:""},validDates.map((v,i)=>v*+(i>=6)));
+ const buildCsvCore=require("./build-csv-core.js");
+ const quote=v=>v===""?'""':/[",\r\n]/.test(v)?'"'+v.replaceAll('"','""')+'"':v;
+ const runBuild=async(name,expr,want)=>{
+   const prior=fs.readdirSync(root),keep=new Map(prior.filter(n=>/^__DS__(SRID|COLM|MASK|SMAP)__/.test(n)).map(n=>[n,sha(fs.readFileSync(path.join(root,n)))]));
+   const job={buildCsv:true,name:"Build "+name,store:"Fixture.csv",columns:["ID","Reference Date Normalized","REF_DATE"],expression:buildCsvCore.parse(expr),output:name+".csv",notes:"CSV } comments"};
+   const program=core.serialize({main:["CSV "+name],procedures:[{name:"CSV "+name,calls:[job.name]}],subprocedures:[job]});
+   await importProgram(program);await certifyRun();assert.equal(typeof get("ds33Notes").oninput,"function");
+   get("ds33Notes").oninput({target:{value:"Edited CSV } comment\nmore"}});
+   if(name==="Filtered"){get("ds33Expression").oninput({target:{value:"('Dates2024' OR 'ID7') AND NOT 'Both'"}});job.expression=buildCsvCore.parse("('Dates2024' OR 'ID7') AND NOT 'Both'");}
+   await get("ds33Run").onclick();assert.match(get("ds30-status").textContent,/Workflow completed/);
+   const list=fs.readdirSync(root),csv=fs.readFileSync(path.join(root,name+".csv"),"utf8");
+   const expectedCsv="\uFEFFID,Reference Date Normalized,REF_DATE\n"+values.map((v,i)=>want[i]?[String(i+1),expected[i],quote(v)].join(",")+"\n":"").join("");
+   assert.equal(csv,expectedCsv);
+   for(const [n,h] of keep)assert.equal(sha(fs.readFileSync(path.join(root,n))),h,n+" changed");
+   assert.equal(list.filter(n=>!prior.includes(n)&&/^__DS__(SRID|COLM|MASK)__/.test(n)).length,0);
+   assert.equal(list.filter(n=>!prior.includes(n)&&n.startsWith("__DS__SMAP__")&&fs.readFileSync(path.join(root,n),"utf8").startsWith("store_alias")).length,0);
+   assert(!list.some(n=>n.startsWith("__DS__SCR")));
+   const rc=fs.readFileSync(path.join(root,get("ds30-result-receipt").textContent),"utf8");assert(rc.includes("RESULT: SUCCESS"));assert(rc.includes("ROWS_EXPORTED: "+want.filter(Boolean).length));assert(rc.includes("ORIGINAL_SOURCE_BYTES_READ: 0"));assert(rc.includes("INTERMEDIATE_MASK_FILES: 0"));assert(rc.includes("OUTPUT_VERIFICATION: PASS"));assert(rc.includes("Edited CSV } comment"));
+   const prev=new Set(blobs.keys());get("ds30-result-export").onclick();const exp=[...blobs.entries()].filter(([k,v])=>!prev.has(k)&&v.type.includes("text/plain"));assert.equal(exp.length,1);const exported=core.parse(await exp[0][1].text()).jobs[0];assert.equal(exported.notes,"Edited CSV } comment\nmore");assert.deepEqual(exported.expression,job.expression);
+   get("ds30-unload").onclick();
+ };
+ await runBuild("Filtered","('ID7' OR 'Dates2024') AND NOT 'Both'",validDates.map((v,i)=>Boolean(v||i>=6)&&!(v&&i>=6)));
+ await runBuild("Zero","'ID7' AND NOT 'ID7'",values.map(()=>false));
+ await runBuild("Unfiltered","",values.map(()=>true));
+ // Manual run from the now-unloaded imported editor; inspect executed snapshot.
+ get("renameNode").onclick();get("draftName").value="Manual Build CSV";get("nameForm").onsubmit({preventDefault(){}});
+ get("ds33Output").oninput({target:{value:"Manual.csv"}});
+ get("ds33Expression").oninput({target:{value:"NOT 'ID7'"}});
+ await get("ds33Run").onclick();
+ assert.match(get("ds30-manual-summary").textContent,/Manual.csv/);
+ assert.equal(fs.readFileSync(path.join(root,"Manual.csv"),"utf8").split("\n").length,8);
+ const prevManual=new Set(blobs.keys());get("ds30-manual-export").onclick();const exportedManual=[...blobs.entries()].filter(([k,v])=>!prevManual.has(k)&&v.type.includes("text/plain"));assert.equal(exportedManual.length,1);assert.equal(core.parse(await exportedManual[0][1].text()).jobs[0].output,"Manual.csv");
+ // No overwrite: repeat the output, expect refusal before WKO save.
+ const beforeCollision=fs.readdirSync(root).sort();await get("ds33Run").onclick();assert.deepEqual(fs.readdirSync(root).sort(),beforeCollision);
+ assert.match(get("ds33Status").textContent,/already exists/);
+
+ // Build 35: run imported distribution on a derived column and governed filter.
+ const frequencyCore=require("./frequency-core.js");
+ const freqJob={frequency:true,name:"Frequency of normalized date",store:"Fixture.csv",column:"Reference Date Normalized",output:"Date frequency",expression:buildCsvCore.parse("'ID7' OR 'Dates2024'"),settings:{...frequencyCore.defaults(),png:!!nativeCanvas},notes:"Frequency } comments"};
+ const freqProgram=core.serialize({main:["Frequency Analysis"],procedures:[{name:"Frequency Analysis",calls:[freqJob.name]}],subprocedures:[freqJob]});
+ assert(core.parse(freqProgram).jobs[0].frequency);const freqBefore=fs.readdirSync(root),freqKeep=new Map(freqBefore.filter(n=>/^__DS__(SRID|COLM|MASK|SMAP)__/.test(n)).map(n=>[n,sha(fs.readFileSync(path.join(root,n)))]));
+ await importProgram(freqProgram);await certifyRun();
+ assert.equal(typeof get("ds35Notes").oninput,"function","native frequency editor not populated");
+ get("ds35Notes").oninput({target:{value:"Edited frequency } comment"}});
+ await get("ds35Run").onclick();
+ console.log("FREQUENCY STATUS",get("ds30-status").textContent,get("ds35Status").textContent);
+ assert.match(get("ds30-status").textContent,/Workflow completed/);
+ const newFreq=fs.readdirSync(root).filter(n=>!freqBefore.includes(n)&&n.startsWith("__DS__FDS__"));assert.equal(newFreq.length,nativeCanvas?3:2);
+ const freqCsv=newFreq.find(n=>n.endsWith(".csv")),freqSvg=newFreq.find(n=>n.endsWith(".svg"));assert(freqCsv&&freqSvg);
+ const freqText=fs.readFileSync(path.join(root,freqCsv),"utf8"),eligible=validDates.map((v,i)=>Boolean(v||i>=6));
+ const expectedCounts=new Map();expected.forEach((v,i)=>{if(eligible[i])expectedCounts.set(v,(expectedCounts.get(v)||0)+1)});
+ let cumulative=0;const total=eligible.filter(Boolean).length;
+ const freqExpected="Value,Count,Percentage,Cumulative Count,Cumulative Percentage\n"+[...expectedCounts].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:a[0]>b[0]?1:0)).map(([v,c])=>{cumulative+=c;return [quote(v),c,(100*c/total).toFixed(6),cumulative,(100*cumulative/total).toFixed(6)].join(",")+"\n"}).join("");
+ assert.equal(freqText,freqExpected);
+ assert(fs.readFileSync(path.join(root,freqSvg),"utf8").startsWith("<svg "));
+ if(nativeCanvas){const png=newFreq.find(n=>n.endsWith(".png"));assert(png);const b=fs.readFileSync(path.join(root,png));assert.equal(b.readUInt32BE(16),1200);assert.equal(b.readUInt32BE(20),800);console.log("PASS — SVG rasterized to PNG via native canvas shim, verified signature/dimensions");}
+ const freqReceipt=fs.readFileSync(path.join(root,get("ds30-result-receipt").textContent),"utf8");
+ for(const v of ["RESULT: SUCCESS","OPERATION: FREQUENCY DISTRIBUTIONS","OUTPUT_VERIFICATION: SHA256_PASS",sha(fs.readFileSync(path.join(root,freqCsv))),sha(fs.readFileSync(path.join(root,freqSvg)))])assert(freqReceipt.includes(v),v);
+ for(const name of newFreq)assert(freqReceipt.includes(sha(fs.readFileSync(path.join(root,name)))));
+ for(const [name,digest] of freqKeep)assert.equal(sha(fs.readFileSync(path.join(root,name))),digest);
+ assert(!fs.readdirSync(root).some(n=>n.startsWith("__DS__SCR")));
+ const beforeFreqExport=new Set(blobs.keys());get("ds30-result-export").onclick();const freqExport=[...blobs.entries()].filter(([k,v])=>!beforeFreqExport.has(k)&&v.type.includes("text/plain"));assert.equal(freqExport.length,1);assert.equal(core.parse(await freqExport[0][1].text()).jobs[0].notes,"Edited frequency } comment");
+ get("ds30-unload").onclick();
+ console.log("PASS — exact governed Build 35 categorical frequency, reusable filters, derived column, CSV/SVG hash readback, workflow and immutable Store");
+ // Open the actual Build 34 preview workspace using the inherited certified Suitcase.
+ const beforePreview=new Map(fs.readdirSync(root).sort().map(n=>[n,sha(fs.readFileSync(path.join(root,n)))]));
+ const currentMap=fs.readdirSync(root).filter(n=>n.startsWith("__DS__SMAP__")&&fs.readFileSync(path.join(root,n),"utf8").startsWith("store_alias")).sort().at(-1);
+ get("ds34Nav").onclick();
+ assert.match(get("content").innerHTML,/Preview Data/);
+ get("ds34Map").onchange({target:{value:currentMap}});
+ assert.equal(get("ds34Run").disabled,false,get("ds34Expression").textContent);
+ await get("ds34Run").onclick();
+ assert.match(get("ds34Status").textContent,/14 displayed/);
+ assert.match(get("content").innerHTML,/Row Number/);
+ assert.match(get("content").innerHTML,/data-ds34-cell="0:0"[^>]*>0<\/button>/);
+ assert.match(get("content").innerHTML,/data-ds34-cell="13:0"[^>]*>13<\/button>/);
+ get("ds34Expr").oninput({target:{value:"'ID7' AND NOT 'Both'"}});
+ get("ds34Mode").onchange({target:{value:"last"}});
+ await get("ds34Run").onclick();
+ assert.match(get("ds34Status").textContent,/displayed · Row Numbers/);
+ get("ds34Mode").onchange({target:{value:"range"}});
+ get("ds34Expr").oninput({target:{value:""}});
+ get("ds34Start").oninput({target:{value:"2"}});
+ get("ds34End").oninput({target:{value:"4"}});
+ await get("ds34Run").onclick();
+ assert.match(get("ds34Status").textContent,/3 displayed · Row Numbers 2–4/);
+ assert.match(get("content").innerHTML,/data-ds34-cell="0:0"[^>]*>2<\/button>/);
+ assert.match(get("content").innerHTML,/data-ds34-cell="2:0"[^>]*>4<\/button>/);
+ assert.deepEqual(fs.readdirSync(root).sort(),[...beforePreview.keys()]);
+ for(const [n,h] of beforePreview)assert.equal(sha(fs.readFileSync(path.join(root,n))),h,"Preview changed "+n);
+ assert.match(get("perfLog").textContent,/Preview Data/);
+ console.log("PASS — composed Build 34 certified preview first/last/range, decoded original Row Number, filters, no filesystem changes");
+ // Add a second disposable Store to exercise 500-row pagination and clipboard.
+ fs.writeFileSync(path.join(root,"Preview500.csv"),"ID,Text\n"+Array.from({length:500},(_,i)=>i+",value "+i+"\n").join(""));
+ // Synthetic governed Store independent of Build CSV's separate operation limits.
+ const stamp=new Date().toISOString().replace(/[-:.]/g,""),governed=kind=>"__DS__"+kind+"__"+stamp+"__"+crypto.randomUUID()+".csv";
+ const wideRid=governed("SRID"),wideMap=governed("SMAP"),wideHeaders=Array.from({length:500},(_,i)=>"C"+String(i+1).padStart(3,"0"));
+ fs.writeFileSync(path.join(root,wideRid),"\uFEFFN=2\nA\nB\n");
+ fs.writeFileSync(path.join(root,"Wide500.csv"),wideHeaders.join(",")+"\n"+wideHeaders.map(h=>h+"-0").join(",")+"\n"+wideHeaders.map(h=>h+"-1").join(",")+"\n");
+ const wideRows=wideHeaders.map((h,i)=>{const name=governed("COLM");fs.writeFileSync(path.join(root,name),"\uFEFF"+h+"\n"+h+"-0\n"+h+"-1\n");return ["Wide500",wideRid,"RID","Wide500.csv",i+1,h,h,name].join(",")});
+ const wideMask=governed("MASK");fs.writeFileSync(path.join(root,wideMask),"\uFEFFMSK\n1\n0\n");
+ wideRows.push(["Wide500",wideRid,"RID","Wide500.csv","","","WideMask",wideMask].join(","));
+ fs.writeFileSync(path.join(root,wideMap),"store_alias,rid_filename,rid_alias,source_filename,source_column_number,source_header,alias,column_filename\n"+wideRows.join("\n")+"\n");
+ const build500=core.serialize({main:["Prepare 500"],procedures:[{name:"Prepare 500",calls:["Materialize 500"]}],subprocedures:[{name:"Materialize 500",source:"Preview500.csv",store:"Preview500",columns:[{ordinal:1,alias:"ID"},{ordinal:2,alias:"Text"}]}]});
+ await importProgram(build500);await certifyRun();await get("ds30-run").onclick();assert.match(get("ds30-status").textContent,/Workflow completed/);
+ const map500=fs.readdirSync(root).filter(n=>n.startsWith("__DS__SMAP__")&&fs.readFileSync(path.join(root,n),"utf8").includes("Preview500,")).sort().at(-1);assert(map500);
+ const before500=new Map(fs.readdirSync(root).sort().map(n=>[n,sha(fs.readFileSync(path.join(root,n)))]));
+ get("ds34Nav").onclick();get("ds34Map").onchange({target:{value:map500}});await get("ds34Run").onclick();
+ assert.match(get("ds34Status").textContent,/50 displayed · Row Numbers 0–49/);
+ await get("ds34Next").onclick();assert.match(get("ds34Status").textContent,/50 displayed · Row Numbers 50–99/);
+ await get("ds34Prev").onclick();assert.match(get("ds34Status").textContent,/50 displayed · Row Numbers 0–49/);
+ get("ds34Mode").onchange({target:{value:"last"}});get("ds34Size").onchange({target:{value:"250"}});await get("ds34Run").onclick();
+ assert.match(get("ds34Status").textContent,/250 displayed · Row Numbers 0–249/);
+ await get("ds34Next").onclick();assert.match(get("ds34Status").textContent,/250 displayed · Row Numbers 250–499/);
+ let clipboard="";c.navigator.clipboard={writeText:async text=>{clipboard=text}};
+ get("ds34Headers").checked=true;await get("ds34CopyPage").onclick();
+ assert.match(get("ds34Status").textContent,/Copied selection/);
+ assert.equal(clipboard.split("\n").length,251);assert.equal(clipboard.split("\n")[0],"Row Number\tID\tText");
+ assert.equal(clipboard.split("\n").at(-1),"499\t499\tvalue 499");
+ assert.deepEqual(fs.readdirSync(root).sort(),[...before500.keys()]);
+ for(const [n,h] of before500)assert.equal(sha(fs.readFileSync(path.join(root,n))),h,"500-row preview changed "+n);
+ console.log("PASS — composed 500-row Store, 50/250 page navigation, copy page exact decimal identities and text, immutable Suitcase");
+
+ // A Store may be wider than the Preview Data selection limit.
+ get("ds34Map").onchange({target:{value:wideMap}});
+ assert.match(get("content").innerHTML,/100 \/ 100 selected · 501 available/);
+ assert.match(get("content").innerHTML,/Select first 100 columns/);
+ assert.match(get("content").innerHTML,/First 100 of 500 data columns selected/);
+ get("ds34AllArtifacts").onclick();
+ assert.match(get("content").innerHTML,/100 \/ 100 selected · 501 available/);
+ function searchPreview(q){get("ds34PickerSearch").oninput({target:{value:q,selectionStart:q.length}});}
+ function checkPreview(name){const el=get("content").querySelectorAll("[data-ds34-col]").find(x=>x.dataset.ds34Col===name);assert(el,"Missing preview choice "+name);return el;}
+ const colName=i=>wideRows[i-1].split(",").at(-1);
+ searchPreview("C500");let el=checkPreview(colName(500));assert.equal(el.disabled,true);
+ // Even if a disabled UI action is invoked, the selection guard refuses 101.
+ el.checked=true;el.onchange();assert.match(get("ds34Status").textContent,/at most 100/);assert.equal(el.checked,false);
+ searchPreview("C100");el=checkPreview(colName(100));assert.equal(el.disabled,false);el.checked=false;el.onchange();
+ searchPreview("C500");el=checkPreview(colName(500));assert.equal(el.disabled,false);el.checked=true;el.onchange();
+ // Filter-only masks do not consume one of the 100 displayed slots.
+ get("ds34Expr").oninput({target:{value:"'WideMask' OR NOT 'WideMask'"}});
+ await get("ds34Run").onclick();
+ assert.match(get("ds34Status").textContent,/2 displayed · Row Numbers 0–1/);
+ assert.match(get("content").innerHTML,/data-ds34-cell="0:1"[^>]*>C001-0<\/button>/);
+ assert.doesNotMatch(get("content").innerHTML,/data-ds34-cell="0:100"/);
+ get("ds34ColJump").value="100";await get("ds34GoCol").onclick();
+ assert.match(get("content").innerHTML,/data-ds34-cell="0:100"[^>]*>C500-0<\/button>/);
+ assert.doesNotMatch(get("content").innerHTML,/data-ds34-cell="0:1"/);
+ await get("ds34CopyVisible").onclick();
+ assert.match(get("ds34Status").textContent,/Copied selection/);
+ assert(clipboard.split("\n")[0].split("\t").length<32);
+ assert(clipboard.split("\n").at(-1).endsWith("C500-1"));
+ // A displayed mask does count toward the combined cap.
+ searchPreview("WideMask");el=checkPreview(wideMask);assert.equal(el.disabled,true);
+ searchPreview("C099");el=checkPreview(colName(99));el.checked=false;el.onchange();
+ searchPreview("WideMask");el=checkPreview(wideMask);assert.equal(el.disabled,false);el.checked=true;el.onchange();
+ assert.match(get("content").innerHTML,/100 \/ 100 selected · 501 available/);
+ await get("ds34Run").onclick();await get("ds34CopyPage").onclick();
+ assert.match(get("ds34Status").textContent,/Copied selection/);
+ const selected=[...wideHeaders.slice(0,98),"C500"];
+ assert.equal(clipboard.split("\n").length,3);
+ assert.deepEqual(clipboard.split("\n")[0].split("\t"),["Row Number",...selected,"WideMask"]);
+ assert.deepEqual(clipboard.split("\n")[1].split("\t"),["0",...selected.map(h=>h+"-0"),"1"]);
+ assert.deepEqual(clipboard.split("\n")[2].split("\t"),["1",...selected.map(h=>h+"-1"),"0"]);
+ assert.deepEqual(fs.readdirSync(root).sort(),[...before500.keys()]);
+ for(const [n,h] of before500)assert.equal(sha(fs.readFileSync(path.join(root,n))),h,"wide preview changed "+n);
+ console.log("PASS — 500-column Store, enforced 100-column/mask cap, selection of C500, independent filter, viewport jump and exact clipboard, immutable Suitcase");
+
+ console.log("PASS — nested multi-mask, zero matches and unfiltered CSV; reordered source + derived columns, UTF-8/quotes/multiline, original inputs immutable, no intermediate masks, Receipt and workflow snapshot");
+ console.log("PASS — numeric, datetime and combined masks; one new MASK each, immutable SRID/COLM/SMAP/history, comments round-trip, receipt retained");
+ console.log("PASS — actual composed candidate, synthetic mixed-date CSV, 14 rows; original SRID/COL/SMAP unchanged; one normalized COL and successor SMAP, retained receipt, no scratch");
+ console.log("Evidence directory:",root);
+ for(const w of allWorkers)w.terminate();process.exit(0);
+})().catch(e=>{console.error(e.stack);console.log("STATUS",get("ds30-status").textContent,"SUITCASE",get("suitcaseBadge").textContent,"LOG",get("log").textContent);console.log("FILES",fs.readdirSync(root));process.exit(1)});
