@@ -1,0 +1,360 @@
+# DS-WORKFLOW Language Reference
+
+**Red5Sorcery Data Sculptor | Build 39 Split Columns development candidate**
+
+This candidate incorporates the latest Build 30 console presentation, workflow viewer and editable Workspace integration, and preserves Build 31 Normalize Date/Time and Build 32 Governed Filter Masks while extending Build CSV. The dependency-free Rust/WASM kernel owns calendar normalization, streaming CSV decoding, row counts and output verification; browser JavaScript manages GUI, file access and governance. The Rust field limit is 1 MiB; input is streamed in 4 MiB chunks. It has passed local functional tests and a composed-engine synthetic-fixture smoke test; it is not production or native Windows/Edge qualified. Do not use a candidate-created successor SMAP with an older build.
+
+## Capability and authorization
+
+DS-WORKFLOW is a UTF-8, user-owned plain-text program (.dsworkflow or .txt). DS-STEPS describes individual Work Orders. No SQL, arbitrary code, external AI dependency or network data access. Import is validation only. Explicitly choose and certify the Suitcase, verify dependencies, inspect or edit populated Work Orders, and authorize Execute Workflow. The View Workflow dialog shows the original imported program and the current Workspace program separately; Copy Workflow copies the visible read-only version. Executed-work-order snapshots preserve the actual run configuration. The Execution and Performance consoles retain syntax highlighting, Copy, and offline Export as HTML. A successful Run requires committed governed artifacts and retained Receipt. The executor currently accepts **one** Work Order: source materialization, normalization, creation of a filter mask, combination of existing masks, Build CSV from registered columns and optional existing masks, Frequency Distributions on one source or derived column, standalone Trim Whitespace, Replace Values, Merge Columns, or Split Columns. Multi-Work-Order sequences can parse but cannot execute yet.
+
+Preview Data is a separate read-only Workspace inspection tool, not a DS-WORKFLOW or DS-STEPS executable operation. Users may open a certified Store/column/mask, select and reorder any 100 available compatible displayed source/derived columns and masks combined (Row Number and filter-only masks excluded from that Preview-specific limit; the Store may be wider), scroll or jump across a bounded horizontal viewport, preview first/last 1,000 matching rows or an inclusive Row Number Range, apply existing governed mask expressions, paginate and copy cells, loaded columns or a complete selected page within an 8 MiB clipboard bound. The independent Build CSV and filter-expression limits are unchanged. The Row Number is the exact decoded original zero-based SRID. Preview creates no Work Order, Receipt, new governed artifact or intermediate file. Do not invent a PREVIEW command in generated workflows.
+
+## Split Columns (Build 39)
+
+Split one source or derived text column into 2–100 newly aliased governed columns. Each retains precisely one value per original SRID and source row. Source, SRID and prior SMAPs are not changed. One successful Work Order produces all output COLs, one successor Store SMAP and one Receipt. It does not split into rows. Preview shows a bounded first-ten-row sample; optional Analyze full column width is a separate read-only bounded scan. The analysis reports the required width, even above 100, and never changes the schema or writes an artifact. A user may adopt its suggested count.
+
+| Method | Setting | Example |
+|---|---|---|
+| first | literal delimiter | A,B,C → A / B,C |
+| last | literal delimiter | A,B,C → A,B / C |
+| all | literal delimiter | A,B,C → A / B / C |
+| fixed | positive character width | ABCDEF (2) → AB / CD / EF |
+| positions | increasing cut positions | 20261219 (4,6) → 2026 / 12 / 19 |
+| digit-nondigit | transition | 123ABC → 123 / ABC |
+| nondigit-digit | transition | ABC123 → ABC / 123 |
+| lower-upper | transition | firstName → first / Name |
+| upper-lower | transition | ABCdef → ABC / def |
+
+All methods operate on decoded UTF-8 text. Position units are Unicode scalar values (not bytes, UTF-16 units or grapheme clusters); an explicit cut is after the specified 1-based character count. Digit transitions use ASCII 0–9; case transitions use Rust Unicode case predicates. Delimiters are exact, nonempty Unicode strings (up to 4096 UTF-8 bytes), including multiple characters. Default literal delimiter processing does not interpret inner quotes. With `quotes: true`, a field-leading double quote begins a quoted component, doubled quotes encode a quote, and delimiters within quotes are ignored. Reject malformed inner quoting and delimiters containing a double quote in quote-aware mode. Decode complete quoted components, but preserve raw unsplit prefix/suffix text (including quotes/delimiters) when deliberately retaining a remainder. The outer canonical CSV parser is independent.
+
+First/last require 2 output aliases; positions require the number of cuts plus 1. Other methods use the specified fixed output alias count. Pad short rows and preserve consecutive/trailing empty fields. A blank source produces blank outputs. Default overflow `remainder` keeps the unsplit suffix in the last column; e.g., A,B,C,D in 3 columns yields A / B / C,D. `reject` fails the Work Order if any row exceeds the specified count, without publishing successful outputs. Apply the four Build 36 whitespace policies to each output component **after** splitting, so delimiters and positions are evaluated against the original decoded text.
+
+```text
+REQUIRES
+    STORE 'Example';
+
+BEGIN
+    EXECUTE 'Separate location';
+END;
+
+MASTER WORK ORDER 'Separate location';
+BEGIN
+    EXECUTE 'Split location';
+END;
+
+WORK ORDER 'Split location';
+{
+Preserve the original location column.
+}
+BEGIN
+    USE STORE 'Example';
+    SPLIT COLUMNS CONFIGURATION
+        '{"columns":["Location"],"outputs":["City","Province","Country"],'
+        '"settings":{"method":"all","whitespace":"both","overflow":'
+        '"remainder","delimiter":",","quotes":false}}';
+END;
+```
+
+Configuration JSON is either one quoted literal or adjacent single-quoted fragments concatenated without intervening spaces. Always supply exactly one source alias in `columns`, 2–100 unique output aliases in `outputs`, and settings containing `method`, `whitespace` and `overflow`. Add `delimiter` and Boolean `quotes` for first/last/all; integer `width` for fixed; integer array `positions` for positions; no additional method parameters for transitions. Method-independent whitespace values: preserve, leading, trailing, both. Overflow values: remainder or reject. For first/last and positions there is no variable-width overflow. Settings and comments round-trip in DS-STEPS and DS-WORKFLOW; the published Receipt contains ordered output identities, fingerprints, row counts, padded/empty cells, overflow rows and maximum required width. Rust/WASM splits and writes bounded outputs (shared 16 MiB per-output threshold budget, one 4 MiB input window, 1 MiB encoded record limit, 128 MiB hard WASM memory ceiling). No dataframe or intermediate dataset. Real Edge/Windows and formal hardware qualification pending.
+
+## Merge Columns (Build 38)
+
+Select 2–100 distinct registered source or derived columns **within one certified current Store**. Their selection order is the concatenation order. Separators are literal (none, space, comma, tab, hyphen or custom Unicode, up to 4096 UTF-8 bytes). Each decoded field independently receives the selected Build 36 whitespace policy before joining. With `skipEmpty: false` (default), an empty middle value produces consecutive separators. With `skipEmpty: true`, empty components after whitespace handling are omitted; all-empty rows produce a canonical empty field. Originals and the SRID never change. One new COL, one successor Store SMAP and a Receipt are retained. Preview is limited to the first ten rows and writes nothing.
+
+```text
+REQUIRES
+    STORE 'Example';
+
+BEGIN
+    EXECUTE 'Prepare address';
+END;
+
+MASTER WORK ORDER 'Prepare address';
+BEGIN
+    EXECUTE 'Merge address parts';
+END;
+
+WORK ORDER 'Merge address parts';
+{
+Retain the original address components.
+}
+BEGIN
+    USE STORE 'Example';
+    MERGE COLUMNS CONFIGURATION
+        '{"columns":["Street","City","Province"],"outputs":["Full Address"],'
+        '"settings":{"separator":", ","whitespace":"both","skipEmpty":true}}';
+END;
+```
+
+The JSON may be expressed as one single-quoted literal or multiple adjacent single-quoted fragments, concatenated without intervening spaces; doubled apostrophes represent a literal apostrophe in the DSL. Use JSON escapes for tab/newline separators. `columns` is ordered, `outputs` contains exactly one unique new alias, and `whitespace` is `preserve`, `leading`, `trailing`, or `both`. Strict canonical UTF-8/CSV, 1 MiB encoded record limit, certified binding and cardinality checks apply. The Rust kernel shares a 16 MiB input-window budget across selected streams (4 MiB maximum per stream), with a 128 MiB hard WASM linear-memory ceiling. No intermediate dataset is created. No cross-Store merge or arbitrary code.
+
+## Replace Values (Build 37)
+
+Place an ordinary UTF-8 dictionary CSV with the exact ordered headers `Original Value,Replacement Value` in the Suitcase before certification. Select it in the Replace Values Work Order and select exactly one registered source or derived column. Each record must contain exactly two fields. A leading UTF-8 BOM, LF/CRLF, quoted commas, escaped quotes and multiline values are accepted. Empty fields are legitimate; missing fields, blank records with no comma, extra fields, invalid UTF-8 and malformed quoting are refused. A header-only dictionary is a valid no-op.
+
+```csv
+Original Value,Replacement Value
+NS,Nova Scotia
+NB,New Brunswick
+,Not Provided
+NULL,
+```
+
+Matching is simultaneous, exact whole-value lookup, not substring replacement. Case-insensitive matching uses deterministic Rust Unicode lowercase (no locale or Unicode normalization). WHITESPACE PRESERVE, LEADING, TRAILING or BOTH applies only to source and Original Value lookup keys. Replacement and unmatched source text remain verbatim. Conflicting normalized duplicate mappings fail; identical mappings are deduplicated. Replacements never feed back into the dictionary.
+
+```text
+REQUIRES
+    FILE 'Replacement Dictionary.csv';
+    STORE 'Example';
+
+BEGIN
+    EXECUTE 'Clean categories';
+END;
+
+MASTER WORK ORDER 'Clean categories';
+BEGIN
+    EXECUTE 'Replace province codes';
+END;
+
+WORK ORDER 'Replace province codes';
+{
+Standardize provincial codes.
+}
+BEGIN
+    USE STORE 'Example';
+    REPLACE VALUES COLUMN 'Province' USING FILE
+        'Replacement Dictionary.csv' AS 'Province Standardized'
+        CASE SENSITIVE WHITESPACE BOTH;
+END;
+```
+
+The file and Store must both be declared in REQUIRES. Select CASE SENSITIVE or INSENSITIVE. Use optional `SHA256 '64 lowercase hexadecimal characters'` immediately before the final semicolon to pin the original dictionary bytes. An executed workflow export includes its actual pin; the Work Order and Receipt always retain the verified SHA-256 and matching settings. A mismatched pin refuses execution. The current candidate executes one Work Order at a time.
+
+A new governed COL and successor SMAP preserve the original SRIDs, order and columns. Receipt reports matched, unmatched and changed row counts, total processed, dictionary entries and unique mappings, aliases, comments, output SHA-256 and validation. A self-map is matched but unchanged. No dataframe, network transfer or intermediate transformed column. The dictionary limit is 32 MiB original bytes, 250,000 data records, a conservative 64 MiB map estimate, and a 192 MiB WASM linear-memory ceiling; use smaller dictionaries if any limit is reached. Do not recommend sequential split-dictionary runs as equivalent to one simultaneous replacement when mappings overlap. Larger dictionaries require a future bounded disk-backed lookup design.
+
+## Whitespace handling (Build 36)
+
+Shared policy: PRESERVE, LEADING, TRAILING or BOTH. Rust/WASM applies Unicode whitespace processing to decoded text at field boundaries only, before interpretation; interior whitespace is unchanged. New transformation Work Orders in the GUI default to Preserve. Older scripts omitting the policy retain historical interpretation and the original WASM fingerprint. For numeric and date parsing, explicitly untrimmed boundary whitespace may be invalid; numeric histogram bins and dates are not silently converted. Text comparison literals are processed with the same policy as the source values. Use blank predicates when a trimmed comparison literal would be empty. Apply existing governed masks before a distribution; mask combinations do not transform text.
+
+Standalone Trim Whitespace creates a new governed column and successor SMAP, preserving the original SRID and column. Choose LEADING, TRAILING or BOTH (not PRESERVE).
+
+```text
+BEGIN
+    USE STORE 'Example';
+    TRIM WHITESPACE COLUMN 'Name' AS 'Name Trimmed' USING BOTH;
+END;
+```
+
+Append an optional WHITESPACE policy immediately before the final semicolon of Normalize Date/Time and Create Filter Mask DS-STEPS. Examples:
+
+```text
+NORMALIZE DATETIME COLUMN 'Date' AS 'Date Normalized' USING AUTOMATIC WHITESPACE BOTH;
+FILTER TEXT COLUMN 'Name' EQUALS ' Alice ' CASE SENSITIVE AS 'Alice Mask' WHITESPACE BOTH;
+```
+
+For Frequency Distributions, include the JSON settings field `"whitespace":"both"` (lowercase values: "preserve", "leading", "trailing", "both"). Existing scripts without this field retain the earlier behavior. Preview and CSV assembly remain exact readback operations. Vector Joins are not yet available.
+
+## Frequency Distributions DS-STEPS (Build 35)
+
+Optional governed Boolean masks reuse the Build 33 expression grammar. Specify the current logical Store and one registered source or derived column, a user-readable output alias, and settings in a single-quoted JSON object. Omitted settings use product defaults; exporters write the complete canonical JSON configuration. Use single quotes around logical aliases and double any embedded apostrophe inside a DS-WORKFLOW string.
+
+```text
+USE STORE 'Fixture_500.csv';
+DISTRIBUTION COLUMN 'REF_DATE' AS 'Date frequencies'
+    SETTINGS '{"mode":"categorical","sort":"countDesc","includeEmpty":true}';
+APPLY MASKS 'Dates2024' AND NOT 'Excluded';
+GENERATE DISTRIBUTION;
+```
+
+For histograms set mode to histogram and choose binMode count with bins 1–1000, or binMode width with binWidth as a positive decimal string. min and max are optional decimal strings, both blank for automatic range. Invalid, blank, nonfinite and range-excluded values are reported rather than coerced. Chart settings include title, subtitle, xLabel, yLabel, color, background, orientation, metric (count or percentage), top (1–100), other, labels, width, height, svg and png. PNG/SVG dimensions are bounded. All formats are generated locally.
+
+Categorical values remain exact text; empty values are distinct from whitespace and strings such as NULL. Sort choices are valueAsc, valueDesc, countAsc and countDesc. Count, percentage, cumulative count and cumulative percentage are calculated in Rust; the CSV is complete, not a chart-only top-N table. Exact high-cardinality runs may use browser-private local scratch, automatically cleaned after the work. No dataframe, new Store, COL or MASK is created.
+
+Run writes a governed FDS CSV and optionally an FDS SVG and PNG, each named with UTC/UUID and recorded with SHA-256 in a Receipt. The user must certify the Suitcase before execution. Cosmetic chart settings can be edited on the bounded chart summary without rescanning to export ordinary downloadable chart copies. The governed artifacts retain the chart settings from the completed Work Order.
+
+## Structure and literals
+
+Use REQUIRES, a main BEGIN/END block using EXECUTE to invoke named MASTER WORK ORDER declarations, and each MASTER WORK ORDER uses EXECUTE to invoke named WORK ORDER declarations. Legacy CALL, PROCEDURE and SUBPROCEDURE imports remain accepted; new exports use the GUI terminology. Names are unique case-insensitively across the program, every routine is executed once, and each statement ends with a semicolon. Use single-quoted names, filename or alias strings; double embedded apostrophes. Optional configuration comments use braces immediately after the routine declaration, multiline allowed, closing brace escaped as }}. Comments do not execute. Import/export preserves the program and GUI-generated Work Order settings. Keep comments under 10,000 characters, names under 120 UTF-16 code units, and workflow under 1 MiB.
+
+Declare exact external user-owned top-level CSV FILE dependencies and existing logical STORE dependencies in REQUIRES, once each. Do not declare governed physical filenames, paths, URLs or generated output artifacts. STORE dependencies refer to the current Store alias in the certified Suitcase; a Store generated by an earlier Work Order is an internal dependency, not an external declaration. Sequences that depend on generated Stores are not executable yet.
+
+## Normalize Date/Time DS-STEPS
+
+Use the logical existing Store and source column alias, select a unique output alias (not RID), and declare exactly one interpretation. These statements create one ordinary new governed COL and a successor SMAP in the same SRID lineage. The original COL, SRID and prior SMAP remain unchanged. DS generates UTC creation timestamp and UUID; never supply them in a program.
+
+```text
+USE STORE 'Fixture_500.csv';
+NORMALIZE DATETIME COLUMN 'REF_DATE' AS 'REF_DATE_Normalized'
+    USING AUTOMATIC;
+```
+
+Interpretation clauses:
+
+- USING AUTOMATIC — recognize supported mixed formats; AMB when interpretations differ.
+- USING AUTOMATIC PREFER DMY — resolve otherwise ambiguous numeric date order as day/month/year.
+- USING AUTOMATIC PREFER MDY — resolve otherwise ambiguous numeric date order as month/day/year.
+- USING FORMAT 'YYYY-MM-DD' — explicitly select a supported input format, no fallback.
+- USING EXCEL 1900 or USING EXCEL 1904 — deliberate serial date interpretation; never infer it from a number.
+
+The explicit input format choices in this candidate are YYYY, YYYY-MM, YYYY-MM-DD, DD/MM/YYYY, MM/DD/YYYY, YYYY/MM/DD, YYYYMMDD, YYYY-MM-DD HH:mm:ss, and YYYY-MM-DD HH:mm:ss.SSS. Automatic recognizes four-digit year, compact temporal values, separated numeric dates, English/French month names, date/time with 24-hour or AM/PM notation. It normalizes every successful conversion to exactly 23 ASCII characters YYYY.MM.DD.HH.mm.ss.SSS (17 digits and six literal periods), using beginning-of-period defaults for missing trailing components. For example, 2024 becomes 2024.01.01.00.00.00.000; 2024-12-18 14:30:15.123 becomes 2024.12.18.14.30.15.123. Automatic recognition accepts the canonical dotted format and supported compact temporal input, but output is always dotted. The periods occupy fixed positions and allow human inspection and lexicographic chronological ordering of local calendar values. Fractional seconds beyond three digits are truncated. There is no timezone inference/conversion; timezone-bearing values and standalone times produce UNK.
+
+Exception codes: UNK invalid/unsupported temporal value; AMB multiple valid interpretations or recognizable two-digit-year date; BLK blank/whitespace; TXT non-temporal text. An exception is a row value, not a Work Order failure. The retained Work Order and Receipt report the policy version DS-DATETIME-2-RUST-WASM-DOTTED, canonical output format and the Rust WASM SHA-256; the Receipt also reports output identity and counts. A new execution uses the current dotted policy. Historical compact-format Work Orders remain inspectable but cannot run under a mismatched policy; save a new Work Order version to produce a new column without overwriting old artifacts.
+
+## Complete normalization example
+
+This expects a pre-existing certified Store named Fixture_500.csv with a registered REF_DATE column. It is illustrative; replace the Store and aliases with the user's actual schema. Do not re-materialize the source unnecessarily.
+
+```dsworkflow
+REQUIRES
+    STORE 'Fixture_500.csv';
+
+BEGIN
+    EXECUTE 'Prepare crime dates';
+END;
+
+MASTER WORK ORDER 'Prepare crime dates';
+BEGIN
+    EXECUTE 'Normalize reference date';
+END;
+
+WORK ORDER 'Normalize reference date';
+{ Normalize annual dates for temporal filtering. }
+BEGIN
+    USE STORE 'Fixture_500.csv';
+    NORMALIZE DATETIME COLUMN 'REF_DATE'
+        AS 'REF_DATE_Normalized' USING AUTOMATIC;
+END;
+```
+
+## Governed Filter Masks DS-STEPS
+
+Each Work Order writes exactly one new CSV MASK column, with a UTF-8 BOM, header MSK, LF record separators and one 1 (match) or 0 (nonmatch) for every original SRID row, including exceptions. It adds a successor SMAP to the same Store. No source values are changed and no rows are reordered or removed. Physical identity is __DS__MASK__YYYYMMDDTHHmmssSSSZ__UUID-v4.csv; DS allocates UTC and UUID, while the human chooses a logical alias. A previously used MASK alias may be explicitly superseded; the old artifact remains in history. A source COL alias or physical filename cannot be overwritten.
+
+Every filter starts with USE STORE and identifies an existing governed logical column. All source values stay text. Choose how the predicate interprets them:
+
+- TEXT: EQUALS, NOT_EQUALS, CONTAINS, NOT_CONTAINS, STARTS_WITH, ENDS_WITH, NOT_STARTS_WITH, NOT_ENDS_WITH. Specify a nonempty literal and optionally CASE SENSITIVE or CASE INSENSITIVE (default; Unicode lowercase comparison, not locale-specific collation).
+- NUMERIC: EQUALS, NOT_EQUALS, GREATER_THAN, AT_LEAST, LESS_THAN, AT_MOST, BETWEEN. Supply quoted decimal literals, including optional scientific notation (exponent magnitude at most 1,000,000). Exact decimal comparison avoids binary floating-point rounding; no thousands separators, currency symbols or locale inference. BETWEEN includes both endpoints.
+- DATETIME: EQUALS, NOT_EQUALS, AFTER, ON_OR_AFTER, BEFORE, ON_OR_BEFORE, BETWEEN. Operands must be valid canonical YYYY.MM.DD.HH.mm.ss.SSS calendar text. BETWEEN includes endpoints; use start and end of day for whole-day matching. No time-zone inference. FROM ... THROUGH is accepted as an alternative to BETWEEN ... AND.
+- BLANK: IS_EMPTY, IS_NOT_EMPTY, IS_BLANK, IS_NOT_BLANK. Empty means zero characters, blank includes whitespace-only values. BLK is an exception code, not a physically blank cell.
+- EXCEPTION: IS_CODE followed by one or more of the exact case-sensitive reserved strings 'UNK', 'AMB', 'BLK', 'TXT'. Use this explicitly for normalized exception tokens; a source string exactly equal to one of the codes is treated as that code.
+- Numeric and temporal predicates treat invalid strings, physical blanks and reserved codes as nonmatches, including NOT_EQUALS; receipts report classification counts. A Boolean NOT of an existing MASK flips every bit, including such prior nonmatches.
+
+```text
+USE STORE 'Fixture.csv';
+FILTER TEXT COLUMN 'Region' STARTS_WITH 'Nova'
+    CASE INSENSITIVE AS 'NovaRegion';
+```
+
+Example alternative statements, each in a separate Work Order:
+
+```text
+FILTER NUMERIC COLUMN 'ID' AT_LEAST '7' AS 'ID7';
+FILTER DATETIME COLUMN 'REF_DATE_Normalized'
+    BETWEEN '2024.01.01.00.00.00.000' AND '2024.12.31.23.59.59.999'
+    AS 'Dates2024';
+FILTER BLANK COLUMN 'Region' IS_BLANK AS 'MissingRegion';
+FILTER EXCEPTION COLUMN 'REF_DATE_Normalized'
+    IS_CODE 'UNK' 'AMB' AS 'ReviewDates';
+COMBINE MASKS ('ID7' AND 'Dates2024') AS 'Both';
+COMBINE MASKS (NOT 'Both') AS 'NotBoth';
+```
+
+COMBINE MASKS accepts AND, OR, AND_NOT, XOR and unary NOT on existing MASK aliases in the same current Store and SRID. More complex logic can use multiple independently executed binary mask Work Orders. All mask evaluation, CSV streaming, bit combination and output-token readback are implemented in Rust/WASM with bounded 4 MiB streaming windows and a 1 MiB source record limit. Malformed inputs are refused, not silently dropped. Comments use the same brace syntax as other Work Orders; e.g. { Investigate 2024 events; closing brace: }} }. Every run retains the predicate, exact physical inputs, policy and WASM hash and records row/match counts in its governed Receipt.
+
+### Complete mask workflow
+
+```dsworkflow
+REQUIRES
+    STORE 'Fixture.csv';
+BEGIN
+    EXECUTE 'Select records';
+END;
+MASTER WORK ORDER 'Select records';
+BEGIN
+    EXECUTE 'Filter IDs';
+END;
+WORK ORDER 'Filter IDs';
+{ Keep items with ID 7 or greater for analysis. }
+BEGIN
+    USE STORE 'Fixture.csv';
+    FILTER NUMERIC COLUMN 'ID' AT_LEAST '7' AS 'ID7';
+END;
+```
+
+A searchable distinct-value checklist and relative-date shortcuts are not in this candidate. Ask for exact literals or canonical bounds. Never invent a Store, column or MASK alias.
+
+## Build CSV from Governed Filter Masks
+
+Build CSV uses a current certified Store, selects one through 32 existing logical source or derived COL aliases, and reconstructs a new ordinary CSV in exactly the chosen column order. It reads no original source CSV, changes no Store or SRID, and never overwrites an existing file. The output remains a deliverable, not an additional registered COL or Store of the original row universe.
+
+APPLY MASKS is optional. If omitted, every original row is included. If specified, use single-quoted existing MASK aliases, parentheses, AND, OR, unary NOT, and optionally XOR. NOT applies to its following operand or group; precedence is NOT then AND then XOR then OR. Parentheses override precedence. For example, ('A' OR 'B') AND NOT 'C'. No arbitrary code, predicate reevaluation, or physical filenames. Duplicate mask references share one stream. Up to 32 distinct masks, 127 expression nodes, and 64 levels of expression depth are accepted. A mask must belong to the current Store and original SRID; equal row counts alone do not establish compatibility. A NOT complements each saved mask bit, including prior nonmatches due to exceptions.
+
+The GUI provides selectable and reorderable columns, a compatible-mask picker, expression insertion controls and editable expression with a fully parenthesized preview, output filename, optional comments, syntax-highlighted DS-STEPS and execution console. Input aliases are resolved to exact physical filenames before retaining the Work Order. Existing saved legacy Build CSV configurations are parsed by the unchanged historical parser rather than silently reinterpreted.
+
+Rust/WASM Boolean composition uses the existing Build 32 mask kernel over bounded windows; the inherited CP033 Rust/WASM reconstruction kernel consumes a virtual effective mask stream and emits matching rows only. No combined mask file is written. All selected COL records and physical MASK tokens, including excluded records, are validated. Output readback and original SRID verification remain mandatory. Memory is bounded by input and expression limits; the window is capped at 4 MiB and scales to a budget based on selected inputs and expression depth. The Receipt reports the exact input identities, expression, ordered aliases, original SRID, output and verification, counts, comments, Rust/WASM fingerprints and read/write telemetry.
+
+```dsworkflow
+REQUIRES
+    STORE 'Fixture.csv';
+BEGIN
+    EXECUTE 'Assemble dataset';
+END;
+MASTER WORK ORDER 'Assemble dataset';
+BEGIN
+    EXECUTE 'Build filtered CSV';
+END;
+WORK ORDER 'Build filtered CSV';
+{ Select valid records for analysis. }
+BEGIN
+    USE STORE 'Fixture.csv';
+    KEEP
+        COLUMN 'ID';
+        COLUMN 'REF_DATE_Normalized';
+    APPLY MASKS (('Dates2024' OR 'Dates2025') AND NOT 'InvalidDates');
+    OUTPUT 'Selected_Records.csv';
+    BUILD CSV;
+END;
+```
+
+The names above are illustrative. Ask for exact registered Store, ordered COL aliases, MASK aliases/expression and a new local CSV filename. If no mask is requested omit APPLY MASKS. Import does not execute; the user must inspect and certify the Suitcase, review the populated Work Order and explicitly run it. Do not invent a mask or fabricate a Receipt.
+
+## Original source materialization
+
+Build 30 syntax remains accepted: SOURCE references the exact declared external FILE, STORE AS names the logical Store, KEEP ALL or KEEP COLUMN ordinal AS alias chooses columns, and MATERIALIZE executes the existing original engine. One through 32 selected columns; ordinals are positive, unique, 1-based source positions. Explicit aliases are unique within the Store.
+
+```dsworkflow
+REQUIRES
+    FILE 'Fixture.csv';
+
+BEGIN
+    EXECUTE 'Prepare source';
+END;
+MASTER WORK ORDER 'Prepare source';
+BEGIN
+    EXECUTE 'Materialize columns';
+END;
+WORK ORDER 'Materialize columns';
+BEGIN
+    SOURCE 'Fixture.csv';
+    STORE AS 'Fixture.csv';
+    KEEP
+        COLUMN 1 AS 'REF_DATE';
+        COLUMN 2 AS 'ID';
+    MATERIALIZE;
+END;
+```
+
+## AI authoring contract
+
+Ask the human for the exact existing logical Store, source column alias, desired unique output alias and any interpretation preference. Do not infer timezones or the user's locale. Prefer AUTOMATIC when no preference is supplied. The human may provide comments as rationale. Do not request actual source records if the logical schema suffices. Use one executable Work Order and the correct dependency kind. A valid import does not grant access or execute anything.
+
+For mask creation, ask for the comparison mode, operator, literal(s), case option or exception codes, and optional comments. For combinations, ask for existing MASK aliases and the Boolean operator. Never infer a date or locale.
+
+For Build CSV, ask for the exact existing Store, ordered source/derived column aliases, optional Boolean expression over existing mask aliases, output CSV filename, and optional comments. Do not recreate predicates or materialize intermediate masks.
+
+For original source materialization, ask for an exact user-owned CSV filename and ordered headers/ordinals. Do not guess data, authorize access, create a certificate or fabricate a Receipt. Avoid claiming a capability that is not implemented.
+
+## Verification
+
+Run node --test candidate/cp042-build33-build-csv/*.test.cjs (including build-csv.test.cjs), node candidate/cp042-build33-build-csv/verify-composition.cjs and node candidate/cp042-build33-build-csv/smoke-normalize.cjs and smoke-build-csv.cjs. The smoke test uses a disposable synthetic Suitcase and actual composed engine with browser APIs simulated. It is functional evidence, not a performance benchmark or native browser qualification.

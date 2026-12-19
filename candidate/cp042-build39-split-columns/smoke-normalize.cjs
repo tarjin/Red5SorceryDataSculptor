@@ -1,0 +1,166 @@
+const fs=require("node:fs"),fsp=fs.promises,path=require("node:path"),os=require("node:os"),vm=require("node:vm"),assert=require("node:assert/strict"),crypto=require("node:crypto");
+const {performance}=require("node:perf_hooks");
+const {File,Blob}=require("node:buffer");
+const {TextEncoder,TextDecoder}=require("node:util");
+// Run: node candidate/cp042-build30/smoke-q1.cjs /path/to/Fixture_500.csv
+// The browser APIs are simulated, but this executes the untouched composed JS/WASM
+// materializer and worker source against real local disk files, not mock engine functions.
+const {execFileSync}=require("node:child_process");
+const root=fs.mkdtempSync(path.join(os.tmpdir(),"ds30-q1-"));
+const values=["2024","2024-12-18","December 18, 2024","18 décembre 2024","03/04/2024","2024-02-30","", "Not applicable","2024-12-18T14:30:15.123456","2024-12-18T14:30:00-04:00","14:30","18/12/24","2024-02-29","quote, \" and newline\ntext"];
+const expected=["2024.01.01.00.00.00.000","2024.12.18.00.00.00.000","2024.12.18.00.00.00.000","2024.12.18.00.00.00.000","AMB","UNK","BLK","TXT","2024.12.18.14.30.15.123","UNK","UNK","AMB","2024.02.29.00.00.00.000","TXT"];
+const fields=values.map((v,i)=>'"'+v.replaceAll('"','""')+'",'+(i+1));
+fs.writeFileSync(path.join(root,"Fixture.csv"),"REF_DATE,ID\n"+fields.join("\n")+"\n");
+const rendered=path.join(root,"..",path.basename(root)+"-composed.html");
+const sha=b=>crypto.createHash("sha256").update(b).digest("hex");
+execFileSync(process.execPath,[path.join(__dirname,"verify-composition.cjs"),"--emit",rendered],{stdio:"inherit"});
+class Dir {
+  constructor(root){this.root=root;this.name=path.basename(root);this.kind="directory";this.handles=new Map();}
+  async getFileHandle(n,{create=false}={}){
+    if(n!==path.basename(n)||!n)throw Error("non-local path");
+    const p=path.join(this.root,n);
+    if(!fs.existsSync(p)){if(!create)throw new DOMException("Missing: "+n,"NotFoundError");fs.writeFileSync(p,"",{flag:"wx"});}
+    if(!this.handles.has(n))this.handles.set(n,new Handle(this,n));
+    return this.handles.get(n);
+  }
+  async *entries(){for(const n of fs.readdirSync(this.root))yield [n,await this.getFileHandle(n)];}
+  async *keys(){for(const n of fs.readdirSync(this.root))yield n;}
+  async *values(){for(const n of fs.readdirSync(this.root))yield await this.getFileHandle(n);}
+  async removeEntry(n){if(!fs.existsSync(path.join(this.root,n)))throw new DOMException("Missing","NotFoundError");fs.unlinkSync(path.join(this.root,n));this.handles.delete(n);}
+  async queryPermission(){return "granted";}
+  async requestPermission(){return "granted";}
+  async isSameEntry(other){return this===other;}
+  async resolve(h){return h.dir===this?[h.name]:null;}
+}
+class Handle{
+  constructor(dir,name){this.dir=dir;this.name=name;this.kind="file";}
+  get p(){return path.join(this.dir.root,this.name);}
+  async getFile(){const s=fs.statSync(this.p);return new File([fs.readFileSync(this.p)],this.name,{lastModified:Math.trunc(s.mtimeMs)});}
+  async isSameEntry(h){return this===h;}
+  async move(n){if(n!==path.basename(n))throw Error("non-local move");if(fs.existsSync(path.join(this.dir.root,n)))throw Error("target exists");fs.renameSync(this.p,path.join(this.dir.root,n));this.dir.handles.delete(this.name);this.name=n;this.dir.handles.set(n,this);}
+  async createWritable({keepExistingData=false}={}){
+    let chunks=keepExistingData?[fs.readFileSync(this.p)]:[],closed=false;
+    return {write:async data=>{if(closed)throw Error("closed");if(data instanceof Blob)data=await data.arrayBuffer();if(typeof data==="string")chunks.push(Buffer.from(data));else if(ArrayBuffer.isView(data))chunks.push(Buffer.from(data.buffer,data.byteOffset,data.byteLength).slice());else if(data instanceof ArrayBuffer)chunks.push(Buffer.from(data).slice());else throw Error("Unsupported write "+typeof data);},close:async()=>{if(closed)throw Error("closed");closed=true;fs.writeFileSync(this.p,Buffer.concat(chunks));},abort:async()=>{closed=true;chunks=[];}};
+  }
+}
+const dir=new Dir(root);
+const elements=new Map();
+class El {
+  constructor(id=""){this.id=id;this.children=[];this.style={};this.dataset={};this.classList={toggle(){},add(){},remove(){},contains(){return false;}};this.value="";this._text="";this.hidden=false;this.isConnected=true;this.disabled=false;this.open=false;this.attributes={};this.scrollTop=0;}
+  get textContent(){return this._text;}set textContent(t){this._text=String(t);}
+  set innerHTML(s){this._html=String(s);for(const m of this._html.matchAll(/\bid=["']([^"']+)["']/g)){if(!elements.has(m[1]))elements.set(m[1],new El(m[1]));}}
+  get innerHTML(){return this._html||"";}
+  get parentElement(){return this._parent||new El();}
+  setAttribute(k,v){this.attributes[k]=v;}
+  getAttribute(k){return this.attributes[k]??null;}
+  removeAttribute(k){delete this.attributes[k];}
+  hasAttribute(k){return k in this.attributes;}
+  addEventListener(k,fn){(this.listeners??={})[k]=fn;}
+  removeEventListener(){} querySelectorAll(){return [];}querySelector(){return new El();}
+  append(...nodes){this.children.push(...nodes);for(const el of nodes)if(el&&typeof el==="object"){el._parent=this;if(el.id)elements.set(el.id,el);}}
+  appendChild(n){this.append(n);return n;}
+  replaceChildren(...nodes){this.children=[];this.append(...nodes);}
+  before(n){if(n.id)elements.set(n.id,n);}
+  remove(){} focus(){}select(){}scrollIntoView(){} click(){return this.onclick?.();}
+  showModal(){this.open=true;}close(){this.open=false;this.listeners?.close?.();}
+}
+const get=id=>{if(!elements.has(id))elements.set(id,new El(id));return elements.get(id);};
+const document={getElementById:get,querySelectorAll:()=>[],querySelector:()=>new El(),createElement:()=>new El(),createDocumentFragment:()=>new El(),createTextNode:text=>Object.assign(new El(),{textContent:text}),body:new El("body"),documentElement:new El("html"),addEventListener(){},execCommand(){return false;},visibilityState:"visible"};
+const decode=s=>s.replace(/&(?:amp|lt|gt|quot|#39|#x27);/g,k=>({"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"',"&#39;":"'","&#x27;":"'"}[k]||k));
+class DOMParser{parseFromString(s){return {getElementById(id){const m=new RegExp('<([a-z0-9]+)[^>]*\\bid=["\']'+id+'["\'][^>]*>([\\s\\S]*?)<\\/\\1>','i').exec(s);return m?{textContent:decode(m[2].replace(/<[^>]*>/g,""))}:null;}};}}
+const blobs=new Map();let serial=0;
+class BlobURL extends URL{static createObjectURL(b){const n="blob:smoke/"+(++serial);blobs.set(n,b);return n;}static revokeObjectURL(n){blobs.delete(n);}}
+const allWorkers=new Set();let workerCount=0;
+const shared={console,File,Blob,TextEncoder,TextDecoder,Uint8Array,Uint32Array,Int32Array,Uint16Array,Int16Array,Uint8ClampedArray,Float64Array,ArrayBuffer,SharedArrayBuffer,DataView,WebAssembly,performance,crypto:crypto.webcrypto,atob,btoa,DOMException,setTimeout,clearTimeout,setInterval,clearInterval,queueMicrotask,URL:BlobURL,URLSearchParams,structuredClone,FileSystemFileHandle:Handle,FileSystemDirectoryHandle:Dir,navigator:{hardwareConcurrency:4},crossOriginIsolated:false};
+class WorkerShim{
+ constructor(url){this.dead=false;allWorkers.add(this);workerCount++;const blob=blobs.get(url);if(!blob)throw Error("missing worker blob");
+ this.ready=blob.text().then(code=>{
+   const c=vm.createContext({...shared});c.self=c;c.globalThis=c;c.postMessage=(data,transfer)=>{if(!this.dead)setImmediate(()=>{if(!this.dead)this.onmessage?.({data});});};
+   c.Worker=WorkerShim;this.c=c;vm.runInContext(code,c,{filename:"worker-"+workerCount+".js"});
+ }).catch(e=>{this.onerror?.({message:e.stack});throw e;});
+ }
+ postMessage(data,transfer){this.ready.then(()=>{if(!this.dead)setImmediate(()=>{if(this.dead)return;try{Promise.resolve(this.c.onmessage({data})).catch(e=>this.onerror?.({message:e.stack}));}catch(e){this.onerror?.({message:e.stack});}});}).catch(()=>{});}
+ terminate(){this.dead=true;allWorkers.delete(this);}
+}
+const c=vm.createContext({...shared,document,DOMParser,Worker:WorkerShim,location:{origin:"http://localhost",pathname:"/candidate/cp042-build39-split-columns/",search:""},alert:msg=>console.log("alert",msg),confirm:msg=>{if(msg.startsWith("All ")&&msg.includes("required Suitcase file"))throw Error("Unexpected generic workflow confirmation");console.log("CONFIRM",msg);return true;},showDirectoryPicker:async()=>dir,fetch:async()=>{throw Error("network disabled for this smoke test");},addEventListener(){},removeEventListener(){},requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout,localStorage:{getItem:()=>null,setItem(){}},isSecureContext:true});
+c.window=c;c.globalThis=c;
+const html=fs.readFileSync(rendered,"utf8");fs.unlinkSync(rendered);
+const source=html.slice(html.indexOf("<script>")+8,html.lastIndexOf("</script>"));
+console.log("Suitcase:",root);
+(async()=>{
+ vm.runInContext(source,c,{filename:"composed-build30.js"});
+ console.log("Actual app booted",get("ds30-status").textContent);
+ const certifyRun=async(expectReady=true)=>{
+   const before=fs.readdirSync(root).sort();
+   await get("ds30-run").onclick();
+   assert.equal(get("cp040Context").open,true,"workflow did not open certification panel");
+   assert.deepEqual(fs.readdirSync(root).sort(),before,"Run must not write without certification");
+   assert.equal(get("cp040Purpose").getAttribute("aria-required"),"true");
+   if(before.length===1)assert.equal(get("cp040Purpose").getAttribute("aria-invalid"),"true");
+   get("cp040Purpose").oninput({target:{value:"Build 30 DS-WORKFLOW real DS-Q1 fixture smoke test"}});
+   assert.equal(get("cp040Purpose").getAttribute("aria-invalid"),"false");
+   await get("cp040Certify").onclick();
+   for(let i=0;i<100&&get("ds30-run").textContent==="Checking required files…";i++)await new Promise(r=>setTimeout(r,10));
+   assert.equal(get("ds30-run").textContent,expectReady?"Execute Workflow":"Recheck Required Files");
+   assert.equal(fs.readdirSync(root).length,before.length+1,"one fresh CERT required");
+   return fs.readdirSync(root).sort();
+ };
+ const core=require("./workflow-core");
+ const build=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls:["Materialize"]}],subprocedures:[{name:"Materialize",source:"Fixture.csv",store:"Fixture.csv",columns:[{ordinal:1,alias:"REF_DATE"},{ordinal:2,alias:"ID"}],notes:"Synthetic fixture"}]});
+ const normalize=core.serialize({main:["Prepare dates"],procedures:[{name:"Prepare dates",calls:["Normalize reference date"]}],subprocedures:[{normalize:true,name:"Normalize reference date",store:"Fixture.csv",column:"REF_DATE",output:"Draft date alias",mode:"automatic",arg:"",notes:"Normalize mixed values; keep source } unchanged."}]});
+ const importProgram=async text=>{
+   const before=fs.readdirSync(root).sort();
+   const wf=new File([text],"Candidate.dsworkflow");
+   get("ds30-file").onchange({target:{files:[wf],value:""}});
+   for(let i=0;i<100&&get("ds30-run").disabled;i++)await new Promise(r=>setTimeout(r,10));
+   assert.equal(get("ds30-run").disabled,false,"run unavailable "+get("ds30-status").textContent);
+   assert.deepEqual(fs.readdirSync(root).sort(),before,"import must not write");
+ };
+ await importProgram(build);await certifyRun();await get("ds30-run").onclick();
+ assert.match(get("ds30-status").textContent,/Workflow completed/);
+ const before=fs.readdirSync(root),rid=before.find(n=>n.startsWith("__DS__SRID__")),cols=before.filter(n=>n.startsWith("__DS__COLM__")),initialMap=before.filter(n=>n.startsWith("__DS__SMAP__")).find(n=>fs.readFileSync(path.join(root,n),"utf8").startsWith("store_alias"));
+ assert(rid&&initialMap&&cols.length===2,"expected source materialization");
+ const preserved=new Map([rid,...cols,initialMap].map(n=>[n,sha(fs.readFileSync(path.join(root,n)))]));
+ await importProgram(normalize);await certifyRun();
+ // Editing the populated native normalization Work Order must affect actual execution.
+ assert.equal(typeof get("ds31Alias").oninput,"function","native normalization Work Order not populated");
+ get("ds31Alias").oninput({target:{value:"Reference Date Normalized"}});
+ get("ds31Notes").oninput({target:{value:"Edited in Workspace before executing"}});
+ await get("ds31Run").onclick();
+
+ console.log("NORMALIZATION STATUS",get("ds30-status").textContent,"LOG",get("log").textContent);
+ assert.match(get("ds30-status").textContent,/Workflow completed/);
+ const after=fs.readdirSync(root),added=after.filter(n=>!before.includes(n)&&n.startsWith("__DS__COLM__"));assert.equal(added.length,1);
+ const col=fs.readFileSync(path.join(root,added[0]),"utf8");assert.equal(col,"\uFEFFReference Date Normalized\n"+expected.join("\n")+"\n");
+ for(const [name,hash] of preserved) assert.equal(sha(fs.readFileSync(path.join(root,name))),hash,"source artifact changed "+name);
+ const newMaps=after.filter(n=>n!==initialMap&&n.startsWith("__DS__SMAP__")&&fs.readFileSync(path.join(root,n),"utf8").startsWith("store_alias"));assert.equal(newMaps.length,1);
+ const map=fs.readFileSync(path.join(root,newMaps[0]),"utf8");assert(map.includes(rid)&&map.includes(added[0])&&map.includes("Reference Date Normalized")&&map.includes("16385"));
+ const receipt=fs.readFileSync(path.join(root,get("ds30-result-receipt").textContent),"utf8");for(const field of ["RESULT: SUCCESS","NORMALIZATION_POLICY: DS-DATETIME-2-RUST-WASM-DOTTED","NORMALIZATION_OUTPUT_WIDTH: 23","YYYY.MM.DD.HH.mm.ss.SSS","NORMALIZED_COUNT: 6","AMB_COUNT: 2","UNK_COUNT: 3","BLK_COUNT: 1","TXT_COUNT: 2"])assert(receipt.includes(field),field);
+ assert(receipt.includes(added[0])&&receipt.includes(rid)&&receipt.includes(newMaps[0]));
+ const wasm=require("./normalize-core");assert(receipt.includes(wasm.wasmHash));
+ const work=after.filter(n=>n.startsWith("__DS__WORK__")).map(n=>fs.readFileSync(path.join(root,n),"utf8")).find(t=>t.includes("NORMALIZE DATETIME"));
+ assert(work.includes(wasm.version)&&work.includes(wasm.outputFormat)&&work.includes(wasm.wasmHash));
+ assert.match(get("perfLog").textContent,/Normalize Date\/Time/);assert.match(get("perfLog").textContent,/Rows processed: 14/);
+ const beforeExport=new Set(blobs.keys());get("ds30-result-export").onclick();
+ const exported=[...blobs.entries()].filter(([k,v])=>!beforeExport.has(k)&&v.type.includes("text/plain"));assert.equal(exported.length,1);
+ const executed=core.parse(await exported[0][1].text());assert.equal(executed.jobs[0].output,"Reference Date Normalized");assert.equal(executed.jobs[0].notes,"Edited in Workspace before executing");
+
+ assert(after.filter(n=>n.startsWith("__DS__SRID__")).length===1);
+ assert(!after.some(n=>n.startsWith("__DS__SCR")));
+ // The latest Build 30 post-run snapshot is available for the normalized GUI operation too.
+ get("ds30-unload").onclick();
+ get("renameNode").onclick();get("draftName").value="Manual Normalize Work Order";get("nameForm").onsubmit({preventDefault(){}});
+ get("ds31Alias").oninput({target:{value:"Manual Normalized"}});
+ await get("ds31Run").onclick();
+ assert.match(get("ds30-manual-summary").textContent,/Manual Normalized/);
+ assert.equal(get("ds30-manual-export").hidden,false);
+ const manualBefore=new Set(blobs.keys());get("ds30-manual-export").onclick();
+ const manual=[...blobs.entries()].filter(([k,v])=>!manualBefore.has(k)&&v.type.includes("text/plain"));assert.equal(manual.length,1);assert.equal(core.parse(await manual[0][1].text()).jobs[0].output,"Manual Normalized");
+ for(const [name,hash] of preserved)assert.equal(sha(fs.readFileSync(path.join(root,name))),hash);
+ assert(!fs.readdirSync(root).some(n=>n.startsWith("__DS__SCR")));
+ console.log("PASS — edited imported Work Order executed; retained workflow snapshot, Normalize performance report and manual-workflow snapshot verified");
+
+ console.log("PASS — actual composed candidate, synthetic mixed-date CSV, 14 rows; original SRID/COL/SMAP unchanged; one normalized COL and successor SMAP, retained receipt, no scratch");
+ console.log("Evidence directory:",root);
+ for(const w of allWorkers)w.terminate();process.exit(0);
+})().catch(e=>{console.error(e.stack);console.log("STATUS",get("ds30-status").textContent,"SUITCASE",get("suitcaseBadge").textContent,"LOG",get("log").textContent);console.log("FILES",fs.readdirSync(root));process.exit(1)});
