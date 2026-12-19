@@ -584,9 +584,9 @@ function cp030WorkflowOuter(launcher,normCore,core,normUI,ui){
   const footerWrite="document.open();document.write(html);document.close();";
   const decorated=candidate.split(footerWrite).length===2?candidate.replace(footerWrite,()=>"html=html.replace(\"<footer class=\\\"footer\\\">\",\"<footer class=\\\"footer\\\"><span id=\\\"ds-build-label\\\">CP042 · Build 31 Normalize candidate</span>\");\ndocument.open();document.write(html);document.close();"):candidate;
   const assets=await Promise.all([
-   ["normalize-core.js","aa329b9b04905bd98b8acacea278ce172e606dd7abe764d39f9b43a4c377a187"],
+   ["normalize-core.js","421ab2611c47e90c981d47818052e1f3d0ca68472a88a0b25689c0288053d6f9"],
    ["workflow-core.js","90bc1b45db48aef17676a3155980668e6f356d2579d3a99b5c27c666a3e28b7d"],
-   ["normalize-ui.js","96b7159467a00250a688e466d85f40d618603b76245ce80fd993d74375f0d7fa"],
+   ["normalize-ui.js","c6a62dc8a8493d0aca8c43a9d8f5d2a4f900c48004cbf4b49e5531e6fb7d9486"],
    ["workflow-ui.js","9b7995e01e73ad7ee324c931b22a4eb9bdc075f8bf34c78a943356b2f3531588"]
   ].map(async ([name,expected])=>{
    const r=await fetch(new URL(name,location.href),{cache:"no-store"});
