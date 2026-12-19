@@ -1,0 +1,150 @@
+# CP042 Build 38 — Merge Columns (development candidate)
+
+Isolated continuation of Build 37 public commit `56c388c13d66baf7643514ff583736447bc658b1`. Only this new candidate directory is added; inherited production, benchmark and candidate files remain unchanged.
+
+- Ordered merge of 2–100 source or derived columns from one certified Store, literal separator presets/custom Unicode, four whitespace modes and explicit skip-empty control (default off).
+- Rust/WASM consumes canonical COL streams in lockstep, with adaptive 16 MiB shared input budget, 1 MiB encoded record limit, one bounded output buffer and a hard 128 MiB WASM ceiling. No per-row JS transformation or dataframe.
+- One governed COL and one successor SMAP, immutable originals/SRID, strict staged readback and SHA-256, Receipt, notes, bounded first-ten-row preview, DS-STEPS and DS-WORKFLOW import/export; one Work Order execution guard remains. Failure before publication cleans staged artifacts; saved Work Order registry versions remain, and interrupted publication is reported as uncertain.
+- Source branch `feature/merge-columns` in the separate private repo, directory `cp042/merge-columns`. WASM SHA-256 is embedded and checked at startup.
+
+Local verification: 7 native Rust tests, 115 candidate tests (including six new WASM/DSL tests), 74 historical tests, composed fingerprint and application smoke including prior features, new merged source/derived columns, reordered selection, preview, exact output bytes, Receipt and executed workflow roundtrip, immutable original row artifacts. Native Windows/Edge/File System Access and 29M reference performance remain unqualified; use disposable Suitcases. No production deployment.
+
+# CP042 Build 37 — Replace Values (development candidate)
+
+Isolated continuation of Build 36 public commit `0c7be2ada1c69ad23f7acd5647feb57caac23c5b`. Only this candidate directory is added; production, benchmark, and previous candidate files are unchanged. [Agreed specification](https://docs.google.com/document/d/1ab2JsGsoPi2EtyxweLLZ7H8ElEkeOoDEQ8e6TI33bP0/edit).
+
+- Replace Values transforms one source or derived column through a local, certified Suitcase CSV dictionary. Exactly two ordered headers, Original Value and Replacement Value. Strict validation includes UTF-8, field counts, quoted commas/newlines, escaped quotes, LF/CRLF, optional BOM, empty fields and conflicting normalized duplicates. Header-only dictionaries are no-ops.
+- Rust/WASM performs whole-value hash lookup and canonical COL writing in bounded 4 MiB chunks; simultaneous nonrecursive replacements, all four Build 36 Unicode boundary whitespace policies, optional case-insensitive Rust Unicode lowercase. Replacement and unmatched source values are preserved verbatim. 32 MiB input, 250,000 dictionary records, 64 MiB conservative map estimate, 192 MiB hard WASM linear memory limit; 1 MiB canonical record bound. Oversized dictionaries fail rather than truncate. No dataframe. Source kernel and reproducible build recipe are retained in the private source repository.
+- Select, browse or drop a dictionary already in the certified Suitcase; the input CSV is a declared FILE dependency. Output alias and comments; case sensitivity and whitespace settings; DS-STEPS, DS-WORKFLOW import/populate/export, executed SHA-256 pin, Work Order, AI Assistance and Performance Console.
+- Strict staged COL + successor SMAP, original SRID and existing columns preserved, row count and output SHA-256 reconciled before publication. Dictionary exact bytes fingerprinted during validation and again before committing. Receipt retains dictionary filename/hash/entries/unique mappings, matching settings, comments, UTC chronology, elapsed time and matched/unmatched/changed/processed counts. Failed validation produces no replacement artifacts; uncertain publication retains attributable evidence; a receipt failure after commit is explicitly reported.
+- Exceptionally large dictionary research: evaluate exact disk-backed sorted or hashed index with OPFS batching, local partitions, deterministic duplicate validation and bounded page cache; avoid per-row storage requests or changing source row order. No external spill path in this initial candidate. Sequentially splitting an overlapping dictionary is not equivalent to simultaneous replacement.
+
+## Verification
+
+Run `node --test *.test.cjs`, `node verify-composition.cjs`, `node smoke-build-csv.cjs`, `node latest-build30-regression.cjs` and `node qualification-frequency.cjs` from this directory. Local qualification: six native Rust tests, 109 candidate tests (including nine replacement-specific tests), 74 integrated historical workflow tests, composed synthetic Suitcase smoke for Build 37 on both source and derived columns, full prior composed smoke, and frozen Build 19 / CP036 fingerprints. The replacement WASM test uses a 180,000-entry dictionary crossing the 4 MiB boundary and verifies 320,000 output records by SHA-256. Native Windows/Edge, native Suitcase filesystem behavior and formal performance qualification remain pending. Use disposable Suitcases only.
+
+---
+
+# CP042 Build 36 — Whitespace Handling (development candidate)
+
+Direct continuation of Build 35 public commit `fb659da3477293f112a266c2ce961692ec69708c`. Only this new candidate directory is added. All production, benchmark and older candidate files remain unchanged. [Specification (Google Doc)](https://docs.google.com/document/d/1N6jmkXYMrif_UuN9aoMw29yQ2HZ9zo6TWszZOCE3AYs).
+
+- Optional **Preserve**, **Trim leading**, **Trim trailing**, or **Trim both** for Normalize Date/Time, Create Filter Mask (including text, numeric, temporal, blank and exception predicates), and categorical frequencies/numeric histograms. New Work Orders default to Preserve; imported historical Work Orders without a policy retain their original kernel and behavior. Explicit date or numeric interpretation refuses remaining disallowed boundary whitespace rather than silently trimming it. Date whitespace-only values retain the BLK classification; explicit blank predicates retain their documented semantics. All comparison literals are preprocessed by the same Rust policy.
+- **Trim Whitespace** is a separate Work Order using the governed COL publication path; select source or derived column, direction (default both), output alias and optional comments. New variable-length canonical CSV COL, successor SMAP, unchanged SRID and source; validate row count and SHA-256 readback. Interior whitespace, quoting, case, leading zeroes and Unicode normalization are unchanged. No intermediate transformed column for inline options.
+- Unicode whitespace uses Rust `char::is_whitespace`, including NBSP and many Unicode separator characters; no removal of BOM or zero-width space. Existing CSV field/record bound (1 MiB), 4 MiB input chunks, bounded output. For frequency counting the inherited exact spill architecture and 384 MiB kernel maximum continue. No dataframe.
+- The historical **Filter as Text** editor retains its old execution path. Selecting an explicit whitespace policy converts the current editor to Create Filter Mask with the equivalent predicate and carries the Store/input/alias forward. No previously saved Work Order or mask is rewritten.
+- DS-STEPS/DS-WORKFLOW, WKO configuration and Receipt include explicit policy; SHA-256 pins distinguish the modern binaries from historical ones. Mask combinations, Preview Data and Build CSV do not trim values. Future Vector Joins are out of scope.
+- New source kernels and reproducible build recipe are kept in private source branch `feature/whitespace-handling`, directory `cp042/whitespace-handling`.
+
+## Verification
+
+Run `node --test *.test.cjs`, `node verify-composition.cjs`, `node smoke-build-csv.cjs`, `node latest-build30-regression.cjs`, and `node qualification-frequency.cjs` from this directory. The composed application uses Node browser/filesystem and canvas shims. Local results: 17 native Rust tests; 100 candidate tests; 74 integrated historical workflow tests; 85 Build 30 tests; composition, governed synthetic Suitcase smoke, and exact 1M-row / 500k distinct padded-key frequency qualification with 20 sorted runs at a forced 16 MiB estimate target, 3 merge passes, 39,714,816 peak WASM bytes and identical SHA-256/reference rows. Native Edge/Windows, browser OPFS quota, GUI interaction and formal performance are not yet qualified; use disposable Suitcases before upgrading production.
+
+---
+
+# CP042 Build 35 — Frequency Distributions (development candidate)
+
+Isolated continuation of public Build 34 commit `50fc021c85a7ae6decf340af1ecd058f100b9619`. All earlier candidate paths, production and frozen benchmark files remain unchanged.
+
+## New in Build 35
+
+- **Frequency Distributions Work Order** for one existing certified source or derived column, optional governed Boolean mask expression, alias, comments and explicit Run. Preserve exact decoded text (including leading zeros, Unicode, blanks and quoted multiline values). Output counts, percentages, cumulative counts and cumulative percentages in deterministic selected order; percentages are calculated using exact 64-bit counts and rounded to six decimal places with exact rational arithmetic. Case and whitespace are significant.
+- Numeric histogram: explicit finite decimal/scientific interpretation, empty and invalid diagnostics, automatic or explicit range, 1–1,000 bins or a positive width, lower-inclusive / upper-exclusive bounds with final upper endpoint included. Constant values yield one bin. Histogram arithmetic uses finite IEEE-754 doubles; nonrepresentable boundaries fail explicitly. Fixed width can yield a narrower final bin.
+- Dependency-free new Rust/WASM streaming aggregation kernel (source and build recipe in private source branch `feature/frequency-distributions`, `cp042/frequency-distributions`). 4 MiB input/output chunks, inherited 1 MiB canonical record limit; checked counters and fallible map allocations. Conservative 256 MiB aggregation-estimate target (not whole-browser memory), 384 MiB maximum frequency WASM linear memory; separate inherited mask kernel and bounded host buffers. Online sorted-run compaction, eight-way merge and second bounded external ordering phase for count sort. Run scratch is opened only on spill, in an isolated origin-private local directory with quota checks, per-run Web Lock when available, cleanup on completion and handled failure; stale locked namespaces older than 24 hours are cleaned only when positively unlocked. Source/mask inputs are streamed, no original source reads or dataframe. A missing/quota-exhausted OPFS path refuses exact high-cardinality runs rather than approximating results.
+- CSV contains all categories/bins; paginated readback uses a bounded sparse output byte index and 512-byte display prefixes (100/250/1,000 rows/page). Categorical chart up to 100 visible bars including optional Other; default Top 20; ties follow the final table order. Chart labels are bounded UTF-8 prefixes; full values remain in CSV. SVG with customizable title, subtitle, axes, colours, orientation, counts/percentages, labels, dimensions (pixel-area cap); PNG uses browser-local Canvas rasterization. Chart cosmetic settings can be edited without rescanning for ordinary downloads; the run's governed chart exports are recorded with its settings.
+- New governed FDS artifacts (CSV, SVG and/or PNG) with UTC/UUID filenames; alias/parameters, source and mask identity, scan counts and SHA-256 for each output retained in a Receipt. Stage and independently hash read back each artifact before strict rename; no new COL, MASK, SRID or successor Store SMAP. A Work Order registry may be saved. Unexpected partial publication is reported as uncertain; no successful Receipt until requested outputs are published. Existing workflow import/export, populated editable Workspace, DS-STEPS, execution/Performance Console and AI Assistance updated. Categorical reordering is a new Work Order run; chart appearance changes use the retained bounded summary.
+- Native Edge/browser filesystem, OPFS quota behaviour and interactive layout are not qualified here. Qualification below includes the actual WASM kernels through Node, file-backed scratch and a native canvas adapter; it is **not** a production deployment or formal benchmark. Use disposable Suitcases before upgrading production.
+
+## Build 35 verification
+
+```sh
+node --test candidate/cp042-build35-frequency-distributions/*.test.cjs
+node candidate/cp042-build35-frequency-distributions/latest-build30-regression.cjs
+node --test candidate/cp042-build30/*.test.cjs
+node candidate/cp042-build35-frequency-distributions/verify-composition.cjs
+node candidate/cp042-build35-frequency-distributions/smoke-build-csv.cjs
+node candidate/cp042-build35-frequency-distributions/qualification-frequency.cjs
+```
+
+Five native Rust tests, 95 candidate tests (85 inherited and ten frequency-specific), 74 integrated legacy workflow tests; composed synthetic Suitcase exercises Build 35 on a derived column with combined governed filters, exact CSV, SVG and PNG rasterization through a native canvas shim when available, SHA-256 receipts, immutable Store inputs, workflow import/edit/export, and all Build 34 smoke checks including 500-row clipboard and the 100-column preview limit. Forced spilling matches no-spill CSV byte for byte in all four sort modes. Long keys crossing source and run chunks, malformed CSV, zero matches, numeric parsing, chart cap, and scratch cleanup on failure are tested. The controlled 1M-row file-backed synthetic qualification used 500,000 distinct keys with a forced 16 MiB aggregation target, 20 spill runs, 3 merge groups and 25,986,072 peak scratch bytes; every one of the 500,000 exported rows and the SHA-256 matched the independent reference. Observed frequency WASM allocation: 39,714,816 bytes. These are controlled observations in a Node physical-disk scratch adapter, not formal DS Data Games or native Edge measurements.
+
+---
+
+# CP042 Build 34 — Preview Data (development candidate)
+
+Isolated candidate from public Build 33 commit `92c17d77553337f102d50113a8ef5f383552b9e9`. No production, benchmark, or earlier candidate files changed.
+
+## New in Build 34
+
+- Standalone read-only Preview Data workspace, with entry points from Suitcases and the current Store/individual column or mask in Suitcase Directory. Select and reorder up to **100** compatible registered source/derived columns and displayed masks combined, from any available Store column. The Store itself is not subject to this Preview-specific cap. Row Number and filter-only masks do not count. A Store with more than 100 data columns opens with the first 100 selected and displays that fact; bulk selection buttons state “Select first 100” when applicable. At the cap, deselect an artifact before selecting another. A searchable, paginated picker and order controls avoid rendering the full schema. The grid loads only a horizontal viewport plus bounded overscan, preserves global column positions, and supports direct jumps. A displayed mask is independent of filtering.
+- The user-facing column and inclusive range are **Row Number**, **Start Row Number**, and **End Row Number**. The exact existing custom Base64 SRID decodes to Base10 starting at **0**; filtered rows retain their original identity. No renumbering, rewrite or new SRID.
+- First/last 1,000 matching original rows, in original order, or a paginated inclusive Row Number Range. Reuse the Build 33 Boolean expression grammar, masks and limits. Default 50 rows; 100/250 optional. Cursor navigation for filtered ranges; unknown total is reported honestly. Pinned row numbers and headers, keyboard/shift-selection, expandable full cell, exact cell/selection/copy page across all selected columns or copy loaded columns (8 MiB clipboard bound and manual fallback). Empty and zero-match states remain read-only.
+- Dependency-free new Rust/WASM preview kernel owns strict canonical single-column CSV decoding, UTF-8/record validation, field prefixes, exact custom SRID decoding and identity reconciliation, logical record checkpoints and bounded match selection. The existing pinned Rust/WASM mask Boolean kernel is reused; direct fixed-width slices of SRID and masks validate all supplied tokens/identities. Browser JS handles reviewed file bindings, bounded asynchronous slices, expression structure, cancellation, UI and clipboard.
+- Volatile sparse checkpoints every 4,096 logical records, adaptive stride for very large counts, per-column max 512 KiB and global 4 MiB checkpoint cache. Checkpoints must be contiguous and validated, with cache eviction and invalidation after Suitcase scan/certification change or refusal. Reads up to 4 MiB, 1 MiB canonical record bound, 512 UTF-8-byte cell display prefixes (at a valid codepoint boundary), at most 250 rows per page and a 4 MiB decoded cell-prefix payload for the current horizontal column window, independent of total selected columns, lazy full-cell retrieval, no persistent index. Fixed-mask windows use 32,768 rows maximum; no original source CSV, intermediate file, dataframe, write API, new Work Order, Receipt or successor SMAP. 
+- Require certified Suitcase, current map, registered compatible identities and stable file snapshots; validate the actually inspected records and refuse corruption, changes or cancellation. A preview is not a whole-artifact integrity certification. Existing operations and syntax remain unchanged. The Performance Console reports selected versus loaded columns, request/phase, bytes, reads, logical records, mask rows, checkpoint hits/misses, combined WASM peak and zero outputs/writes.
+- Cold last preview uses a strict bounded forward pass from proven anchors to EOF to reconcile row count; fixed-width MASK matching scans backwards. Reverse parsing of variable-length COL records is intentionally not enabled before proof that cold tail alignment is correct. Warm tail/range pages seek from valid checkpoints without returning to the beginning.
+- Rust source and reproducible build recipe live in private source `feature/preview-data`, `cp042/preview-data`. WASM payload/fingerprint in preview-core.js, with both the kernel and new assets fingerprinted in the launcher. AI guide explicitly distinguishes read-only Preview Data from executable DS-WORKFLOW.
+
+## Build 34 verification
+
+From repository root:
+
+```sh
+node --test candidate/cp042-build34-preview-data/*.test.cjs
+node candidate/cp042-build34-preview-data/latest-build30-regression.cjs
+node --test candidate/cp042-build30/*.test.cjs
+node candidate/cp042-build34-preview-data/verify-composition.cjs
+node candidate/cp042-build34-preview-data/smoke-build-csv.cjs
+```
+
+Native Rust: 5 tests. Candidate: 85 tests (76 inherited and 9 preview-specific); 74 integrated prior workflow tests and 85 unchanged Build 30 tests. Composed application smoke uses real disposable synthetic files through a Node browser filesystem shim; confirms prior normalization, masks, Build CSV, workflows and retained Receipts, then verifies first/last/range preview with original decimal identities, filters, zero changed or added files, and Performance Console telemetry. A second actual materialized 500-row Store verifies 50/250-row navigation, exact copied page text, and byte-for-byte immutable files. A synthetic certified Store with 500 governed data columns and one mask verifies the 100-artifact selection cap, explicit default/first-100 behavior, refusal of the 101st selection, selection of physical column C500, independent filter-only mask evaluation, displayed-mask slot accounting, direct horizontal jump, exact clipboard and immutable files; the 4 MiB decoded viewport bound is independently tested. The existing Build CSV and mask-expression limits are unchanged.
+
+Synthetic 1,000,000-record quoted multiline column: cold last scan read 10,000,006 COL bytes; warm nearby page read 46,726 COL bytes; checkpoint array 1,960 bytes. These are controlled I/O observations, not native-browser or formal DS Data Games timings. Corruption, sparse/zero masks, Unicode, clipboard quoting, large cell expansion and cancellation are covered by the new kernel/host tests.
+
+Native Windows/Edge, real File System Access API, interactive clipboard/layout qualification, the 29M fixture and formal Speed/Effort/Greed tests are pending. Local Chromium executable is unavailable, so the composed smoke is not a real browser UI test. Use disposable Suitcases only. No deployment or benchmark replacement.
+
+---
+
+## New in Build 33
+
+- Extend Build CSV Work Order: one current certified Store; select/reorder 1–32 original or derived columns; select reusable existing compatible masks, edit a Boolean expression using insertion controls (AND, OR, unary NOT, parentheses and XOR), see fully parenthesized logic and highlighted DS-STEPS, choose a new CSV filename and optional comments.
+- Up to 32 distinct mask streams, 127 expression nodes and depth 64. No masks means all rows. Source/derived values remain text, canonical CSV quoting and relative SRID order are preserved. A zero-match run writes a header-only CSV.
+- The verified Build 32 Rust/WASM Boolean kernel evaluates each expression operation over bounded mask windows; the unchanged CP033 Rust/WASM kernel performs ordered CSV reconstruction. JS only parses/compiles structure, binds artifacts and transports buffers. A virtual effective mask is streamed in memory; no intermediate mask file and no original source CSV read. Repeated mask aliases share one stream. Existing source and WASM binaries are unchanged (no new Rust compiler invocation required).
+- The inherited 4 MiB maximum input window and 1 MiB field limit remain; adaptive windows account for columns, distinct masks and expression depth. Strict validation includes every physical token and selected logical record, original SRID verification, output row/byte readback and input stability. Final deliverable is a new ordinary CSV; no successor Store SMAP, SRID, COLM or MASK. A saved Work Order registry SMAP may be added. Errors/cancellation refuse publication or report uncertain publication evidence.
+- Governed Receipt records Store/current SMAP/SRID, physical and logical expression, ordered input identities, output filename and bytes, rows examined/exported/excluded, comments, certification, both WASM fingerprints and I/O counters. A streaming output SHA-256 is deferred; structural readback and byte/row counts are mandatory.
+- DS-WORKFLOW import/export, GUI population/editing, current and executed snapshots, read-only syntax highlighted DS-STEPS, AI Markdown and PDF guide, Execution/Performance consoles and offline HTML export. Single executable Work Order guard remains. Historical parsers remain intact.
+
+## Build 32 addition
+
+Create Filter Mask and Combine Filter Masks are standalone Workspace Work Orders. They preserve every row and all input artifacts, generating one BOM + MSK + LF + 0/1 LF per source row, under __DS__MASK__YYYYMMDDTHHmmssSSSZ__UUID-v4.csv. A successor SMAP associates the alias with the existing Store and SRID. Comments round-trip in DS-STEPS and DS-WORKFLOW, are saved with the governed Work Order, and are not executed. Exact decimal comparisons, canonical date ranges, text comparisons, physical blanks and reserved exceptions are supported, as are AND/OR/NOT/AND_NOT/XOR of existing masks. Rust/WASM handles evaluation, strict streaming CSV decoding and independent output readback. The host controls file access, certification, receipts and GUI, with the same 4 MiB windows and 1 MiB source record bound. The mask policy is DS-MASK-1-RUST-WASM. The original Filter as Text remains for compatibility.
+
+The private Rust source is in feature/governed-filter-masks under cp042/governed-filter-masks; the WASM payload and fingerprint are embedded in mask-core.js. The source build recipe pins the checksum. Searchable distinct-value checklist and relative dates are deferred. The existing single-Work-Order execution guard remains.
+
+## Preserved Build 31 implementation
+
+- Rust owns canonical CSV record decoding, UTF-8 checks, calendar interpretation (including Gregorian leap years, fractions, Excel modes), output encoding, exception classification, streaming counters and independent output readback.
+- Browser JS only hosts the verified WASM module, transports bounded chunks, presents the GUI/sample, and uses the existing certified Suitcase, publication, Work Order and Receipt machinery.
+- 23-character successful output: YYYY.MM.DD.HH.mm.ss.SSS (17 ASCII digits and six periods). Policy DS-DATETIME-2-RUST-WASM-DOTTED replaces the earlier compact development policy; no historical COL is changed. The 23-character representation is canonical for all modes; automatic recognition accepts both dotted and supported compact input. BLK, TXT, UNK and AMB are three-letter exception tokens in the same column. No timezone assumptions or conversion.
+- One new COLM with UTC/UUID identity and one successor SMAP, sharing the existing SRID; originals remain untouched. Optional alias and comments; DS-STEPS, DS-WORKFLOW and AI assistance are updated.
+- Latest Build 30 presentation preserved: syntax-highlighted DS-STEPS and workflow viewer (Original/Current, Copy), both syntax-highlighted consoles with self-contained offline HTML exports, editable populated Workspace, canonical MASTER WORK ORDER / WORK ORDER / EXECUTE syntax with legacy imports, and manually executed workflow snapshots. Normalize Date/Time also reports processing and phase timing to the Performance Console.
+- Automatic, preferred DMY/MDY, enumerated explicit formats, and explicitly selected Excel 1900 or 1904 modes.
+- Module uses 4 MiB input/output buffers and a 1 MiB canonical source record bound. An invalid governed source or bounded-record violation refuses the Work Order rather than silently changing row cardinality.
+- Rust source and reproducible build recipe reside in the private source repository branch feature/normalize-datetime; WASM payload and its SHA-256 are embedded in normalize-core.js and pinned by the candidate launcher. The Work Order and Receipt record the policy, output format and WASM SHA-256. Historical compact-policy Work Orders remain inspectable, and must be replaced by a new version for execution.
+
+## Verification
+
+From repository root:
+
+```sh
+node --test candidate/cp042-build33-build-csv/*.test.cjs
+node candidate/cp042-build33-build-csv/latest-build30-regression.cjs
+node --test candidate/cp042-build30/*.test.cjs
+node candidate/cp042-build33-build-csv/verify-composition.cjs
+node candidate/cp042-build33-build-csv/smoke-build-csv.cjs
+```
+
+Local verification: 76 Rust/WASM, workflow and console tests, including one-million-row Boolean composition, strict malformed-token/short-read rejection, split windows, repeated masks and workflow round trip. Composed synthetic Suitcase (real files, Node browser filesystem shims) verifies Build 32 normalization/mask work orders, nested Boolean projection, zero-match header-only and unfiltered export, reordered source/derived COLs, UTF-8/quoted multiline fields, exact bytes, comments, edited imported workflow, manual executed snapshot, no overwrite, immutable original artifacts, retained Receipt and no intermediate MASK/scratch after success.
+
+## Qualification limits
+
+Native Windows/Edge, real File System Access API, GUI layout, 29M StatsCan, formal performance/benchmarks and production release are pending. Use only disposable Suitcases; older builds may reject successor Store SMAPs introduced by Build 31/32. No production or benchmark deployment has occurred.

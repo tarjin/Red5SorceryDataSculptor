@@ -1,0 +1,155 @@
+/* Build 38 governed ordered column shaping. */
+const ds38Core=ds38ShapeCore(),ds38PriorParse=cp029ParseWko,ds38PriorReceipt=cp030Receipt;
+const ds38Kind=r=>r.node.fxId==="mergecolumns"?"merge":"split";
+const ds38Op=k=>k==="merge"?"MERGE COLUMNS":"SPLIT COLUMNS";
+const ds38Title=k=>k==="merge"?"Merge Columns":"Split Columns";
+function ds38State(r){return r.node.ds38??(r.node.ds38={map:"",columns:[],outputs:[""],settings:{separator:",",whitespace:"preserve",skipEmpty:false},preset:"comma",mat:null})}
+function ds38ValidateAliases(map,outputs){for(const a of outputs)ds31ValidateAlias(map,a);if(new Set(outputs.map(ds31Key)).size!==outputs.length)throw Error("Duplicate output alias")}
+function ds38Model(r,validate=true){
+ const p=ds38State(r),kind=ds38Kind(r),map=cp031CurrentGUI().find(m=>m.name===p.map||m.store===p.map);
+ if(!map)throw Error("Choose a current Store");
+ const rows=p.columns.map(c=>ds34Resolve(map,c,"col")),notes=r.node.notes||"";
+ if(notes.length>10000)throw Error("Comments exceed 10,000 characters");
+ const m=ds38Core.model(kind,{columns:rows.map(x=>x[6]),outputs:p.outputs,settings:p.settings});
+ if(validate)ds38ValidateAliases(map,m.outputs);
+ return {shape:kind,name:r.node.name,store:map.store,...m,notes};
+}
+function ds38Draft(r,m,live){
+ const c={policy:ds38Core.policy(m.shape),wasm:ds38Core.hash(m.shape),columns:live.selected.map(x=>x[7]),outputs:m.outputs,settings:m.settings,notes:m.notes};
+ return ["SUITCASE: .","WORK ORDER AS "+cp031Literal(m.name),"MAP "+cp031Literal(live.map.name),"CONFIGURATION "+JSON.stringify(c),ds38Op(m.shape)].join("\n");
+}
+cp029ParseWko=function(name,raw){
+ const text=cp029Text(raw),kind=text.endsWith("\nMERGE COLUMNS\n")?"merge":null;
+ if(!kind)return ds38PriorParse(name,raw);
+ const id=cp026Identity(name),l=text.split("\n");
+ if(!id||id.cls!=="WKO"||id.ext!=="txt"||raw.length>CP029_LIMIT||l.length!==6||l[0]!=="SUITCASE: .")throw Error("Invalid column shaping Work Order");
+ const lit=(v,p)=>{const m=new RegExp("^"+p+' "([^"\\x00-\\x1f]+)"'+String.fromCharCode(36)).exec(v);if(!m||!m[1].trim())throw Error("Invalid "+p);return m[1]};
+ const alias=lit(l[1],"WORK ORDER AS"),map=lit(l[2],"MAP"),c=JSON.parse(l[3].slice(14));
+ if(!c||Object.keys(c).length!==6||l[3]!=="CONFIGURATION "+JSON.stringify(c)||cp026Identity(map)?.cls!=="MAP"||!Array.isArray(c.columns)||c.columns.some(x=>cp026Identity(x)?.cls!=="COL")||c.policy!==ds38Core.policy(kind)||c.wasm!==ds38Core.hash(kind)||typeof c.notes!=="string"||c.notes.length>10000)throw Error("Invalid column shaping configuration");
+ const settings=ds38Core.config(kind,c.settings);if(JSON.stringify(settings)!==JSON.stringify(c.settings)||!Array.isArray(c.outputs))throw Error("Noncanonical shape settings");
+ // Validate the schema using logical dummy aliases; governed input IDs are separately validated.
+ ds38Core.model(kind,{columns:c.columns.map((_,i)=>{let a="Input "+i;while(c.outputs.some(x=>ds31Key(x)===ds31Key(a)))a+="!";return a}),outputs:c.outputs,settings});
+ if(new Set(c.columns).size!==c.columns.length)throw Error("Duplicate physical column");
+ return {operation:ds38Op(kind),shape:kind,alias,map,columns:c.columns,outputs:c.outputs,settings,notes:c.notes,text};
+};
+async function ds38Preflight(target,m,guard=()=>{},checkAliases=true){
+ const dir=target.handle,initial=await cp031Maps(dir,guard);
+ if(initial.names.some(n=>/^__DS__(?:SCR|SCRT)__/i.test(n)))throw Error("Unresolved scratch evidence");
+ const refs=new Set(initial.maps.flatMap(x=>[x.rid,...x.rows.map(r=>r[7])]));
+ if(initial.names.some(n=>/^__DS__(?:RID|SRID|COL|COLM|MSK|MASK)__/i.test(n)&&!refs.has(n)))throw Error("Unassociated governed artifact");
+ const {map,current,selected}=cp031Select(initial.maps,m.map||m.store,m.columns);
+ if(!current||current.name!==map.name)throw Error("Select the current Store SMAP");
+ ds38Core.model(m.shape,{...m,columns:selected.map(r=>r[6])});if(checkAliases)ds38ValidateAliases(map,m.outputs);
+ const inventory=new Map(target.files.map(f=>[f.name,f])),bound=[];
+ async function bind(name,alias,header=null){guard();const h=await dir.getFileHandle(name),file=await h.getFile(),old=inventory.get(name);if(!old||file.name!==name||file.size!==old.size||file.lastModified!==old.modified)throw Error("Artifact changed since certified Suitcase scan: "+alias);const e={name,alias,handle:h,file,header};bound.push(e);return e}
+ const entries=[];for(const row of selected){const head=cp025Encoder.encode("\uFEFF"+(row[5]===""?'""':cp025Quote(row[5]))+"\n");const e=await bind(row[7],row[6],head);await cp027Tier1Col(e.file,row[5],guard);entries.push(e)}
+ await bind(map.rid,"SRID");await bind(map.name,"Store SMAP");await bind(target.certificate,"Suitcase certificate");
+ async function check(){for(const e of bound){guard();const h=await dir.getFileHandle(e.name),file=await h.getFile();if(!await h.isSameEntry(e.handle)||file.name!==e.name||file.size!==e.file.size||file.lastModified!==e.file.lastModified)throw Error("Governed input changed: "+e.alias)}guard()}
+ await check();return {initial,map,selected,entries,bound,check};
+}
+function ds38Successor(map,outputs,names){
+ ds38ValidateAliases(map,outputs);
+ const ordinal=Math.max(DS31_DERIVED_FIRST-1,...map.rows.filter(cp032IsCol).map(r=>Number(r[4])));
+ if(ordinal+outputs.length>DS31_DERIVED_LAST)throw Error("Derived column ordinal space exhausted");
+ const rows=map.rows.filter(cp032IsCol).concat(outputs.map((a,i)=>[map.store,map.rid,map.ridAlias,map.source,String(ordinal+i+1),a,a,names.COLS[i].final]),map.rows.filter(cp032IsMask));
+ const bytes=cp032MapBytes(rows);if(bytes.length>CP029_LIMIT)throw Error("Successor SMAP exceeds review bound");
+ cp026ParseMap(names.MAP.final,bytes);return bytes;
+}
+async function ds38Transform({target,parsed,live,uuid,guard=()=>{},beginCommit=()=>{},progress=()=>{},facts,engine,perf,now=()=>new Date()}){
+ const dir=target.handle,{map,initial,selected,entries}=live,stats=facts.stats;
+ if(parsed.map!==map.name||JSON.stringify(parsed.columns)!==JSON.stringify(selected.map(x=>x[7])))throw Error("Saved Work Order differs from validated inputs");
+ const model=ds38Core.model(parsed.shape,{...parsed,columns:selected.map(x=>x[6])});
+ facts.store=map.store;facts.map=map.name;facts.rid=map.rid;facts.sourceCols=parsed.columns;facts.outputs=parsed.outputs;facts.settings=parsed.settings;
+ const health=await cp027ValidateBase(dir,map,engine,guard,()=>{}),n=health.count;if(n>BigInt(Number.MAX_SAFE_INTEGER))throw Error("SRID exceeds safe row bound");
+ await cp038VerifyRid(health.rf,n,guard);facts.expected=String(n);
+ const names=cp025Names(now(),uuid,model.outputs.length),mp=names.MAP;
+ if(cp026Identity(mp.final).ms<=map.ms)throw Error("Successor SMAP timestamp must follow predecessor");
+ const mapBytes=ds38Successor(map,model.outputs,names),own=[],writers=new Set();
+ const occupied=async name=>{for await(const [x] of dir.entries())if(x.toLowerCase()===name.toLowerCase())return true;return false};
+ const absent=async name=>{guard();if(await occupied(name))throw Error("Artifact filename collision: "+name)};
+ const signature=ms=>JSON.stringify(ms.slice().sort((a,b)=>a.name.localeCompare(b.name)));
+ async function stage(spec){await absent(spec.stage);await absent(spec.final);const h=await dir.getFileHandle(spec.stage,{create:true}),item={spec,h,name:spec.stage};own.push(item);if(typeof h.move!=="function")throw Error("Strict SCR rename unsupported");const w=await h.createWritable({keepExistingData:false});writers.add(w);return {item,w,sha:new ds35Core.Sha256(),bytes:0}}
+ async function close(w){await w.close();writers.delete(w)}
+ async function promote(item){await absent(item.spec.final);guard();await item.h.move(item.spec.final);item.name=item.spec.final;const h=await dir.getFileHandle(item.name);if(!await h.isSameEntry(item.h)||await occupied(item.spec.stage))throw Error("Rename readback failed")}
+ let committing=false;
+ try{
+  await live.check();const out=[];
+  for(const spec of names.COLS)out.push(await stage(spec));
+  const write=async (i,bytes)=>{guard();const s=out[i];s.sha.update(bytes);await s.w.write(bytes);s.bytes+=bytes.length};
+  for(let i=0;i<out.length;i++)await write(i,cp025Encoder.encode("\uFEFF"+cp025Quote(model.outputs[i])+"\n"));
+  perf?.mark("Rust WASM column generation and writers");
+  const sourceHashes=entries.map(()=>new ds35Core.Sha256());const result=await ds38Core.run(parsed.shape,model,entries,{guard,write,progress,stats,expected:Number(n),perf,sourceHashes});facts.sourceDetails=entries.map((e,i)=>({alias:e.alias,filename:e.name,bytes:e.file.size,sha256:sourceHashes[i].digest()}));Object.assign(stats,result,{output:out.reduce((a,b)=>a+b.bytes,0)});
+  perf?.mark("Canonical column and SHA-256 readback");
+  facts.outputDetails=[];
+  for(let i=0;i<out.length;i++){const s=out[i];await close(s.w);const file=await s.item.h.getFile(),sha=s.sha.digest();if(file.size!==s.bytes)throw Error("COL bytes mismatch");
+   await cp027Tier1Col(file,model.outputs[i],guard);const rb={};await ds31Scan(file,model.outputs[i],{code:7,parameter:0,whitespace:"preserve"},guard,()=>{throw Error("Readback emitted data")},()=>{},n,rb,perf);
+   if(await ds35Core.shaFile(file,guard)!==sha)throw Error("COL SHA-256 readback mismatch");
+   stats.verifyBytes=(stats.verifyBytes||0)+rb.input;facts.outputDetails.push({alias:model.outputs[i],filename:s.item.spec.final,rows:Number(n),bytes:s.bytes,sha256:sha});
+  }
+  const sm=await stage(mp);await sm.w.write(mapBytes);await close(sm.w);await cp025VerifyChunks(await sm.item.h.getFile(),[mapBytes],guard);
+  await health.check();await live.check();
+  const final=await cp031Maps(dir,guard),scratch=final.names.filter(n=>/^__DS__(?:SCR|SCRT)__/i.test(n));
+  if(signature(final.maps)!==signature(initial.maps)||scratch.length!==own.length||scratch.some(x=>!own.some(s=>s.name===x)))throw Error("Unexpected SMAP or scratch evidence");
+  guard();beginCommit();committing=true;for(const s of out)await promote(s.item);await health.check();await live.check();
+  if(signature((await cp031Maps(dir,guard)).maps)!==signature(initial.maps))throw Error("Store changed before successor publication");
+  await promote(sm.item);facts.result="SUCCESS";facts.published=out.map(s=>s.item.spec.final);facts.successor=mp.final;
+ }catch(e){for(const w of writers)try{await w.abort()}catch(_){}const residue=[];for(const item of own){try{if(committing){residue.push(item.name);continue}const h=await dir.getFileHandle(item.name);if(!await h.isSameEntry(item.h))throw Error("Stage identity changed");await dir.removeEntry(item.name)}catch(_){residue.push(item.name)}}facts.reason=e.message;facts.residue=residue;throw Error(e.message+(committing?"; publication uncertain":"")+(residue.length?"; inspect attributable files: "+residue.join(", "):""))}
+}
+cp030Receipt=function(f,name,utc){
+ if(f.operation!=="MERGE COLUMNS")return ds38PriorReceipt(f,name,utc);
+ const id=cp026Identity(name),w=cp026Identity(f.wko);
+ if(!id||id.cls!=="RCP"||id.ext!=="txt"||!w||w.cls!=="WKO"||w.ext!=="txt"||id.ms!==Date.parse(utc)||w.ms>Date.parse(f.started)||Date.parse(f.started)>Date.parse(f.finished)||Date.parse(f.finished)>id.ms)throw Error("Receipt chronology/identity refused");
+ const s=f.stats,q=cp030Q,pairs=[["RECEIPT_VERSION",1],["RECEIPT_FILENAME",q(name)],["RECEIPT_UTC",utc],["WORK_ORDER_FILENAME",q(f.wko)],["OPERATION",f.operation],["RUN_STARTED_UTC",f.started],["RUN_FINISHED_UTC",f.finished],["DURATION_MS",f.durationMs],["RESULT",f.result],["DIAGNOSTIC_ID","NONE"],["POLICY",ds38Core.policy(f.shape)],["SHAPE_WASM_SHA256",ds38Core.hash(f.shape)],["STORE_ALIAS",q(f.store)],["BASE_MAP_FILENAME",q(f.map)],["RID_FILENAME",q(f.rid)],["RID_ACTION","REUSED"],["SOURCE_COL_FILENAMES",JSON.stringify(f.sourceCols)],["SOURCE_COLUMNS",JSON.stringify(f.sourceDetails)],["SUITCASE_CERTIFICATE",q(f.certificate)],["OUTPUT_COLUMNS",JSON.stringify(f.outputDetails)],["SUCCESSOR_MAP_FILENAME",q(f.successor)],["SETTINGS",JSON.stringify(f.settings)],["COMMENTS",JSON.stringify(f.notes)],["EXPECTED_ROWS",f.expected],["ROWS_PROCESSED",s.rows],["EMPTY_OUTPUT_FIELDS",s.empty],["OUTPUT_BYTES_WRITTEN",s.output],["OUTPUT_VERIFICATION","SHA256_PASS"],["IDENTITY_COLLISION_RETRIES",f.retries]];
+ return cp025Encoder.encode(pairs.map(([k,v])=>k+": "+v).join("\n")+"\n");
+};
+function ds38Status(p,text){p.mat={text};if($("ds38Status"))$("ds38Status").textContent=text}
+async function ds38Run(r){
+ const target=suitcase,p=ds38State(r),m=ds38Model(r),title=ds38Title(m.shape);
+ if(!target?.certificate||target.scanError||cp040Dirty(cp040Context)||activeMat||activeUtf8||certBusy||!r.node.enabled)throw Error("Certified available Suitcase required");
+ if(await target.handle.queryPermission({mode:"readwrite"})!=="granted")throw Error("Read/write permission required");
+ const job={p,cancel:false,committing:false},guard=()=>{if(job.cancel||target!==suitcase||!target.certificate||cp040Dirty(cp040Context))throw Error("Run cancelled or Suitcase changed")};
+ ds31ManualStart(r);const perf=dsPerfStart(title,m.store);cp026ClearError();activeMat=job;cp026ElapsedBegin();ds38Status(p,"Validating Store…");render();let facts;
+ try{
+  await perf.begin();const live=await ds38Preflight(target,{...m,map:p.map,columns:p.columns},guard);
+  const auth=await cp030SaveOrReuse({dir:target.handle,draft:ds38Draft(r,m,live),uuid:newUuidV4,choose:(a,f)=>cp031Choose(a,f,p,title),guard});if(auth.cancelled)throw Error("Work Order save cancelled");
+  const start=performance.now();facts={shape:m.shape,operation:ds38Op(m.shape),wko:auth.name,notes:m.notes,certificate:target.certificate,result:"REFUSED",started:new Date().toISOString(),retries:0,stats:{}};
+  const wasm=Uint8Array.from(atob(CP025_WASM_BASE64),c=>c.charCodeAt(0)),hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",wasm)),b=>b.toString(16).padStart(2,"0")).join("");if(hash!==CP025_WASM_SHA256)throw Error("Inherited validation WASM fingerprint mismatch");const engine=(await WebAssembly.instantiate(wasm)).instance.exports;
+  await ds38Transform({target,parsed:auth.parsed,live,uuid:newUuidV4,guard,facts,engine,perf,progress:i=>ds38Status(p,i.toLocaleString()+" rows processed"),beginCommit:()=>{job.committing=true;ds38Status(p,"Publishing verified COLs and successor SMAP…")}});
+  facts.finished=new Date().toISOString();facts.durationMs=Math.round(performance.now()-start);perf.mark("Receipt publication");
+  try{facts.receipt=(await cp030Publish(target.handle,facts,newUuidV4)).filename}catch(e){throw Error("COLs and SMAP published; Receipt persistence FAILED: "+e.message)}
+  p.map=facts.successor;ds38Status(p,facts.stats.rows.toLocaleString()+" rows · "+m.outputs.length+" new governed column"+(m.outputs.length===1?"":"s")+" · Receipt committed.");appendLog("["+title+"] "+p.mat.text);ds31ManualSuccess(r,m,facts,target);return facts;
+ }finally{const s=facts?.stats||{};dsPerfEnd(perf,facts?.result==="SUCCESS"&&facts?.receipt?"success":"fail",{"Rows processed":s.rows||0,"Output columns":m.outputs.length,"COL bytes read":s.input||0,"COL bytes written":s.output||0,"Readback bytes":s.verifyBytes||0});try{await scanSuitcase(target)}catch(e){failScan(target,e)}activeMat=null;updateSuitcaseChrome();try{render()}finally{cp026ElapsedEnd();$("runConsole").hidden=true}}
+}
+async function ds38Preview(r){
+ const p=ds38State(r),target=suitcase,m=ds38Model(r);if(activeMat||activeUtf8||certBusy||!ds34Available())throw Error("Certified available Suitcase required");
+ const job={p,cancel:false,committing:false,preview:true},guard=()=>{if(job.cancel||target!==suitcase||!ds34Available())throw Error("Preview cancelled or Suitcase changed")};
+ activeMat=job;render();const draft=JSON.stringify(m);try{const live=await ds38Preflight(target,{...m,map:p.map,columns:p.columns},guard),out=m.outputs.map(()=>[]);await ds38Core.run(m.shape,m,live.entries,{guard,limit:10,write:async(i,b)=>out[i].push(b)});await live.check();
+ const texts=[];for(let c=0;c<out.length;c++){const reader=cp031Reader(new Blob(out[c]),guard,{input:0,reads:0});const rows=[];for(let i=0;i<10;i++){const v=await reader.next();if(v===null)break;rows.push((i+1)+": "+JSON.stringify(ds31Value(v).slice(0,160))+(v.length>160?"…":""))}texts.push(m.outputs[c]+"\n"+(rows.join("\n")||"No data rows"))}if(JSON.stringify(ds38Model(r))!==draft)throw Error("Preview configuration changed");p.preview=texts.join("\n\n");
+ }finally{activeMat=null;render()}
+}
+function ds38EditorInner(r){
+ const p=ds38State(r),kind=ds38Kind(r),maps=cp031CurrentGUI(),map=maps.find(x=>x.name===p.map||x.store===p.map),rows=(map?.rows||[]).filter(cp032IsCol),opt=(v,l,s)=>'<option value="'+esc(v)+'" '+(v===s?'selected':'')+'>'+esc(l)+'</option>';
+ const choices=rows.filter(x=>!p.columns.includes(x[7]));
+ const presets=[["none","None"],["space","Space"],["comma","Comma"],["tab","Tab"],["hyphen","Hyphen"],["custom","Custom"]];
+ const inputs='<label class="field"><span>Add source or derived column (up to 100)</span><select id="ds38Add">'+opt("","Choose column…","")+choices.map(x=>opt(x[7],x[6],"")).join("")+'</select></label><div>'+p.columns.map((v,i)=>'<div class="actions" style="justify-content:flex-start"><span>'+esc(rows.find(x=>x[7]===v)?.[6]||v)+'</span> <button id="ds38Up'+i+'" '+(i===0?'disabled':'')+'>↑</button><button id="ds38Down'+i+'" '+(i===p.columns.length-1?'disabled':'')+'>↓</button><button id="ds38Remove'+i+'">Remove</button></div>').join("")+'</div>';
+ const settings='<label class="field"><span>Separator</span><select id="ds38Preset">'+presets.map(x=>opt(x[0],x[1],p.preset)).join("")+'</select></label>'+(p.preset==="custom"?'<label class="field"><span>Literal separator (multicharacter allowed)</span><textarea id="ds38Separator" rows="2">'+esc(p.settings.separator)+'</textarea></label>':'')+ds36Select("ds38Whitespace",p.settings.whitespace)+'<label class="field"><span>Skip empty values after whitespace handling</span><input type="checkbox" id="ds38Skip" '+(p.settings.skipEmpty?'checked':'')+'></label>';
+ return (ds31ManualAvailable(r)?'<div class="section wo-section"><div class="sectionhead"><h3>Executed workflow</h3></div><div class="sectionbody"><button id="ds38View">View Workflow</button> <button id="ds38Export">Export Workflow</button></div></div>':'')+'<div class="section wo-section"><div class="sectionhead"><h3>'+ds38Title(kind)+'</h3></div><div class="sectionbody"><label class="field"><span>Store</span><select id="ds38Map">'+opt("","Choose Store…",p.map)+maps.map(m=>opt(m.name,m.store,p.map)).join("")+'</select></label>'+inputs+settings+p.outputs.map((v,i)=>'<label class="field"><span>Output column alias'+(p.outputs.length>1?' '+(i+1):'')+'</span><input id="ds38Alias'+i+'" value="'+esc(v)+'"></label>').join("")+'<label class="field"><span>Comments (optional)</span><textarea id="ds38Notes" maxlength="10000" rows="3">'+esc(r.node.notes||"")+'</textarea></label><p id="ds38Hint" class="small muted"></p><button id="ds38Preview">Preview first 10 rows</button><pre id="ds38Sample" style="white-space:pre-wrap">'+esc(p.preview||"")+'</pre><div class="actions"><button id="ds38Run" class="primary">Run '+ds38Title(kind)+'</button></div><p id="ds38Status" class="small" role="status">'+esc(p.mat?.text||"")+'</p></div></div><div class="section wo-section"><div class="sectionhead"><h3>DS-STEPS (read only)</h3></div><div class="sectionbody"><pre id="ds38Steps" class="ds30-code-preview" tabindex="0"></pre></div></div>';
+}
+function ds38BindInner(r){
+ const p=ds38State(r),update=()=>{let ready=false;try{const m=ds38Model(r);ds30PaintPreview($("ds38Steps"),ds30.stepText(m));$("ds38Hint").textContent="Ready — produces new governed columns; source values are unchanged.";ready=true}catch(e){ds30PaintPreview($("ds38Steps"),e.message,true);$("ds38Hint").textContent=e.message}const busy=!!activeMat||!!activeUtf8||certBusy;$("ds38Run").disabled=!ready||!r.node.enabled||busy;$("ds38Preview").disabled=!ready||busy;ds31WorkspaceChanged()};
+ const clear=()=>{p.preview="";if($("ds38Sample"))$("ds38Sample").textContent=""};const redraw=()=>{clear();render()};
+ $("ds38Map").onchange=e=>{p.map=e.target.value;p.columns=[];p.outputs=[""];redraw()};
+ $("ds38Add").onchange=e=>{if(e.target.value&&!p.columns.includes(e.target.value)&&p.columns.length<100){p.columns.push(e.target.value);if(!p.outputs[0])p.outputs[0]="Merged";redraw()}};
+ p.columns.forEach((v,i)=>{for(const [id,delta] of [["ds38Up",-1],["ds38Down",1]])$(id+i).onclick=()=>{if(i+delta>=0&&i+delta<p.columns.length){[p.columns[i],p.columns[i+delta]]=[p.columns[i+delta],p.columns[i]];redraw()}};$("ds38Remove"+i).onclick=()=>{p.columns.splice(i,1);redraw()}});
+ $("ds38Preset").onchange=e=>{p.preset=e.target.value;if(p.preset!=="custom")p.settings.separator={none:"",space:" ",comma:",",tab:"\t",hyphen:"-"}[p.preset];redraw()};
+ if(p.preset==="custom")$("ds38Separator").oninput=e=>{p.settings.separator=e.target.value;clear();update()};
+ $("ds38Skip").onchange=e=>{p.settings.skipEmpty=e.target.checked;clear();update()};
+ $("ds38Whitespace").onchange=e=>{p.settings.whitespace=e.target.value;clear();update()};
+ p.outputs.forEach((v,i)=>{$("ds38Alias"+i).oninput=e=>{p.outputs[i]=e.target.value;clear();update()}});
+ $("ds38Notes").oninput=e=>{r.node.notes=e.target.value;update()};
+ if($("ds38View"))$("ds38View").onclick=()=>$("ds30-manual-view").onclick();if($("ds38Export"))$("ds38Export").onclick=()=>$("ds30-manual-export").onclick();
+ $("ds38Preview").onclick=async()=>{try{await ds38Preview(r)}catch(e){ds38Status(p,e.message);render()}};
+ $("ds38Run").onclick=async()=>{try{const route=ds31ImportedRun(r);if(route)return await route;await ds38Run(r)}catch(e){appendLog("["+ds38Title(ds38Kind(r))+"] "+e.message);cp026Error(e.message);ds38Status(p,e.message);render()}};update();
+}
+
+ds38Editor=ds38EditorInner;ds38Bind=ds38BindInner;
