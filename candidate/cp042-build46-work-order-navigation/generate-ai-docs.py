@@ -112,7 +112,13 @@ def blocks(nodes, style="body"):
             code = c[1]
             if any(pdfmetrics.stringWidth(line, "DS-Mono", 8.2) > WIDTH - 24 for line in code.splitlines()):
                 raise ValueError("Code line exceeds PDF content width")
-            result.append(KeepTogether([Preformatted(code, styles["code"])]))
+            example = Preformatted(code, styles["code"])
+            # Keep an immediately preceding heading with its code sample.
+            # A nested KeepTogether otherwise can orphan the caption.
+            if result and isinstance(result[-1], Paragraph) and result[-1].style.name in ("h2", "h3"):
+                result.append(KeepTogether([result.pop(), example]))
+            else:
+                result.append(KeepTogether([example]))
         elif t in ("BulletList", "OrderedList"):
             ordered = t == "OrderedList"
             items = c[1] if ordered else c
@@ -155,7 +161,7 @@ def page(canvas, _doc):
     canvas.setFont("DS", 8)
     canvas.setFillColor(MUTED)
     canvas.drawString(50, letter[1]-31, "Red5Sorcery Data Sculptor")
-    canvas.drawRightString(letter[0]-50, letter[1]-31, "CP042 Build 45 DS-CALC candidate")
+    canvas.drawRightString(letter[0]-50, letter[1]-31, "CP042 Build 46 Work Order Navigation")
     canvas.setStrokeColor(LINE)
     canvas.line(50, letter[1]-38, letter[0]-50, letter[1]-38)
     canvas.line(50, 38, letter[0]-50, 38)
@@ -177,7 +183,7 @@ def main():
     ast = json.loads(subprocess.check_output(
         ["pandoc", "--from=markdown-smart", "--to=json"], input=source_bytes, cwd=ROOT))
     # A stable PDF creation date for this frozen candidate reference; callers may override.
-    os.environ.setdefault("SOURCE_DATE_EPOCH", "1797379200")
+    os.environ.setdefault("SOURCE_DATE_EPOCH", "1797638400")
     doc = SimpleDocTemplate(str(pdf), pagesize=letter, leftMargin=50, rightMargin=50,
                             topMargin=52, bottomMargin=51, title="DS-WORKFLOW Language Reference",
                             author="Red5Sorcery Data Sculptor", invariant=1, pageCompression=1)

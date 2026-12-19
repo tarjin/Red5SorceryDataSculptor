@@ -11,9 +11,10 @@ Date: 2026-12-19. LABS candidate based on Build 45, c472560b9187fae500dd2a0df69f
 - Small screens use a compact, vertically scrollable sticky pane; desktop uses a persistent left rail. Further user testing and polish are expected.
 
 ## Governance and implementation
-The original Build 45 fingerprint-checked launcher composes the frozen base and all existing JS/WASM assets. Only a pinned navigation module, composition verifier and candidate labeling are added. No engine/operation/DS-WORKFLOW/DS-STEPS format, certification, Receipt, Store or lineage changes. Existing AI Assistance reference/PDF is carried forward unchanged because the language and operations have not changed. No new telemetry or persistence. No auto-run or auto-add. The native engine and workflow guards remain authoritative.
+The original Build 45 fingerprint-checked launcher composes the frozen base and all existing JS/WASM assets. Only a pinned navigation module, composition verifier and candidate labeling are added. No engine/operation/DS-WORKFLOW/DS-STEPS format, certification, Receipt, Store or lineage changes. The initial publication carried the Build 45 AI guide forward. The Build 46 documentation revision now describes persistent navigation, the human/AI workflow round trip, and actual capability limits; the language reference, embedded Markdown, PDF and fingerprint manifest are regenerated together. No engine changes are required. No new telemetry or persistence. No auto-run or auto-add. The native engine and workflow guards remain authoritative.
 
 ## Qualification
+- Documentation qualification: regenerate from canonical Markdown; verify manifest, embedded copy, PDF and version/capability labels using ai-documentation.test.cjs. Independent AI model interoperability qualification is pending.
 - Verified exact Build 45 source Git object hashes and frozen base SHA-256; composed Build 46 with runtime syntax and pinned asset checks.
 - 177/177 existing Node tests passed (including DS-CALC, date provenance, mask, split/combine, grouped describe, workflow and console presentation).
 - Full composed engine smoke test passed using synthetic files and local disk / browser API shims. This exercises actual JS/WASM execution and governed output, not visual behavior.
