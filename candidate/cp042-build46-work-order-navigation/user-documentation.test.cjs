@@ -8,6 +8,9 @@ test("user catalogue source, generated pages and manifest agree",()=>{
  assert.equal(new Set(tasks.map(x=>x.id)).size,tasks.length);
  for(const [file,hash] of Object.entries(manifest.sha256))assert.equal(sha(path.join(docs,file)),hash,file);
  assert.equal((md.match(/^#### /gm)||[]).length,features.length+tasks.length);
+ assert.ok(manifest.sha256["USER-DOCUMENTATION.pdf"]);
+ assert.equal(fs.readFileSync(path.join(docs,"USER-DOCUMENTATION.pdf")).subarray(0,5).toString(),"%PDF-");
+ assert.match(html,/href="USER-DOCUMENTATION\.pdf"/);
  assert.equal((html.match(/<article class="entry"/g)||[]).length,features.length+tasks.length);
  for(const f of features)assert.equal((html.match(new RegExp('id="feature-'+f.id+'"',"g"))||[]).length,1);
  for(const t of tasks){assert.equal((html.match(new RegExp('id="task-'+t.id+'"',"g"))||[]).length,1);for(const f of t.features.split(","))assert(ids.has(f));}

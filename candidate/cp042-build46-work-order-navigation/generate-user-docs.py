@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Render the Build 46 task and feature catalogue from tab-separated source.
-No browser access, telemetry, remote assets, or third-party runtime dependencies.
+No browser access, telemetry, or remote assets. PDF generation uses the same
+ReportLab/Pandoc/font prerequisites as generate-ai-docs.py.
 """
 from pathlib import Path
 import csv
 import hashlib
 import html
 import json
+import subprocess
+import sys
 
 BASE = Path(__file__).resolve().parent
 DOCS = BASE / "docs"
@@ -86,7 +89,8 @@ def main():
     features,tasks=read("features.tsv"),read("how-to.tsv")
     (DOCS/"index.html").write_text(render(features,tasks),encoding="utf-8")
     (DOCS/"USER-DOCUMENTATION.md").write_text(markdown(features,tasks),encoding="utf-8")
-    files=["features.tsv","how-to.tsv","page.template.html","index.html","USER-DOCUMENTATION.md"]
+    subprocess.run([sys.executable,str(BASE/"generate-user-docs-pdf.py")],check=True)
+    files=["features.tsv","how-to.tsv","page.template.html","index.html","USER-DOCUMENTATION.md","USER-DOCUMENTATION.pdf"]
     m={"candidate":"Build 46","revision":REVISION,"language_revision":"2026-12-19 r04","feature_count":len(features),"task_count":len(tasks),"sha256":{n:hashlib.sha256((DOCS/n).read_bytes()).hexdigest() for n in files}}
     (DOCS/"manifest.json").write_text(json.dumps(m,indent=2)+"\n",encoding="utf-8")
     print(f"Generated {len(tasks)} How-To topics and {len(features)} feature entries.")

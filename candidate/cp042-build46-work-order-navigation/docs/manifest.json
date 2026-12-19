@@ -7,8 +7,9 @@
   "sha256": {
     "features.tsv": "8aefaaac0f4850ab42c180623329859fd8b73df340a6bbbb50c4e097a9d7652f",
     "how-to.tsv": "f76cae0aee020d518b39da3f92871a98bc49776b3e28758961cf8ee0a98449d7",
-    "page.template.html": "f1aaa027f25d2cfe16bd621d2e53e788159feaa3d94731ca22affb2c0a989955",
-    "index.html": "f0c5cceaf03eea035a4ac8e6c8c1c67436d4f766af3df69bc25181393526861e",
-    "USER-DOCUMENTATION.md": "e7879e89089e1febd2c367a3c448d210e320495bc62bebaac6cda7ac9130e22f"
+    "page.template.html": "73f84b17a783f3458d26d8f57e953aeff4ae4ee2ce573c48ab9ea5e96f6ff500",
+    "index.html": "0820193bd8d1080f52bdc2a710310e7b1d4a3d5fc7085139b4843e2847c80f37",
+    "USER-DOCUMENTATION.md": "e7879e89089e1febd2c367a3c448d210e320495bc62bebaac6cda7ac9130e22f",
+    "USER-DOCUMENTATION.pdf": "bd729cf265939b44d66dc08d0c964dbc989a0fb05ba8beffb82100341921c3cf"
   }
 }
