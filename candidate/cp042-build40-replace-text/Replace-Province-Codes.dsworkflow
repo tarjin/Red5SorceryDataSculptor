@@ -1,0 +1,21 @@
+REQUIRES
+    FILE 'Province Dictionary.csv';
+    STORE 'Example';
+
+BEGIN
+    EXECUTE 'Clean categories';
+END;
+
+MASTER WORK ORDER 'Clean categories';
+BEGIN
+    EXECUTE 'Replace province codes';
+END;
+
+WORK ORDER 'Replace province codes';
+{
+Standardize province codes while preserving unmatched source text.
+}
+BEGIN
+    USE STORE 'Example';
+    REPLACE VALUES COLUMN 'Province' USING FILE 'Province Dictionary.csv' AS 'Province Standardized' CASE SENSITIVE WHITESPACE BOTH;
+END;
