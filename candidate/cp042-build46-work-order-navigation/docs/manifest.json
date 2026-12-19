@@ -1,0 +1,14 @@
+{
+  "candidate": "Build 46",
+  "revision": "2026-12-19 d01",
+  "language_revision": "2026-12-19 r04",
+  "feature_count": 29,
+  "task_count": 59,
+  "sha256": {
+    "features.tsv": "8aefaaac0f4850ab42c180623329859fd8b73df340a6bbbb50c4e097a9d7652f",
+    "how-to.tsv": "f76cae0aee020d518b39da3f92871a98bc49776b3e28758961cf8ee0a98449d7",
+    "page.template.html": "f1aaa027f25d2cfe16bd621d2e53e788159feaa3d94731ca22affb2c0a989955",
+    "index.html": "f0c5cceaf03eea035a4ac8e6c8c1c67436d4f766af3df69bc25181393526861e",
+    "USER-DOCUMENTATION.md": "e7879e89089e1febd2c367a3c448d210e320495bc62bebaac6cda7ac9130e22f"
+  }
+}
