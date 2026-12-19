@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-18",
-  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1 complete for 14 reviewed engine/arena combinations; Campaign 2 partial field. Data Sculptor N100 and Ryzen 7 pooled from all eligible individual formal observations across both completed campaigns. No official awards. Expanded candidate roster announced 2026-12-18: six additional unscored entrants pending reviewed formal data; no new performance observations have been added.",
+  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 15 reviewed engine/arena combinations (including N100 dplyr/readr). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 18, 2026 (Halifax).",
   "classes": [
     {
       "id": "500",
@@ -206,17 +206,9 @@
     },
     {
       "campaign": "*",
-      "hardware": "n100",
-      "engine": "dplyr",
-      "status": "Qualification reported passed; formal data pending",
-      "source": "#expanded-engine-roster",
-      "disqualified": false
-    },
-    {
-      "campaign": "*",
       "hardware": "i7",
       "engine": "dplyr",
-      "status": "Pending arena qualification and formal data",
+      "status": "N100 gate passed; arena qualification and formal data pending",
       "source": "#expanded-engine-roster",
       "disqualified": false
     },
@@ -224,7 +216,7 @@
       "campaign": "*",
       "hardware": "ryzen7",
       "engine": "dplyr",
-      "status": "Pending arena qualification and formal data",
+      "status": "N100 gate passed; arena qualification and formal data pending",
       "source": "#expanded-engine-roster",
       "disqualified": false
     },
@@ -346,6 +338,22 @@
       "engine": "sqlite",
       "status": "Pending N100 gate and arena qualification",
       "source": "#expanded-engine-roster",
+      "disqualified": false
+    },
+    {
+      "campaign": "2",
+      "hardware": "n100",
+      "engine": "dplyr",
+      "status": "Campaign 2 replication pending",
+      "source": "#dplyr-n100-campaign1",
+      "disqualified": false
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "n100",
+      "engine": "dplyr",
+      "status": "Campaign 2 replication pending",
+      "source": "#dplyr-n100-campaign1",
       "disqualified": false
     }
   ],
@@ -1717,6 +1725,386 @@
         "effort": 0,
         "greed": 3862.8
       }
+    },
+    {
+      "campaign": "1",
+      "hardware": "n100",
+      "engine": "dplyr",
+      "version": "R 4.6.2 · dplyr 1.2.1 / readr 2.2.0",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#dplyr-n100-campaign1",
+      "classes": {
+        "500": {
+          "speed": 2.124,
+          "effort": null,
+          "greed": 37.2,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 5.286,
+          "effort": 0,
+          "greed": 218.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 9.009,
+          "effort": 0,
+          "greed": 456.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 35.125,
+          "effort": 17.11,
+          "greed": 2454.2,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 63.801,
+          "effort": 15.94,
+          "greed": 4974.8,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 198.02,
+          "effort": 15.75,
+          "greed": 13012.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 36.3,
+        "effort": 15.42,
+        "greed": 9670.2
+      }
+    },
+    {
+      "campaign": "2",
+      "hardware": "i7",
+      "engine": "ds",
+      "version": "Build 28",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#ds-i7-campaign2",
+      "classes": {
+        "500": {
+          "speed": 3.908,
+          "effort": null,
+          "greed": -97.5,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 5.312,
+          "effort": 0,
+          "greed": 271.5,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 6.699,
+          "effort": 0,
+          "greed": 540.4,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 19.191,
+          "effort": 0,
+          "greed": 1914.4,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 33.92,
+          "effort": 0,
+          "greed": 3045.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 89.347,
+          "effort": 0,
+          "greed": 4270.5,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 71.82,
+        "effort": 0,
+        "greed": 3616.6
+      }
+    },
+    {
+      "campaign": "2",
+      "hardware": "ryzen7",
+      "engine": "polars",
+      "version": "2.2.0",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#polars-ryzen-campaign2",
+      "classes": {
+        "500": {
+          "speed": 0.093,
+          "effort": null,
+          "greed": -4.2,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 0.817,
+          "effort": 0,
+          "greed": 33.3,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 1.323,
+          "effort": 0,
+          "greed": 2822.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 5.733,
+          "effort": 0,
+          "greed": 3231.1,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 11.281,
+          "effort": 0,
+          "greed": 3869.3,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 32.784,
+          "effort": 0,
+          "greed": 4054.6,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 218.62,
+        "effort": 0,
+        "greed": 3852.1
+      }
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "i7",
+      "engine": "ds",
+      "version": "Build 28",
+      "formal": 240,
+      "qualification": 48,
+      "source": "#ds-i7-pooled",
+      "classes": {
+        "500": {
+          "speed": 3.926,
+          "effort": null,
+          "greed": -95.4,
+          "counts": {
+            "speed": 40,
+            "effort": 0,
+            "greed": 40
+          }
+        },
+        "500000": {
+          "speed": 5.337,
+          "effort": 0,
+          "greed": 281.9,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "1000000": {
+          "speed": 6.74,
+          "effort": 0,
+          "greed": 546.7,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "5000000": {
+          "speed": 19.254,
+          "effort": 0,
+          "greed": 1910.8,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "10000000": {
+          "speed": 33.92,
+          "effort": 0,
+          "greed": 3044.8,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "29014718": {
+          "speed": 89.486,
+          "effort": 0,
+          "greed": 4261.7,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        }
+      },
+      "overall": {
+        "speed": 71.69,
+        "effort": 0,
+        "greed": 3610.7
+      }
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "ryzen7",
+      "engine": "polars",
+      "version": "2.2.0",
+      "formal": 240,
+      "qualification": 48,
+      "source": "#polars-ryzen-pooled",
+      "classes": {
+        "500": {
+          "speed": 0.092,
+          "effort": null,
+          "greed": -4.7,
+          "counts": {
+            "speed": 40,
+            "effort": 0,
+            "greed": 40
+          }
+        },
+        "500000": {
+          "speed": 0.821,
+          "effort": 0,
+          "greed": 30.6,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "1000000": {
+          "speed": 1.33,
+          "effort": 0,
+          "greed": 2847,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "5000000": {
+          "speed": 5.885,
+          "effort": 0,
+          "greed": 3231.1,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "10000000": {
+          "speed": 11.669,
+          "effort": 0,
+          "greed": 3870.1,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "29014718": {
+          "speed": 33.53,
+          "effort": 0,
+          "greed": 3874.4,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        }
+      },
+      "overall": {
+        "speed": 213.3,
+        "effort": 0,
+        "greed": 3737.9
+      }
     }
   ],
   "entryGate": {
@@ -1732,7 +2120,8 @@
       "polars": 102.97528370000003,
       "postgres": 941.2673719,
       "arrow": 133.04051719999995,
-      "df": 79.47200109999993
+      "df": 79.47200109999993,
+      "dplyr": 247.9834205
     },
     "campaign1Qualification": {
       "ds": [
@@ -1764,6 +2153,12 @@
         76.67195129999985,
         77.25344149999879,
         87.31982469999977
+      ],
+      "dplyr": [
+        221.85362930000002,
+        243.4368376000002,
+        236.18629770000092,
+        196.71623249999993
       ]
     },
     "statuses": {
@@ -1775,7 +2170,7 @@
       "arrow": "PASS",
       "duckdb-web": "NOT_ASSESSED",
       "df": "PASS",
-      "dplyr": "PENDING_REVIEW",
+      "dplyr": "PASS",
       "pandas": "PENDING_REVIEW",
       "clickhouse": "PENDING_REVIEW",
       "julia": "PENDING_REVIEW",
