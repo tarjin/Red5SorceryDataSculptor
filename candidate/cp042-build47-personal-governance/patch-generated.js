@@ -13,7 +13,7 @@
  exact('maps.add(x.names.MAP.final);j.result=x;p.materializationCommitted=true;', 'maps.add(x.names.MAP.final);j.result=x;facts.ds47Materialization=DS47UI.materializationMetrics(x);p.materializationCommitted=true;');
  exact('delete p.restore;}\n        p.status="Header inspected', 'delete p.restore;}else {await DS47UI.preparePicker(target,p);}\n        p.status="Header inspected');
  exact('function dsSendUsage(event){','function dsSendUsage(event){return;');
- exact('href="ai/"','href="../cp042-build46-work-order-navigation/ai/"');
+ exact('href="ai/"','href="ai/"');
  html=html.replace('> Suitcases</button>','> Personal Suitcases</button>');
  return html;
 })

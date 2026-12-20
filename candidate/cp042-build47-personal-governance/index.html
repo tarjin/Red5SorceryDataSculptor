@@ -612,7 +612,7 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
    ["navigation-ui.js","994e04e9dc3ab3abf5041fbfccda759b50b0ed0ec582a0fa6ed99990006e2d7c"],
    ["governance-core.js","a42fe0b2ab27adc43707775d41dc2798e1aa3ffd2c0f1f326a0989a65ff51b8e"],
    ["governance-ui.js","1f277bc8caeda2e247caa100d184dd7fd02fa290875f0ff8f17633de58ef725b"],
-   ["patch-generated.js","149777bed2574e73afb492ec181461999439a039ab698bddc914f1a502afd695"]
+   ["patch-generated.js","75e521db3d0923ab3e641f1f9ccacb89dae07c3b936b5a3808246fd6bb1a425c"]
   ].map(async ([name,expected])=>{
    const r=await fetch(new URL(["governance-core.js","governance-ui.js","patch-generated.js"].includes(name)?name:"../cp042-build46-work-order-navigation/"+name,location.href),{cache:"no-store"});
    if(!r.ok)throw Error("Build 30 workflow asset unavailable: "+name);
