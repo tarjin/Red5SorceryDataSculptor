@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-19",
-  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 17 reviewed engine/arena combinations (including dplyr/readr on all three arenas; 2,040 formal observations). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7; 480 formal observations). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 19, 2026 (Halifax). New i7 and Ryzen 7 dplyr/readr: 288 trial archives independently rehashed, all 4,608 recorded native/canonical column comparisons reconciled. Julia full N100 Q01 passed (74.586919 s heavyweight); an interim analysis of 83/120 N100 formal trials is reported separately and excluded from completed campaign rankings. pandas, Dask DataFrame and SQLite CLI remain disqualified programme-wide under the N100 time gate.",
+  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 18 reviewed engine/arena combinations (including dplyr/readr on all three arenas and Julia on N100; 2,160 formal observations). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7; 480 formal observations). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 19, 2026 (Halifax). New i7 and Ryzen 7 dplyr/readr: 288 trial archives independently rehashed, all 4,608 recorded native/canonical column comparisons reconciled. Julia full N100 Q01 passed (74.586919 s heavyweight); Julia N100 Campaign 1 complete: 144 archives independently rehashed, 2,304 recorded column fingerprints reconciled, 384 retained sample CSVs independently raw-rehashed; all formal observations valid for their scored metrics. Historical interim analysis retained separately. pandas, Dask DataFrame and SQLite CLI remain disqualified programme-wide under the N100 time gate.",
   "classes": [
     {
       "id": "500",
@@ -259,14 +259,14 @@
       "disqualified": false
     },
     {
-      "campaign": "*",
+      "campaign": "2",
       "hardware": "n100",
       "engine": "julia",
-      "status": "83/120 formal trials — interim scores available; complete review pending",
-      "source": "#julia-n100-interim",
+      "status": "Campaign 2 pending",
+      "source": "#julia-n100-campaign1",
       "disqualified": false,
       "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
-      "reason": "N100 Q6-only screen 103.059629 s; later full six-fixture Native Reference Q01 passed, heavyweight 74.586919 s with 16/16 canonical matches. The N100 formal campaign is incomplete; other arenas are not qualified by N100 evidence."
+      "reason": "N100 Q6-only screen 103.059629 s; later full six-fixture Native Reference Q01 passed, heavyweight 74.586919 s with 16/16 canonical matches. The N100 Campaign 1 is complete and reviewed; other arenas are not qualified by N100 evidence."
     },
     {
       "campaign": "*",
@@ -276,7 +276,7 @@
       "source": "#julia-n100-reference-and-progress",
       "disqualified": false,
       "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
-      "reason": "N100 Q6-only screen 103.059629 s; later full six-fixture Native Reference Q01 passed, heavyweight 74.586919 s with 16/16 canonical matches. The N100 formal campaign is incomplete; other arenas are not qualified by N100 evidence."
+      "reason": "N100 Q6-only screen 103.059629 s; later full six-fixture Native Reference Q01 passed, heavyweight 74.586919 s with 16/16 canonical matches. The N100 Campaign 1 is complete and reviewed; other arenas are not qualified by N100 evidence."
     },
     {
       "campaign": "*",
@@ -286,7 +286,7 @@
       "source": "#julia-n100-reference-and-progress",
       "disqualified": false,
       "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
-      "reason": "N100 Q6-only screen 103.059629 s; later full six-fixture Native Reference Q01 passed, heavyweight 74.586919 s with 16/16 canonical matches. The N100 formal campaign is incomplete; other arenas are not qualified by N100 evidence."
+      "reason": "N100 Q6-only screen 103.059629 s; later full six-fixture Native Reference Q01 passed, heavyweight 74.586919 s with 16/16 canonical matches. The N100 Campaign 1 is complete and reviewed; other arenas are not qualified by N100 evidence."
     },
     {
       "campaign": "*",
@@ -395,6 +395,16 @@
       "status": "Campaign 2 replication pending",
       "source": "#dplyr-ryzen7-campaign1",
       "disqualified": false
+    },
+    {
+      "campaign": "1",
+      "hardware": "n100",
+      "engine": "julia",
+      "status": "Complete · 120/120 formal trials reviewed",
+      "source": "#julia-n100-campaign1",
+      "disqualified": false,
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "reason": "24/24 session qualifications and 120/120 formal trials passed; complete evidence and telemetry reviewed. Final programme awards remain pending."
     }
   ],
   "records": [
@@ -2381,6 +2391,82 @@
         "referenceFingerprintComparisons": "All recorded canonical and native raw fingerprints match frozen per-arena native reference; full non-retained output files unavailable for independent rehash.",
         "completion": "COMPLETE"
       }
+    },
+    {
+      "campaign": "1",
+      "hardware": "n100",
+      "engine": "julia",
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#julia-n100-campaign1",
+      "classes": {
+        "500": {
+          "speed": 2.92,
+          "effort": null,
+          "greed": 10.9,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 4.668,
+          "effort": 0,
+          "greed": 258.2,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 5.754,
+          "effort": 0,
+          "greed": 414.1,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 15.244,
+          "effort": 26.36,
+          "greed": 1930.4,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 27.209,
+          "effort": 26.09,
+          "greed": 3307.1,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 77.131,
+          "effort": 31.09,
+          "greed": 7735,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 85.57,
+        "effort": 28.45,
+        "greed": 5881.4
+      }
     }
   ],
   "entryGate": {
@@ -2991,15 +3077,15 @@
       "engine": "julia",
       "hardware": "n100",
       "campaign": "1",
-      "asOfUtc": "2026-12-19T23:48:14.372Z",
-      "formalArchives": 83,
-      "qualificationArchives": 18,
+      "asOfUtc": "2026-12-20T01:15:09.039Z",
+      "formalArchives": 120,
+      "qualificationArchives": 24,
       "expectedFormal": 120,
       "expectedQualification": 24,
-      "lastArchive": "S3-T23.zip",
-      "completedSessionSummaries": 2,
-      "scoringStatus": "UNSCORED_PARTIAL_CAMPAIGN",
-      "evidenceScope": "83 formal and 18 session qualification archives inspected. All 101 recorded PASS; 72 archives independently matched to session-summary SHA-256 receipts; session 3 receipts pending. Interim descriptive calculations are separate from completed campaign rankings."
+      "lastArchive": "campaign_summary.zip",
+      "completedSessionSummaries": 4,
+      "scoringStatus": "COMPLETE_REVIEWED_DESCRIPTIVE",
+      "evidenceScope": "144 trial archives SHA-256 matched to campaign and four session summaries; 2,304 recorded native/canonical fingerprints reconciled, 384 retained sample CSVs raw-rehashed. Valid 120 Speed, 100 Effort, 120 Greed observations."
     }
   ],
   "interimSnapshots": [
@@ -3281,7 +3367,8 @@
         "missing CPU intervals": 0,
         "receipt pending": 29
       },
-      "minimumObservedCpuCoveragePct": 98.52
+      "minimumObservedCpuCoveragePct": 98.52,
+      "supersededBy": "#julia-n100-campaign1"
     }
   ]
 }
