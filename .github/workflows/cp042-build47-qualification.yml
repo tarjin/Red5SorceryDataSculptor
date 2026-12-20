@@ -16,7 +16,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install pinned Playwright and Chromium
         run: |
-          npm install --no-save --no-package-lock playwright@1.66.0
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils unzip
+          npm install --no-save --no-package-lock playwright@1.66.0 @napi-rs/canvas@0.1.100
           npx playwright install --with-deps chromium
           echo "CHROMIUM=$(node -p 'require("playwright").chromium.executablePath()')" >> "$GITHUB_ENV"
       - name: Frozen Build 46 regression
