@@ -11,9 +11,11 @@
 - Candidate metadata artifacts: immutable DICT JSON versions and HINV CSV exports, with source/header identity, prior dictionary reference, SHA-256 and local RCPT. No edits to CSV source files. For large files, header inspection is not a full-file integrity check.
 
 ## Qualification status
+- Qualification observed 2026-12-20: 5/5 new core tests and 217/217 frozen Build 46 tests passed. Final composed engine smoke passed (28/28 governed Receipts independently linked to the exact retained Certificate SHA-256 and declared ID).
 - New core tests: `node --test governance.test.cjs`.
 - Complete launcher composition checks original frozen fingerprints and generated runtime syntax: `node verify-composition.cjs`.
 - Synthetic disk/worker tests: `node engine-smoke.cjs` (actual existing engine/WASM with simulated browser and filesystem APIs, not native Windows testing).
+- `node metadata-smoke.cjs` passed: actual disk-backed full-width dictionary publication and reload, 16,384-row export, linked metadata Receipt, and active Certificate tamper refusal. Uses simulated browser/FS permissions and exercises the composed runtime, not native browser interaction.
 - Browser acceptance script: `node browser-smoke.cjs` (requires Playwright and a working Chromium binary); browser execution blocked by missing local browser binary. Native Edge/Chrome and Windows file permissions/rename still require qualification.
 - Pending: complete DS-HEADERS browser qualification, bounded regex search, richer import row-by-row preview and explicit clearing, larger dictionary memory tests, native N100 32-column tests. DS-DATASTORY and general-file SHA-256 generation/verification are separate roadmap items, not delivered here. Standalone split/combine utilities outside a certified suitcase keep their own existing receipt model.
 - AI and human Build 46 references remain frozen. No new DS-WORKFLOW command is claimed for header metadata actions. Existing 32-column Work Order grammar remains authoritative; update AI/human documentation once qualification is complete.
