@@ -1,4 +1,4 @@
-/* Build 46 browser acceptance. Chromium with an in-memory File System Access
+/* Build 47 browser acceptance. Chromium with an in-memory File System Access
    test folder, not native Windows permission qualification. */
 const {chromium}=require("playwright"),http=require("node:http"),fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
 const root=process.env.DS_BASELINE_ROOT||path.resolve(__dirname,"../..");
@@ -16,14 +16,14 @@ const root=process.env.DS_BASELINE_ROOT||path.resolve(__dirname,"../..");
  try{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM||"/usr/bin/chromium",headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
   const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
-  page.on("pageerror",e=>errors.push(e.message));
+  page.on("pageerror",e=>errors.push(e.message));page.on("dialog",async d=>{errors.push("Unexpected dialog: "+d.message());await d.dismiss();});
   await page.addInitScript(()=>{
    const files=new Map();
    function missing(){return new DOMException("Missing","NotFoundError");}
    const dir={name:"Navigation QA",kind:"directory",async queryPermission(){return "granted"},async requestPermission(){return "granted"},
     async isSameEntry(o){return o===dir},async resolve(h){return files.get(h.name)===h?[h.name]:null},
     async getFileHandle(name,{create=false}={}){
-      if(!files.has(name)){if(!create)throw missing();let blob=new Blob;const h={kind:"file",name,async isSameEntry(o){return o===h},async getFile(){return new File([blob],name,{lastModified:1})},async createWritable(){const chunks=[];return {async write(b){chunks.push(typeof b==="string"?b:b instanceof Blob?b:new Uint8Array(b).slice())},async close(){blob=new Blob(chunks)},async abort(){}}}};files.set(name,h)}
+      if(!files.has(name)){if(!create)throw missing();let blob=new Blob;const h={kind:"file",name,async isSameEntry(o){return o===h},async getFile(){return new File([blob],h.name,{lastModified:1})},async move(newName){if(files.has(newName))throw new DOMException("Target exists","InvalidModificationError");files.delete(h.name);h.name=newName;files.set(newName,h)},async createWritable(){const chunks=[];return {async write(b){chunks.push(typeof b==="string"?b:b instanceof Blob?b:new Uint8Array(b).slice())},async close(){blob=new Blob(chunks)},async abort(){}}}};files.set(name,h)}
       return files.get(name);
     },async *entries(){yield* files.entries()},async *keys(){yield* files.keys()},async *values(){yield* files.values()},
     async removeEntry(n){if(!files.delete(n))throw missing();}
@@ -64,7 +64,7 @@ const root=process.env.DS_BASELINE_ROOT||path.resolve(__dirname,"../..");
   await page.locator("[data-cp042-col]").check();
   assert.match(await page.locator("[data-cp042-panel] summary").innerText(),/1\/32 selected/);
   await page.locator("[data-ds47-template]").click();
-  await page.waitForFunction(()=>qaFiles().some(n=>n.startsWith("__DS__RCPT__")));
+  await page.waitForFunction(()=>qaFiles().some(n=>n.startsWith("__DS__RCPT__"))).catch(e=>{throw Error(e.message+"; browser diagnostics: "+errors.join(" | "))});
   const rc=(await page.evaluate(()=>qaFiles())).find(n=>n.startsWith("__DS__RCPT__"));assert.match(await page.evaluate(n=>qaRead(n),rc),/DS47_CERTIFIER_ID: "Analyst001"/);
 
   await tree.locator("#newOrder").click();await page.locator("#draftName").fill("Master A");await page.locator("#nameForm button[type=submit]").click();
