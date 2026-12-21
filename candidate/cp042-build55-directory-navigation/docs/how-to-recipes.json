@@ -1427,6 +1427,9 @@
         "text": "Certify the Personal Suitcase and open DS-DATASTORY. Inspect retained evidence."
       },
       {
+        "text": "DS-DATASTORY has its own independent 30,000-file inventory limit, not a storage restriction on the Suitcase itself. SDIR publication independently has a 30,000-root-file and 64 MiB HTML cap. History and report metadata budgets are separate; a report limit does not mean an archive is invalid or source data is lost."
+      },
+      {
         "text": "Enter a title, choose All history, current certified session or custom UTC minutes, then optionally select exact Certifier, Certificate and Project IDs; none selected means All. OR within each filter, AND across filters. A selected project excludes and counts records without that exact linked project."
       },
       {
@@ -1533,6 +1536,9 @@
       },
       {
         "text": "Choose Publish SDIR snapshot to retain all inventory rows and metadata with the current visibility. Keep the immutable SDIR HTML and linked RCPT; open the HTML offline and reveal columns."
+      },
+      {
+        "text": "SDIR snapshot limits are not Suitcase capacity: one SDIR supports 30,000 observed root files and 64 MiB of serialized HTML. Both are publication bounds, not limits on the Suitcase itself or source data sizes. Count all physically observed root files including generated governance artifacts; repeated references count once. A filtered view does not bypass the bounds. Exceeding either refuses publication, not a silently truncated snapshot; existing files and historical evidence remain. DS-DATASTORY has its own independent 30,000-file inventory limit. Do not promise unlimited inventory or storage. Large-inventory Windows/N100 qualification is pending. Why: the catalogue is a bounded view of an institutional archive, not a storage quota."
       },
       {
         "text": "Search all table columns including hidden values; expand Filter individual columns to combine filters (AND). Select a sort column and direction; ordering stays inside each table. Read the matching table-row count (not unique files); Reset search and sort restores all rows and published order. Print reflects the current view. No network, DS installation or source reads; original report and Receipt bytes remain unchanged. Filters and hidden columns are not redaction. This lets a recipient discover contextual knowledge without running Data Sculptor."
