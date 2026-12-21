@@ -1,0 +1,30 @@
+REQUIRES
+    STORE 'Fixture.csv';
+
+BEGIN
+    EXECUTE 'Master';
+END;
+
+MASTER WORK ORDER 'Master';
+BEGIN
+    EXECUTE 'Description';
+END;
+
+WORK ORDER 'Description';
+{
+Comment
+}
+BEGIN
+    USE STORE 'Fixture.csv';
+    DESCRIBE COLUMN 'ID' AS 'ID Profile' SETTINGS '{"mode":"auto","whitespace":"preserve","emptyMissing":true,"'
+        'blankMissing":false,"markers":[],"trim":10,"percentiles":[1,'
+        '5,10,90,95,99],"histogram":true,"boxplot":true,"svg":true,"p'
+        'ng":true,"binMode":"auto","bins":20,"binWidth":"1","min":"",'
+        '"max":"","metric":"count","hist":{"title":"","subtitle":"","'
+        'xLabel":"","yLabel":"","color":"#568bb6","background":"#ffff'
+        'ff","width":1200,"height":800,"orientation":"vertical"},"box'
+        '":{"title":"","subtitle":"","xLabel":"","yLabel":"","color":'
+        '"#568bb6","background":"#ffffff","width":1200,"height":800,"'
+        'orientation":"vertical"}}';
+    GENERATE REPORT;
+END;
