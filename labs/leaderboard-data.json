@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "updated": "2026-12-20",
-  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 20 reviewed engine/arena combinations (including dplyr/readr and Julia on all three arenas; 2,400 formal observations). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7; 480 formal observations). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed through December 20, 2026 (Halifax). New i7 and Ryzen 7 dplyr/readr: 288 trial archives independently rehashed, all 4,608 recorded native/canonical column comparisons reconciled. Julia full N100 Q01 passed (74.586919 s heavyweight); Julia N100 Campaign 1 complete: 144 archives independently rehashed, 2,304 recorded column fingerprints reconciled, 384 retained sample CSVs independently raw-rehashed; all formal observations valid for their scored metrics. Historical interim analysis retained separately. pandas, Dask DataFrame and SQLite CLI remain disqualified programme-wide under the N100 time gate. New Julia i7 and Ryzen 7 Campaign 1: 288 trial archives independently SHA-256 rehashed against both receipts; eight session summaries exactly reconciled; 4,608 recorded column fingerprints reconciled to accepted native references; 768 retained sample CSVs raw-rehashed. Full Speed, eligible Effort and Greed coverage on both arenas. Campaign 2 remains pending for Julia.",
+  "updated": "2026-12-21",
+  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 20 reviewed engine/arena combinations (including dplyr/readr and Julia on all three arenas; 2,400 formal observations). Campaign 2: seven reviewed replications (DS on all three arenas, DuckDB on N100/Ryzen 7, Polars on i7/Ryzen 7; 840 formal observations). Seven pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed through December 21, 2026 (Halifax). New i7 and Ryzen 7 dplyr/readr: 288 trial archives independently rehashed, all 4,608 recorded native/canonical column comparisons reconciled. Julia full N100 Q01 passed (74.586919 s heavyweight); Julia N100 Campaign 1 complete: 144 archives independently rehashed, 2,304 recorded column fingerprints reconciled, 384 retained sample CSVs independently raw-rehashed; all formal observations valid for their scored metrics. Historical interim analysis retained separately. pandas, Dask DataFrame and SQLite CLI remain disqualified programme-wide under the N100 time gate. New Julia i7 and Ryzen 7 Campaign 1: 288 trial archives independently SHA-256 rehashed against both receipts; eight session summaries exactly reconciled; 4,608 recorded column fingerprints reconciled to accepted native references; 768 retained sample CSVs raw-rehashed. Full Speed, eligible Effort and Greed coverage on both arenas. Campaign 2 remains pending for Julia. December 21 replications: all 432 trial ZIPs independently SHA-256 rehashed, 12 session summaries reconciled, 6,912 recorded column fingerprints reconciled and 1,152 retained sample CSVs independently raw-rehashed. All 360 formal trials passed; one N100 DuckDB 10M workload monitor failure (S4-T18) excluded from Effort and Greed only. 360 Speed, 299 eligible Effort and 359 Greed observations. For the three new pooled records, 360 previously reviewed Campaign 1 formal ZIPs were independently rehashed and all published Campaign 1 class/overall scores reproduced exactly; pooled medians use individual observations, not an average of campaign medians. All three replications exceeded the 24-hour separation requirement. No official awards.",
   "classes": [
     {
       "id": "500",
@@ -445,6 +445,66 @@
       "campaign": "pooled",
       "status": "Campaign 2 replication pending",
       "reason": "Pooled descriptive measurements require two completed campaigns."
+    },
+    {
+      "campaign": "2",
+      "hardware": "n100",
+      "engine": "duckdb",
+      "status": "Complete · 120/120 formal trials reviewed",
+      "source": "#duckdb-n100-campaign2",
+      "disqualified": false,
+      "version": "2.0.1",
+      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. One N100 10M workload monitor failure excluded from Effort and Greed only. Official comparative pooled rankings and awards remain pending."
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "n100",
+      "engine": "duckdb",
+      "status": "Two campaigns complete · pooled descriptive measurements",
+      "source": "#duckdb-n100-pooled",
+      "disqualified": false,
+      "version": "2.0.1",
+      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. One N100 10M workload monitor failure excluded from Effort and Greed only. Official comparative pooled rankings and awards remain pending."
+    },
+    {
+      "campaign": "2",
+      "hardware": "i7",
+      "engine": "polars",
+      "status": "Complete · 120/120 formal trials reviewed",
+      "source": "#polars-i7-campaign2",
+      "disqualified": false,
+      "version": "2.2.0",
+      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. Official comparative pooled rankings and awards remain pending."
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "i7",
+      "engine": "polars",
+      "status": "Two campaigns complete · pooled descriptive measurements",
+      "source": "#polars-i7-pooled",
+      "disqualified": false,
+      "version": "2.2.0",
+      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. Official comparative pooled rankings and awards remain pending."
+    },
+    {
+      "campaign": "2",
+      "hardware": "ryzen7",
+      "engine": "duckdb",
+      "status": "Complete · 120/120 formal trials reviewed",
+      "source": "#duckdb-ryzen-campaign2",
+      "disqualified": false,
+      "version": "2.0.1",
+      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. Official comparative pooled rankings and awards remain pending."
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "ryzen7",
+      "engine": "duckdb",
+      "status": "Two campaigns complete · pooled descriptive measurements",
+      "source": "#duckdb-ryzen-pooled",
+      "disqualified": false,
+      "version": "2.0.1",
+      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. Official comparative pooled rankings and awards remain pending."
     }
   ],
   "records": [
@@ -2659,6 +2719,462 @@
         "effort": 0.0,
         "greed": 6842.5
       }
+    },
+    {
+      "campaign": "2",
+      "hardware": "n100",
+      "engine": "duckdb",
+      "version": "2.0.1",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#duckdb-n100-campaign2",
+      "classes": {
+        "500": {
+          "speed": 0.124,
+          "effort": null,
+          "greed": -5.3,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 1.87,
+          "effort": 0.0,
+          "greed": 117.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 2.894,
+          "effort": 0.0,
+          "greed": 330.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 10.205,
+          "effort": 67.9,
+          "greed": 2126.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 19.502,
+          "effort": 76.85,
+          "greed": 3937.5,
+          "counts": {
+            "speed": 20,
+            "effort": 19,
+            "greed": 19
+          }
+        },
+        "29014718": {
+          "speed": 95.934,
+          "effort": 46.55,
+          "greed": 9779.1,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 87.14,
+        "effort": 54.02,
+        "greed": 7341.0
+      }
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "n100",
+      "engine": "duckdb",
+      "version": "2.0.1",
+      "formal": 240,
+      "qualification": 48,
+      "source": "#duckdb-n100-pooled",
+      "classes": {
+        "500": {
+          "speed": 0.124,
+          "effort": null,
+          "greed": -6.0,
+          "counts": {
+            "speed": 40,
+            "effort": 0,
+            "greed": 40
+          }
+        },
+        "500000": {
+          "speed": 1.874,
+          "effort": 0.0,
+          "greed": 113.9,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "1000000": {
+          "speed": 2.901,
+          "effort": 0.0,
+          "greed": 337.8,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "5000000": {
+          "speed": 10.181,
+          "effort": 60.14,
+          "greed": 2124.4,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "10000000": {
+          "speed": 19.582,
+          "effort": 76.58,
+          "greed": 3930.6,
+          "counts": {
+            "speed": 40,
+            "effort": 39,
+            "greed": 39
+          }
+        },
+        "29014718": {
+          "speed": 96.234,
+          "effort": 46.46,
+          "greed": 9786.3,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        }
+      },
+      "overall": {
+        "speed": 86.9,
+        "effort": 53.05,
+        "greed": 7344.0
+      }
+    },
+    {
+      "campaign": "2",
+      "hardware": "i7",
+      "engine": "polars",
+      "version": "2.2.0",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#polars-i7-campaign2",
+      "classes": {
+        "500": {
+          "speed": 0.107,
+          "effort": null,
+          "greed": 0.2,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 1.11,
+          "effort": 0.0,
+          "greed": 1314.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 1.82,
+          "effort": 55.25,
+          "greed": 3334.5,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 7.879,
+          "effort": 88.78,
+          "greed": 11671.6,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 14.93,
+          "effort": 93.62,
+          "greed": 12737.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 41.92,
+          "effort": 97.89,
+          "greed": 13542.3,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 167.85,
+        "effort": 93.94,
+        "greed": 12801.3
+      }
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "i7",
+      "engine": "polars",
+      "version": "2.2.0",
+      "formal": 240,
+      "qualification": 48,
+      "source": "#polars-i7-pooled",
+      "classes": {
+        "500": {
+          "speed": 0.107,
+          "effort": null,
+          "greed": 0.0,
+          "counts": {
+            "speed": 40,
+            "effort": 0,
+            "greed": 40
+          }
+        },
+        "500000": {
+          "speed": 1.113,
+          "effort": 0.0,
+          "greed": 1325.1,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "1000000": {
+          "speed": 1.831,
+          "effort": 55.25,
+          "greed": 3335.3,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "5000000": {
+          "speed": 7.891,
+          "effort": 88.65,
+          "greed": 11676.3,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "10000000": {
+          "speed": 15.002,
+          "effort": 93.53,
+          "greed": 12721.7,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "29014718": {
+          "speed": 41.997,
+          "effort": 97.77,
+          "greed": 13542.3,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        }
+      },
+      "overall": {
+        "speed": 167.42,
+        "effort": 93.83,
+        "greed": 12798.4
+      }
+    },
+    {
+      "campaign": "2",
+      "hardware": "ryzen7",
+      "engine": "duckdb",
+      "version": "2.0.1",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#duckdb-ryzen-campaign2",
+      "classes": {
+        "500": {
+          "speed": 0.092,
+          "effort": null,
+          "greed": -1.9,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 0.767,
+          "effort": 0.0,
+          "greed": 59.5,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 1.015,
+          "effort": 0.0,
+          "greed": 233.8,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 3.354,
+          "effort": 0.0,
+          "greed": 2477.8,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 6.371,
+          "effort": 15.79,
+          "greed": 5028.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 18.458,
+          "effort": 33.55,
+          "greed": 11633.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 378.44,
+        "effort": 24.86,
+        "greed": 8798.9
+      }
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "ryzen7",
+      "engine": "duckdb",
+      "version": "2.0.1",
+      "formal": 240,
+      "qualification": 48,
+      "source": "#duckdb-ryzen-pooled",
+      "classes": {
+        "500": {
+          "speed": 0.092,
+          "effort": null,
+          "greed": -4.9,
+          "counts": {
+            "speed": 40,
+            "effort": 0,
+            "greed": 40
+          }
+        },
+        "500000": {
+          "speed": 0.767,
+          "effort": 0.0,
+          "greed": 48.0,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "1000000": {
+          "speed": 1.024,
+          "effort": 0.0,
+          "greed": 326.4,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "5000000": {
+          "speed": 3.34,
+          "effort": 0.0,
+          "greed": 2504.3,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "10000000": {
+          "speed": 6.406,
+          "effort": 15.69,
+          "greed": 4924.3,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "29014718": {
+          "speed": 18.403,
+          "effort": 33.34,
+          "greed": 11707.5,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        }
+      },
+      "overall": {
+        "speed": 378.74,
+        "effort": 24.7,
+        "greed": 8827.7
+      }
     }
   ],
   "entryGate": {
@@ -3348,6 +3864,107 @@
         25.235930200000293,
         25.169343800000846
       ]
+    },
+    {
+      "engine": "duckdb",
+      "hardware": "n100",
+      "campaign": "2",
+      "asOfUtc": "2026-12-21T06:49:15.744Z",
+      "formalArchives": 120,
+      "qualificationArchives": 24,
+      "expectedFormal": 120,
+      "expectedQualification": 24,
+      "lastArchive": "campaign_summary.zip",
+      "completedSessionSummaries": 4,
+      "scoringStatus": "COMPLETE_REVIEWED_DESCRIPTIVE",
+      "evidenceScope": "144 trial archives SHA-256 matched to both receipt fields; four session summaries reconciled; 2,304 native/canonical recorded fingerprints reconciled and 384 retained sample CSVs raw-rehashed. Exact schedule verified. Valid 120 Speed, 99 Effort, 119 Greed observations. S4-T18 (10M) workload monitor failed; no imputation.",
+      "summarySHA256": "d0529678131d12d2b4e290329b3bdca280766947a714226b4b705b4c5ce09a2d",
+      "audit": {
+        "fingerprints": 2304,
+        "retained samples": 384,
+        "trial archives": 144,
+        "baseline issues": 24,
+        "baseline skipped ticks": 0,
+        "workload issues": 1,
+        "workload skipped ticks": 0,
+        "missing physical samples": 0,
+        "missing telemetry archives": 1
+      },
+      "minScoredCpuCoveragePct": 97.64,
+      "qualificationHeavyweightSeconds": [
+        108.82330499999999,
+        115.0344634000007,
+        117.37660680000019,
+        91.41384449999966
+      ],
+      "replicationGapHours": 127.316
+    },
+    {
+      "engine": "polars",
+      "hardware": "i7",
+      "campaign": "2",
+      "asOfUtc": "2026-12-21T06:05:48.947Z",
+      "formalArchives": 120,
+      "qualificationArchives": 24,
+      "expectedFormal": 120,
+      "expectedQualification": 24,
+      "lastArchive": "campaign_summary.zip",
+      "completedSessionSummaries": 4,
+      "scoringStatus": "COMPLETE_REVIEWED_DESCRIPTIVE",
+      "evidenceScope": "144 trial archives SHA-256 matched to both receipt fields; four session summaries reconciled; 2,304 native/canonical recorded fingerprints reconciled and 384 retained sample CSVs raw-rehashed. Exact schedule verified. Valid 120 Speed, 100 Effort, 120 Greed observations.",
+      "summarySHA256": "b615990639df4438077b00cc77f0ca3de2814fb0e266a2cbb2d4654570887726",
+      "audit": {
+        "source rehash records": 144,
+        "fingerprints": 2304,
+        "retained samples": 384,
+        "trial archives": 144,
+        "baseline issues": 0,
+        "baseline skipped ticks": 0,
+        "workload issues": 0,
+        "workload skipped ticks": 0,
+        "missing physical samples": 0
+      },
+      "minScoredCpuCoveragePct": 85.9,
+      "qualificationHeavyweightSeconds": [
+        41.72032510000002,
+        41.9140793999997,
+        41.72785529999994,
+        41.886701700000096
+      ],
+      "replicationGapHours": 121.684
+    },
+    {
+      "engine": "duckdb",
+      "hardware": "ryzen7",
+      "campaign": "2",
+      "asOfUtc": "2026-12-21T05:26:53.168Z",
+      "formalArchives": 120,
+      "qualificationArchives": 24,
+      "expectedFormal": 120,
+      "expectedQualification": 24,
+      "lastArchive": "campaign_summary.zip",
+      "completedSessionSummaries": 4,
+      "scoringStatus": "COMPLETE_REVIEWED_DESCRIPTIVE",
+      "evidenceScope": "144 trial archives SHA-256 matched to both receipt fields; four session summaries reconciled; 2,304 native/canonical recorded fingerprints reconciled and 384 retained sample CSVs raw-rehashed. Exact schedule verified. Valid 120 Speed, 100 Effort, 120 Greed observations.",
+      "summarySHA256": "17ebbf96670610c02b9d45447d3ccc91f67cd1dff8b88d7f2f1a218ea8be70ff",
+      "audit": {
+        "fingerprints": 2304,
+        "retained samples": 384,
+        "trial archives": 144,
+        "baseline issues": 1550,
+        "baseline skipped ticks": 0,
+        "workload issues": 34,
+        "workload skipped ticks": 0,
+        "missing physical samples": 0
+      },
+      "minScoredCpuCoveragePct": 86.41,
+      "qualificationHeavyweightSeconds": [
+        18.331730700000016,
+        18.164237399999983,
+        18.605983800000512,
+        18.334860600000248
+      ],
+      "replicationGapHours": 124.154
     }
   ],
   "interimSnapshots": [
