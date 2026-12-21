@@ -1,6 +1,6 @@
 # Data Sculptor user documentation
 
-Build 52 LABS candidate | Human documentation 2026-12-21 d16 | Language reference r17
+Build 52 LABS candidate | Human documentation 2026-12-21 d17 | Language reference r18
 
 Not production Build 28. Supported = available in Build 52; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
@@ -2327,13 +2327,13 @@ Features: DS-DATASTORY, Personal Suitcase certification, Certificate-linked Rece
 
 **4.** Choose Publish SDIR snapshot to retain all inventory rows and metadata with the current visibility. Keep the immutable SDIR HTML and linked RCPT; open the HTML offline and reveal columns.
 
-**5.** Reopen and certify the Suitcase: DS-DIRECTORY automatically loads the newest valid retained SDIR by canonical UTC publication timestamp, checks its linked Receipt and digest, and reports skipped invalid snapshots. Matching observations restore annotations; changed or missing annotated files are skipped and counted, and new files are unannotated. If no valid snapshot exists, all metadata is blank; ambiguous ties or recovery limits require manual selection. Choose an older SDIR and Load metadata or Load latest valid when needed. Refresh and in-place recertification preserve drafts. Publish again to make a new version.
+**5.** Reopen and certify the Suitcase: DS-DIRECTORY automatically loads the newest valid retained SDIR by canonical UTC publication timestamp, checks its linked Receipt and digest, and reports skipped invalid snapshots. The live filesystem is authoritative for what exists. Matching filename, observed size and timestamp restore annotations; new files are unannotated, deleted files are excluded from the current listing while prior SDIRs retain their history, and modified files are shown without stale annotations. Renames are a missing old name and a new unannotated name, never an inferred identity. Changed or missing annotated entries are skipped and counted. Observed matches do not verify source byte integrity. If no valid snapshot exists, all metadata is blank; ambiguous ties or recovery limits require manual selection. Choose an older SDIR and Load metadata or Load latest valid when needed. Refresh and in-place recertification preserve drafts. Publish again to make a new version.
 
 **Expected result:** An annotated local catalogue of what files exist and why they matter; original files and earlier snapshots unchanged. Retained context supports personal memory, institutional archives, handover and review.
 
 **Scope:** GUI-only; no DS-STEPS, DS-WORKFLOW or DS-CALC directory command. Draft edits require publication; metadata and colours are author-supplied, not proof of correctness or file integrity.
 
-**Considerations:** Immutable local snapshots preserve contextual knowledge for personal and institutional memory; automatic latest valid restore on newly certified open uses matching file observations; historical manual load retained; invalid, ambiguous and bounded recovery disclosed; no raw data scan or executable command.
+**Considerations:** Immutable local snapshots preserve contextual knowledge for personal and institutional memory; automatic latest valid restore on newly certified open uses matching file observations; new/renamed files have blank annotations, deleted files absent from the live listing but present in history, modified files retain no stale annotation; historical manual load retained; invalid, ambiguous and bounded recovery disclosed; no raw data scan or executable command.
 
 Features: DS-DIRECTORY. Power Query: Not equivalent. R / tidyverse: Not equivalent.
 
@@ -2710,9 +2710,9 @@ Governed GUI metadata and report; Introduced: 52.
 - Inputs: Active certified Personal Suitcase; completed root inventory.
 - Procedure: Add/Edit metadata, descriptions, colours and tags; hide/show five columns, filter, sort, publish; automatic latest valid SDIR on newly certified open, manual historical selection or Load latest valid.
 - Outputs and governance: Immutable SDIR HTML and SHA-256-linked RCPT; retained metadata and visibility; offline reveal.
-- Limits: Metadata only; draft until publish; exact filename/size/time match on reload; canonical UTC order, invalid candidates disclosed, ties or 32-candidate / 256 MiB search limit require explicit selection; no source integrity proof; no executable command; 30,000 files, 64 MiB.
+- Limits: Metadata only; draft until publish; exact filename/size/time match on reload; added/renamed names blank, deleted files absent from live inventory but preserved in historical SDIRs; changed files visible without stale metadata; canonical UTC order, invalid candidates disclosed, ties or 32-candidate / 256 MiB search limit require explicit selection; no source integrity proof; no executable command; 30,000 files, 64 MiB.
 - Worked example: [Annotate and publish a searchable Suitcase directory](index.html#task-annotate-directory) — annotate, publish and restore a Suitcase inventory
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r17 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r18 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
