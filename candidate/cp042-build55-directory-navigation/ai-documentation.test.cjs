@@ -15,7 +15,7 @@ const hash=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
 const payload=html.toString().match(/<script id="ai-documentation" type="application\/json">([\s\S]+?)<\/script>/);
 test("canonical guide, embedded text, generated PDF and manifest agree",()=>{
   assert.equal(manifest.source,"DS-WORKFLOW-LANGUAGE-REFERENCE.md");
-  assert.equal(manifest.revision,"2026-12-21 r22");
+  assert.equal(manifest.revision,"2026-12-21 r23");
   assert.equal(hash(source),manifest.source_sha256);
   assert.equal(hash(html),manifest.page_sha256);
   assert.equal(hash(pdf),manifest.pdf_sha256);
@@ -89,8 +89,8 @@ test("documented literal DS-CALC escapes execute correctly and survive workflow 
   assert.equal(programs[1],"RETURN 'A"+slash+slash+"nB';");
   await verify(programs[0],"A\nB");
   await verify(programs[1],"A"+slash+"nB");
-  assert.match(md,/2026-12-21 r22 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
-  assert.match(html.toString(),/2026-12-21 r22 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
+  assert.match(md,/2026-12-21 r23 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
+  assert.match(html.toString(),/2026-12-21 r23 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
 });
 
 test("worked three-layer example matches canonical serialization and executes after import",async()=>{
@@ -251,9 +251,9 @@ test("inherited r05 canonical YEAR fragments split a JSON escape and import exac
   assert(found,kind);
  }
 });
-test("r22 rendered PDF contains the clarified contract and exact YEAR escape fragments",()=>{
+test("r23 rendered PDF contains the clarified contract and exact YEAR escape fragments",()=>{
  const cp=require("node:child_process"),text=cp.execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
- for(const x of ["2026-12-21 r22","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
+ for(const x of ["2026-12-21 r23","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
 });
 
 test("Build 55 published guides and download links match the implemented evidence contract",()=>{
@@ -319,7 +319,7 @@ test("documentation contains only maintained analytical and evidence-review use 
  const pdfText=require("node:child_process").execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
  for(const raw of [source.toString(),JSON.parse(payload[1]),html.toString(),pdfText])assert.doesNotMatch(raw,/manuscript|prepare-manuscript|share the research story, not the source data/i);
 });
-test("r22 DS-DATASTORY Directory History: scope, metadata-only checks, why and no executable command in all AI formats",()=>{
+test("r23 DS-DATASTORY Directory History: scope, metadata-only checks, why and no executable command in all AI formats",()=>{
  const pdf=require("node:child_process").execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
  for(const raw of [source.toString(),html.toString(),pdf]){
   const normalized=raw.replace(/\s+/g," ").toLowerCase();
@@ -327,11 +327,19 @@ test("r22 DS-DATASTORY Directory History: scope, metadata-only checks, why and n
  }
 });
 
-test("r22 SDIR local navigation scope, portability, user action and rationale in every AI format",()=>{
+test("r23 SDIR local navigation scope, portability, user action and rationale in every AI format",()=>{
  const pdfText=require("node:child_process").execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
  for(const raw of [source.toString(),JSON.parse(payload[1]),html.toString(),pdfText]){
   const t=raw.replace(/\s+/g," ").toLowerCase();
   for(const phrase of ["Double-click a linked filename","Open file","relative basename","hostless file URL","Open only trusted files","institutional handover and independent review","no existence checks","not an access control"])assert(t.includes(phrase.toLowerCase()),phrase);
  }
  assert(html.toString().includes("Why local SDIR file navigation matters"));
+});
+
+test("r23 SDIR snapshot resource boundaries are explicitly distinguished from Suitcase capacity in every AI format",()=>{
+ const pdfText=require("node:child_process").execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
+ for(const raw of [source.toString(),JSON.parse(payload[1]),html.toString(),pdfText]){
+  const t=raw.replace(/\s+/g," ").toLowerCase();
+  for(const phrase of ["SDIR snapshot limits are not Suitcase capacity","30,000 observed root files","64 MiB","not the number of files allowed in a Personal Suitcase","own independent 30,000-file inventory limit","a filtered live view does not bypass","Do not infer that a larger Suitcase is invalid"])assert(t.includes(phrase.toLowerCase()),phrase);
+ }
 });
