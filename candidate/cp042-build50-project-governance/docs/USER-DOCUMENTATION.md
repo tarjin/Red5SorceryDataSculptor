@@ -1,6 +1,6 @@
 # Data Sculptor user documentation
 
-Build 50 LABS candidate | Human documentation 2026-12-21 d13 | Language reference r14
+Build 50 LABS candidate | Human documentation 2026-12-21 d14 | Language reference r15
 
 Not production Build 28. Supported = available in Build 50; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
@@ -9,8 +9,6 @@ Not production Build 28. Supported = available in Build 50; Partial = limited/wo
 DS-HEADERS inspection is read-only; dictionary and inventory publication retain local metadata and Receipts but have no executable DS-STEPS. Preview and DS-FINGERPRINT are read-only; standalone CSV utilities require explicit local authorization. DS-FINGERPRINT exports a two-column Filename,SHA-256 CSV and is GUI-only. Examples use illustrative names and are parser/serializer qualified, not proof of execution. Explicitly review missing and row-error policies; counted errors are distinct from missing values. Resource and provenance failures still refuse. For offline use, download the [complete example bundle](HOW-TO-EXAMPLES.zip); find the exact filename printed at each step. [space] denotes one literal space.
 
 **Receive or revisit a Personal Suitcase:** Begin with the offline Data Story and authorized retained evidence, before running anything. See the Governance How-To entries for institutional knowledge transfer, regulated evidence review and personal knowledge retention after a year.
-
-**Share the research story, not the source data:** See AI-assisted academic manuscript preparation in Governance. For completed, adequately documented analysis, provide only necessary authorized report evidence, final results and researcher-verified literature; no source data needs to be shared with AI.
 
 **Why the three languages matter:** Show the analytical workings, not merely the answer.
 
@@ -2317,30 +2315,6 @@ Features: DS-DATASTORY, Certificate-linked Receipt evidence, Personal Suitcase c
 
 Features: DS-DATASTORY, Personal Suitcase certification, Certificate-linked Receipt evidence. Power Query: Not equivalent. R / tidyverse: Not equivalent.
 
-#### AI-assisted academic manuscript preparation — share the research story, not the source data — Partial
-
-**GUI instructions**
-
-**1.** Complete and check the analysis locally. Preserve the original Personal Suitcase, exact executed Work Order snapshots, methods, definitions, units, parameters, missing-data policies, final outputs and linked Receipts. No source data needs to be shared with AI for manuscript preparation from adequately documented completed analyses.
-
-**2.** Generate and preview a scoped offline Data Story. Select the necessary retained evidence, including recorded methods, final results and limitations. Gather approved final tables and figures separately when needed, the research question and relevant researcher-verified literature.
-
-**3.** Inspect the entire report and all proposed attachments for private metadata, raw rows, individual-level outputs, small counts or other sensitive material. Share only necessary, authorized publication-appropriate final results and redacted excerpts. Keep source data, intermediate artifacts and full Suitcases local. A report filter is not access control or de-identification.
-
-**4.** Ask AI for a manuscript outline or draft using the authorized evidence: introduction from the research question and verified literature, methods from actual recorded parameters and transformations, results from approved tables and figures, discussion from limitations, evidence and researcher context. Require exact supplied evidence references and separate recorded facts, interpretation, gaps and proposed work. Do not invent analyses, results, statistics, citations, approvals or authorship.
-
-**5.** The researcher verifies every substantive claim, numeric value, unit, denominator, method, table, figure, literature citation and interpretation against the local evidence. Follow applicable ethics, journal and AI disclosure requirements. If information is missing, ask for clarification or a new locally computed, approved result; do not request source rows or have AI silently create new statistics.
-
-**6.** Retain the reviewed manuscript, approved evidence and report versions. For open research, separately authorize publication of evidence and workflows or a Suitcase; report-only writing is not proof that analysis can be rerun without original dependencies. Keep computational reproduction distinct from independent replication with new observations.
-
-**Expected result:** A researcher-reviewed academic manuscript draft grounded in the retained analytical story and approved final results, without requiring disclosure of raw source data to AI.
-
-**Scope:** GUI-only evidence preparation; optional external AI writing, not a DS-STEPS/DS-WORKFLOW manuscript command. No guarantee of academic quality, privacy compliance or acceptance; future inferential and spatial modules are not Build 50 capabilities. Native report qualification TBD.
-
-**Considerations:** GUI-only evidence preparation and optional external AI drafting. Researcher verifies methods, results, citations and disclosures; manuscript quality, privacy compliance or publication acceptance not guaranteed. Native report qualification TBD.
-
-Features: DS-DATASTORY, Certificate-linked Receipt evidence. Power Query: Not equivalent. R / tidyverse: Not equivalent.
-
 ## Feature Dictionary
 
 ### Data management
@@ -2701,7 +2675,7 @@ Read-only GUI utility; Introduced: 48.
 
 Governed GUI report; Introduced: 50.
 
-- Inputs: Active certified Personal Suitcase; retained evidence and optional narrative for institutional knowledge transfer, regulated evidence review, personal project reorientation and AI-assisted academic manuscript preparation from authorized final evidence without source data sharing.
+- Inputs: Active certified Personal Suitcase; retained evidence and optional narrative for institutional knowledge transfer, regulated evidence review and personal project reorientation.
 - Procedure: Inspect retained evidence, choose title, UTC, Certifier, Certificate and exact Project ID filters (OR within, AND across), sections and supporting evidence; preview, generate and save.
 - Outputs and governance: Immutable DSTR HTML, linked RCPT, effective project scope and exact new-output SHA-256; optional download.
 - Limits: No input digest recomputation or verification, regulatory compliance determination, or raw data scan. PNG only, retained metadata limitations; bounded report; no executable workflow command; additional native qualification and safe SVG handling TBD.
@@ -2709,4 +2683,4 @@ Governed GUI report; Introduced: 50.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r14 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r15 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
