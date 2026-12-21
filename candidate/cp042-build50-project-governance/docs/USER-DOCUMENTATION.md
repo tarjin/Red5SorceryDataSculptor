@@ -1,6 +1,6 @@
 # Data Sculptor user documentation
 
-Build 50 LABS candidate | Human documentation 2026-12-21 d11 | Language reference r12
+Build 50 LABS candidate | Human documentation 2026-12-21 d12 | Language reference r13
 
 Not production Build 28. Supported = available in Build 50; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
@@ -2269,11 +2269,13 @@ Features: DS-DATASTORY, Personal Suitcase certification, Certificate-linked Rece
 
 **3.** Review actual retained Work Order snapshots, parameters, lineage, Certificates, Receipts and available outputs. Distinguish self-declared identity and recorded observations from authenticated identity or independent evidence. Check gaps against the organization's expected records.
 
-**4.** Treat recorded SHA-256 values as retained observations only. DS-DATASTORY does not recalculate or verify historical fingerprints. Any required independent verification, validation or approval is separate from the report.
+**4.** Independent analytical review: compare the recorded research purpose and actual Work Order parameters with the authorized sources, column definitions, units, filters, missing-value policies, denominator and grouping choices, methods and available results. Flag gaps and potential methodological concerns. Reproducibility alone is not proof of methodological correctness. Distinguish actual independent verification from suggested checks; preserve originals, and use an authorized separately certified working copy if new testing is required. The responsible human reviewer makes the final judgment.
 
-**5.** Optional AI: use only necessary authorized, redacted excerpts. Request a read-only summary of recorded facts, evidence gaps and questions; do not ask AI to attest to compliance or supply missing evidence.
+**5.** Treat recorded SHA-256 values as retained observations only. DS-DATASTORY does not recalculate or verify historical fingerprints. Any required independent verification, validation or approval is separate from the report.
 
-**6.** Document gaps and refer unresolved issues to the responsible qualified reviewer. Preserve the original evidence; if new analysis is authorized, use a separately certified personal working copy and explicitly review and run each new Work Order.
+**6.** Optional AI: use only necessary authorized, redacted excerpts. Request a read-only summary of recorded facts, evidence gaps and questions; do not ask AI to attest to compliance or supply missing evidence.
+
+**7.** Document gaps and refer unresolved issues to the responsible qualified reviewer. Preserve the original evidence; if new analysis is authorized, use a separately certified personal working copy and explicitly review and run each new Work Order.
 
 **Expected result:** A scoped evidence review supports traceability and professional judgment; the responsible organization determines whether its requirements are met.
 
@@ -2697,4 +2699,4 @@ Governed GUI report; Introduced: 50.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r12 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r13 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
