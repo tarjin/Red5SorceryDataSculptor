@@ -1,6 +1,6 @@
 # Data Sculptor user documentation
 
-Build 53 LABS candidate | Human documentation 2026-12-21 d18 | Language reference r19
+Build 53 LABS candidate | Human documentation 2026-12-21 d19 | Language reference r20
 
 Not production Build 28. Supported = available in Build 53; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
@@ -2239,9 +2239,9 @@ Features: DS-FINGERPRINT. Power Query: Not equivalent. R / tidyverse: digest fil
 
 **Expected result:** A branded standalone DSTR HTML and linked RCPT with new report digest; current file context and certified directory evolution support personal and institutional memory and independent review without scanning underlying data.
 
-**Scope:** GUI-only; no executable DS-STEPS/DS-WORKFLOW. PNG only; SVG omitted. Directory bound: 32 eligible SDIR publications, 200,000 observations, 64 MiB cumulative metadata. Observations are not source-content verification. Filters are not security boundaries. Native qualification TBD.
+**Scope:** GUI-only; no executable DS-STEPS/DS-WORKFLOW. PNG only; SVG omitted. No fixed SDIR-count limit. Incremental directory validation is bounded by 200,000 retained observations and 64 MiB cumulative metadata and output. If a budget is reached, count omitted publications, retain validated history and withhold current annotations; narrow scope. Oversized final HTML is refused. Observations are not source-content verification. Filters are not security boundaries. Native qualification TBD.
 
-**Considerations:** All-history/session/custom UTC, independent exact Certifier, Certificate and Project ID multi-select filters (All by default; legacy or unlinked projects excluded and counted when filtered), section selections, optional retained fingerprints without recomputation, and new report Receipt; safe SVG handling and native qualification TBD. Directory History and all five SDIR metadata fields; exact in-scope predecessor comparisons, observation-only changes and bounded metadata verification.
+**Considerations:** All-history/session/custom UTC, independent exact Certifier, Certificate and Project ID multi-select filters (All by default; legacy or unlinked projects excluded and counted when filtered), section selections, optional retained fingerprints without recomputation, and new report Receipt; safe SVG handling and native qualification TBD. Directory History and all five SDIR metadata fields; exact in-scope predecessor comparisons, observation-only changes and bounded metadata verification; no fixed SDIR-count limit; explicit resource omission counts.
 
 Features: DS-DATASTORY. Power Query: Not equivalent. R / tidyverse: Not equivalent.
 
@@ -2704,7 +2704,7 @@ Governed GUI report; Introduced: 53.
 - Inputs: Active certified Personal Suitcase; retained evidence and optional narrative for institutional knowledge transfer, regulated evidence review and personal project reorientation.
 - Procedure: Inspect retained evidence, choose title, UTC, Certifier, Certificate and exact Project ID filters (OR within, AND across), sections and supporting evidence; preview, generate and save. Include annotated Suitcase Inventory and Directory History with explicitly linked validated predecessors.
 - Outputs and governance: Immutable DSTR HTML, linked RCPT, effective project scope and exact new-output SHA-256; optional download. All five SDIR metadata fields, publication context and observation deltas.
-- Limits: No raw data scan or source fingerprint recomputation; selected SDIR and linked Certificate digests checked against publication Receipt; scope-aware annotations; PNG only, bounded output; native qualification and SVG TBD; GUI-only.
+- Limits: No raw data scan or source fingerprint recomputation; selected SDIR and linked Certificate digests checked against publication Receipt; scope-aware annotations; no fixed SDIR-count limit, bounded metadata observations/bytes and explicit omissions; PNG only, bounded output; native qualification and SVG TBD; GUI-only.
 - Worked example: [Generate a standalone Data Story](index.html#task-generate-datastory) — offline retained evidence report
 
 #### DS-DIRECTORY — Supported
@@ -2719,4 +2719,4 @@ Governed GUI metadata and report; Introduced: 52.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r19 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r20 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.

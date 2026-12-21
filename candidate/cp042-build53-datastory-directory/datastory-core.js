@@ -181,32 +181,37 @@ async function directoryEvidence(snap,cat,rec,s,refs,use,issues){
  const claims=new Map();
  // Count duplicate claims across the catalogue, but never expose out-of-scope names.
  for(const x of cat.receipts){if(!publication(x))continue;const a=claims.get(x.fields.OUTPUT_FILENAME)||[];a.push(x);claims.set(x.fields.OUTPUT_FILENAME,a)}
- const eligible=rec.filter(x=>publication(x));
+ const eligible=rec.filter(x=>publication(x)),eligibleReceipts=new Set(eligible.map(x=>x.name)),certificateDigests=new Map();
  const names=[...new Set(eligible.map(x=>x.fields.OUTPUT_FILENAME))].sort(cmp);
  const missingOrUnlinked=!s.filtered?[...all.keys()].filter(n=>C.sdirId(n,identity)&&!claims.has(n)).sort(cmp):[];
- const result={valid,latest:null,status:"No eligible validated SDIR.",excluded:0,unlinked:missingOrUnlinked.length};
+ const result={valid,latest:null,status:"No eligible validated SDIR.",candidates:names.length,observations:0,resourceOmitted:0,excluded:0,unlinked:missingOrUnlinked.length};
  if(missingOrUnlinked.length)issues.push("SDIR: "+missingOrUnlinked.length+" retained canonical snapshots have no successful publication Receipt; excluded.");
- if(names.length>32){result.status="Directory history limit (32 eligible SDIR publications) reached. Narrow the report scope; directory history and annotations omitted.";issues.push(result.status);return result}
- // Read each selected report once, bounded by the existing total metadata budget.
- for(const n of names){
+ // No SDIR-count ceiling: process each eligible publication in canonical name order,
+ // retaining only history within the actual metadata-byte and observation budgets.
+ const boundedRead=async(n,limit)=>{const before=issues.length,bytes=await use(n,limit,true);if(bytes===null&&issues.slice(before).some(x=>/Evidence read limit exceeded|exceeds file limit/.test(x)))result.resourceOmitted++;return bytes};
+ for(let i=0;i<names.length;i++){
+  const n=names[i];
   try{
    const linked=claims.get(n);
    if(linked.length!==1)fail("SDIR publication Receipt is not unique");
    const r=linked[0],c=r.certificate;
-   if(!c||!s.allowed(c)||!eligible.includes(r))fail("SDIR Certificate reference unresolved or outside scope");
+   if(!c||!s.allowed(c)||!eligibleReceipts.has(r.name))fail("SDIR Certificate reference unresolved or outside scope");
    const f=r.fields;
    if(f.SDIR_SCHEMA_VERSION!=="1"||! /^[a-f0-9]{64}$/.test(f.OUTPUT_SHA256))fail("Missing or invalid SDIR schema/digest");
-   const bytes=await use(n,LIMIT.total,true);if(bytes===null){result.excluded++;continue}
+   const bytes=await boundedRead(n,LIMIT.total);if(bytes===null){result.excluded++;continue}
    if(await digestHex(bytes)!==f.OUTPUT_SHA256)fail("SDIR digest differs from retained Receipt");
    const parsed=C.parse(decoder.decode(bytes),n),m=parsed.manifest;
    if(m.receipt!==r.name||m.certificate!==c.name||m.prior!==f.PRIOR_SDIR)fail("SDIR manifest and Receipt references differ");
    if(m.prior!==null&&(!C.sdirId(m.prior,identity)||m.prior===n||identity(m.prior).ms>identity(n).ms))fail("Invalid prior SDIR reference");
-   const certBytes=await use(c.name,100000,true);if(certBytes===null){result.excluded++;continue}
-   if(await digestHex(certBytes)!==f.DS47_CERTIFICATE_SHA256)fail("SDIR linked Certificate digest differs from retained Receipt");
-   valid.push({name:n,id:identity(n),r,c,m,map:parsed.map});
+   if(!certificateDigests.has(c.name)){const certBytes=await boundedRead(c.name,100000);if(certBytes===null){result.excluded++;continue}certificateDigests.set(c.name,await digestHex(certBytes))}
+   if(certificateDigests.get(c.name)!==f.DS47_CERTIFICATE_SHA256)fail("SDIR linked Certificate digest differs from retained Receipt");
+   if(result.observations+parsed.map.size>LIMIT.rows){
+    const omitted=names.length-i;result.resourceOmitted+=omitted;result.excluded+=omitted;
+    issues.push("Directory history observation budget ("+LIMIT.rows.toLocaleString("en-US")+" rows) reached; "+omitted+" remaining eligible publications omitted. Earlier validated history retained; narrow report scope.");break;
+   }
+   result.observations+=parsed.map.size;valid.push({name:n,id:identity(n),r,c,m,map:parsed.map});
   }catch(err){if(err.name==="AbortError")throw err;result.excluded++;issues.push(n+": "+err.message)}
  }
- if(valid.reduce((n,v)=>n+v.map.size,0)>LIMIT.rows){valid.length=0;result.status="Directory history observation limit (200,000 rows) reached; narrow scope. Directory evidence omitted.";issues.push(result.status);return result}
  valid.sort((a,b)=>byTime(a.id,b.id));
  if(valid.length){
   const last=valid.at(-1),ties=valid.filter(v=>v.id.ms===last.id.ms);
@@ -214,13 +219,13 @@ async function directoryEvidence(snap,cat,rec,s,refs,use,issues){
   else {result.latest=last;result.status="Latest uniquely valid SDIR within selected historical scope: "+last.name+". Current file metadata restores only exact matching observations."}
  }
  // A resource failure must not silently choose an older snapshot as if newer evidence had been checked.
- if(issues.some(x=>/Evidence read limit exceeded|exceeds file limit/.test(x))){result.latest=null;result.status="Directory evidence read limit reached; current annotations omitted because latest eligible evidence could not be established."}
+ if(result.resourceOmitted){result.latest=null;result.status="Directory evidence resource budget reached; "+result.resourceOmitted+" eligible publications omitted, "+valid.length+" validated snapshots retained. Current annotations withheld because latest eligible evidence could not be established; narrow report scope."}
  return result;
 }
 function directoryHistory(info,s,refs){
  const allow=n=>!s.filtered||refs.has(n), index=new Map(info.valid.map(x=>[x.name,x]));
  let result=p("Validated SDIR publications are historical folder observations and author-supplied annotations, not proof of underlying content identity or authenticity. Filtered reports show only filenames explicitly referenced by selected retained evidence; selected snapshot publications retain their own Certificate and Project context. No file-level Project ID is inferred.")+
-  p("Validated snapshots: "+info.valid.length+"; excluded selected candidates: "+info.excluded+"; "+info.status);
+  p("Eligible publications: "+info.candidates+"; validated snapshots: "+info.valid.length+"; retained observations: "+info.observations+"; excluded selected candidates: "+info.excluded+"; resource omissions: "+info.resourceOmitted+". No fixed SDIR-count limit. "+info.status);
  for(const v of info.valid){
   const prior=index.get(v.m.prior),d=prior?directoryDelta(prior.map,v.map,allow):null;
   const shown=[...v.map.values()].filter(f=>allow(f.name)).sort((a,b)=>cmp(a.name,b.name));
@@ -324,7 +329,7 @@ async function assemble(snap,cat,o,active,generation){
  if(selected(o,"narrative"))bodies.narrative=p("Author-authored commentary, not a recorded analytical result.")+Object.entries(o.narrative||{}).filter(([,v])=>String(v).length).map(([k,v])=>'<h3>'+e(k)+'</h3><div class="prose">'+e(v)+'</div>').join("");
  const sourceNames=new Set(stores.flatMap(m=>m.rows.map(row=>row[3])).filter(Boolean)),storeKeys=new Set(stores.flatMap(m=>m.rows.map(row=>JSON.stringify([row[0],row[1],row[3]]))));for(const x of rec)if(typeof x.fields.SOURCE_FILENAME==="string")sourceNames.add(x.fields.SOURCE_FILENAME);
  const outcomes=Object.create(null);for(const x of rec)outcomes[x.fields.RESULT]=(outcomes[x.fields.RESULT]||0)+1;
- const meta={schemaVersion:1,build:"53-candidate",reportName:generation.filename,generatedUtc:generation.utc,snapshotCutoffUtc:snap.cutoff,suitcase:o.suitcaseName,scope:s.description,sections:chosenSections,currentInventory:snapshotInventory,currentDictionary:snapshotDictionary,directory:dirInfo?{validated:dirInfo.valid.map(v=>v.name),latestForAnnotations:dirInfo.latest?.name||null,status:dirInfo.status,excluded:dirInfo.excluded,unlinked:dirInfo.unlinked}:null,manifests:selected(o,"fingerprints")?o.manifests||[]:[],counts:{certificates:certs.length,receipts:rec.length,excluded:r.excluded,projectExcluded:r.projectExcluded,projectUnspecified:r.projectUnspecified,projectUnresolved:r.projectUnresolved,legacy:r.legacy,unresolved:r.unresolved,catalogueExceptions:cat.issues.length,sectionExceptions:issues.length,recordedSourceReferences:sourceNames.size,recordedStoreReferences:storeKeys.size},outcomes,reportCreationCertificate:{filename:active.certificateName,id:active.certificateId},evidence:[...new Set([...used,...certs.map(c=>c.name),...rec.map(c=>c.name)])].sort(cmp),metadataBytesRead:snap.bytesRead};
+ const meta={schemaVersion:1,build:"53-candidate",reportName:generation.filename,generatedUtc:generation.utc,snapshotCutoffUtc:snap.cutoff,suitcase:o.suitcaseName,scope:s.description,sections:chosenSections,currentInventory:snapshotInventory,currentDictionary:snapshotDictionary,directory:dirInfo?{validated:dirInfo.valid.map(v=>v.name),latestForAnnotations:dirInfo.latest?.name||null,status:dirInfo.status,candidates:dirInfo.candidates,observations:dirInfo.observations,resourceOmitted:dirInfo.resourceOmitted,excluded:dirInfo.excluded,unlinked:dirInfo.unlinked}:null,manifests:selected(o,"fingerprints")?o.manifests||[]:[],counts:{certificates:certs.length,receipts:rec.length,excluded:r.excluded,projectExcluded:r.projectExcluded,projectUnspecified:r.projectUnspecified,projectUnresolved:r.projectUnresolved,legacy:r.legacy,unresolved:r.unresolved,catalogueExceptions:cat.issues.length,sectionExceptions:issues.length,recordedSourceReferences:sourceNames.size,recordedStoreReferences:storeKeys.size},outcomes,reportCreationCertificate:{filename:active.certificateName,id:active.certificateId},evidence:[...new Set([...used,...certs.map(c=>c.name),...rec.map(c=>c.name)])].sort(cmp),metadataBytesRead:snap.bytesRead};
  const metrics=Object.entries({Certificates:certs.length,Receipts:rec.length,Excluded:r.excluded,"Legacy/unlinked (total)":r.legacy,"Unresolved (total)":r.unresolved}).map(([k,v])=>'<div class="metric"><strong>'+e(v)+'</strong>'+e(k)+'</div>').join("");
  bodies.overview=p("Personal Suitcase: "+o.suitcaseName)+p("Report generated "+generation.utc+"; evidence snapshot cutoff "+snap.cutoff+". Build 53 / report schema 1.")+'<div class="metrics">'+metrics+'</div><div class="notice">'+p("No raw data scans, analytical reruns, statistical or source-file fingerprint recalculation. Selected SDIR and linked Certificate artifact bytes are checked against recorded Receipt digests. This is a retained evidence report, not an authentication or accuracy claim.")+p("Report authoring Certificate: "+active.certificateName+". Report filters are not access controls; embedded evidence can be read or copied.")+'</div>'+table(["Scope field","Value"],Object.entries(s.description).map(([k,v])=>[k,k==="projects"&&!v.length?"All":v]))+p("Included sections: "+chosenSections.map(k=>sections.find(x=>x[0]===k)[1]).join("; "))+p("Recorded source references: "+sourceNames.size+"; recorded Store identities in included maps: "+storeKeys.size+". Counts cover retained selected evidence only.")+p("Outcome counts: "+JSON.stringify(outcomes))+p("Metadata read: "+snap.bytesRead.toLocaleString("en-US")+" bytes.")+p("Catalogue exceptions: "+cat.issues.length+"; selected evidence exceptions: "+issues.length+".")+(s.filtered? p("Out-of-scope catalogue exception details are withheld."):cat.issues.length?details("Catalogue exceptions",table(["Unavailable evidence"],cat.issues.map(x=>[x])),false):"")+(issues.length?details("Selected evidence limitations",table(["Unavailable or omitted evidence"],issues.map(x=>[x])),true):"")+
  (selected(o,"certification")?details("Recorded purposes within selected scope",table(["Certificate","Purpose"],certs.map(c=>[c.name,c.purpose||"Not recorded"])),false):"");

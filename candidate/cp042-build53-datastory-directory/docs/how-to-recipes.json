@@ -1443,7 +1443,7 @@
       }
     ],
     "outcome": "A branded standalone DSTR HTML and linked RCPT with new report digest; current file context and certified directory evolution support personal and institutional memory and independent review without scanning underlying data.",
-    "note": "GUI-only; no executable DS-STEPS/DS-WORKFLOW. PNG only; SVG omitted. Directory bound: 32 eligible SDIR publications, 200,000 observations, 64 MiB cumulative metadata. Observations are not source-content verification. Filters are not security boundaries. Native qualification TBD."
+    "note": "GUI-only; no executable DS-STEPS/DS-WORKFLOW. PNG only; SVG omitted. No fixed SDIR-count limit. Incremental directory validation is bounded by 200,000 retained observations and 64 MiB cumulative metadata and output. If a budget is reached, count omitted publications, retain validated history and withhold current annotations; narrow scope. Oversized final HTML is refused. Observations are not source-content verification. Filters are not security boundaries. Native qualification TBD."
   },
   "handover-personal-suitcase": {
     "steps": [

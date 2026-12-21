@@ -15,7 +15,7 @@ const hash=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
 const payload=html.toString().match(/<script id="ai-documentation" type="application\/json">([\s\S]+?)<\/script>/);
 test("canonical guide, embedded text, generated PDF and manifest agree",()=>{
   assert.equal(manifest.source,"DS-WORKFLOW-LANGUAGE-REFERENCE.md");
-  assert.equal(manifest.revision,"2026-12-21 r19");
+  assert.equal(manifest.revision,"2026-12-21 r20");
   assert.equal(hash(source),manifest.source_sha256);
   assert.equal(hash(html),manifest.page_sha256);
   assert.equal(hash(pdf),manifest.pdf_sha256);
@@ -89,8 +89,8 @@ test("documented literal DS-CALC escapes execute correctly and survive workflow 
   assert.equal(programs[1],"RETURN 'A"+slash+slash+"nB';");
   await verify(programs[0],"A\nB");
   await verify(programs[1],"A"+slash+"nB");
-  assert.match(md,/2026-12-21 r19 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
-  assert.match(html.toString(),/2026-12-21 r19 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
+  assert.match(md,/2026-12-21 r20 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
+  assert.match(html.toString(),/2026-12-21 r20 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
 });
 
 test("worked three-layer example matches canonical serialization and executes after import",async()=>{
@@ -251,9 +251,9 @@ test("inherited r05 canonical YEAR fragments split a JSON escape and import exac
   assert(found,kind);
  }
 });
-test("r19 rendered PDF contains the clarified contract and exact YEAR escape fragments",()=>{
+test("r20 rendered PDF contains the clarified contract and exact YEAR escape fragments",()=>{
  const cp=require("node:child_process"),text=cp.execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
- for(const x of ["2026-12-21 r19","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
+ for(const x of ["2026-12-21 r20","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
 });
 
 test("Build 53 published guides and download links match the implemented evidence contract",()=>{
@@ -319,10 +319,10 @@ test("documentation contains only maintained analytical and evidence-review use 
  const pdfText=require("node:child_process").execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
  for(const raw of [source.toString(),JSON.parse(payload[1]),html.toString(),pdfText])assert.doesNotMatch(raw,/manuscript|prepare-manuscript|share the research story, not the source data/i);
 });
-test("r19 DS-DATASTORY Directory History: scope, metadata-only checks, why and no executable command in all AI formats",()=>{
+test("r20 DS-DATASTORY Directory History: scope, metadata-only checks, why and no executable command in all AI formats",()=>{
  const pdf=require("node:child_process").execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
  for(const raw of [source.toString(),html.toString(),pdf]){
   const normalized=raw.replace(/\s+/g," ").toLowerCase();
-  for(const phrase of ["DS-DATASTORY Directory History","makes the evolution of a Suitcase reviewable","Description 1","Description 2","Highlight Colour","Text Colour","Tags","linked Certificate","explicitly linked","no source data needs to be shared with AI","GUI-only"])assert(normalized.includes(phrase.toLowerCase()),phrase);
+  for(const phrase of ["DS-DATASTORY Directory History","makes the evolution of a Suitcase reviewable","Description 1","Description 2","Highlight Colour","Text Colour","Tags","linked Certificate","explicitly linked","No fixed SDIR-count limit","no source data needs to be shared with AI","GUI-only"])assert(normalized.includes(phrase.toLowerCase()),phrase);
  }
 });
