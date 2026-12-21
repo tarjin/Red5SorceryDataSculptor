@@ -1,0 +1,70 @@
+const test=require("node:test"),assert=require("node:assert/strict"),D=require("./datastory-core.js"),crypto=require("node:crypto"),fs=require("node:fs");
+const uuid=i=>"12345678-1234-4234-8234-"+String(i).padStart(12,"0");
+const name=(cls,stamp,i,ext)=>"__DS__"+cls+"__"+stamp+"__"+uuid(i)+"."+ext;
+const c1=name("CERT","20261220T120000000Z",1,"html"),c2=name("CERT","20261220T120059999Z",2,"html"),c3=name("CERT","20261220T130000000Z",3,"html");
+const r1=name("RCPT","20261220T120100000Z",4,"txt"),r2=name("RCPT","20261220T120159999Z",5,"txt"),r3=name("RCPT","20261220T120200000Z",6,"txt"),r4=name("RCPT","20261220T120140000Z",7,"txt");
+const report=name("DSTR","20261220T140000000Z",8,"html"),rcpt=name("RCPT","20261220T140001000Z",9,"txt");
+const sha="a".repeat(64),other="B".repeat(64);
+const cert=(n,id)=>({...D.identity(n),certifierId:id,purpose:"Purpose <script>hostile</script>",environment:{build:"48-candidate"}});
+const certs=[cert(c1,"Analyst001"),cert(c2,"analyst001"),cert(c3,"Analyst003")];
+const active={certificateName:c1,certificateId:certs[0].id,certificateSha256:sha,certifierId:"Analyst001"};
+function rawReceipt(n,c,extras={}){const base={RECEIPT_VERSION:"1",RECEIPT_FILENAME:n,RECEIPT_UTC:D.identity(n).iso,OPERATION:"MATERIALIZE",RESULT:"SUCCESS",SOURCE_FILENAME:"Data.csv",STAGE2_LOGICAL_ROW_COUNT:"42",...extras};if(c)Object.assign(base,{DS47_CERTIFICATE_ID:c.id,DS47_CERTIFICATE_FILENAME:c.name,DS47_CERTIFIER_ID:c.certifierId,DS47_CERTIFICATE_SHA256:sha});return Object.entries(base).map(([k,v])=>k+": "+(typeof v==="string"&&["RECEIPT_VERSION","RECEIPT_UTC","OPERATION","RESULT","STAGE2_LOGICAL_ROW_COUNT"].includes(k)?v:JSON.stringify(v))).join("\n")+"\n"}
+function fixture(files,failRename=""){
+ const m=new Map(),reads=[],writes=[];let modified=1;
+ function put(n,raw){let bytes=Buffer.from(raw);const h={kind:"file",name:n,async isSameEntry(x){return x===h},async getFile(){const snapshot=Buffer.from(bytes);return {name:h.name,size:snapshot.length,lastModified:modified,arrayBuffer:async()=>{reads.push(h.name);return snapshot.buffer.slice(snapshot.byteOffset,snapshot.byteOffset+snapshot.byteLength)}}},async createWritable(){return {async write(b){bytes=Buffer.from(b);writes.push(h.name)},async close(){},async abort(){}}},async move(dest){if(dest===failRename)throw Error("Injected rename failure");if(m.has(dest))throw Error("Collision");m.delete(h.name);h.name=dest;m.set(dest,h)}};m.set(n,h);return h}
+ Object.entries(files).forEach(([n,v])=>put(n,v));
+ const d={kind:"directory",name:"Fixture",async *entries(){yield* m.entries()},async getFileHandle(n,{create=false}={}){if(!m.has(n)){if(create)return put(n,"");throw new DOMException("Missing","NotFoundError")}return m.get(n)},async removeEntry(n){m.delete(n)}};
+ return {d,m,reads,writes,change(){modified++}};
+}
+test("strict UTC Gregorian minute precision and inclusive endpoint",()=>{assert.equal(D.minute("2026-12-20T12:01",true)-D.minute("2026-12-20T12:01"),59999);for(const v of ["2026-02-29T00:00","2026-12-20T24:00","2026-12-20T12:00Z","0000-01-01T00:00"])assert.throws(()=>D.minute(v));assert.throws(()=>D.scope({period:"custom",from:"2026-12-20T12:01",to:"2026-12-20T12:00"},active))});
+test("canonical chronology, exact case and current active certificate, legacy and contradictory references",()=>{
+ const map=new Map(certs.map(c=>[c.name,c]));const list=[D.resolve(D.receipt(r1,rawReceipt(r1,certs[0])),map),D.resolve(D.receipt(r2,rawReceipt(r2,certs[1])),map),D.resolve(D.receipt(r3,rawReceipt(r3,certs[2])),map),D.resolve(D.receipt(r4,rawReceipt(r4,null)),map)];
+ let a=D.chooseRecords(certs,list,D.scope({period:"custom",from:"2026-12-20T12:01",to:"2026-12-20T12:01"},active));assert.deepEqual(a.included.map(x=>x.name),[r1,r4,r2]);assert.deepEqual(a.includedCerts.map(x=>x.name),[c1,c2]);
+ a=D.chooseRecords(certs,list,D.scope({period:"session"},active));assert.deepEqual(a.included.map(x=>x.name),[r1]);
+ a=D.chooseRecords(certs,list,D.scope({period:"all",certifiers:["Analyst001"],certificates:[certs[1].id]},active));assert.equal(a.included.length,0);
+ const bad=rawReceipt(r1,certs[0]).replace(c1,c3);assert.match(D.resolve(D.receipt(r1,bad),map).link,/Unresolved/);
+ assert.throws(()=>D.receipt(r1,rawReceipt(r1,certs[0]).replace(".000Z",".001Z")));
+});
+test("exact fingerprint rows, comma/quote/newline/Unicode, case and duplicate refusal",()=>{
+ const inv=new Map(["A,é.csv",'b"c.csv',"line\nbin","Case.csv"].map(n=>[n,{}]));
+ const result=D.fingerprints('Filename,SHA-256\r\n"A,é.csv",'+sha+'\r\n"b""c.csv",'+other+'\r\n"line\nbin",'+sha+'\r\ncase.csv,'+sha+'\r\nCase.csv,'+sha+'\r\nCase.csv,'+other+'\r\nbad,x\r\n',inv);
+ assert.deepEqual(result.matched,[{filename:"A,é.csv",digest:sha},{filename:'b"c.csv',digest:other},{filename:"line\nbin",digest:sha}]);assert.equal(result.unmatched,1);assert.equal(result.ambiguous,2);assert.equal(result.malformed,1);
+ assert.throws(()=>D.fingerprints('"Filename,SHA-256"\na,'+sha,inv));assert.throws(()=>D.fingerprints("Filename,SHA-256\n\"bad",inv));
+});
+test("retained evidence only, filtered scope, malformed and multiple manifest provenance, hostile text inert",async()=>{
+ const f=fixture({[c1]:"cert",[c2]:"cert",[c3]:"cert",[r1]:rawReceipt(r1,certs[0]),[r2]:rawReceipt(r2,certs[1]),[r3]:rawReceipt(r3,certs[2]),"Data.csv":"CHANGED RAW SECRET","Unrelated.csv":"NEVER READ","Fingerprint.csv":"Filename,SHA-256\nData.csv,"+sha+"\nUnrelated.csv,"+sha+"\n","Fingerprint (1).csv":"Filename,SHA-256\nData.csv,"+other+"\n","Fingerprint-bad.csv":"bad","Thumb.png":"unselected"});
+ const snap=await D.snapshot(f.d),cat=await D.catalogue(snap,n=>certs.find(c=>c.name===n));
+ const opt={title:'<img src=x onerror="alert(1)">',suitcaseName:"Fixture",period:"session",sections:["overview","history","fingerprints","narrative"],manifests:["Fingerprint.csv","Fingerprint (1).csv","Fingerprint-bad.csv"],narrative:{Notes:"</script><script>alert(1)</script>"}};
+ const a=await D.assemble(snap,cat,opt,active,{filename:report,utc:D.identity(report).iso});
+ assert.equal(a.meta.counts.receipts,1);assert.match(a.html,/Conflicting recorded values across manifests/);assert.match(a.html,/outside report scope: 1/);assert.match(a.html,/not recomputed or verified/);assert(!a.html.includes("CHANGED RAW SECRET"));assert(!a.html.includes("Unrelated.csv"));assert(!a.html.includes(c2));assert(!a.html.includes('<img src=x'));assert(a.html.includes("&lt;script&gt;"));assert(!f.reads.includes("Data.csv"));assert(!f.reads.includes("Unrelated.csv"));assert.equal(f.writes.length,0);
+ assert.match(a.html,/<\/script><script>/);const meta=JSON.parse(a.html.match(/id="report-metadata">([\s\S]*?)<\/script>/)[1]);assert.equal(meta.reportName,report);
+ assert(!a.html.includes('id="certification"'));assert(a.html.includes("Fingerprint-bad.csv"));
+ await snap.recheck();f.change();await assert.rejects(snap.recheck(),/changed/);
+});
+test("full 16,384 dictionary ordinals from retained snapshots including duplicates/blank",async()=>{
+ const dname=name("DICT","20261220T120000100Z",11,"json"),hname=name("HINV","20261220T120000200Z",12,"csv"),dr=name("RCPT","20261220T120100010Z",13,"txt"),hr=name("RCPT","20261220T120100020Z",14,"txt");
+ const src={name:"Data.csv",size:100,lastModified:1,headerSha256:sha,width:16384};const header="Ordinal,Excel Position,Header,Duplicate,Blank,Whitespace\r\n"+Array.from({length:16384},(_,i)=>[i+1,"X",i<2?"duplicate":i===2?"":"Header"+(i+1),i<2,i===2,false].join(",")).join("\r\n")+"\r\n";
+ const raw=JSON.stringify({version:1,filename:dname,source:src,rows:[{ordinal:16384,definition:"Exact Definition",usageNotes:"Exact Notes"}]});
+ const files={[c1]:"cert",[dname]:raw,[hname]:header,[dr]:rawReceipt(dr,certs[0],{OPERATION:"DICTIONARY IMPORT",OUTPUT_FILENAME:dname,SOURCE_SNAPSHOT:src}),[hr]:rawReceipt(hr,certs[0],{OPERATION:"HEADER INVENTORY EXPORT",OUTPUT_FILENAME:hname,SOURCE_SNAPSHOT:src}),"Data.csv":"raw must not read"};
+ const f=fixture(files),snap=await D.snapshot(f.d),cat=await D.catalogue(snap,()=>certs[0]);const a=await D.assemble(snap,cat,{title:"Wide",suitcaseName:"Fixture",period:"all",sections:["overview","dictionary"]},active,{filename:report,utc:D.identity(report).iso});
+ assert.match(a.html,/<td>16384<\/td><td>Header16384<\/td><td>Exact Definition<\/td><td>Exact Notes<\/td>/);assert.match(a.html,/<td>3<\/td><td><\/td>/);assert(!f.reads.includes("Data.csv"));
+});
+test("publication independently hashes only new report, stages and rolls back on receipt rename error",async()=>{
+ const p={filename:report,receiptName:rcpt,bytes:Buffer.from("<html>Report</html>"),meta:{},active,verify:async()=>active,makeReceipt:(n,utc,d)=>d};
+ const f=fixture({"Original.csv":"unchanged"});const res=await D.publish(f.d,p);assert.equal(res.sha,crypto.createHash("sha256").update(p.bytes).digest("hex"));assert.deepEqual([...f.m.keys()].sort(),["Original.csv",report,rcpt].sort());assert(!f.reads.includes("Original.csv"));
+ const failure=fixture({"Original.csv":"unchanged"},rcpt);await assert.rejects(D.publish(failure.d,p),/Injected rename failure/);assert.deepEqual([...failure.m.keys()],["Original.csv"]);
+ const ac=new AbortController();ac.abort();await assert.rejects(D.publish(f.d,{...p,signal:ac.signal}),/cancelled/i);
+});
+test("PNG rejects unsafe and truncated bytes",()=>{assert.throws(()=>D.png(Buffer.from("<svg onload=alert(1)>")));assert.throws(()=>D.png(Buffer.from([137,80,78,71,13,10,26,10])))});
+test('Build 50 exact Project ID OR/AND filtering, legacy exclusion and report scope',async()=>{
+ const cc=[{...certs[0],projectId:'Projet α'},{...certs[1],projectId:'Project β'},certs[2]],map=new Map(cc.map(c=>[c.name,c]));
+ const list=[r1,r2,r3,r4].map((n,i)=>D.resolve(D.receipt(n,rawReceipt(n,cc[i])),map));
+ const choose=o=>D.chooseRecords(cc,list,D.scope({period:'all',...o},active));
+ assert.equal(choose({}).included.length,4);
+ const selected=choose({projects:['Projet α','Project β']});assert.deepEqual(selected.included.map(r=>r.name),[r1,r2]);assert.equal(selected.projectExcluded,2);assert.equal(selected.projectUnspecified,1);assert.equal(selected.projectUnresolved,1);
+ assert.equal(choose({projects:['projet α']}).included.length,0);assert.equal(choose({projects:['Projet α'],certifiers:['analyst001']}).included.length,0);
+ assert.equal(choose({projects:['Projet α'],certificates:[cc[0].id]}).included.length,1);
+ const f=fixture({[c1]:'cert',[c2]:'cert',[c3]:'cert',[r1]:rawReceipt(r1,cc[0]),[r2]:rawReceipt(r2,cc[1]),[r3]:rawReceipt(r3,cc[2]),[r4]:rawReceipt(r4,null)});
+ const snap=await D.snapshot(f.d),cat=await D.catalogue(snap,n=>map.get(n));const a=await D.assemble(snap,cat,{title:'Project',suitcaseName:'Fixture',period:'all',projects:['Projet α'],sections:['overview','certification','history']},active,{filename:report,utc:D.identity(report).iso});
+ assert.deepEqual(a.meta.scope.projects,['Projet α']);assert.equal(a.meta.counts.receipts,1);assert.match(a.html,/Projet α/);assert.match(a.html,/Project filter exclusions/);assert(!a.html.includes('Project β'));
+});

@@ -1,0 +1,191 @@
+/* Build 51 browser acceptance. Chromium with an in-memory File System Access
+   test folder, not native Windows permission qualification. */
+const {chromium}=require("playwright"),http=require("node:http"),fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
+const root=process.env.DS_BASELINE_ROOT||path.resolve(__dirname,"../..");
+(async()=>{
+ const server=http.createServer((req,res)=>{
+   const u=decodeURIComponent(new URL(req.url,"http://localhost").pathname);
+   let p=u.startsWith("/candidate/cp042-build51-directory/")?path.resolve(__dirname,u.slice("/candidate/cp042-build51-directory/".length)):path.resolve(root,"."+u);
+   if(!p.startsWith(root+path.sep)&&p!==__dirname&&!p.startsWith(__dirname+path.sep)){res.writeHead(403).end();return;}
+   if(fs.existsSync(p)&&fs.statSync(p).isDirectory())p=path.join(p,"index.html");
+   if(!fs.existsSync(p)){res.writeHead(404).end();return;}
+   res.setHeader("Content-Type",p.endsWith(".html")?"text/html; charset=utf-8":p.endsWith(".js")?"text/javascript; charset=utf-8":"application/octet-stream");
+   fs.createReadStream(p).pipe(res);
+ });
+ await new Promise(r=>server.listen(0,"127.0.0.1",r));let browser;
+ try{
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM||"/usr/bin/chromium",headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
+  const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
+  page.on("pageerror",e=>errors.push(e.message));page.on("dialog",async d=>{errors.push("Unexpected dialog: "+d.message());await d.dismiss();});
+  await page.addInitScript(()=>{
+   const files=new Map(),slowReads=new Map();let writes=0;
+   function missing(){return new DOMException("Missing","NotFoundError");}
+   const dir={name:"Navigation QA",kind:"directory",async queryPermission(){return "granted"},async requestPermission(){return "granted"},
+    async isSameEntry(o){return o===dir},async resolve(h){return files.get(h.name)===h?[h.name]:null},
+    async getFileHandle(name,{create=false}={}){
+      if(!files.has(name)){if(!create)throw missing();let blob=new Blob;const h={kind:"file",name,async isSameEntry(o){return o===h},async getFile(){const f=new File([blob],h.name,{lastModified:1});const delay=slowReads.get(h.name);if(delay){const slice=f.slice.bind(f);f.slice=(...args)=>{const b=slice(...args),read=b.arrayBuffer.bind(b);b.arrayBuffer=async()=>{await new Promise(r=>setTimeout(r,delay));return read()};return b}}return f},async move(newName){if(files.has(newName))throw new DOMException("Target exists","InvalidModificationError");files.delete(h.name);h.name=newName;files.set(newName,h)},async createWritable(){const chunks=[];return {async write(b){chunks.push(typeof b==="string"?b:b instanceof Blob?b:new Uint8Array(b).slice())},async close(){writes++;blob=new Blob(chunks)},async abort(){}}}};files.set(name,h)}
+      return files.get(name);
+    },async *entries(){yield* files.entries()},async *keys(){yield* files.keys()},async *values(){yield* files.values()},
+    async removeEntry(n){if(!files.delete(n))throw missing();}
+   };
+   window.showDirectoryPicker=async()=>dir;
+   window.qaFileCount=()=>files.size;window.qaWriteCount=()=>writes;window.qaDelayRead=(name,ms)=>slowReads.set(name,ms);
+   window.qaFiles=()=>[...files.keys()];
+   window.qaRead=async n=>(await(await dir.getFileHandle(n)).getFile()).text();
+   window.qaPut=async(name,s)=>{const h=await dir.getFileHandle(name,{create:true});const w=await h.createWritable();await w.write(s);await w.close()};
+
+  });
+  await page.goto("http://127.0.0.1:"+server.address().port+"/candidate/cp042-build51-directory/");
+  const cat=page.locator("#ds46-catalogue"),heading=page.locator("#heading"),tree=page.locator("#tree");
+  await cat.waitFor({timeout:30000});assert.equal(await cat.locator("details").count(),4);
+  const feature=id=>cat.locator('[data-ds46-feature="'+id+'"]');
+  assert.equal(await feature("calculatedcolumn").count(),1);assert.equal(await feature("describe").count(),1);assert.equal(await feature("@grouped").count(),1);
+  for(const id of ["select","normalizedatetime","trimwhitespace","replacevalues","replacetext","mergecolumns","splitcolumns","calculatedcolumn","filtermask","combinemasks","filtertext","buildcsv","frequency","describe","@grouped"]){
+   await feature(id).click();assert.equal(await feature(id).getAttribute("aria-current"),"true");assert.equal(await page.locator("#ds46-choose").count(),1);assert.equal(await page.evaluate(()=>qaFileCount()),0);
+  }
+  await page.locator("#ds46-choose").click();await page.locator("#cp040Purpose").fill("Build 46 navigation qualification test");
+  assert.equal(await page.locator("#cp040Certify").isDisabled(),true);
+  assert.equal(await page.locator("#ds47Certifier").getAttribute("placeholder"),"Enter your name or user ID");
+  assert.equal(await page.locator("#ds50Project").getAttribute("placeholder"),"Enter a project name, code or ID");
+  assert.equal(await page.locator("#ds50Project").inputValue(),"");
+  await page.locator("#ds47Certifier").fill("Analyste Élodie");await page.locator("#ds50Project").fill("Projet α");
+  assert.equal(await page.locator("#cp040Certify").isEnabled(),true);
+  await page.locator("#cp040Certify").click();await tree.locator("#newOrder").waitFor();
+  const cert=(await page.evaluate(()=>qaFiles())).find(x=>x.startsWith("__DS__CERT__"));
+  const certificate=await page.evaluate(n=>qaRead(n),cert);assert.match(certificate,/Analyste Élodie/);assert.match(certificate,/Projet α/);assert.match(certificate,/EXECUTION ENVIRONMENT/);
+  assert.match(await page.evaluate(()=>sessionStorage.getItem("red5sorcery.ds47.active-certificate.v1")),/Analyste Élodie/);
+  await page.evaluate(()=>qaPut("wide.csv",Array.from({length:16384},(_,i)=>"C"+(i+1)).join(",")+"\n"));
+  await page.evaluate(()=>sessionStorage.clear());
+  // Refresh the directory through a fresh authorization for the synthetic fixture.
+  await page.locator("#chooseSuitcase").click();assert.equal(await page.locator("#ds50Project").inputValue(),"");await page.locator("#ds47Certifier").fill("Analyst001");await page.locator("#ds50Project").fill("Project β");
+  await page.locator("#cp040Certify").click();await tree.locator("#newOrder").waitFor();
+  await page.locator('[data-view="DS-HEADERS"]').click();await page.locator("#ds47Source").selectOption("wide.csv");await page.locator("#ds47Inspect").click();
+  await page.getByText("16,384 source columns",{exact:false}).waitFor();
+  assert.equal(await page.locator("[data-cp042-col]").count(),50);
+  assert.equal(await page.locator("[data-ds47-add]").isDisabled(),true);
+  await page.locator("[data-ds47-query]").fill("C16384");await page.locator("[data-ds47-search]").click();assert.equal(await page.locator("[data-cp042-col]").count(),1);
+  await page.locator("[data-cp042-col]").check();
+  assert.match(await page.locator("[data-cp042-panel] summary").innerText(),/1\/32 selected/);
+  await page.locator("[data-ds47-template]").click();
+  await page.waitForFunction(()=>qaFiles().some(n=>n.startsWith("__DS__RCPT__"))).catch(e=>{throw Error(e.message+"; browser diagnostics: "+errors.join(" | "))});
+  const rc=(await page.evaluate(()=>qaFiles())).find(n=>n.startsWith("__DS__RCPT__"));assert.match(await page.evaluate(n=>qaRead(n),rc),/DS47_CERTIFIER_ID: "Analyst001"/);
+
+  const crypto=require("node:crypto");
+  const sha=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
+  assert.match(certificate, /51-candidate/);assert.match(certificate,/79018d9f950f7aaf64035a333b80e4252f98ec06064971bd4bfdec0493495b3c/);
+  await page.evaluate(async()=>{await qaPut("empty.bin","");await qaPut("A,é.bin",Uint8Array.from({length:4*1024*1024+71},(_,i)=>i%251));await qaPut("unselected.txt","Do not hash");});
+  const before=await page.evaluate(()=>({names:qaFiles().sort(),writes:qaWriteCount()}));
+  await page.locator('[data-view="DS-FINGERPRINT"]').click();
+  const fp=page.locator("#ds48-panel");
+  await fp.getByRole("button",{name:"Refresh files",exact:true}).click();
+  const a=fp.getByRole("checkbox",{name:"A,é.bin",exact:true}),empty=fp.getByRole("checkbox",{name:"empty.bin",exact:true});
+  await a.waitFor();assert.equal(await fp.getByRole("button",{name:"Generate fingerprints"}).isDisabled(),true);
+  await a.check();await empty.check();
+  const downloaded=page.waitForEvent("download");
+  await fp.getByRole("button",{name:"Generate fingerprints"}).click();
+  const manifest=await downloaded;
+  assert.equal(manifest.suggestedFilename(),"Fingerprint.csv");
+  const actual=fs.readFileSync(await manifest.path(),"utf8"),binary=Buffer.from(Uint8Array.from({length:4*1024*1024+71},(_,i)=>i%251));
+  assert.equal(actual,'Filename,SHA-256\n"A,é.bin",'+sha(binary)+'\n"empty.bin",'+sha("")+'\n');
+  assert.deepEqual(await page.evaluate(()=>({names:qaFiles().sort(),writes:qaWriteCount()})),before);
+  console.log("PASS: Build 48 actual browser selected file CSV exact independent SHA-256 oracle, binary multichunk and empty file; no Suitcase writes");
+  await fp.getByRole("button",{name:"Clear selection"}).click();assert.equal(await fp.getByRole("button",{name:"Generate fingerprints"}).isDisabled(),true);
+  await fp.getByRole("button",{name:"Select all"}).click();assert.equal(await fp.locator("input:checked").count(),before.names.length);
+  await fp.getByRole("button",{name:"Clear selection"}).click();await a.check();await page.evaluate(()=>qaDelayRead("A,é.bin",800));
+  let unexpectedDownloads=0;page.on("download",()=>unexpectedDownloads++);
+  await fp.getByRole("button",{name:"Generate fingerprints"}).click();await fp.getByRole("button",{name:"Cancel",exact:true}).click();
+  await fp.getByText("Cancelled. No CSV exported.",{exact:true}).waitFor();
+  assert.equal(unexpectedDownloads,0);assert.deepEqual(await page.evaluate(()=>({names:qaFiles().sort(),writes:qaWriteCount()})),before);
+  await fp.getByRole("button",{name:"Generate fingerprints"}).click();await page.locator('[data-view="DS-HEADERS"]').click();
+  await page.waitForTimeout(1100);assert.equal(unexpectedDownloads,0);
+  console.log("PASS: Build 48 all/none, explicit cancellation, navigation cancellation with no partial output or writes");
+
+  // Build 51: create a real report from the existing certificate and metadata Receipt.
+  await page.evaluate(async(text)=>{await qaPut("Fingerprint.csv",text);await qaPut("Current-only-secret.csv","RAW SECRET MUST NOT BE EMBEDDED");},'Filename,SHA-256\n"A,é.bin",'+sha(binary)+'\n"empty.bin",'+sha("")+'\n');
+  await page.locator('[data-view="DS-DATASTORY"]').click();
+  const story=page.locator("#ds49-panel");
+  await story.getByRole("button",{name:"Inspect retained evidence"}).click({timeout:10000}).catch(async err=>{throw Error(err.message+" | "+errors.join(" | ")+" | "+(await page.locator("#content").innerText()).slice(0,800))});
+  await story.getByRole("button",{name:"Preview report scope"}).waitFor();
+  await page.waitForFunction(()=>document.querySelector("#ds49-status").textContent.includes("Select report scope"),{},{timeout:10000}).catch(async err=>{throw Error(err.message+" | "+errors.join(" | ")+" | "+await story.locator("#ds49-status").innerText())});
+  await story.getByLabel("Report title").fill("Qualification Data Story");
+  await story.getByRole("checkbox",{name:"Recorded File Fingerprints",exact:true}).check();
+  await story.getByLabel("Research purpose and questions").fill("Hostile <img src=https://example.invalid onerror=alert(1)> inert test");
+  await story.getByRole("button",{name:"Preview report scope"}).click();
+  await page.waitForFunction(()=>document.querySelector("#ds49-status").textContent.includes("Preview ready"),{},{timeout:10000}).catch(async err=>{throw Error(err.message+" | "+errors.join(" | ")+" | "+await story.locator("#ds49-status").innerText())});
+  const preview=JSON.parse(await story.locator("pre").innerText());assert.equal(preview.exactOutputBytes>1000,true);assert(preview.sections.includes("fingerprints"));assert(preview.counts.receipts>=1);
+  const existingNames=await page.evaluate(()=>qaFiles());
+  await story.getByRole("button",{name:"Generate and save Data Story"}).click();
+  await page.waitForFunction(()=>document.querySelector("#ds49-status").textContent.startsWith("Saved __DS__DSTR__"),{},{timeout:10000}).catch(async err=>{throw Error(err.message+" | "+errors.join(" | ")+" | "+await story.locator("#ds49-status").innerText())});
+  const afterNames=await page.evaluate(()=>qaFiles());const added=afterNames.filter(n=>!existingNames.includes(n));
+  assert.equal(added.length,2);const report=added.find(n=>n.startsWith("__DS__DSTR__")),receipt=added.find(n=>n.startsWith("__DS__RCPT__"));assert(report&&receipt);
+  const html=await page.evaluate(n=>qaRead(n),report),receiptText=await page.evaluate(n=>qaRead(n),receipt);
+  assert.equal(Buffer.byteLength(html),preview.exactOutputBytes);assert(receiptText.includes("OUTPUT_SHA256: "+sha(html)));assert(receiptText.includes('DS47_CERTIFIER_ID: "Analyst001"'));
+  assert(html.includes(sha(binary)));assert(html.includes("not recomputed or verified"));assert(!html.includes("RAW SECRET MUST NOT BE EMBEDDED"));assert(!html.includes("<img src=https://example.invalid"));
+  const dl=page.waitForEvent("download");await story.getByRole("button",{name:"Download saved HTML"}).click();const result=await dl;assert.equal(result.suggestedFilename(),report);
+  const offline=await browser.newContext({offline:true,viewport:{width:390,height:844}});const reportPage=await offline.newPage();let requests=[];reportPage.on("request",r=>requests.push(r.url()));await reportPage.setContent(html);assert.equal(await reportPage.getByRole("heading",{name:"Qualification Data Story"}).count(),1);
+  await reportPage.getByRole("link",{name:"Recorded File Fingerprints",exact:true}).click();assert.equal(await reportPage.locator("#fingerprints").count(),1);assert(await reportPage.locator("#fingerprints").innerText().then(t=>t.includes(sha(binary))));await reportPage.locator("#search").fill("Qualification Data Story");assert.equal(await reportPage.locator("#search-status").innerText().then(t=>t.includes("sections visible")),true);
+  assert(await reportPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.equal(requests.filter(u=>/^https?:/.test(u)).length,0);
+  await reportPage.emulateMedia({media:"print"});await reportPage.pdf({format:"A4"});await offline.close();
+  await story.getByRole("button",{name:"Inspect retained evidence"}).click();
+  await page.waitForFunction(()=>document.querySelector("#ds49-status").textContent.includes("Select report scope"));
+  await story.getByLabel("Project IDs (none selected = All)").selectOption("Project β");
+  await story.getByRole("button",{name:"Preview report scope"}).click();
+  await page.waitForFunction(()=>document.querySelector("#ds49-status").textContent.includes("Preview ready"));
+  const filtered=JSON.parse(await story.locator("pre").innerText());assert.deepEqual(filtered.scope.projects,["Project β"]);
+  assert(filtered.counts.receipts>=1);assert.equal(filtered.counts.certificates,1);
+  const beforeFiltered=await page.evaluate(()=>qaFiles());
+  await story.getByRole("button",{name:"Generate and save Data Story"}).click();
+  await page.waitForFunction(()=>document.querySelector("#ds49-status").textContent.startsWith("Saved __DS__DSTR__"));
+  const filteredFiles=(await page.evaluate(()=>qaFiles())).filter(n=>!beforeFiltered.includes(n));
+  const filteredReceipt=await page.evaluate(n=>qaRead(n),filteredFiles.find(n=>n.startsWith("__DS__RCPT__")));
+  assert(filteredReceipt.includes('"projects":["Project β"]'));
+  assert.equal(await page.evaluate(n=>qaRead(n),cert),certificate);
+
+  const noJS=await browser.newContext({javaScriptEnabled:false,offline:true});const reader=await noJS.newPage();await reader.setContent(html);await reader.getByRole("link",{name:"Recorded File Fingerprints",exact:true}).click();assert(await reader.locator("#fingerprints").innerText().then(t=>t.includes(sha(binary))));await noJS.close();
+  console.log("PASS: Build 51 real Chromium preview and governed report/Receipt, independent report digest, retained fingerprint, offline JS/no-JS navigation and print");
+  await page.locator('[data-view="Directory"]').click();
+  await page.locator('#dirRows').waitFor();assert.equal(await heading.innerText(),"DS-DIRECTORY");
+  await page.locator("#refreshDir").click();await page.locator("#refreshDir").waitFor();await page.waitForFunction(()=>!document.querySelector("#refreshDir").disabled);
+  await page.locator('#dirRows details').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+  const add=page.locator('[data-ds51-edit="wide.csv"]').first();await add.click();
+  const dlg=page.locator('dialog.ds51-dialog');await dlg.locator('textarea').nth(0).fill("Institutional review <script>not executable</script>");
+  await dlg.locator('textarea').nth(1).fill("Project provenance");await dlg.locator('input[placeholder="HEX or RGB; blank = default"]').nth(0).fill("255,255,0");
+  await dlg.locator('input[placeholder="HEX or RGB; blank = default"]').nth(1).fill("123456");
+  await dlg.locator('input').last().fill("review, handover");await dlg.getByRole("button",{name:"Save metadata draft"}).click();
+  const row=page.locator('#dirRows tr').filter({has:page.locator('[data-ds51-edit="wide.csv"]')}).first();
+  assert.match(await row.innerText(),/Institutional review/);assert.match(await row.getAttribute("style"),/#FFFF00/);
+  await page.locator('[data-ds51-toggle="description1"]').uncheck();assert.equal(await row.locator('[data-ds51-col="description1"]').getAttribute("hidden"),"");
+  await page.locator('#dirSearch').fill("Institutional review");assert.equal(await row.count(),1);
+  await page.locator('#exportDirectory').click();await page.waitForFunction(()=>/Published __DS__SDIR__|DS-DIRECTORY refused:/.test(document.querySelector("#ds51-status").textContent),{},{timeout:30000});assert.match(await page.locator("#ds51-status").innerText(),/Published __DS__SDIR__/);
+  const sdir=(await page.evaluate(()=>qaFiles())).find(n=>n.startsWith("__DS__SDIR__"));const sdhtml=await page.evaluate(n=>qaRead(n),sdir);
+  assert(sdhtml.includes("Project provenance"));assert(!sdhtml.includes("<script>not executable</script>"));assert(sdhtml.includes("ds51-directory-data"));
+  const parsed=require("./directory-core.js").parse(sdhtml,sdir);const sr=await page.evaluate(n=>qaRead(n),parsed.manifest.receipt);assert(sr.includes(sha(sdhtml)));assert(sr.includes("EXPORT SUITCASE DIRECTORY"));
+  const off=await browser.newContext({offline:true});const sdpage=await off.newPage();await sdpage.setContent(sdhtml);await sdpage.locator('[data-ds51-toggle="description1"]').check();assert.equal(await sdpage.locator('td[data-ds51-col="description1"]').first().getAttribute("hidden"),null);await off.close();
+  await page.getByLabel("Retained SDIR snapshot").selectOption(sdir);await page.getByRole("button",{name:"Load metadata",exact:true}).click();await page.waitForFunction(()=>/Loaded 1 annotated files|DS-DIRECTORY refused:/.test(document.querySelector("#ds51-status").textContent));assert.match(await page.locator("#ds51-status").innerText(),/^Loaded 1 annotated files/);
+  await page.locator("#dirSearch").fill("");await page.locator('#dirRows details').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));assert.match(await page.locator('[data-ds51-edit="wide.csv"]').first().locator("..").locator("..").innerText(),/handover/);
+  console.log("PASS: DS-DIRECTORY metadata, hidden-column search, immutable SDIR and Receipt, offline reveal and digest-checked restore");
+  await tree.locator("#newOrder").click();await page.locator("#draftName").fill("Master A");await page.locator("#nameForm button[type=submit]").click();
+  assert.match(await page.locator("#ds46-master").innerText(),/Master A/);
+  await feature("calculatedcolumn").click();assert.equal(await tree.locator(".wo-proc").count(),0);
+  await page.locator("#ds46-add").click();await page.locator("#ds45Program").waitFor();
+  await page.locator("#ds45Alias").fill("Test alias");await page.locator("#ds45Notes").fill("Draft survives navigation");
+  assert.equal(await tree.locator(".wo-proc").count(),1);
+  await feature("normalizedatetime").click();await page.locator("#ds46-add").click();await page.locator("#ds31Alias").waitFor();
+  assert.equal(await tree.locator(".wo-proc").count(),2);
+  await tree.getByRole("button",{name:"Create Calculated Column",exact:true}).click();
+  assert.equal(await page.locator("#ds45Alias").inputValue(),"Test alias");assert.equal(await page.locator("#ds45Notes").inputValue(),"Draft survives navigation");
+  await feature("@grouped").click();await page.locator("#ds46-add").click();await page.locator("#ds44GroupAdd").waitFor();
+  assert.equal(await tree.locator(".wo-proc").count(),3);
+  await cat.locator("#ds34Nav").click();assert.equal(await heading.innerText(),"Preview Data");
+  await page.locator('[data-ds46-shortcut="ds30-workflow"]').click();assert.equal(await page.locator("#ds30-workflow").count(),1);
+  await cat.locator('[data-ds46-shortcut="ds42-file-utilities"]').click();assert.equal(await page.locator("#ds42-source").count(),1);
+  await cat.locator('[data-ds46-shortcut="ds43-combine-utility"]').click();assert.equal(await page.locator("#ds43-files").count(),1);
+  await tree.getByRole("button",{name:"Master A",exact:true}).click();assert.equal(await heading.innerText(),"Master A");
+  const groups=cat.locator("details");
+  await groups.nth(1).locator("summary").click();assert.equal(await groups.nth(1).getAttribute("open"),null);
+  await cat.locator("#ds34Nav").click();assert.equal(await groups.nth(1).getAttribute("open"),null);
+  await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  assert.deepEqual(errors,[]);
+  console.log("PASS: actual Chromium Personal Suitcase certification, 16,384 header inventory, search and selection, full dictionary export with linked receipt, and inherited navigation");
+ }finally{await browser?.close();server.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

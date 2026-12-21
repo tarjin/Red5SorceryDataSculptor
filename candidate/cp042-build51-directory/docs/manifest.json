@@ -1,0 +1,23 @@
+{
+  "candidate": "Build 51",
+  "revision": "2026-12-21 d15",
+  "language_revision": "2026-12-21 r16",
+  "language_sha256": {
+    "source_sha256": "fe72f00149782b2aa564cbcb55e9ab5d36c69c1ecc627151d2e79ebd10571457",
+    "page_sha256": "4a92a90eb891d27fdf7cbd122c04f743d199273d648ac3bc2c7f32a4296ab73a",
+    "pdf_sha256": "e1a9a5f7000a1537d63c6d9fdd8f922f9734b72576abb623b627273b1273d2ab"
+  },
+  "feature_count": 36,
+  "task_count": 70,
+  "workflow_examples": 62,
+  "sha256": {
+    "features.tsv": "2384d250eafb768c6acf11dc17505ff72556135276115eb1708062a53399e4e8",
+    "how-to.tsv": "8ebdb4639302c4d46c8a1acd7ded7e9c84a948ae06dbcd3c8f7ad650f01e44ab",
+    "page.template.html": "94d235ceb5e7f92f882ca90d40fbd4d0ec7c90f0e1eb9ba5ce131831f9decd53",
+    "index.html": "eaafc303b4f2e4c589ef436787e9c9d9984198198e2417ece58c9b5176a76373",
+    "USER-DOCUMENTATION.md": "a62e66666a3266e875273ace18e2905b80f58132cb1f690c3fea3c80457066b1",
+    "USER-DOCUMENTATION.pdf": "56427381ecfc99c2aefde4463f58a96114b61066647f89f10e72678e30fd6496",
+    "how-to-recipes.json": "2ba73de7fddc4c189b0ebec80f0be8309c1514319e33035ef6c0d6362c688a5d",
+    "HOW-TO-EXAMPLES.zip": "c1048774ec8c4b848bf28fa133b3501a2c688ac6f0c7366f859fd2aab11d8171"
+  }
+}
