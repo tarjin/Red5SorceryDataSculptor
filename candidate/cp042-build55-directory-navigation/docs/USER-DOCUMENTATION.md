@@ -1,6 +1,6 @@
 # Data Sculptor user documentation
 
-Build 55 LABS candidate | Human documentation 2026-12-21 d22 | Language reference r23
+Build 55 LABS candidate | Human documentation 2026-12-21 d23 | Language reference r24
 
 Not production Build 28. Supported = available in Build 55; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
@@ -9,6 +9,10 @@ Not production Build 28. Supported = available in Build 55; Partial = limited/wo
 DS-HEADERS inspection is read-only; dictionary and inventory publication retain local metadata and Receipts but have no executable DS-STEPS. Preview and DS-FINGERPRINT are read-only; standalone CSV utilities require explicit local authorization. DS-FINGERPRINT exports a two-column Filename,SHA-256 CSV and is GUI-only. Examples use illustrative names and are parser/serializer qualified, not proof of execution. Explicitly review missing and row-error policies; counted errors are distinct from missing values. Resource and provenance failures still refuse. For offline use, download the [complete example bundle](HOW-TO-EXAMPLES.zip); find the exact filename printed at each step. [space] denotes one literal space.
 
 **Receive or revisit a Personal Suitcase:** Begin with the offline Data Story and authorized retained evidence, before running anything. See the Governance How-To entries for institutional knowledge transfer, regulated evidence review and personal knowledge retention after a year.
+
+**Development priority:**
+
+Performance is no longer the primary development priority. Speed enables practical work on ordinary hardware. Data Sculptor focuses on correctness, professional judgment, governance, reproducible methodology, usable workflows, knowledge retention and transfer, and local privacy. Performance remains a guardrail against material regressions; do not sacrifice evidence or correctness for speed. AI should favor supported, reviewable methods and distinguish proposed work from actual execution and verification. This documentation change introduces no new runtime capability.
 
 **Why the three languages matter:** Show the analytical workings, not merely the answer.
 
@@ -2727,4 +2731,4 @@ Governed GUI metadata and report; Introduced: 55.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r23 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r24 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
