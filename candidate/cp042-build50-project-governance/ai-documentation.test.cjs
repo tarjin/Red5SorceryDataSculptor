@@ -15,7 +15,7 @@ const hash=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
 const payload=html.toString().match(/<script id="ai-documentation" type="application\/json">([\s\S]+?)<\/script>/);
 test("canonical guide, embedded text, generated PDF and manifest agree",()=>{
   assert.equal(manifest.source,"DS-WORKFLOW-LANGUAGE-REFERENCE.md");
-  assert.equal(manifest.revision,"2026-12-21 r12");
+  assert.equal(manifest.revision,"2026-12-21 r13");
   assert.equal(hash(source),manifest.source_sha256);
   assert.equal(hash(html),manifest.page_sha256);
   assert.equal(hash(pdf),manifest.pdf_sha256);
@@ -89,8 +89,8 @@ test("documented literal DS-CALC escapes execute correctly and survive workflow 
   assert.equal(programs[1],"RETURN 'A"+slash+slash+"nB';");
   await verify(programs[0],"A\nB");
   await verify(programs[1],"A"+slash+"nB");
-  assert.match(md,/2026-12-21 r12 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
-  assert.match(html.toString(),/2026-12-21 r12 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
+  assert.match(md,/2026-12-21 r13 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
+  assert.match(html.toString(),/2026-12-21 r13 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
 });
 
 test("worked three-layer example matches canonical serialization and executes after import",async()=>{
@@ -251,9 +251,9 @@ test("inherited r05 canonical YEAR fragments split a JSON escape and import exac
   assert(found,kind);
  }
 });
-test("r12 rendered PDF contains the clarified contract and exact YEAR escape fragments",()=>{
+test("r13 rendered PDF contains the clarified contract and exact YEAR escape fragments",()=>{
  const cp=require("node:child_process"),text=cp.execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
- for(const x of ["2026-12-21 r12","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
+ for(const x of ["2026-12-21 r13","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
 });
 
 test("Build 50 published guides and download links match the implemented evidence contract",()=>{
@@ -305,4 +305,11 @@ test("institutional archive rationale and future catalogue boundary in AI source
  const md=source.toString(),embedded=JSON.parse(payload[1]),pdfText=require("node:child_process").execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"}).replace(/\s+/g," ");
  for(const raw of [md,embedded,pdfText])for(const phrase of ["Institutional Suitcase archives and searchable catalogues","one entry per retained Certificate","exact recorded Certifier ID","the same project may span many Suitcases","Project ID filtering within one authorized Personal Suitcase","prospective use case, not a Build 50 feature","No source data needs to be shared with AI","not access control","keep organizational search aliases separate"])assert(raw.toLowerCase().includes(phrase.toLowerCase()),phrase);
  assert(html.toString().includes("archive-wide search is a prospective use case"));
+});
+
+test("product philosophy and independent peer review are consistent across AI canonical source, copy, PDF and landing page",()=>{
+ const md=source.toString(),embedded=JSON.parse(payload[1]),pdfText=require("node:child_process").execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"}).replace(/\s+/g," ");
+ const phrases=["personal and institutional memory, governance and independent review","local-first governed analytical knowledge workbench","Trust through evidence, not trust through promises","Reproducibility alone is not proof of methodological correctness","Independent analytical review","AI-assisted peer review prompt","the responsible human reviewer","potential methodological concerns","not a new automated validation or peer-review feature","never modify a predecessor's Certificates","do not request raw source data or sensitive identifiers by default"];
+ for(const raw of [md,embedded,pdfText])for(const phrase of phrases)assert(raw.toLowerCase().includes(phrase.toLowerCase()),phrase);
+ const page=html.toString();for(const phrase of ["AI Assistance: Author, Understand and Review","Designed for personal and institutional memory, governance and independent review","Reproducibility alone is not proof of methodological correctness","AI-assisted peer review prompt"])assert(page.includes(phrase),phrase);
 });

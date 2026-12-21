@@ -1,23 +1,23 @@
 {
   "candidate": "Build 50",
-  "revision": "2026-12-21 d11",
-  "language_revision": "2026-12-21 r12",
+  "revision": "2026-12-21 d12",
+  "language_revision": "2026-12-21 r13",
   "language_sha256": {
-    "source_sha256": "d66fc8eca1c82e8a6ee769278839061bb0646229d8d91321644f5a30189de114",
-    "page_sha256": "5de07e176d8a511063776613bbdfb3eeb197e8dadf14dd8663a1bfde9083ab9e",
-    "pdf_sha256": "95bcc63dad08083e29d9145043fb40af82b1eaa250f6178c9df79968c6875b0f"
+    "source_sha256": "183fcc539f8f8f44ee5f612153562cb194d2a8be7e635c22cecf45c2ba1a629d",
+    "page_sha256": "fbf3d4855d5dbf2733e508ffd9064971e390f2ca44a62a9d5f1dc7239c19d07e",
+    "pdf_sha256": "9f6985d235e9c81e3da5a33594d13b97dfade8c6e766a7cf5359f2e0177a35b0"
   },
   "feature_count": 35,
   "task_count": 70,
   "workflow_examples": 62,
   "sha256": {
     "features.tsv": "31a61db7ca1eaf77985a488e7eacb955d0fa6290576f58688c993508470d2e5e",
-    "how-to.tsv": "a0212d16597b4fee9539a583ebb0f187f098a98a44dc8c5ca6ddb4c1c9397c08",
-    "page.template.html": "160e68aead65269655aa6f052cb8394eb67a5e237d193f2e2839951c7b62d241",
-    "index.html": "a3a59e7a50a15c4f5dfc31dc4464bce9f0a43a27527b169e853b6e0f40e41a3e",
-    "USER-DOCUMENTATION.md": "0a99b39968876101ed7e0c43ad4ec3a6a5f36760c47a5f0d8e4d5569153cf541",
-    "USER-DOCUMENTATION.pdf": "a846bd9e957ed77e6c18ccbbe0b0b95fbd9ef248c34cb25fdd3f9ad2a2adf5f3",
-    "how-to-recipes.json": "70c664d2c89e37fcf43d23596297c29e6893b4e667b82a61ca6208ac73f60117",
-    "HOW-TO-EXAMPLES.zip": "151becdc0c28253dc698530919a1d27623322db5b32f8f8750da0330f0012dff"
+    "how-to.tsv": "bdd6b8873dd4b43099f2e67af2edfde459d709c5bf56ba7ee6fce5216713fa6e",
+    "page.template.html": "5b27393f78d50f911f484ba36ad5ef3b6359c73964e8378608f0d1d0b8b3cc41",
+    "index.html": "d73bf78446646a85c2bd5950c46826af1bcd801f03965b4d8d2534a1d8ee428c",
+    "USER-DOCUMENTATION.md": "dfe2a323f7ea646c51de92c03581112a2d65dc7a77ff59f90fbf88b13386789c",
+    "USER-DOCUMENTATION.pdf": "f0263a2f37608be973d7ebe1895d11af59423f21ad0528cb383b5f75e4d5507e",
+    "how-to-recipes.json": "2cc7cb672e39a88479c0c1e2cfcdf3221e867d72ffaf7ef2d4c179ecb7351dc3",
+    "HOW-TO-EXAMPLES.zip": "c9f2498e446e219473e67ddcc96251f8005482d4815e5140756b8ee9ca2fd08e"
   }
 }
