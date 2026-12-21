@@ -1,6 +1,6 @@
 # Data Sculptor user documentation
 
-Build 50 LABS candidate | Human documentation 2026-12-21 d12 | Language reference r13
+Build 50 LABS candidate | Human documentation 2026-12-21 d13 | Language reference r14
 
 Not production Build 28. Supported = available in Build 50; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
@@ -11,6 +11,16 @@ DS-HEADERS inspection is read-only; dictionary and inventory publication retain 
 **Receive or revisit a Personal Suitcase:** Begin with the offline Data Story and authorized retained evidence, before running anything. See the Governance How-To entries for institutional knowledge transfer, regulated evidence review and personal knowledge retention after a year.
 
 **Share the research story, not the source data:** See AI-assisted academic manuscript preparation in Governance. For completed, adequately documented analysis, provide only necessary authorized report evidence, final results and researcher-verified literature; no source data needs to be shared with AI.
+
+**Why the three languages matter:** Show the analytical workings, not merely the answer.
+
+**DS-CALC preserves analytical reasoning.** Explicit row-wise rules and policies make derived columns understandable and reviewable; comments preserve the analyst’s rationale.
+
+**DS-WORKFLOW preserves analytical methodology.** Portable plain-text programs describe intended Work Orders, dependencies and parameters for reuse and knowledge transfer.
+
+**DS-STEPS makes each analytical operation reviewable.** Individual Work Order statements and matching GUI instructions support step-by-step authoring, learning and review.
+
+A proposed program is not execution evidence. Build 50 runs one executable Work Order at a time; multi-Work-Order plans can be represented but cannot execute as a sequence. Retained snapshots, Receipts and Certificates distinguish the intended method from what ran. AI should explain the purpose, assumptions and checks before generating code; human judgment and authorization remain essential.
 
 ## How-To Guide
 
@@ -2699,4 +2709,4 @@ Governed GUI report; Introduced: 50.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r13 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r14 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
