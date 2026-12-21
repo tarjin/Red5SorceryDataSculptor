@@ -1,0 +1,4 @@
+// Requires a governed Normalize Date/Time output.
+LET d: DATETIME = COL("Reference Date Normalized");
+IF IS_MISSING(d) { RETURN MISSING; }
+RETURN DATE_ADD_DAYS(d, 30);
