@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-21",
-  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 20 reviewed engine/arena combinations (including dplyr/readr and Julia on all three arenas; 2,400 formal observations). Campaign 2: ten reviewed replications (DS and Polars on all three arenas, DuckDB on N100/Ryzen 7, Apache Arrow on i7/Ryzen 7; 1,200 formal observations). Ten pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed through December 21, 2026 (Halifax). New i7 and Ryzen 7 dplyr/readr: 288 trial archives independently rehashed, all 4,608 recorded native/canonical column comparisons reconciled. Julia full N100 Q01 passed (74.586919 s heavyweight); Julia N100 Campaign 1 complete: 144 archives independently rehashed, 2,304 recorded column fingerprints reconciled, 384 retained sample CSVs independently raw-rehashed; all formal observations valid for their scored metrics. Historical interim analysis retained separately. pandas, Dask DataFrame and SQLite CLI remain disqualified programme-wide under the N100 time gate. New Julia i7 and Ryzen 7 Campaign 1: 288 trial archives independently SHA-256 rehashed against both receipts; eight session summaries exactly reconciled; 4,608 recorded column fingerprints reconciled to accepted native references; 768 retained sample CSVs raw-rehashed. Full Speed, eligible Effort and Greed coverage on both arenas. Campaign 2 remains pending for Julia. December 21 replications: all 432 trial ZIPs independently SHA-256 rehashed, 12 session summaries reconciled, 6,912 recorded column fingerprints reconciled and 1,152 retained sample CSVs independently raw-rehashed. All 360 formal trials passed; one N100 DuckDB 10M workload monitor failure (S4-T18) excluded from Effort and Greed only. 360 Speed, 299 eligible Effort and 359 Greed observations. For the three new pooled records, 360 previously reviewed Campaign 1 formal ZIPs were independently rehashed and all published Campaign 1 class/overall scores reproduced exactly; pooled medians use individual observations, not an average of campaign medians. All three replications exceeded the 24-hour separation requirement. No official awards. Later December 21 review: N100 Polars and i7/Ryzen 7 Arrow add 360 formal and 72 qualification passes. All 432 new trial ZIPs independently rehashed; 12 session summaries reconciled; 6,912 recorded column fingerprints and 1,152 retained sample CSV hashes checked. All 360 Speed, 300 eligible Effort and 360 Greed observations available; Ryzen 7 Arrow has 10 missing positive aggregate CPU intervals omitted from the Effort denominator. All three underlying Campaign 1 published descriptive scores reproduced from 360 independently rehashed formal ZIPs. Ten pairings pooled from trial-level observations; no final comparative pooled awards.",
+  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 20 reviewed engine/arena combinations (including dplyr/readr and Julia on all three arenas; 2,400 formal observations). Campaign 2: ten reviewed replications (DS and Polars on all three arenas, DuckDB on N100/Ryzen 7, Apache Arrow on i7/Ryzen 7; 1,200 formal observations). Ten pooled descriptive records from individual formal observations across two completed campaigns; provisional pooled event ranks, medals and championship points shown only among fully reviewed replicated engine/arena combinations; final comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed through December 21, 2026 (Halifax). New i7 and Ryzen 7 dplyr/readr: 288 trial archives independently rehashed, all 4,608 recorded native/canonical column comparisons reconciled. Julia full N100 Q01 passed (74.586919 s heavyweight); Julia N100 Campaign 1 complete: 144 archives independently rehashed, 2,304 recorded column fingerprints reconciled, 384 retained sample CSVs independently raw-rehashed; all formal observations valid for their scored metrics. Historical interim analysis retained separately. pandas, Dask DataFrame and SQLite CLI remain disqualified programme-wide under the N100 time gate. New Julia i7 and Ryzen 7 Campaign 1: 288 trial archives independently SHA-256 rehashed against both receipts; eight session summaries exactly reconciled; 4,608 recorded column fingerprints reconciled to accepted native references; 768 retained sample CSVs raw-rehashed. Full Speed, eligible Effort and Greed coverage on both arenas. Campaign 2 remains pending for Julia. December 21 replications: all 432 trial ZIPs independently SHA-256 rehashed, 12 session summaries reconciled, 6,912 recorded column fingerprints reconciled and 1,152 retained sample CSVs independently raw-rehashed. All 360 formal trials passed; one N100 DuckDB 10M workload monitor failure (S4-T18) excluded from Effort and Greed only. 360 Speed, 299 eligible Effort and 359 Greed observations. For the three new pooled records, 360 previously reviewed Campaign 1 formal ZIPs were independently rehashed and all published Campaign 1 class/overall scores reproduced exactly; pooled medians use individual observations, not an average of campaign medians. All three replications exceeded the 24-hour separation requirement. No official awards. Later December 21 review: N100 Polars and i7/Ryzen 7 Arrow add 360 formal and 72 qualification passes. All 432 new trial ZIPs independently rehashed; 12 session summaries reconciled; 6,912 recorded column fingerprints and 1,152 retained sample CSV hashes checked. All 360 Speed, 300 eligible Effort and 360 Greed observations available; Ryzen 7 Arrow has 10 missing positive aggregate CPU intervals omitted from the Effort denominator. All three underlying Campaign 1 published descriptive scores reproduced from 360 independently rehashed formal ZIPs. Ten pairings pooled from trial-level observations; no final comparative pooled awards. Provisional pooled rankings use the same displayed-precision competition ranks as Campaign 1 and Campaign 2, with all 20 eligible events per arena. Unreplicated entries remain unranked. Official pooled awards remain withheld.",
   "classes": [
     {
       "id": "500",
@@ -464,7 +464,7 @@
       "source": "#duckdb-n100-pooled",
       "disqualified": false,
       "version": "2.0.1",
-      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. One N100 10M workload monitor failure excluded from Effort and Greed only. Official comparative pooled rankings and awards remain pending."
+      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. One N100 10M workload monitor failure excluded from Effort and Greed only. Provisional pooled positions shown among reviewed replications only; final comparative rankings and official awards remain pending."
     },
     {
       "campaign": "2",
@@ -484,7 +484,7 @@
       "source": "#polars-i7-pooled",
       "disqualified": false,
       "version": "2.2.0",
-      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. Official comparative pooled rankings and awards remain pending."
+      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. Provisional pooled positions shown among reviewed replications only; final comparative rankings and official awards remain pending."
     },
     {
       "campaign": "2",
@@ -504,7 +504,7 @@
       "source": "#duckdb-ryzen-pooled",
       "disqualified": false,
       "version": "2.0.1",
-      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. Official comparative pooled rankings and awards remain pending."
+      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. Provisional pooled positions shown among reviewed replications only; final comparative rankings and official awards remain pending."
     },
     {
       "campaign": "2",
@@ -524,7 +524,7 @@
       "source": "#polars-n100-pooled",
       "disqualified": false,
       "version": "2.2.0",
-      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. Official comparative pooled rankings and awards remain pending."
+      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. Provisional pooled positions shown among reviewed replications only; final comparative rankings and official awards remain pending."
     },
     {
       "campaign": "2",
@@ -544,7 +544,7 @@
       "source": "#arrow-i7-pooled",
       "disqualified": false,
       "version": "26.0.1.1",
-      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. Official comparative pooled rankings and awards remain pending."
+      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. Provisional pooled positions shown among reviewed replications only; final comparative rankings and official awards remain pending."
     },
     {
       "campaign": "2",
@@ -564,7 +564,7 @@
       "source": "#arrow-ryzen7-pooled",
       "disqualified": false,
       "version": "26.0.1.1",
-      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. Official comparative pooled rankings and awards remain pending."
+      "reason": "24/24 qualification and 120/120 formal trials passed; archive, timing and correctness records reviewed. Provisional pooled positions shown among reviewed replications only; final comparative rankings and official awards remain pending."
     }
   ],
   "records": [
@@ -4870,5 +4870,6 @@
       "minimumObservedCpuCoveragePct": 98.52,
       "supersededBy": "#julia-n100-campaign1"
     }
-  ]
+  ],
+  "provisionalPooledRankingsReleased": true
 }
