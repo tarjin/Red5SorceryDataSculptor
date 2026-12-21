@@ -15,7 +15,7 @@ const hash=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
 const payload=html.toString().match(/<script id="ai-documentation" type="application\/json">([\s\S]+?)<\/script>/);
 test("canonical guide, embedded text, generated PDF and manifest agree",()=>{
   assert.equal(manifest.source,"DS-WORKFLOW-LANGUAGE-REFERENCE.md");
-  assert.equal(manifest.revision,"2026-12-21 r11");
+  assert.equal(manifest.revision,"2026-12-21 r12");
   assert.equal(hash(source),manifest.source_sha256);
   assert.equal(hash(html),manifest.page_sha256);
   assert.equal(hash(pdf),manifest.pdf_sha256);
@@ -89,8 +89,8 @@ test("documented literal DS-CALC escapes execute correctly and survive workflow 
   assert.equal(programs[1],"RETURN 'A"+slash+slash+"nB';");
   await verify(programs[0],"A\nB");
   await verify(programs[1],"A"+slash+"nB");
-  assert.match(md,/2026-12-21 r11 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
-  assert.match(html.toString(),/2026-12-21 r11 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
+  assert.match(md,/2026-12-21 r12 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
+  assert.match(html.toString(),/2026-12-21 r12 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
 });
 
 test("worked three-layer example matches canonical serialization and executes after import",async()=>{
@@ -251,9 +251,9 @@ test("inherited r05 canonical YEAR fragments split a JSON escape and import exac
   assert(found,kind);
  }
 });
-test("r11 rendered PDF contains the clarified contract and exact YEAR escape fragments",()=>{
+test("r12 rendered PDF contains the clarified contract and exact YEAR escape fragments",()=>{
  const cp=require("node:child_process"),text=cp.execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
- for(const x of ["2026-12-21 r11","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
+ for(const x of ["2026-12-21 r12","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
 });
 
 test("Build 50 published guides and download links match the implemented evidence contract",()=>{
@@ -299,4 +299,10 @@ test("academic manuscript preparation is evidence-grounded and keeps source data
  const md=source.toString(),embedded=JSON.parse(payload[1]),pdfText=require("node:child_process").execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"}).replace(/\s+/g," ");
  for(const raw of [md,embedded,pdfText])for(const phrase of ["AI-assisted academic manuscript preparation and reproducible research","Share the research story, not the source data","no source data needs to be shared with AI","publication-appropriate final result tables","researcher-verified literature","the researcher checks every substantive claim","do not request source data","do not fabricate data, analyses, statistics, citations","computational reproduction is distinct from independent replication","not claimed as Build 50 features"])assert(raw.toLowerCase().includes(phrase.toLowerCase()),phrase);
  assert(html.toString().includes("../docs/#task-prepare-manuscript"));
+});
+
+test("institutional archive rationale and future catalogue boundary in AI source, copy, web and PDF",()=>{
+ const md=source.toString(),embedded=JSON.parse(payload[1]),pdfText=require("node:child_process").execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"}).replace(/\s+/g," ");
+ for(const raw of [md,embedded,pdfText])for(const phrase of ["Institutional Suitcase archives and searchable catalogues","one entry per retained Certificate","exact recorded Certifier ID","the same project may span many Suitcases","Project ID filtering within one authorized Personal Suitcase","prospective use case, not a Build 50 feature","No source data needs to be shared with AI","not access control","keep organizational search aliases separate"])assert(raw.toLowerCase().includes(phrase.toLowerCase()),phrase);
+ assert(html.toString().includes("archive-wide search is a prospective use case"));
 });

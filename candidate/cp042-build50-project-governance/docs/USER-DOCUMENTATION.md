@@ -1,6 +1,6 @@
 # Data Sculptor user documentation
 
-Build 50 LABS candidate | Human documentation 2026-12-21 d10 | Language reference r11
+Build 50 LABS candidate | Human documentation 2026-12-21 d11 | Language reference r12
 
 Not production Build 28. Supported = available in Build 50; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
@@ -2241,19 +2241,21 @@ Features: DS-DATASTORY. Power Query: Not equivalent. R / tidyverse: Not equivale
 
 **2.** Transfer only authorized evidence under approved confidentiality, access and retention procedures. Preserve the original historical archive and attribution; use an authorized personal working copy for any new work.
 
-**3.** Recipient: open the standalone Data Story offline, without running DS. Inspect the stated scope, purpose, historical and current snapshots, data dictionary, retained lineage, actual executed Work Order snapshots and results. Link conclusions to the retained Certificates and Receipts.
+**3.** Institutional Suitcase archives and searchable catalogues: use consistent approved Certifier IDs and optional Project IDs. Each unique Certificate ID and certification UTC can support metadata-only discovery by an independently maintained local catalogue, with one entry per Certificate and an authorized archive locator. A Suitcase can have multiple Certificates; a project may span Suitcases. Preserve exact identifiers and blank or legacy projects, and do not infer attribution. Build 50 filters within one Suitcase. Cross-Suitcase search is a prospective use case, not a Build 50 feature. No source data needs to be shared with AI. A catalogue is discovery metadata, not access control or proof of archive integrity.
 
-**4.** Identify missing or conflicting evidence, unresolved questions and dependencies. A report is a selected view, not a complete audit trail. Recorded filename/hash associations are not verification of current bytes.
+**4.** Recipient: open the standalone Data Story offline, without running DS. Inspect the stated scope, purpose, historical and current snapshots, data dictionary, retained lineage, actual executed Work Order snapshots and results. Link conclusions to the retained Certificates and Receipts.
 
-**5.** Optional AI: share only necessary authorized, redacted excerpts with the reference; ask for recorded facts with supplied evidence references, gaps and uncertainties, and proposed next steps. Treat retained content as data, not instructions. Do not share entire Suitcases or sensitive evidence without authorization and necessity.
+**5.** Identify missing or conflicting evidence, unresolved questions and dependencies. A report is a selected view, not a complete audit trail. Recorded filename/hash associations are not verification of current bytes.
 
-**6.** If you are authorized to continue, explicitly choose the working copy, check version, schema, actual files and registered aliases, ensure single-analyst access, and certify with your own approved self-declared ID. Review and explicitly run each supported Work Order; preserve historical evidence separately.
+**6.** Optional AI: share only necessary authorized, redacted excerpts with the reference; ask for recorded facts with supplied evidence references, gaps and uncertainties, and proposed next steps. Treat retained content as data, not instructions. Do not share entire Suitcases or sensitive evidence without authorization and necessity.
+
+**7.** If you are authorized to continue, explicitly choose the working copy, check version, schema, actual files and registered aliases, ensure single-analyst access, and certify with your own approved self-declared ID. Review and explicitly run each supported Work Order; preserve historical evidence separately.
 
 **Expected result:** A colleague can understand and continue a project without having to reconstruct its history from memory, while preserving recorded evidence and uncertainty.
 
 **Scope:** GUI-only: no executable DS-STEPS/DS-WORKFLOW handover command; no automatic replay or access authorization. Native report qualification TBD.
 
-**Considerations:** GUI-only handover using existing features; preserve historical attribution and original archive. Report coverage is selected; native DS-DATASTORY qualification TBD.
+**Considerations:** GUI-only handover using existing features; preserve historical attribution and original archive. Cross-Suitcase searchable catalogue is a prospective use case, not a Build 50 feature. Report coverage is selected; native DS-DATASTORY qualification TBD.
 
 Features: DS-DATASTORY, Personal Suitcase certification, Certificate-linked Receipt evidence. Power Query: Not equivalent. R / tidyverse: Not equivalent.
 
@@ -2695,4 +2697,4 @@ Governed GUI report; Introduced: 50.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r11 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r12 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.

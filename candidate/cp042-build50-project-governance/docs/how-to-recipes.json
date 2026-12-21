@@ -1448,6 +1448,9 @@
         "text": "Transfer only authorized evidence under approved confidentiality, access and retention procedures. Preserve the original historical archive and attribution; use an authorized personal working copy for any new work."
       },
       {
+        "text": "Institutional Suitcase archives and searchable catalogues: use consistent approved Certifier IDs and optional Project IDs. Each unique Certificate ID and certification UTC can support metadata-only discovery by an independently maintained local catalogue, with one entry per Certificate and an authorized archive locator. A Suitcase can have multiple Certificates; a project may span Suitcases. Preserve exact identifiers and blank or legacy projects, and do not infer attribution. Build 50 filters within one Suitcase. Cross-Suitcase search is a prospective use case, not a Build 50 feature. No source data needs to be shared with AI. A catalogue is discovery metadata, not access control or proof of archive integrity."
+      },
+      {
         "text": "Recipient: open the standalone Data Story offline, without running DS. Inspect the stated scope, purpose, historical and current snapshots, data dictionary, retained lineage, actual executed Work Order snapshots and results. Link conclusions to the retained Certificates and Receipts."
       },
       {
