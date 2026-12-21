@@ -1,0 +1,25 @@
+# Build 50 — Project governance candidate
+
+Isolated from frozen Build 49 (r10/d09); production Build 28 remains unchanged. Required Certifier ID and optional Project ID accept Unicode identifiers. Project context is recorded in newly issued Certificates only; historical records are not rewritten. DS-DATASTORY filters exact linked Project IDs and records effective scope. No executable workflow grammar change. DS Portable is out of scope. Native Windows/Edge qualification remains separate.
+
+## Inherited DS-DATASTORY capability
+
+Built on frozen Build 49 documentation baseline `f5110d0c5e8eaad6a36993b8c38f1539ec4c4954`, which inherits frozen Build 48. Production Build 28 and all existing analytical engines and earlier benchmark baselines are unchanged.
+
+Specification: https://docs.google.com/document/d/1eLGmPgGckKtnveSvePTwwRocTMHMKho7KNf94kKGf3w/edit
+
+## Feature
+Choose and certify a Personal Suitcase, open DS-DATASTORY, inspect retained evidence, choose period, exact independent Certifier, Certificate and Project ID filters, report sections, selected supporting artifacts and optional narrative. Preview the exact output size and evidence scope. Generate and save an immutable `__DS__DSTR__<UTC>__<UUID>.html` plus exact linked RCPT. Download the HTML, read offline, navigate, search and print. Output schema 1. Current inventory and dictionary snapshot inclusion outside filtered history is explicit.
+
+Reads only bounded metadata, retained selected results/charts, and explicit fingerprint CSV manifests; no analytical kernel invocation, raw source/column scans or input hash recalculation. No historical digest verification. Active Certificate verification and the digest of the newly created HTML are separate publication checks. Filename matches do not prove unchanged contents. Two staged artifacts with readback, collision refusal, rollback of owned files on failed commit, no overwrite. Single-user Suitcase semantics apply; filesystem does not support atomic two-file transactions.
+
+## Known candidate limits
+- Retained certified records are interpreted only where known; unknown formats, missing fields/refs, historical Certificate digests not recomputed. Stored Work Order files are inert, Master Work Order hierarchy only where retained in aliases/maps. Explicit SMAP/Receipt relationships, not graph reconstruction.
+- Full-width recorded dictionary data supports 16,384 ordinals. Exact historical header names require retained source-bound HINV evidence; sparse DICT versions alone cannot reconstruct headers. No source scans.
+- Existing PNG graphics only; unsafe or unsupported SVG is explicitly declined. No companion file hyperlinks (exact names and in-document anchors instead). Results and graphics are selected and opt-in. Author narrative is free text. No new executable DS-WORKFLOW or DS-STEPS command.
+- Inventory cap 30,000 root files, each metadata artifact 16 MiB, cumulative metadata bytes 64 MiB, each PNG 8 MiB and 16 million pixels, each CSV 200,000 rows, generated HTML 64 MiB. Limits are explicit; resource/performance qualification on N100 pending. Large or missing metadata is disclosed; oversized report refuses. Certificate access uses existing bounded canonical authorization. File metadata change detection is best-effort, not a filesystem lock.
+- Linux Chromium fixture uses simulated filesystem/permissions; native Windows/Edge and Chrome strict rename, resource and operational qualification remain pending.
+- AI Assistance language reference r11; human documentation d10; 70 tasks, including GUI-only walkthroughs for institutional knowledge transfer, regulated evidence review, personal knowledge retention after a year and AI-assisted academic manuscript preparation without sharing source data; original executable grammar and examples preserved.
+
+## Qualification
+Run `node --test governance.test.cjs ai-documentation.test.cjs user-documentation.test.cjs fingerprint.test.mjs datastory.test.cjs`, `node verify-composition.cjs`, `node metadata-smoke.cjs`, `node engine-smoke.cjs`, and `node browser-smoke.cjs`. See isolated candidate Actions for results. Regenerate guides with `python generate-ai-docs.py && python generate-user-docs.py`.

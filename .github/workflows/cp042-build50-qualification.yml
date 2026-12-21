@@ -1,0 +1,36 @@
+name: Build 50 qualification
+on:
+  push:
+    branches: [feature/project-governance-build50]
+    paths:
+      - 'candidate/cp042-build50-project-governance/**'
+      - '.github/workflows/cp042-build50-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Playwright and Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils unzip
+          npm install --no-save --no-package-lock playwright@1.66.0 @napi-rs/canvas@0.1.100
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM=$(node -p 'require("playwright").chromium.executablePath()')" >> "$GITHUB_ENV"
+      - name: Frozen Build 46 regression
+        working-directory: candidate/cp042-build46-work-order-navigation
+        run: node --test *.test.cjs
+      - name: Build 50 metadata, documentation, composition and engine regression
+        working-directory: candidate/cp042-build50-project-governance
+        run: |
+          node --test governance.test.cjs ai-documentation.test.cjs user-documentation.test.cjs fingerprint.test.mjs datastory.test.cjs
+          node verify-composition.cjs
+          node metadata-smoke.cjs
+          node engine-smoke.cjs
+      - name: Real Linux Chromium with simulated Suitcase permission APIs
+        working-directory: candidate/cp042-build50-project-governance
+        run: node browser-smoke.cjs
