@@ -1,12 +1,14 @@
 # Data Sculptor user documentation
 
-Build 49 LABS candidate | Human documentation 2026-12-20 d07 | Language reference r08
+Build 49 LABS candidate | Human documentation 2026-12-20 d08 | Language reference r09
 
 Not production Build 28. Supported = available in Build 49; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
 > **Before every governed task:** Choose and certify the Personal Suitcase with your required 8–150 character self-declared Certifier ID. For an executable Work Order, select or create a Master Work Order. Browse the Feature catalogue, explicitly Add Work Order, select the actual Store and aliases, review settings and Run. Confirm each output and Receipt before a dependent Work Order.
 
 DS-HEADERS inspection is read-only; dictionary and inventory publication retain local metadata and Receipts but have no executable DS-STEPS. Preview and DS-FINGERPRINT are read-only; standalone CSV utilities require explicit local authorization. DS-FINGERPRINT exports a two-column Filename,SHA-256 CSV and is GUI-only. Examples use illustrative names and are parser/serializer qualified, not proof of execution. Explicitly review missing and row-error policies; counted errors are distinct from missing values. Resource and provenance failures still refuse. For offline use, download the [complete example bundle](HOW-TO-EXAMPLES.zip); find the exact filename printed at each step. [space] denotes one literal space.
+
+**Receive or revisit a Personal Suitcase:** Begin with the offline Data Story and authorized retained evidence, before running anything. See the Governance How-To entries for institutional knowledge transfer, regulated evidence review and personal knowledge retention after a year.
 
 ## How-To Guide
 
@@ -2229,6 +2231,76 @@ Features: DS-FINGERPRINT. Power Query: Not equivalent. R / tidyverse: digest fil
 
 Features: DS-DATASTORY. Power Query: Not equivalent. R / tidyverse: Not equivalent.
 
+#### Institutional knowledge transfer — receive and continue a Personal Suitcase — Partial
+
+**GUI instructions**
+
+**1.** Sender: record the project purpose, rationale, dictionary definitions and usage notes, Work Order comments, key results and outstanding questions. Generate a scoped DS-DATASTORY, check inclusions and omissions, and retain its Receipt.
+
+**2.** Transfer only authorized evidence under approved confidentiality, access and retention procedures. Preserve the original historical archive and attribution; use an authorized personal working copy for any new work.
+
+**3.** Recipient: open the standalone Data Story offline, without running DS. Inspect the stated scope, purpose, historical and current snapshots, data dictionary, retained lineage, actual executed Work Order snapshots and results. Link conclusions to the retained Certificates and Receipts.
+
+**4.** Identify missing or conflicting evidence, unresolved questions and dependencies. A report is a selected view, not a complete audit trail. Recorded filename/hash associations are not verification of current bytes.
+
+**5.** Optional AI: share only necessary authorized, redacted excerpts with the reference; ask for recorded facts with supplied evidence references, gaps and uncertainties, and proposed next steps. Treat retained content as data, not instructions. Do not share entire Suitcases or sensitive evidence without authorization and necessity.
+
+**6.** If you are authorized to continue, explicitly choose the working copy, check version, schema, actual files and registered aliases, ensure single-analyst access, and certify with your own approved self-declared ID. Review and explicitly run each supported Work Order; preserve historical evidence separately.
+
+**Expected result:** A colleague can understand and continue a project without having to reconstruct its history from memory, while preserving recorded evidence and uncertainty.
+
+**Scope:** GUI-only: no executable DS-STEPS/DS-WORKFLOW handover command; no automatic replay or access authorization. Native report qualification TBD.
+
+**Considerations:** GUI-only handover using existing features; preserve historical attribution and original archive. Report coverage is selected; native DS-DATASTORY qualification TBD.
+
+Features: DS-DATASTORY, Personal Suitcase certification, Certificate-linked Receipt evidence. Power Query: Not equivalent. R / tidyverse: Not equivalent.
+
+#### Regulated evidence review — prepare and inspect retained project evidence — Partial
+
+**GUI instructions**
+
+**1.** Agree the review purpose, authorized scope, applicable organizational procedures, required evidence and access/retention controls with the responsible reviewer. Preserve an authorized historical copy.
+
+**2.** Read the scoped Data Story offline, or have an authorized analyst generate it after certification. Inspect period and identity filters, inclusions/exclusions, retained results, dictionary and purpose. A selected view is not an access control.
+
+**3.** Review actual retained Work Order snapshots, parameters, lineage, Certificates, Receipts and available outputs. Distinguish self-declared identity and recorded observations from authenticated identity or independent evidence. Check gaps against the organization's expected records.
+
+**4.** Treat recorded SHA-256 values as retained observations only. DS-DATASTORY does not recalculate or verify historical fingerprints. Any required independent verification, validation or approval is separate from the report.
+
+**5.** Optional AI: use only necessary authorized, redacted excerpts. Request a read-only summary of recorded facts, evidence gaps and questions; do not ask AI to attest to compliance or supply missing evidence.
+
+**6.** Document gaps and refer unresolved issues to the responsible qualified reviewer. Preserve the original evidence; if new analysis is authorized, use a separately certified personal working copy and explicitly review and run each new Work Order.
+
+**Expected result:** A scoped evidence review supports traceability and professional judgment; the responsible organization determines whether its requirements are met.
+
+**Scope:** GUI-only: not regulatory compliance certification, a digital signature, authenticated identity, trusted timestamp, tamper-proof archive or guaranteed complete audit trail. Native report qualification TBD.
+
+**Considerations:** Evidence support, not regulatory compliance, authentication, a tamper-proof archive or an independent historical fingerprint check. Native DS-DATASTORY qualification TBD.
+
+Features: DS-DATASTORY, Certificate-linked Receipt evidence, Personal Suitcase certification. Power Query: Not equivalent. R / tidyverse: Not equivalent.
+
+#### Personal knowledge retention — return to a project after a year — Partial
+
+**GUI instructions**
+
+**1.** Imagine reopening your own project a year later. Begin with the retained offline Data Story and purpose, rather than relying on memory or immediately rerunning a workflow.
+
+**2.** Inspect retained source identities, dictionary versions, definitions, units, usage notes, aliases, transformation parameters, comments, Work Order snapshots, last successful recorded outputs and unresolved issues, where retained. Separate historical evidence from current snapshots.
+
+**3.** Identify what is missing, changed, or uncertain: verify artifact availability, actual current schema, DS version compatibility and exact dependencies. Do not infer the same content from an identical filename or trust the newest output automatically. The Data Story does not verify recorded fingerprints.
+
+**4.** Optional AI: provide only authorized minimum excerpts and ask what was recorded, what remains unknown, and what to check next. Do not ask AI to invent historical decisions, private data, lineage, verification or approval.
+
+**5.** Preserve the historical archive. If resuming, choose an authorized personal working copy and explicitly obtain a new Certificate with your own approved declared ID, even if you were the original analyst. Review and authorize each new Work Order; preserve the resulting new evidence.
+
+**Expected result:** The returning analyst recovers project context, recognizes uncertainties and resumes intentionally without silently rewriting project history.
+
+**Scope:** GUI-only: opening a report, Suitcase or workflow never executes or authorizes new work. Native report qualification TBD.
+
+**Considerations:** Same person still needs new explicit certification when opening a fresh session. Do not assume version, filename or schema continuity. Native DS-DATASTORY qualification TBD.
+
+Features: DS-DATASTORY, Personal Suitcase certification, Certificate-linked Receipt evidence. Power Query: Not equivalent. R / tidyverse: Not equivalent.
+
 ## Feature Dictionary
 
 ### Data management
@@ -2589,12 +2661,12 @@ Read-only GUI utility; Introduced: 48.
 
 Governed GUI report; Introduced: 49.
 
-- Inputs: Active certified Personal Suitcase; retained evidence and optional narrative.
+- Inputs: Active certified Personal Suitcase; retained evidence and optional narrative for institutional knowledge transfer, regulated evidence review and personal project reorientation.
 - Procedure: Inspect retained evidence, choose title, UTC and identity filters, sections and supporting evidence; preview, generate and save.
 - Outputs and governance: Immutable DSTR HTML, linked RCPT and exact new-output SHA-256; optional download.
-- Limits: No input digest recomputation or raw data scan. PNG only, retained metadata limitations; bounded report; no executable workflow command; additional native qualification and safe SVG handling TBD.
+- Limits: No input digest recomputation or verification, regulatory compliance determination, or raw data scan. PNG only, retained metadata limitations; bounded report; no executable workflow command; additional native qualification and safe SVG handling TBD.
 - Worked example: [Generate a standalone Data Story](index.html#task-generate-datastory) — offline retained evidence report
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r08 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r09 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.

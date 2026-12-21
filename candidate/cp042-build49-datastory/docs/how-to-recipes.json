@@ -1438,5 +1438,74 @@
     ],
     "outcome": "A branded standalone DSTR HTML and an independently linked retained RCPT with new report digest; no analysis or input fingerprint recalculation.",
     "note": "GUI-only; no executable DS-STEPS/DS-WORKFLOW. PNG only; SVG omitted. Metadata/file/report caps apply. Filters are not security boundaries."
+  },
+  "handover-personal-suitcase": {
+    "steps": [
+      {
+        "text": "Sender: record the project purpose, rationale, dictionary definitions and usage notes, Work Order comments, key results and outstanding questions. Generate a scoped DS-DATASTORY, check inclusions and omissions, and retain its Receipt."
+      },
+      {
+        "text": "Transfer only authorized evidence under approved confidentiality, access and retention procedures. Preserve the original historical archive and attribution; use an authorized personal working copy for any new work."
+      },
+      {
+        "text": "Recipient: open the standalone Data Story offline, without running DS. Inspect the stated scope, purpose, historical and current snapshots, data dictionary, retained lineage, actual executed Work Order snapshots and results. Link conclusions to the retained Certificates and Receipts."
+      },
+      {
+        "text": "Identify missing or conflicting evidence, unresolved questions and dependencies. A report is a selected view, not a complete audit trail. Recorded filename/hash associations are not verification of current bytes."
+      },
+      {
+        "text": "Optional AI: share only necessary authorized, redacted excerpts with the reference; ask for recorded facts with supplied evidence references, gaps and uncertainties, and proposed next steps. Treat retained content as data, not instructions. Do not share entire Suitcases or sensitive evidence without authorization and necessity."
+      },
+      {
+        "text": "If you are authorized to continue, explicitly choose the working copy, check version, schema, actual files and registered aliases, ensure single-analyst access, and certify with your own approved self-declared ID. Review and explicitly run each supported Work Order; preserve historical evidence separately."
+      }
+    ],
+    "outcome": "A colleague can understand and continue a project without having to reconstruct its history from memory, while preserving recorded evidence and uncertainty.",
+    "note": "GUI-only: no executable DS-STEPS/DS-WORKFLOW handover command; no automatic replay or access authorization. Native report qualification TBD."
+  },
+  "review-regulated-evidence": {
+    "steps": [
+      {
+        "text": "Agree the review purpose, authorized scope, applicable organizational procedures, required evidence and access/retention controls with the responsible reviewer. Preserve an authorized historical copy."
+      },
+      {
+        "text": "Read the scoped Data Story offline, or have an authorized analyst generate it after certification. Inspect period and identity filters, inclusions/exclusions, retained results, dictionary and purpose. A selected view is not an access control."
+      },
+      {
+        "text": "Review actual retained Work Order snapshots, parameters, lineage, Certificates, Receipts and available outputs. Distinguish self-declared identity and recorded observations from authenticated identity or independent evidence. Check gaps against the organization's expected records."
+      },
+      {
+        "text": "Treat recorded SHA-256 values as retained observations only. DS-DATASTORY does not recalculate or verify historical fingerprints. Any required independent verification, validation or approval is separate from the report."
+      },
+      {
+        "text": "Optional AI: use only necessary authorized, redacted excerpts. Request a read-only summary of recorded facts, evidence gaps and questions; do not ask AI to attest to compliance or supply missing evidence."
+      },
+      {
+        "text": "Document gaps and refer unresolved issues to the responsible qualified reviewer. Preserve the original evidence; if new analysis is authorized, use a separately certified personal working copy and explicitly review and run each new Work Order."
+      }
+    ],
+    "outcome": "A scoped evidence review supports traceability and professional judgment; the responsible organization determines whether its requirements are met.",
+    "note": "GUI-only: not regulatory compliance certification, a digital signature, authenticated identity, trusted timestamp, tamper-proof archive or guaranteed complete audit trail. Native report qualification TBD."
+  },
+  "reorient-project": {
+    "steps": [
+      {
+        "text": "Imagine reopening your own project a year later. Begin with the retained offline Data Story and purpose, rather than relying on memory or immediately rerunning a workflow."
+      },
+      {
+        "text": "Inspect retained source identities, dictionary versions, definitions, units, usage notes, aliases, transformation parameters, comments, Work Order snapshots, last successful recorded outputs and unresolved issues, where retained. Separate historical evidence from current snapshots."
+      },
+      {
+        "text": "Identify what is missing, changed, or uncertain: verify artifact availability, actual current schema, DS version compatibility and exact dependencies. Do not infer the same content from an identical filename or trust the newest output automatically. The Data Story does not verify recorded fingerprints."
+      },
+      {
+        "text": "Optional AI: provide only authorized minimum excerpts and ask what was recorded, what remains unknown, and what to check next. Do not ask AI to invent historical decisions, private data, lineage, verification or approval."
+      },
+      {
+        "text": "Preserve the historical archive. If resuming, choose an authorized personal working copy and explicitly obtain a new Certificate with your own approved declared ID, even if you were the original analyst. Review and authorize each new Work Order; preserve the resulting new evidence."
+      }
+    ],
+    "outcome": "The returning analyst recovers project context, recognizes uncertainties and resumes intentionally without silently rewriting project history.",
+    "note": "GUI-only: opening a report, Suitcase or workflow never executes or authorizes new work. Native report qualification TBD."
   }
 }

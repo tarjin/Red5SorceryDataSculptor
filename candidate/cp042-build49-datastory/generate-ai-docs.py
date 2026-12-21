@@ -161,7 +161,7 @@ def page(canvas, _doc):
     canvas.setFont("DS", 8)
     canvas.setFillColor(MUTED)
     canvas.drawString(50, letter[1]-31, "Red5Sorcery Data Sculptor")
-    canvas.drawRightString(letter[0]-50, letter[1]-31, "CP042 Build 49 DS-DATASTORY | r08")
+    canvas.drawRightString(letter[0]-50, letter[1]-31, "CP042 Build 49 DS-DATASTORY | r09")
     canvas.setStrokeColor(LINE)
     canvas.line(50, letter[1]-38, letter[0]-50, letter[1]-38)
     canvas.line(50, 38, letter[0]-50, 38)
@@ -185,13 +185,13 @@ def main():
     # A stable PDF creation date for this frozen candidate reference; callers may override.
     os.environ.setdefault("SOURCE_DATE_EPOCH", "1797724800")
     doc = SimpleDocTemplate(str(pdf), pagesize=letter, leftMargin=50, rightMargin=50,
-                            topMargin=52, bottomMargin=51, title="DS-WORKFLOW and DS-STEPS Language Reference — Build 49 r08",
+                            topMargin=52, bottomMargin=51, title="DS-WORKFLOW and DS-STEPS Language Reference — Build 49 r09",
                             author="Red5Sorcery Data Sculptor", invariant=1, pageCompression=1)
     doc.build(blocks(ast["blocks"]), onFirstPage=page, onLaterPages=page)
     (DEST / "index.html").write_text(html, encoding="utf-8")
     manifest = {
         "source": SOURCE.name,
-        "revision": "2026-12-20 r08",
+        "revision": "2026-12-20 r09",
         "source_sha256": hashlib.sha256(source_bytes).hexdigest(),
         "page_sha256": hashlib.sha256((DEST / "index.html").read_bytes()).hexdigest(),
         "pdf_sha256": hashlib.sha256(pdf.read_bytes()).hexdigest(),
