@@ -1,0 +1,28 @@
+REQUIRES
+    STORE 'Fixture.csv';
+
+BEGIN
+    EXECUTE 'Date calculations';
+END;
+
+MASTER WORK ORDER 'Date calculations';
+BEGIN
+    EXECUTE 'Calculate date offset';
+END;
+
+WORK ORDER 'Calculate date offset';
+{
+Requires a verified normalized date column. Treat normalization exception markers as missing.
+}
+BEGIN
+    USE STORE 'Fixture.csv';
+    CALCULATE COLUMN CONFIGURATION
+        '{"columns":["Reference Date Normalized"],"outputs":["Referen'
+        'ce Date Plus 30 Days"],"settings":{"version":1,"mode":"row",'
+        '"program":"// Requires a governed Normalize Date/Time output'
+        '.\nLET d: DATETIME = COL(\"Reference Date Normalized\");\nIF'
+        ' IS_MISSING(d) { RETURN MISSING; }\nRETURN DATE_ADD_DAYS(d, '
+        '30);\n","outputType":"DATETIME","whitespace":"preserve","bla'
+        'nkIsMissing":true,"missingMarkers":["TXT","UNK","AMB"],"miss'
+        'ingPolicy":"blank","errorPolicy":"abort"}}';
+END;
