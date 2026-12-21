@@ -614,8 +614,8 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
    ["governance-ui.js","57a8b2180dda8b8f4d0f549ba698f77865508418f6438a084031a2359b96e7c0"],
    ["patch-generated.js","75e521db3d0923ab3e641f1f9ccacb89dae07c3b936b5a3808246fd6bb1a425c"],
    ["fingerprint-runtime.js","9e300611dbaa1be8a906fe6ea06f45bd79ea1edf311bfbd50e7e0ec46cdf6157"],
-   ["datastory-core.js","43a438fb8d251e53d823a9cb34315d84a70b17247292d17e50a740905bca59a5"],
-   ["datastory-ui.js","c20db71d4ec74bc3bba0f5e99056c1159fe776c26809d0247e9cd76758ac08df"]
+   ["datastory-core.js","0976d414ba86da47352044630bcfa741dcebcb5792d998915ec962e40de5fed4"],
+   ["datastory-ui.js","5b428b1ad23fb389d02453aa57d8609b5c98fe587f710ce5204b6a6051a0ea60"]
   ].map(async ([name,expected])=>{
    const r=await fetch(new URL(["governance-core.js","governance-ui.js","patch-generated.js","fingerprint-runtime.js","datastory-core.js","datastory-ui.js"].includes(name)?name:"../cp042-build46-work-order-navigation/"+name,location.href),{cache:"no-store"});
    if(!r.ok)throw Error("Build 30 workflow asset unavailable: "+name);

@@ -30,7 +30,10 @@ const priorRender=renderContent;
 renderContent=function(...args){
  if(view!=="DS-DATASTORY"){dispose();return priorRender(...args)}
  if(state&&state.target===suitcase&&state.panel.isConnected)return;
- dispose();priorRender(...args);
+ dispose();
+ // The inherited renderer has no DS-DATASTORY case. Enter a known inert view
+ // for its teardown (including DS-FINGERPRINT cancellation), then mount our panel.
+ const previousView=view;try{view="Getting Started";priorRender(...args)}finally{view=previousView}
  document.querySelector(".workhead").hidden=false;$("crumb").textContent="Personal Suitcase / DS-DATASTORY";$("heading").textContent="DS-DATASTORY";$("viewstatus").textContent="Retained evidence report";
  const root=$("content");root.replaceChildren();const section=el("div");section.className="section";const panel=el("div");panel.className="sectionbody";panel.id="ds49-panel";section.append(panel);root.append(section);
  if(!can()){panel.append(el("p","Choose and certify your Personal Suitcase before generating a Data Story."));const b=el("button","Choose Suitcase");b.onclick=()=>$("chooseSuitcase").click();panel.append(b);return}
@@ -60,7 +63,7 @@ function mount(s){
  const narrative=group("Author narrative (optional)");const narrFields=new Map();for(const k of ["Research purpose and questions","Rationale and methods","Decisions and observations","Interpretation","Limitations and known gaps","Conclusions and next steps"]){const input=field(narrative,k,"textarea");input.maxLength=20000;narrFields.set(k,input)}
  const result=el("pre");result.hidden=true;panel.append(result);
  let manifestControls=new Map(),evidenceControls=new Map(),saved=null;
- function sync(){let busy=s.run;inspect.disabled=busy;preview.disabled=busy||!s.cat;publish.disabled=busy||!s.prepared;cancel.disabled=!busy||s.commit;for(const x of form.querySelectorAll("input,select,textarea"))x.disabled=busy||x===sections.get("overview");from.disabled=to.disabled=busy||period.value!=="custom";download.hidden=!saved;download.disabled=busy}
+ function sync(){let busy=s.run;inspect.disabled=busy;preview.disabled=busy||!s.cat;publish.disabled=busy||!s.prepared;cancel.disabled=!busy||s.commit;for(const x of form.querySelectorAll("input,select,textarea,button"))x.disabled=busy||x===sections.get("overview");from.disabled=to.disabled=busy||period.value!=="custom";download.hidden=!saved;download.disabled=busy}
  function invalidate(){s.prepared=null;result.hidden=true;sync()}
  form.addEventListener("input",invalidate);form.addEventListener("change",invalidate);
  function options(){const sel=x=>Array.from(x.selectedOptions).map(o=>o.value);return {title:title.value.trim()||"Data Story",suitcaseName:target.handle.name,period:period.value,from:from.value,to:to.value,certifiers:sel(people),certificates:sel(certificates),sections:[...sections].filter(([,c])=>c.checked).map(([k])=>k),currentInventory:currentInventory.checked,currentDictionary:currentDictionary.checked,manifests:[...manifestControls].filter(([,c])=>c.checked).map(([k])=>k),evidence:[...evidenceControls].filter(([,c])=>c.checked).map(([k])=>k),narrative:Object.fromEntries([...narrFields].map(([k,v])=>[k,v.value]))}}
