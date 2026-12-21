@@ -114,7 +114,7 @@ async function current(target){
 const offlineControls=(state)=>'<div class="ds51-controls"><strong>Show metadata columns:</strong> '+C.columns.map(([k,l])=>'<label><input type="checkbox" data-ds51-toggle="'+k+'"'+(state.visible.has(k)?' checked':'')+'> '+E(l)+'</label>').join(" ")+'</div>';
 function report(target,state,manifest,context){
  let html=withContext(target,state,true,()=>cp027DirectoryReport(target,new Date(),context+'<p>SDIR — annotated directory snapshot. Publication Certificate: '+E(manifest.certificate)+'. Receipt: '+E(manifest.receipt)+'. Previous SDIR: '+E(manifest.prior||"None selected")+'. File sizes and timestamps are observations, not content verification. Descriptions and tags are author-supplied; review before sharing.</p>'));
- html=html.replace("</head>","<style>"+style.textContent+"</style></head>").replace("</body>",'<script type="application/json" id="ds51-directory-data">'+C.json(manifest)+'<\/script><script>document.querySelectorAll("[data-ds51-toggle]").forEach(function(c){c.addEventListener("change",function(){document.querySelectorAll("[data-ds51-col="+c.dataset.ds51Toggle+"]").forEach(function(x){x.hidden=!c.checked})})})<\/script></body>');
+ html=html.replace("</head>","<style>"+style.textContent+"</style></head>").replace("</body>",()=>'<script type="application/json" id="ds51-directory-data">'+C.json(manifest)+'<\/script><script>document.querySelectorAll("[data-ds51-toggle]").forEach(function(c){c.addEventListener("change",function(){document.querySelectorAll("[data-ds51-col="+c.dataset.ds51Toggle+"]").forEach(function(x){x.hidden=!c.checked})})})<\/script></body>');
  html=html.replace(/(<h1[^>]*>[^<]*<\/h1>)/,"$1"+offlineControls(state));return html;
 }
 async function busy(target,s,fn){
@@ -126,12 +126,14 @@ async function publish(target,s){
  return busy(target,s,async()=>{
   if(target.scanError||!target.scannedUtc)throw Error("Complete directory scan required.");
   await current(target);const active=await DS47UI.verify(target.handle),filename=name("SDIR","html"),receiptName=name("RCPT","txt"),start=new Date().toISOString(),clock=performance.now();
-  if([...s.map.values()].some(x=>C.has(x.metadata)&&!target.files.some(f=>C.equal(x,f))))throw Error("Draft metadata is bound to a changed or missing file. Restore a prior snapshot or discard drafts and review the current listing.");
+  const observed=new Map(target.files.map(f=>[f.name,f]));if([...s.map.values()].some(x=>C.has(x.metadata)&&!C.equal(x,observed.get(x.name))))throw Error("Draft metadata is bound to a changed or missing file. Restore a prior snapshot or discard drafts and review the current listing.");
   const certified=await(await target.handle.getFileHandle(active.certificateName)).getFile();if(certified.size>100000)throw Error("Certificate exceeds inspection bound");const data=cp040ParseCertificate(active.certificateName,await certified.text());const context="<details open><summary>Suitcase Purpose &amp; Context</summary><p>Recorded purpose: "+E(data.purpose||"Not recorded")+"</p><p>Supporting documentation: "+E(data.zip?.name||"None recorded")+" (recorded reference only; no input digest recomputed).</p></details>";
   const manifest=C.record(target.files,s.map,s.visible,s.prior,filename,active.certificateName,receiptName),bytes=new TextEncoder().encode(report(target,s,manifest,context));
   const result=await D.publish(target.handle,{filename,receiptName,bytes,meta:manifest,active,artifactClass:"SDIR",verify:()=>{if(suitcase!==target)throw Error("Suitcase changed");return DS47UI.verify(target.handle)},makeReceipt:(n,utc,sha,size)=>"RECEIPT_VERSION: 1\nRECEIPT_FILENAME: "+JSON.stringify(n)+"\nRECEIPT_UTC: "+utc+"\nOPERATION: EXPORT SUITCASE DIRECTORY\nRUN_STARTED_UTC: "+start+"\nRUN_FINISHED_UTC: "+new Date().toISOString()+"\nRESULT: SUCCESS\nOUTPUT_FILENAME: "+JSON.stringify(filename)+"\nOUTPUT_SHA256: "+sha+"\nSDIR_SCHEMA_VERSION: 1\nPRIOR_SDIR: "+JSON.stringify(s.prior)+"\n"+DS47.receiptEvidence(active,{elapsedMs:Math.round(performance.now()-clock),outputBytes:size,fileCount:manifest.files.length})});
   s.prior=result.filename;s.dirty=false;s.status="Published "+result.filename+" and linked Receipt. Historical snapshots retained.";appendLog("[DS-DIRECTORY] "+s.status);
-  try{await scanSuitcase(target)}catch(e){failScan(target,e);s.status+=" Refresh failed: "+e.message}
+  // Only observe our two newly published artifacts; legacy refresh can inspect source/column content.
+  try{for(const n of [result.filename,result.receiptName]){const f=await(await target.handle.getFileHandle(n)).getFile();target.files.push({name:n,type:cp026Class(n),size:f.size,modified:f.lastModified,...(n===result.receiptName?{rcpText:new TextDecoder().decode(result.receiptBytes)}:{})})}target.files.sort((a,b)=>a.name.localeCompare(b.name))}
+  catch(e){s.status+=" Inventory refresh required: "+e.message;target.scanError="Publication retained; refresh required"}
  });
 }
 async function restore(target,s,filename){
@@ -145,8 +147,8 @@ async function restore(target,s,filename){
   const rf=await(await target.handle.getFileHandle(rid.name)).getFile();if(rf.size>16*1024*1024)throw Error("Receipt exceeds limit");
   const r=D.receipt(rid.name,await rf.text()).fields,sha=await DS47.sha256(bytes);
   if(r.OPERATION!=="EXPORT SUITCASE DIRECTORY"||r.RESULT!=="SUCCESS"||r.OUTPUT_FILENAME!==filename||r.OUTPUT_SHA256!==sha||r.DS47_CERTIFICATE_FILENAME!==parsed.manifest.certificate)throw Error("SDIR and retained Receipt do not agree");
-  let skipped=0;const map=new Map();
-  for(const [n,x] of parsed.map){if(!C.has(x.metadata))continue;if(target.files.some(f=>C.equal(f,x)))map.set(n,x);else skipped++}
+  await current(target);let skipped=0;const map=new Map(),observed=new Map(target.files.map(f=>[f.name,f]));
+  for(const [n,x] of parsed.map){if(!C.has(x.metadata))continue;if(C.equal(observed.get(n),x))map.set(n,x);else skipped++}
   s.map=map;s.visible=parsed.visible;s.prior=filename;s.dirty=false;s.status="Loaded "+map.size+" annotated files from snapshot; "+skipped+" changed or missing files skipped. Recorded digest matches; this is not authentication.";
  });
 }
