@@ -123,13 +123,32 @@ test("Build 53 exact-case rename is removed + added, and timestamp-only change i
  const after=new Map([ann("Old.csv",1,""),ann("same.csv",1,"","",2)].map(x=>[x.name,x]));
  assert.deepEqual(D.directoryDelta(before,after).counts,{added:1,modified:1,removed:1,unchanged:0});
 });
-test("Build 53 bound refuses 33 eligible SDIRs without reading their contents, and custom Receipt UTC is inclusive",async()=>{
- const extras={};
- for(let i=0;i<33;i++){
-  const n=name("SDIR","20261220T120400000Z",100+i,"html"),r=name("RCPT","20261220T120401000Z",200+i,"txt");
-  Object.assign(extras,sdir(n,r,alpha,null,a1));
+test("Build 53 has no fixed SDIR-count limit: more than 32 publications, chronological chain, latest and custom Receipt UTC",async()=>{
+ const extras={},names=[s1,s2];let prior=s2;
+ for(let i=0;i<40;i++){
+  const stamp="20261220T1204"+String(i).padStart(2,"0"),n=name("SDIR",stamp+"000Z",100+i,"html"),r=name("RCPT",stamp+"001Z",200+i,"txt");
+  Object.assign(extras,sdir(n,r,alpha,prior,a1));names.push(n);prior=n;
  }
- const a=await directoryFixture(extras);assert.deepEqual(a.meta.directory.validated,[]);assert.match(a.meta.directory.status,/32 eligible SDIR publications/);assert(!a.f.reads.some(n=>n.startsWith("__DS__SDIR__")));
+ const a=await directoryFixture(extras);assert.deepEqual(a.meta.directory.validated,names);assert.equal(a.meta.directory.candidates,42);assert.equal(a.meta.directory.resourceOmitted,0);assert.equal(a.meta.directory.latestForAnnotations,prior);
+ assert.equal(a.f.reads.filter(n=>n.startsWith("__DS__SDIR__")).length,42);assert.match(section(a,"directory"),/Validated snapshots/i);assert.match(section(a,"directory"),/No fixed SDIR-count limit/);assert.match(section(a,"directory"),/Compared with exact validated prior SDIR/);assert(!a.f.reads.includes("Data.csv"));
  const date=await directoryFixture({}, {period:"custom",from:"2026-12-20T12:01",to:"2026-12-20T12:01"});
  assert.deepEqual(date.meta.directory.validated,[s1]);assert(!date.f.reads.includes(s2));
+});
+test("Directory observation resource budget preserves bounded history and discloses omissions without stale current annotations",async()=>{
+ const before=D.LIMIT.rows;
+ try{D.LIMIT.rows=6;
+ const a=await directoryFixture();
+ assert.deepEqual(a.meta.directory.validated,[s1]);assert.equal(a.meta.directory.candidates,2);assert.equal(a.meta.directory.observations,4);assert.equal(a.meta.directory.excluded,1);assert.equal(a.meta.directory.resourceOmitted,1);assert.equal(a.meta.directory.latestForAnnotations,null);
+ assert.match(section(a,"directory"),/1 eligible publications omitted/);assert.match(section(a,"directory"),/Old context/);assert(!section(a,"inventory").includes("Old context"));assert(a.issues.some(x=>/observation budget/.test(x)));assert(!a.f.reads.includes("Data.csv"));
+ }finally{D.LIMIT.rows=before}
+});
+test("Cumulative metadata byte budget preserves validated history, counts excluded SDIR and withholds latest annotations",async()=>{
+ const first=sdir(s1,sr1,alpha,null,a1),second=sdir(s2,sr2,beta,s1,a2);
+ const f=fixture({[c1]:"cert",[c2]:"cert",...first,...second,"Data.csv":"data"});
+ const snap=await D.snapshot(f.d),cat=await D.catalogue(snap,n=>n===c1?alpha:beta),before=D.LIMIT.total;
+ try{D.LIMIT.total=snap.bytesRead+Buffer.byteLength(first[s1]);
+ const a=await D.assemble(snap,cat,dataStoryOptions,active,generation);
+ assert.deepEqual(a.meta.directory.validated,[s1]);assert.equal(a.meta.directory.resourceOmitted,1);assert.equal(a.meta.directory.latestForAnnotations,null);
+ assert.match(a.meta.directory.status,/resource budget reached/);assert(!f.reads.includes(s2));assert(!f.reads.includes("Data.csv"));
+ }finally{D.LIMIT.total=before}
 });
