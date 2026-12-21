@@ -8,7 +8,7 @@ function metricModel(data,campaign,hardware,metric,weight){
  });
  const direction=metric==="speed"&&weight==="overall"?-1:1;
  const valid=roster.filter(e=>e.value!==null).sort((a,b)=>direction*(a.value-b.value));
- const rankReleased=campaign!=="pooled"||data.pooledRankingsReleased===true;
+ const rankReleased=campaign!=="pooled"||data.pooledRankingsReleased===true||data.provisionalPooledRankingsReleased===true;
  if(rankReleased)valid.forEach((e,i)=>{e.rank=i&&e.value===valid[i-1].value?valid[i-1].rank:i+1;});
  const best=valid[0]?.value??null;
  return [...valid,...roster.filter(e=>e.value===null)].map(e=>({...e,gap:!rankReleased||e.value===null||best===null?null:direction*(e.value-best)}));
@@ -31,7 +31,7 @@ function metricModel(data,campaign,hardware,metric,weight){
   const valid=rows.filter(e=>e.value!==null);
   const unit=weight==="overall"?config.overall:config.unit;
   $("context").textContent=arena.label+" · "+(campaign==="pooled"?"Pooled campaigns":"Campaign "+campaign)+" · "+label+" · "+valid.length+" measured entrants";
-  $("notice").textContent=weight==="500"&&metric==="effort"?"Effort is not scored at 500 rows under the frozen amendment.":valid.length===0?"No published measurements for this selection. Pending results are not zero.":campaign==="pooled"&&data.pooledRankingsReleased!==true?"Pooled descriptive measurements. Comparative ranks, gaps and awards are withheld pending completed eligibility review.":valid.length===1?"Uncontested provisional first place; not a competitive victory.":"Provisional ranks among published measurements, using displayed-value ties. No official awards.";
+  $("notice").textContent=weight==="500"&&metric==="effort"?"Effort is not scored at 500 rows under the frozen amendment.":valid.length===0?"No published measurements for this selection. Pending results are not zero.":campaign==="pooled"&&data.pooledRankingsReleased!==true&&data.provisionalPooledRankingsReleased!==true?"Pooled descriptive measurements. Comparative ranks, gaps and awards are withheld pending completed eligibility review.":valid.length===1?"Uncontested provisional first place; not a competitive victory.":campaign==="pooled"?"Provisional ranks and gaps among fully reviewed replicated entrants only; incomplete field. Displayed-value ties apply; no official awards.":"Provisional ranks among published measurements, using displayed-value ties. No official awards.";
   $("selected").innerHTML='<div class="table-wrap"><table><thead><tr><th>Rank</th><th>Engine / evidence</th><th class="num">Measured value ('+esc(unit)+')</th><th class="num">'+esc(config.gap)+'</th><th class="num">Valid n</th></tr></thead><tbody>'+rows.map(e=>'<tr><td>'+esc(e.rank??"—")+'</td><th scope="row">'+esc(e.label)+'<small>'+esc(e.record?.version??e.status?.version??"")+' '+evidence(e)+'</small></th><td class="num">'+(e.status?.disqualified?"DQ":e.value===null?(weight==="500"&&metric==="effort"?"N/A":e.record?"Not scored":"Pending"):fmt(e.value,weight))+'</td><td class="num">'+fmt(e.gap,weight)+'</td><td class="num">'+esc(e.n??"—")+'</td></tr>').join("")+'</tbody></table></div>';
   const classes=data.classes;
   const measured=data.engines.filter(e=>classes.some(c=>metricModel(data,campaign,hw,metric,c.id).find(x=>x.id===e.id)?.value!==null));
