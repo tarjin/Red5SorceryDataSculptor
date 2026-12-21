@@ -1,0 +1,1424 @@
+{
+  "inspect-rows": {
+    "steps": [
+      {
+        "text": "Choose a certified current Store and open Preview Data in Data management."
+      },
+      {
+        "text": "Select and order the columns/masks to display. Row Number is the original zero-based SRID."
+      },
+      {
+        "text": "Choose first/last 1,000 matching rows or an inclusive Row Number Range. Add a compatible mask expression if needed."
+      },
+      {
+        "text": "Page through results or copy the selected data. Do not add or run a Work Order."
+      }
+    ],
+    "outcome": "Example: first row displays Row Number 0; no artifact or Receipt.",
+    "note": "GUI-only: Preview Data is read-only and has no DS-STEPS command."
+  },
+  "profile": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Describe Column and select Value; choose Auto mode, whitespace Preserve and missing markers NA, N/A."
+      },
+      {
+        "text": "Set the report alias Value Profile; review and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    DESCRIBE COLUMN 'Value' AS 'Value Profile'\n        SETTINGS '{\"mode\":\"auto\",\"markers\":[\"NA\",\"N/A\"]}';\n    GENERATE REPORT;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example profile step 3';\nEND;\n\nWORK ORDER 'Example profile step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    DESCRIBE COLUMN 'Value' AS 'Value Profile'\n        SETTINGS '{\"mode\":\"auto\",\"markers\":[\"NA\",\"N/A\"]}';\n    GENERATE REPORT;\nEND;\n",
+        "filename": "profile-step-3.dsworkflow"
+      },
+      {
+        "text": "Inspect completeness, distinct counts and numeric results where applicable. Keep the report and Receipt."
+      }
+    ],
+    "outcome": "For values 2, 2, 4, NA, three nonmissing observations and two distinct nonmissing values; the marker is missing.",
+    "note": ""
+  },
+  "count-values": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Frequency Distributions; choose Region, categorical mode, count descending and include empty values."
+      },
+      {
+        "text": "Set Region Counts, review and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    DISTRIBUTION COLUMN 'Region' AS 'Region Counts'\n        SETTINGS '{\"mode\":\"categorical\",\"sort\":\"countDesc\",\"includeEmpty\":true}';\n    GENERATE DISTRIBUTION;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example count-values step 3';\nEND;\n\nWORK ORDER 'Example count-values step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    DISTRIBUTION COLUMN 'Region' AS 'Region Counts'\n        SETTINGS '{\"mode\":\"categorical\",\"sort\":\"countDesc\",\"includeEmpty\":true}';\n    GENERATE DISTRIBUTION;\nEND;\n",
+        "filename": "count-values-step-3.dsworkflow"
+      },
+      {
+        "text": "Open the counts/percentages report and inspect variants; keep its Receipt."
+      }
+    ],
+    "outcome": "For NS, NS, ns, counts are NS=2 and ns=1 with case-sensitive distinct values.",
+    "note": ""
+  },
+  "outliers": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Describe Column, choose Value and Numeric mode; choose histogram and boxplot."
+      },
+      {
+        "text": "Set alias Value Spread and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    DESCRIBE COLUMN 'Value' AS 'Value Spread'\n        SETTINGS '{\"mode\":\"numeric\",\"histogram\":true,\"boxplot\":true}';\n    GENERATE REPORT;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example outliers step 3';\nEND;\n\nWORK ORDER 'Example outliers step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    DESCRIBE COLUMN 'Value' AS 'Value Spread'\n        SETTINGS '{\"mode\":\"numeric\",\"histogram\":true,\"boxplot\":true}';\n    GENERATE REPORT;\nEND;\n",
+        "filename": "outliers-step-3.dsworkflow"
+      },
+      {
+        "text": "Review valid/invalid counts and the histogram/boxplot; no data is removed."
+      }
+    ],
+    "outcome": "Numeric report with spread statistics and enabled charts; invalid or nonfinite values are reported.",
+    "note": ""
+  },
+  "by-group": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Choose Grouped Describe Column (Describe Column with Group By). Select Value and group key Region; set Numeric mode and group limits."
+      },
+      {
+        "text": "Set Value by Region and explicitly Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    DESCRIBE COLUMN 'Value' AS 'Value by Region'\n        SETTINGS '{\"mode\":\"numeric\"}';\n    GROUP BY CONFIGURATION\n        '{\"columns\":[\"Region\"],\"whitespace\":\"preserve\",\"maxGroups\":12'\n        '8,\"chartLimit\":12}';\n    GENERATE REPORT;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example by-group step 3';\nEND;\n\nWORK ORDER 'Example by-group step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    DESCRIBE COLUMN 'Value' AS 'Value by Region'\n        SETTINGS '{\"mode\":\"numeric\"}';\n    GROUP BY CONFIGURATION\n        '{\"columns\":[\"Region\"],\"whitespace\":\"preserve\",\"maxGroups\":12'\n        '8,\"chartLimit\":12}';\n    GENERATE REPORT;\nEND;\n",
+        "filename": "by-group-step-3.dsworkflow"
+      },
+      {
+        "text": "Read the long-form report by Group ID and Region; keep Receipt."
+      }
+    ],
+    "outcome": "An independently computed statistical report for each eligible Region.",
+    "note": ""
+  },
+  "select-columns": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Build CSV. Choose registered columns Region then ID, in that order; set no masks."
+      },
+      {
+        "text": "Set Reordered.csv and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    KEEP\n        COLUMN 'Region';\n        COLUMN 'ID';\n    OUTPUT 'Reordered.csv';\n    BUILD CSV;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example select-columns step 3';\nEND;\n\nWORK ORDER 'Example select-columns step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    KEEP\n        COLUMN 'Region';\n        COLUMN 'ID';\n    OUTPUT 'Reordered.csv';\n    BUILD CSV;\nEND;\n",
+        "filename": "select-columns-step-3.dsworkflow"
+      },
+      {
+        "text": "Check the new CSV header and original Store immutability."
+      }
+    ],
+    "outcome": "CSV header Region,ID. During initial source materialization you can instead choose explicit source ordinals and new aliases.",
+    "note": ""
+  },
+  "rename-column": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Existing Store, ordinary text column Old: add Create Calculated Column; choose TEXT and new unique alias New. Set whitespace Preserve, blank-is-missing off, and no missing markers."
+      },
+      {
+        "text": "Enter the copy program, validate/preview and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Old\"],\"outputs\":[\"New\"],\"settings\":{\"version\":1'\n        ',\"mode\":\"row\",\"program\":\"RETURN COL(\\\"Old\\\");\",\"outputType\":'\n        '\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissing\":false,\"missi'\n        'ngMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort\"}'\n        '}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example rename-column-copy step 3';\nEND;\n\nWORK ORDER 'Example rename-column-copy step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Old\"],\"outputs\":[\"New\"],\"settings\":{\"version\":1'\n        ',\"mode\":\"row\",\"program\":\"RETURN COL(\\\"Old\\\");\",\"outputType\":'\n        '\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissing\":false,\"missi'\n        'ngMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort\"}'\n        '}';\nEND;\n",
+        "filename": "rename-column-copy-step-3.dsworkflow",
+        "program": "RETURN COL(\"Old\");"
+      },
+      {
+        "text": "Confirm New contains the same decoded text values and the original Old remains."
+      },
+      {
+        "text": "Complete “Before every governed task”; add Select Source & Materialize for a new Store."
+      },
+      {
+        "text": "Select Source.csv and explicitly map its first column to Person ID; name the new Store Example.csv."
+      },
+      {
+        "text": "Review the column ordinal and new Store name, then Run.",
+        "dssteps": "BEGIN\n    SOURCE 'Source.csv';\n    STORE AS 'Example.csv';\n    KEEP\n        COLUMN 1 AS 'Person ID';\n    MATERIALIZE;\nEND;\n",
+        "workflow": "REQUIRES\n    FILE 'Source.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example rename-column-materialize step 3';\nEND;\n\nWORK ORDER 'Example rename-column-materialize step 3';\nBEGIN\n    SOURCE 'Source.csv';\n    STORE AS 'Example.csv';\n    KEEP\n        COLUMN 1 AS 'Person ID';\n    MATERIALIZE;\nEND;\n",
+        "filename": "rename-column-materialize-step-3.dsworkflow"
+      },
+      {
+        "text": "Inspect the new Store alias; do not overwrite an existing Store."
+      }
+    ],
+    "sections": [
+      {
+        "id": "copy",
+        "title": "Procedure A: Existing Store — governed text copy",
+        "count": 4,
+        "outcome": "Old=001 becomes New=001; Old is retained, and leading zeros and decoded text survive."
+      },
+      {
+        "id": "materialize",
+        "title": "Procedure B: New Store — alias during materialization",
+        "count": 4,
+        "outcome": "Source column 1 is registered as Person ID in the new Store; no existing Store is modified."
+      }
+    ],
+    "outcome": "Existing Store: Old=001 becomes New=001, with Old retained. New Store alternative: source column 1 is registered as Person ID.",
+    "note": "TBD: in-place rename after materialization. This is a governed text copy, not a rename or preservation of governed DATETIME provenance. For normalized DATETIME, intentional TEXT conversion requires explicit exception handling; re-normalize before date calculations."
+  },
+  "split-delimiter": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Split Columns; select Location, literal comma, method First, two output aliases and Preserve."
+      },
+      {
+        "text": "Set Place and Remainder, review and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    SPLIT COLUMNS CONFIGURATION\n        '{\"columns\":[\"Location\"],\"outputs\":[\"Place\",\"Remainder\"],\"set'\n        'tings\":{\"method\":\"first\",\"whitespace\":\"preserve\",\"overflow\":'\n        '\"remainder\",\"delimiter\":\",\",\"quotes\":false}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example split-delimiter step 3';\nEND;\n\nWORK ORDER 'Example split-delimiter step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    SPLIT COLUMNS CONFIGURATION\n        '{\"columns\":[\"Location\"],\"outputs\":[\"Place\",\"Remainder\"],\"set'\n        'tings\":{\"method\":\"first\",\"whitespace\":\"preserve\",\"overflow\":'\n        '\"remainder\",\"delimiter\":\",\",\"quotes\":false}}';\nEND;\n",
+        "filename": "split-delimiter-step-3.dsworkflow"
+      },
+      {
+        "text": "Preview both derived columns and keep Receipt."
+      }
+    ],
+    "outcome": "A,B,C → Place A and Remainder B,C.",
+    "note": ""
+  },
+  "split-width": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Split Columns. Select Location; fixed width 2 Unicode scalar values; two aliases; remainder overflow."
+      },
+      {
+        "text": "Set Prefix and Suffix, review and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    SPLIT COLUMNS CONFIGURATION\n        '{\"columns\":[\"Location\"],\"outputs\":[\"Prefix\",\"Suffix\"],\"setti'\n        'ngs\":{\"method\":\"fixed\",\"whitespace\":\"preserve\",\"overflow\":\"r'\n        'emainder\",\"width\":2}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example split-width step 3';\nEND;\n\nWORK ORDER 'Example split-width step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    SPLIT COLUMNS CONFIGURATION\n        '{\"columns\":[\"Location\"],\"outputs\":[\"Prefix\",\"Suffix\"],\"setti'\n        'ngs\":{\"method\":\"fixed\",\"whitespace\":\"preserve\",\"overflow\":\"r'\n        'emainder\",\"width\":2}}';\nEND;\n",
+        "filename": "split-width-step-3.dsworkflow"
+      },
+      {
+        "text": "Inspect padded and overflow values."
+      }
+    ],
+    "outcome": "ABCD → AB and CD; width is not bytes.",
+    "note": ""
+  },
+  "split-transition": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Split Columns. Select Location, digit-to-nondigit transition and two aliases."
+      },
+      {
+        "text": "Set Digits and Tail, Preserve/remainder; Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    SPLIT COLUMNS CONFIGURATION\n        '{\"columns\":[\"Location\"],\"outputs\":[\"Digits\",\"Tail\"],\"setting'\n        's\":{\"method\":\"digit-nondigit\",\"whitespace\":\"preserve\",\"overf'\n        'low\":\"remainder\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example split-transition step 3';\nEND;\n\nWORK ORDER 'Example split-transition step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    SPLIT COLUMNS CONFIGURATION\n        '{\"columns\":[\"Location\"],\"outputs\":[\"Digits\",\"Tail\"],\"setting'\n        's\":{\"method\":\"digit-nondigit\",\"whitespace\":\"preserve\",\"overf'\n        'low\":\"remainder\"}}';\nEND;\n",
+        "filename": "split-transition-step-3.dsworkflow"
+      },
+      {
+        "text": "Inspect actual boundaries; digits are ASCII."
+      }
+    ],
+    "outcome": "123ABC → 123 and ABC.",
+    "note": ""
+  },
+  "merge": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Merge Columns; select City then Region; separator comma-space; whitespace Both, Skip empty enabled."
+      },
+      {
+        "text": "Set Full Location and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    MERGE COLUMNS CONFIGURATION\n        '{\"columns\":[\"City\",\"Region\"],\"outputs\":[\"Full Location\"],\"se'\n        'ttings\":{\"separator\":\", \",\"whitespace\":\"both\",\"skipEmpty\":tr'\n        'ue}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example merge step 3';\nEND;\n\nWORK ORDER 'Example merge step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    MERGE COLUMNS CONFIGURATION\n        '{\"columns\":[\"City\",\"Region\"],\"outputs\":[\"Full Location\"],\"se'\n        'ttings\":{\"separator\":\", \",\"whitespace\":\"both\",\"skipEmpty\":tr'\n        'ue}}';\nEND;\n",
+        "filename": "merge-step-3.dsworkflow"
+      },
+      {
+        "text": "Preview the output; original columns remain."
+      }
+    ],
+    "outcome": "Halifax + NS → Halifax, NS.",
+    "note": ""
+  },
+  "extract": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Calculated Column. Select TEXT output, alias Prefix; supply exact Name alias in program."
+      },
+      {
+        "text": "Enter the program and validate/preview before Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Name\"],\"outputs\":[\"Prefix\"],\"settings\":{\"versio'\n        'n\":1,\"mode\":\"row\",\"program\":\"RETURN SUBSTRING(COL(\\\"Name\\\"),'\n        ' 0, 3);\",\"outputType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankI'\n        'sMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"'\n        'errorPolicy\":\"abort\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example extract step 3';\nEND;\n\nWORK ORDER 'Example extract step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Name\"],\"outputs\":[\"Prefix\"],\"settings\":{\"versio'\n        'n\":1,\"mode\":\"row\",\"program\":\"RETURN SUBSTRING(COL(\\\"Name\\\"),'\n        ' 0, 3);\",\"outputType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankI'\n        'sMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"'\n        'errorPolicy\":\"abort\"}}';\nEND;\n",
+        "filename": "extract-step-3.dsworkflow",
+        "program": "RETURN SUBSTRING(COL(\"Name\"), 0, 3);"
+      },
+      {
+        "text": "Inspect the derived values."
+      }
+    ],
+    "outcome": "Halifax → Hal; NB → NB; blank remains blank. SUBSTRING returns the available Unicode scalars up to the requested length.",
+    "note": "TBD: arbitrary pattern extraction; this is literal positional extraction."
+  },
+  "trim-text": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Trim Whitespace; select Name and Both ends."
+      },
+      {
+        "text": "Set Name Trimmed and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    TRIM WHITESPACE COLUMN 'Name' AS 'Name Trimmed'\n        USING BOTH;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example trim-text step 3';\nEND;\n\nWORK ORDER 'Example trim-text step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    TRIM WHITESPACE COLUMN 'Name' AS 'Name Trimmed'\n        USING BOTH;\nEND;\n",
+        "filename": "trim-text-step-3.dsworkflow"
+      },
+      {
+        "text": "Preview values and keep Receipt."
+      }
+    ],
+    "outcome": "[space][space]NS[space][space][space] → NS; [space] denotes one literal space.",
+    "note": ""
+  },
+  "interior-space": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Calculated Column. Choose TEXT output, Name Squished alias, literal space as separator. Set missing result policy Blank and blank-is-missing on."
+      },
+      {
+        "text": "Enter this bounded row-wise workaround, validate and preview, then Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Name\"],\"outputs\":[\"Name Squished\"],\"settings\":{'\n        '\"version\":1,\"mode\":\"row\",\"program\":\"LET name: TEXT = COL(\\\"N'\n        'ame\\\");\\nIF IS_MISSING(name) { RETURN MISSING; }\\nLET result'\n        ': TEXT = \\\"\\\";\\nFOR part IN SPLIT(name, \\\" \\\") {\\n    IF par'\n        't != \\\"\\\" {\\n        IF result == \\\"\\\" { result = part; }\\n '\n        '       ELSE { result = CONCAT(result, \\\" \\\", part); }\\n    }'\n        '\\n}\\nRETURN result;\",\"outputType\":\"TEXT\",\"whitespace\":\"prese'\n        'rve\",\"blankIsMissing\":true,\"missingMarkers\":[],\"missingPolic'\n        'y\":\"blank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example interior-space step 3';\nEND;\n\nWORK ORDER 'Example interior-space step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Name\"],\"outputs\":[\"Name Squished\"],\"settings\":{'\n        '\"version\":1,\"mode\":\"row\",\"program\":\"LET name: TEXT = COL(\\\"N'\n        'ame\\\");\\nIF IS_MISSING(name) { RETURN MISSING; }\\nLET result'\n        ': TEXT = \\\"\\\";\\nFOR part IN SPLIT(name, \\\" \\\") {\\n    IF par'\n        't != \\\"\\\" {\\n        IF result == \\\"\\\" { result = part; }\\n '\n        '       ELSE { result = CONCAT(result, \\\" \\\", part); }\\n    }'\n        '\\n}\\nRETURN result;\",\"outputType\":\"TEXT\",\"whitespace\":\"prese'\n        'rve\",\"blankIsMissing\":true,\"missingMarkers\":[],\"missingPolic'\n        'y\":\"blank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
+        "filename": "interior-space-step-3.dsworkflow",
+        "program": "LET name: TEXT = COL(\"Name\");\nIF IS_MISSING(name) { RETURN MISSING; }\nLET result: TEXT = \"\";\nFOR part IN SPLIT(name, \" \") {\n    IF part != \"\" {\n        IF result == \"\" { result = part; }\n        ELSE { result = CONCAT(result, \" \", part); }\n    }\n}\nRETURN result;"
+      },
+      {
+        "text": "Check output and bounded-loop errors; do not treat every Unicode whitespace scalar as a literal space."
+      }
+    ],
+    "outcome": "A[space][space][space]B → A[space]B; a blank input remains blank.",
+    "note": "TBD: general whitespace-collapse helper; splitting is limited to 1,000 collection members; resource-limit breaches refuse the Work Order."
+  },
+  "case": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Calculated Column. Choose TEXT output and unique alias Name Upper; use exact Name alias."
+      },
+      {
+        "text": "Enter UPPER program, validate/preview, then Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Name\"],\"outputs\":[\"Name Upper\"],\"settings\":{\"ve'\n        'rsion\":1,\"mode\":\"row\",\"program\":\"RETURN UPPER(COL(\\\"Name\\\"))'\n        ';\",\"outputType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissi'\n        'ng\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"errorP'\n        'olicy\":\"abort\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example case step 3';\nEND;\n\nWORK ORDER 'Example case step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Name\"],\"outputs\":[\"Name Upper\"],\"settings\":{\"ve'\n        'rsion\":1,\"mode\":\"row\",\"program\":\"RETURN UPPER(COL(\\\"Name\\\"))'\n        ';\",\"outputType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissi'\n        'ng\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"errorP'\n        'olicy\":\"abort\"}}';\nEND;\n",
+        "filename": "case-step-3.dsworkflow",
+        "program": "RETURN UPPER(COL(\"Name\"));"
+      },
+      {
+        "text": "For lowercase, use LOWER instead in a separate calculation."
+      }
+    ],
+    "outcome": "Halifax → HALIFAX.",
+    "note": "TBD: title-case and locale-specific behavior."
+  },
+  "replace-substring": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Replace Text; choose Name, literal find '-', replacement space; all occurrences, case-sensitive, Preserve."
+      },
+      {
+        "text": "Set Name Clean and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    REPLACE TEXT CONFIGURATION\n        '{\"columns\":[\"Name\"],\"outputs\":[\"Name Clean\"],\"settings\":{\"fi'\n        'nd\":\"-\",\"replacement\":\" \",\"occurrence\":\"all\",\"sensitive\":tru'\n        'e,\"whitespace\":\"preserve\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example replace-substring step 3';\nEND;\n\nWORK ORDER 'Example replace-substring step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    REPLACE TEXT CONFIGURATION\n        '{\"columns\":[\"Name\"],\"outputs\":[\"Name Clean\"],\"settings\":{\"fi'\n        'nd\":\"-\",\"replacement\":\" \",\"occurrence\":\"all\",\"sensitive\":tru'\n        'e,\"whitespace\":\"preserve\"}}';\nEND;\n",
+        "filename": "replace-substring-step-3.dsworkflow"
+      },
+      {
+        "text": "Inspect the derived output."
+      }
+    ],
+    "outcome": "A-B → A B; no regex.",
+    "note": ""
+  },
+  "recode": {
+    "steps": [
+      {
+        "text": "Prepare Replacements.csv with exact header Original Value,Replacement Value and a row NS,Nova Scotia. Place it in the Suitcase before certification."
+      },
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Replace Values; select Region and dictionary; case Sensitive, whitespace Both."
+      },
+      {
+        "text": "Set Region Standardized and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    REPLACE VALUES COLUMN 'Region' USING FILE\n        'Replacements.csv' AS 'Region Standardized'\n        CASE SENSITIVE WHITESPACE BOTH;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n    FILE 'Replacements.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example recode step 4';\nEND;\n\nWORK ORDER 'Example recode step 4';\nBEGIN\n    USE STORE 'Example.csv';\n    REPLACE VALUES COLUMN 'Region' USING FILE\n        'Replacements.csv' AS 'Region Standardized'\n        CASE SENSITIVE WHITESPACE BOTH;\nEND;\n",
+        "filename": "recode-step-4.dsworkflow"
+      },
+      {
+        "text": "Preview the new column and keep Receipt."
+      }
+    ],
+    "outcome": "NS → Nova Scotia; simultaneous exact lookup.",
+    "note": ""
+  },
+  "stray": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Replace Text; choose Name; set Find to a literal tab character (not the two characters backslash-t), Replacement empty. Select all occurrences."
+      },
+      {
+        "text": "Set Name No Tabs and Run; if the GUI cannot enter a literal tab, import the validated example and review its settings.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    REPLACE TEXT CONFIGURATION\n        '{\"columns\":[\"Name\"],\"outputs\":[\"Name No Tabs\"],\"settings\":{\"'\n        'find\":\"\\t\",\"replacement\":\"\",\"occurrence\":\"all\",\"sensitive\":t'\n        'rue,\"whitespace\":\"preserve\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example stray step 3';\nEND;\n\nWORK ORDER 'Example stray step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    REPLACE TEXT CONFIGURATION\n        '{\"columns\":[\"Name\"],\"outputs\":[\"Name No Tabs\"],\"settings\":{\"'\n        'find\":\"\\t\",\"replacement\":\"\",\"occurrence\":\"all\",\"sensitive\":t'\n        'rue,\"whitespace\":\"preserve\"}}';\nEND;\n",
+        "filename": "stray-step-3.dsworkflow"
+      },
+      {
+        "text": "Check output. For another literal, use a new Work Order after confirming this one."
+      }
+    ],
+    "outcome": "A followed by a tab then B → AB.",
+    "note": "TBD: generalized control-character cleaning."
+  },
+  "punctuation": {
+    "steps": [
+      {
+        "text": "Review the current capability in the Feature Dictionary. Replace Text supports one literal find value, not character classes."
+      },
+      {
+        "text": "TBD — no runnable Build 47 procedure is available for this task."
+      }
+    ],
+    "outcome": "TBD — feature details and output semantics await implementation and qualification.",
+    "note": "DS-STEPS: TBD (not executable in Build 47)."
+  },
+  "markers": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Calculated Column; select TEXT output; configure NA, N/A, NULL as missing markers; blank missing is true."
+      },
+      {
+        "text": "Use this row-wise program with alias Region Clean, validate, then Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Region\"],\"outputs\":[\"Region Clean\"],\"settings\":'\n        '{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN COL(\\\"Region\\\");'\n        '\",\"outputType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissin'\n        'g\":true,\"missingMarkers\":[\"NA\",\"N/A\",\"NULL\"],\"missingPolicy\"'\n        ':\"blank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example markers step 3';\nEND;\n\nWORK ORDER 'Example markers step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Region\"],\"outputs\":[\"Region Clean\"],\"settings\":'\n        '{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN COL(\\\"Region\\\");'\n        '\",\"outputType\":\"TEXT\",\"whitespace\":\"preserve\",\"blankIsMissin'\n        'g\":true,\"missingMarkers\":[\"NA\",\"N/A\",\"NULL\"],\"missingPolicy\"'\n        ':\"blank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
+        "filename": "markers-step-3.dsworkflow",
+        "program": "RETURN COL(\"Region\");"
+      },
+      {
+        "text": "Inspect blanks and keep error/missing counts. To map whole values instead, use Replace Values."
+      }
+    ],
+    "outcome": "NA → blank; NS → NS. Original marker values remain unchanged.",
+    "note": ""
+  },
+  "default": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Calculated Column; choose TEXT, Region Filled alias; define NA and N/A as missing markers."
+      },
+      {
+        "text": "Validate and run COALESCE with a default.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Region\"],\"outputs\":[\"Region Filled\"],\"settings\"'\n        ':{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN COALESCE(COL(\\\"'\n        'Region\\\"), \\\"Unknown\\\");\",\"outputType\":\"TEXT\",\"whitespace\":\"'\n        'preserve\",\"blankIsMissing\":true,\"missingMarkers\":[\"NA\",\"N/A\"'\n        '],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example default step 3';\nEND;\n\nWORK ORDER 'Example default step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Region\"],\"outputs\":[\"Region Filled\"],\"settings\"'\n        ':{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN COALESCE(COL(\\\"'\n        'Region\\\"), \\\"Unknown\\\");\",\"outputType\":\"TEXT\",\"whitespace\":\"'\n        'preserve\",\"blankIsMissing\":true,\"missingMarkers\":[\"NA\",\"N/A\"'\n        '],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
+        "filename": "default-step-3.dsworkflow",
+        "program": "RETURN COALESCE(COL(\"Region\"), \"Unknown\");"
+      },
+      {
+        "text": "Check the missing replacement rather than forward-filling."
+      }
+    ],
+    "outcome": "Blank or NA → Unknown; NS → NS.",
+    "note": ""
+  },
+  "flag": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Filter Mask; choose Region, Blank mode, IS_BLANK, whitespace Both."
+      },
+      {
+        "text": "Set Missing Region and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    FILTER BLANK COLUMN 'Region' IS_BLANK AS 'Missing Region'\n        WHITESPACE BOTH;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example flag step 3';\nEND;\n\nWORK ORDER 'Example flag step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    FILTER BLANK COLUMN 'Region' IS_BLANK AS 'Missing Region'\n        WHITESPACE BOTH;\nEND;\n",
+        "filename": "flag-step-3.dsworkflow"
+      },
+      {
+        "text": "Verify compatible governed mask bits in Preview Data."
+      }
+    ],
+    "outcome": "Blank → 1; NS → 0. No source records deleted.",
+    "note": ""
+  },
+  "fill-missing": {
+    "steps": [
+      {
+        "text": "Review the current capability in the Feature Dictionary. Sequential context and fill-down/up are not available."
+      },
+      {
+        "text": "TBD — no runnable Build 47 procedure is available for this task."
+      }
+    ],
+    "outcome": "TBD — feature details and output semantics await implementation and qualification.",
+    "note": "DS-STEPS: TBD (not executable in Build 47)."
+  },
+  "parse-number": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Replace Text; select Value; remove literal comma only after confirming it is a thousands separator, not a decimal marker."
+      },
+      {
+        "text": "Set Value Unformatted and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    REPLACE TEXT CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Unformatted\"],\"settin'\n        'gs\":{\"find\":\",\",\"replacement\":\"\",\"occurrence\":\"all\",\"sensiti'\n        've\":true,\"whitespace\":\"preserve\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example parse-number step 3';\nEND;\n\nWORK ORDER 'Example parse-number step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    REPLACE TEXT CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Unformatted\"],\"settin'\n        'gs\":{\"find\":\",\",\"replacement\":\"\",\"occurrence\":\"all\",\"sensiti'\n        've\":true,\"whitespace\":\"preserve\"}}';\nEND;\n",
+        "filename": "parse-number-step-3.dsworkflow"
+      },
+      {
+        "text": "Confirm the previous output and its exact registered alias. Add Create Calculated Column, choose NUMBER and alias Value Number."
+      },
+      {
+        "text": "Set whitespace Both, row-error policy Blank (counted) and missing result policy Blank. Validate/preview and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value Unformatted\"],\"outputs\":[\"Value Number\"],'\n        '\"settings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBE'\n        'R(COL(\\\"Value Unformatted\\\"));\",\"outputType\":\"NUMBER\",\"white'\n        'space\":\"both\",\"blankIsMissing\":true,\"missingMarkers\":[],\"mis'\n        'singPolicy\":\"blank\",\"errorPolicy\":\"blank\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example parse-number step 5';\nEND;\n\nWORK ORDER 'Example parse-number step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value Unformatted\"],\"outputs\":[\"Value Number\"],'\n        '\"settings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBE'\n        'R(COL(\\\"Value Unformatted\\\"));\",\"outputType\":\"NUMBER\",\"white'\n        'space\":\"both\",\"blankIsMissing\":true,\"missingMarkers\":[],\"mis'\n        'singPolicy\":\"blank\",\"errorPolicy\":\"blank\"}}';\nEND;\n",
+        "filename": "parse-number-step-5.dsworkflow",
+        "program": "RETURN NUMBER(COL(\"Value Unformatted\"));"
+      },
+      {
+        "text": "Inspect failures and verify numeric interpretation."
+      }
+    ],
+    "outcome": "1,234 → text 1234 → numeric 1234; [space]42[space] → 42; spaces only or blank → blank; invalid text yields a counted blank error.",
+    "note": "TBD: locale-aware, currency and percentage conversion. Percentages may require division by 100."
+  },
+  "conversion-errors": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Calculated Column; select NUMBER output; set whitespace Both, error policy Blank, missing policy Blank; use Value."
+      },
+      {
+        "text": "Validate/preview the conversion and Run as Value Parsed.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Parsed\"],\"settings\":{'\n        '\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"Valu'\n        'e\\\"));\",\"outputType\":\"NUMBER\",\"whitespace\":\"both\",\"blankIsMi'\n        'ssing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"err'\n        'orPolicy\":\"blank\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example conversion-errors step 3';\nEND;\n\nWORK ORDER 'Example conversion-errors step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Parsed\"],\"settings\":{'\n        '\"version\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"Valu'\n        'e\\\"));\",\"outputType\":\"NUMBER\",\"whitespace\":\"both\",\"blankIsMi'\n        'ssing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"err'\n        'orPolicy\":\"blank\"}}';\nEND;\n",
+        "filename": "conversion-errors-step-3.dsworkflow",
+        "program": "RETURN NUMBER(COL(\"Value\"));"
+      },
+      {
+        "text": "Read the actual Receipt error counts; invalid rows become blank under this setting. Hard failures still refuse."
+      }
+    ],
+    "outcome": "123 → 123; [space]42 → 42; spaces only → missing blank; oops → blank and counted row error.",
+    "note": ""
+  },
+  "convert": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Calculated Column; select BOOLEAN output, alias Value Boolean; supply Value alias."
+      },
+      {
+        "text": "Set whitespace Both, row-error policy Blank (counted), missing result Blank; validate/preview the BOOLEAN conversion and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Boolean\"],\"settings\":'\n        '{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN BOOLEAN(COL(\\\"Va'\n        'lue\\\"));\",\"outputType\":\"BOOLEAN\",\"whitespace\":\"both\",\"blankI'\n        'sMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"'\n        'errorPolicy\":\"blank\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example convert step 3';\nEND;\n\nWORK ORDER 'Example convert step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Boolean\"],\"settings\":'\n        '{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN BOOLEAN(COL(\\\"Va'\n        'lue\\\"));\",\"outputType\":\"BOOLEAN\",\"whitespace\":\"both\",\"blankI'\n        'sMissing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"'\n        'errorPolicy\":\"blank\"}}';\nEND;\n",
+        "filename": "convert-step-3.dsworkflow",
+        "program": "RETURN BOOLEAN(COL(\"Value\"));"
+      },
+      {
+        "text": "For a text result, choose TEXT output and TEXT() on an appropriate expression."
+      }
+    ],
+    "outcome": "1 → TRUE; 0 → FALSE; [space]TrUe[space] → TRUE; spaces only → missing blank; invalid input yields a counted blank error.",
+    "note": ""
+  },
+  "mixed-dates": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Normalize Date/Time. Select Date, Automatic, whitespace Both."
+      },
+      {
+        "text": "Set Date Normalized and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    NORMALIZE DATETIME COLUMN 'Date' AS 'Date Normalized'\n        USING AUTOMATIC WHITESPACE BOTH;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example mixed-dates step 3';\nEND;\n\nWORK ORDER 'Example mixed-dates step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    NORMALIZE DATETIME COLUMN 'Date' AS 'Date Normalized'\n        USING AUTOMATIC WHITESPACE BOTH;\nEND;\n",
+        "filename": "mixed-dates-step-3.dsworkflow"
+      },
+      {
+        "text": "Inspect exception counts and preview the date columns."
+      }
+    ],
+    "outcome": "2026-12-19 → 2026.12.19.00.00.00.000; ambiguous dates may yield AMB.",
+    "note": ""
+  },
+  "day-month": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Normalize Date/Time. Select Date. Confirm that the source convention uses day/month/year, then choose Automatic Prefer DMY."
+      },
+      {
+        "text": "Set Date DMY and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    NORMALIZE DATETIME COLUMN 'Date' AS 'Date DMY'\n        USING AUTOMATIC PREFER DMY WHITESPACE BOTH;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example day-month step 3';\nEND;\n\nWORK ORDER 'Example day-month step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    NORMALIZE DATETIME COLUMN 'Date' AS 'Date DMY'\n        USING AUTOMATIC PREFER DMY WHITESPACE BOTH;\nEND;\n",
+        "filename": "day-month-step-3.dsworkflow"
+      },
+      {
+        "text": "Inspect output and exceptions; choose MDY instead only if justified."
+      }
+    ],
+    "outcome": "01/02/2026 under DMY → 2026.02.01.00.00.00.000.",
+    "note": ""
+  },
+  "known-format": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Normalize Date/Time for Date, select explicit YYYY-MM-DD and whitespace Both."
+      },
+      {
+        "text": "Set Date ISO and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    NORMALIZE DATETIME COLUMN 'Date' AS 'Date ISO'\n        USING FORMAT 'YYYY-MM-DD' WHITESPACE BOTH;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example known-format step 3';\nEND;\n\nWORK ORDER 'Example known-format step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    NORMALIZE DATETIME COLUMN 'Date' AS 'Date ISO'\n        USING FORMAT 'YYYY-MM-DD' WHITESPACE BOTH;\nEND;\n",
+        "filename": "known-format-step-3.dsworkflow"
+      },
+      {
+        "text": "Confirm mismatches are classified without fallback."
+      }
+    ],
+    "outcome": "2026-12-19 → 2026.12.19.00.00.00.000.",
+    "note": ""
+  },
+  "excel-date": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Confirm the workbook's date system. Add Normalize Date/Time; choose Excel Serial and Excel 1900."
+      },
+      {
+        "text": "Set Excel Date Normalized and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    NORMALIZE DATETIME COLUMN 'Excel Serial' AS 'Excel Date Normalized'\n        USING EXCEL 1900 WHITESPACE BOTH;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example excel-date step 3';\nEND;\n\nWORK ORDER 'Example excel-date step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    NORMALIZE DATETIME COLUMN 'Excel Serial' AS 'Excel Date Normalized'\n        USING EXCEL 1900 WHITESPACE BOTH;\nEND;\n",
+        "filename": "excel-date-step-3.dsworkflow"
+      },
+      {
+        "text": "Check exceptions, including unsupported Excel dates; use 1904 only for a confirmed 1904 workbook."
+      }
+    ],
+    "outcome": "Excel 1900 serial 1 → 1900.01.01.00.00.00.000.",
+    "note": ""
+  },
+  "bad-dates": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Normalize Date/Time; select Date and Automatic."
+      },
+      {
+        "text": "Name Date Normalized, then Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    NORMALIZE DATETIME COLUMN 'Date' AS 'Date Normalized'\n        USING AUTOMATIC WHITESPACE BOTH;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example bad-dates step 3';\nEND;\n\nWORK ORDER 'Example bad-dates step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    NORMALIZE DATETIME COLUMN 'Date' AS 'Date Normalized'\n        USING AUTOMATIC WHITESPACE BOTH;\nEND;\n",
+        "filename": "bad-dates-step-3.dsworkflow"
+      },
+      {
+        "text": "Confirm the previous output and its exact registered alias. Add Create Filter Mask; select Date Normalized, exception mode and UNK, AMB, TXT."
+      },
+      {
+        "text": "Set Review Dates and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    FILTER EXCEPTION COLUMN 'Date Normalized'\n        IS_CODE 'UNK' 'AMB' 'TXT' AS 'Review Dates';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example bad-dates step 5';\nEND;\n\nWORK ORDER 'Example bad-dates step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    FILTER EXCEPTION COLUMN 'Date Normalized'\n        IS_CODE 'UNK' 'AMB' 'TXT' AS 'Review Dates';\nEND;\n",
+        "filename": "bad-dates-step-5.dsworkflow"
+      },
+      {
+        "text": "Use Preview Data with Review Dates; inspect raw and normalized values. BLK may be reviewed separately."
+      }
+    ],
+    "outcome": "Rows with UNK, AMB or TXT receive mask 1.",
+    "note": ""
+  },
+  "date-parts": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Normalize Date/Time, select Date and Automatic."
+      },
+      {
+        "text": "Set Date Normalized and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    NORMALIZE DATETIME COLUMN 'Date' AS 'Date Normalized'\n        USING AUTOMATIC WHITESPACE BOTH;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example date-parts step 3';\nEND;\n\nWORK ORDER 'Example date-parts step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    NORMALIZE DATETIME COLUMN 'Date' AS 'Date Normalized'\n        USING AUTOMATIC WHITESPACE BOTH;\nEND;\n",
+        "filename": "date-parts-step-3.dsworkflow"
+      },
+      {
+        "text": "Confirm the previous output and its exact registered alias. Add Create Calculated Column, select NUMBER output and Date Year alias. Bind only the governed normalized output."
+      },
+      {
+        "text": "Set missing markers UNK, AMB, TXT and missing result Blank; validate/preview and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Date Normalized\"],\"outputs\":[\"Date Year\"],\"sett'\n        'ings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN YEAR(COL(\\'\n        '\"Date Normalized\\\"));\",\"outputType\":\"NUMBER\",\"whitespace\":\"p'\n        'reserve\",\"blankIsMissing\":true,\"missingMarkers\":[\"UNK\",\"AMB\"'\n        ',\"TXT\"],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example date-parts step 5';\nEND;\n\nWORK ORDER 'Example date-parts step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Date Normalized\"],\"outputs\":[\"Date Year\"],\"sett'\n        'ings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN YEAR(COL(\\'\n        '\"Date Normalized\\\"));\",\"outputType\":\"NUMBER\",\"whitespace\":\"p'\n        'reserve\",\"blankIsMissing\":true,\"missingMarkers\":[\"UNK\",\"AMB\"'\n        ',\"TXT\"],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort\"}}';\nEND;\n",
+        "filename": "date-parts-step-5.dsworkflow",
+        "program": "RETURN YEAR(COL(\"Date Normalized\"));"
+      },
+      {
+        "text": "Inspect the year; configure missing exception markers deliberately. MONTH and DAY are alternate functions."
+      }
+    ],
+    "outcome": "2026-12-19 → normalized date → 2026; BLK and configured exception markers yield blank.",
+    "note": ""
+  },
+  "date-days": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Normalize Date/Time with Date and Automatic."
+      },
+      {
+        "text": "Set Date Normalized and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    NORMALIZE DATETIME COLUMN 'Date' AS 'Date Normalized'\n        USING AUTOMATIC WHITESPACE BOTH;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example date-days step 3';\nEND;\n\nWORK ORDER 'Example date-days step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    NORMALIZE DATETIME COLUMN 'Date' AS 'Date Normalized'\n        USING AUTOMATIC WHITESPACE BOTH;\nEND;\n",
+        "filename": "date-days-step-3.dsworkflow"
+      },
+      {
+        "text": "Confirm the previous output and its exact registered alias. Add Create Calculated Column; choose DATETIME output and Date Plus 7 alias. Bind the governed normalized column."
+      },
+      {
+        "text": "Set missing markers UNK, AMB, TXT and missing result Blank; validate/preview and Run DATE_ADD_DAYS. Out-of-range dates abort this example.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Date Normalized\"],\"outputs\":[\"Date Plus 7\"],\"se'\n        'ttings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN DATE_ADD'\n        '_DAYS(COL(\\\"Date Normalized\\\"), 7);\",\"outputType\":\"DATETIME\"'\n        ',\"whitespace\":\"preserve\",\"blankIsMissing\":true,\"missingMarke'\n        'rs\":[\"UNK\",\"AMB\",\"TXT\"],\"missingPolicy\":\"blank\",\"errorPolicy'\n        '\":\"abort\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example date-days step 5';\nEND;\n\nWORK ORDER 'Example date-days step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Date Normalized\"],\"outputs\":[\"Date Plus 7\"],\"se'\n        'ttings\":{\"version\":1,\"mode\":\"row\",\"program\":\"RETURN DATE_ADD'\n        '_DAYS(COL(\\\"Date Normalized\\\"), 7);\",\"outputType\":\"DATETIME\"'\n        ',\"whitespace\":\"preserve\",\"blankIsMissing\":true,\"missingMarke'\n        'rs\":[\"UNK\",\"AMB\",\"TXT\"],\"missingPolicy\":\"blank\",\"errorPolicy'\n        '\":\"abort\"}}';\nEND;\n",
+        "filename": "date-days-step-5.dsworkflow",
+        "program": "RETURN DATE_ADD_DAYS(COL(\"Date Normalized\"), 7);"
+      },
+      {
+        "text": "Use DATE_DIFF_DAYS for two governed DATETIME inputs. Re-normalize calculated date output before reuse as a governed DATETIME input."
+      }
+    ],
+    "outcome": "2026-12-19 → 2026.12.26.00.00.00.000; BLK and configured exception markers yield blank.",
+    "note": ""
+  },
+  "date-months": {
+    "steps": [
+      {
+        "text": "Review the current capability in the Feature Dictionary. No direct month/year arithmetic or week-of-year function is available."
+      },
+      {
+        "text": "TBD — no runnable Build 47 procedure is available for this task."
+      }
+    ],
+    "outcome": "TBD — feature details and output semantics await implementation and qualification.",
+    "note": "DS-STEPS: TBD (not executable in Build 47)."
+  },
+  "timezone": {
+    "steps": [
+      {
+        "text": "Review the current capability in the Feature Dictionary. Build 47 does not infer or convert time zones; timezone-bearing normalization input yields UNK."
+      },
+      {
+        "text": "TBD — no runnable Build 47 procedure is available for this task."
+      }
+    ],
+    "outcome": "TBD — feature details and output semantics await implementation and qualification.",
+    "note": "DS-STEPS: TBD (not executable in Build 47)."
+  },
+  "filter-rows": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Filter Mask; select ID, Numeric mode, AT_LEAST 7."
+      },
+      {
+        "text": "Set ID7 and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    FILTER NUMERIC COLUMN 'ID' AT_LEAST '7' AS 'ID7';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example filter-rows step 3';\nEND;\n\nWORK ORDER 'Example filter-rows step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    FILTER NUMERIC COLUMN 'ID' AT_LEAST '7' AS 'ID7';\nEND;\n",
+        "filename": "filter-rows-step-3.dsworkflow"
+      },
+      {
+        "text": "Confirm the previous output and its exact registered alias. Add Build CSV; choose ID and Region and apply the exact registered ID7 mask."
+      },
+      {
+        "text": "Set Filtered.csv and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    KEEP\n        COLUMN 'ID';\n        COLUMN 'Region';\n    APPLY MASKS 'ID7';\n    OUTPUT 'Filtered.csv';\n    BUILD CSV;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example filter-rows step 5';\nEND;\n\nWORK ORDER 'Example filter-rows step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    KEEP\n        COLUMN 'ID';\n        COLUMN 'Region';\n    APPLY MASKS 'ID7';\n    OUTPUT 'Filtered.csv';\n    BUILD CSV;\nEND;\n",
+        "filename": "filter-rows-step-5.dsworkflow"
+      },
+      {
+        "text": "Verify output counts and Receipt; the source remains immutable."
+      }
+    ],
+    "outcome": "ID 6 excluded, ID 7 included.",
+    "note": ""
+  },
+  "compound": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Filter Mask for ID, Numeric AT_LEAST 7."
+      },
+      {
+        "text": "Set ID7 and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    FILTER NUMERIC COLUMN 'ID' AT_LEAST '7' AS 'ID7';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example compound step 3';\nEND;\n\nWORK ORDER 'Example compound step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    FILTER NUMERIC COLUMN 'ID' AT_LEAST '7' AS 'ID7';\nEND;\n",
+        "filename": "compound-step-3.dsworkflow"
+      },
+      {
+        "text": "Confirm the previous output and its exact registered alias. Add Create Filter Mask for Region, Text EQUALS NS, case Sensitive."
+      },
+      {
+        "text": "Set RegionNS and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    FILTER TEXT COLUMN 'Region' EQUALS 'NS'\n        CASE SENSITIVE AS 'RegionNS';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example compound step 5';\nEND;\n\nWORK ORDER 'Example compound step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    FILTER TEXT COLUMN 'Region' EQUALS 'NS'\n        CASE SENSITIVE AS 'RegionNS';\nEND;\n",
+        "filename": "compound-step-5.dsworkflow"
+      },
+      {
+        "text": "Confirm the previous output and its exact registered alias. Add Build CSV; choose ID, Region and set the Boolean expression ID7 AND NOT RegionNS."
+      },
+      {
+        "text": "Set Compound.csv and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    KEEP\n        COLUMN 'ID';\n        COLUMN 'Region';\n    APPLY MASKS 'ID7' AND NOT 'RegionNS';\n    OUTPUT 'Compound.csv';\n    BUILD CSV;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example compound step 7';\nEND;\n\nWORK ORDER 'Example compound step 7';\nBEGIN\n    USE STORE 'Example.csv';\n    KEEP\n        COLUMN 'ID';\n        COLUMN 'Region';\n    APPLY MASKS 'ID7' AND NOT 'RegionNS';\n    OUTPUT 'Compound.csv';\n    BUILD CSV;\nEND;\n",
+        "filename": "compound-step-7.dsworkflow"
+      },
+      {
+        "text": "Verify output; OR is another supported operator, and Combine Masks can save a new compatible mask."
+      }
+    ],
+    "outcome": "ID ≥ 7 and Region not NS (complements saved mask bits).",
+    "note": ""
+  },
+  "in-list": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Filter Mask; select Region, Text EQUALS NS, case Sensitive."
+      },
+      {
+        "text": "Set RegionNS and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    FILTER TEXT COLUMN 'Region' EQUALS 'NS'\n        CASE SENSITIVE AS 'RegionNS';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example in-list step 3';\nEND;\n\nWORK ORDER 'Example in-list step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    FILTER TEXT COLUMN 'Region' EQUALS 'NS'\n        CASE SENSITIVE AS 'RegionNS';\nEND;\n",
+        "filename": "in-list-step-3.dsworkflow"
+      },
+      {
+        "text": "Confirm the previous output and its exact registered alias. Add another text mask for NB."
+      },
+      {
+        "text": "Set RegionNB and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    FILTER TEXT COLUMN 'Region' EQUALS 'NB'\n        CASE SENSITIVE AS 'RegionNB';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example in-list step 5';\nEND;\n\nWORK ORDER 'Example in-list step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    FILTER TEXT COLUMN 'Region' EQUALS 'NB'\n        CASE SENSITIVE AS 'RegionNB';\nEND;\n",
+        "filename": "in-list-step-5.dsworkflow"
+      },
+      {
+        "text": "Confirm the previous output and its exact registered alias. Add Build CSV; select ID and Region; apply OR expression."
+      },
+      {
+        "text": "Set Regions.csv and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    KEEP\n        COLUMN 'ID';\n        COLUMN 'Region';\n    APPLY MASKS 'RegionNS' OR 'RegionNB';\n    OUTPUT 'Regions.csv';\n    BUILD CSV;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example in-list step 7';\nEND;\n\nWORK ORDER 'Example in-list step 7';\nBEGIN\n    USE STORE 'Example.csv';\n    KEEP\n        COLUMN 'ID';\n        COLUMN 'Region';\n    APPLY MASKS 'RegionNS' OR 'RegionNB';\n    OUTPUT 'Regions.csv';\n    BUILD CSV;\nEND;\n",
+        "filename": "in-list-step-7.dsworkflow"
+      },
+      {
+        "text": "Confirm only selected values appear."
+      }
+    ],
+    "outcome": "NS and NB included, other values excluded.",
+    "note": "TBD: direct list-membership predicate."
+  },
+  "drop-blank": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Filter Mask; select Region, IS_BLANK, whitespace Both."
+      },
+      {
+        "text": "Set Blank Region and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    FILTER BLANK COLUMN 'Region' IS_BLANK AS 'Blank Region'\n        WHITESPACE BOTH;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example drop-blank step 3';\nEND;\n\nWORK ORDER 'Example drop-blank step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    FILTER BLANK COLUMN 'Region' IS_BLANK AS 'Blank Region'\n        WHITESPACE BOTH;\nEND;\n",
+        "filename": "drop-blank-step-3.dsworkflow"
+      },
+      {
+        "text": "Confirm the previous output and its exact registered alias. Add Build CSV; select ID and Region and complement the saved mask."
+      },
+      {
+        "text": "Set Nonblank.csv and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    KEEP\n        COLUMN 'ID';\n        COLUMN 'Region';\n    APPLY MASKS NOT 'Blank Region';\n    OUTPUT 'Nonblank.csv';\n    BUILD CSV;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example drop-blank step 5';\nEND;\n\nWORK ORDER 'Example drop-blank step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    KEEP\n        COLUMN 'ID';\n        COLUMN 'Region';\n    APPLY MASKS NOT 'Blank Region';\n    OUTPUT 'Nonblank.csv';\n    BUILD CSV;\nEND;\n",
+        "filename": "drop-blank-step-5.dsworkflow"
+      },
+      {
+        "text": "Check retained rows. For several fields explicitly decide any versus all and combine masks."
+      }
+    ],
+    "outcome": "Rows blank in Region excluded from the export only.",
+    "note": "TBD: dedicated whole-row blank removal."
+  },
+  "index": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Calculated Column; choose NUMBER and Row Index alias."
+      },
+      {
+        "text": "Enter ROW_NUMBER(), validate/preview and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[],\"outputs\":[\"Row Index\"],\"settings\":{\"version\":'\n        '1,\"mode\":\"row\",\"program\":\"RETURN ROW_NUMBER();\",\"outputType\"'\n        ':\"NUMBER\",\"whitespace\":\"preserve\",\"blankIsMissing\":true,\"mis'\n        'singMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort'\n        '\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example index step 3';\nEND;\n\nWORK ORDER 'Example index step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[],\"outputs\":[\"Row Index\"],\"settings\":{\"version\":'\n        '1,\"mode\":\"row\",\"program\":\"RETURN ROW_NUMBER();\",\"outputType\"'\n        ':\"NUMBER\",\"whitespace\":\"preserve\",\"blankIsMissing\":true,\"mis'\n        'singMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort'\n        '\"}}';\nEND;\n",
+        "filename": "index-step-3.dsworkflow",
+        "program": "RETURN ROW_NUMBER();"
+      },
+      {
+        "text": "Inspect zero-based original row positions; not a filtered renumbering."
+      }
+    ],
+    "outcome": "Original first three rows → 0, 1, 2.",
+    "note": ""
+  },
+  "first-n": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Calculated Column; choose NUMBER and Row Index."
+      },
+      {
+        "text": "Enter and Run the row identity calculation.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[],\"outputs\":[\"Row Index\"],\"settings\":{\"version\":'\n        '1,\"mode\":\"row\",\"program\":\"RETURN ROW_NUMBER();\",\"outputType\"'\n        ':\"NUMBER\",\"whitespace\":\"preserve\",\"blankIsMissing\":true,\"mis'\n        'singMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort'\n        '\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example first-n step 3';\nEND;\n\nWORK ORDER 'Example first-n step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[],\"outputs\":[\"Row Index\"],\"settings\":{\"version\":'\n        '1,\"mode\":\"row\",\"program\":\"RETURN ROW_NUMBER();\",\"outputType\"'\n        ':\"NUMBER\",\"whitespace\":\"preserve\",\"blankIsMissing\":true,\"mis'\n        'singMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"abort'\n        '\"}}';\nEND;\n",
+        "filename": "first-n-step-3.dsworkflow",
+        "program": "RETURN ROW_NUMBER();"
+      },
+      {
+        "text": "Confirm the previous output and its exact registered alias. Add numeric filter mask, Row Index LESS_THAN 100."
+      },
+      {
+        "text": "Set First100 and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    FILTER NUMERIC COLUMN 'Row Index' LESS_THAN '100'\n        AS 'First100';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example first-n step 5';\nEND;\n\nWORK ORDER 'Example first-n step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    FILTER NUMERIC COLUMN 'Row Index' LESS_THAN '100'\n        AS 'First100';\nEND;\n",
+        "filename": "first-n-step-5.dsworkflow"
+      },
+      {
+        "text": "Confirm the previous output and its exact registered alias. Add Build CSV; choose ID, Region and First100."
+      },
+      {
+        "text": "Set First100.csv and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    KEEP\n        COLUMN 'ID';\n        COLUMN 'Region';\n    APPLY MASKS 'First100';\n    OUTPUT 'First100.csv';\n    BUILD CSV;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example first-n step 7';\nEND;\n\nWORK ORDER 'Example first-n step 7';\nBEGIN\n    USE STORE 'Example.csv';\n    KEEP\n        COLUMN 'ID';\n        COLUMN 'Region';\n    APPLY MASKS 'First100';\n    OUTPUT 'First100.csv';\n    BUILD CSV;\nEND;\n",
+        "filename": "first-n-step-7.dsworkflow"
+      },
+      {
+        "text": "Verify at most 100 original rows."
+      }
+    ],
+    "outcome": "Rows 0–99 included if present.",
+    "note": "TBD: direct top-N by row or sorted value."
+  },
+  "duplicates-find": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Frequency Distributions; choose Region, categorical mode, count-descending order and include blanks as appropriate."
+      },
+      {
+        "text": "Set Region Repeats and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    DISTRIBUTION COLUMN 'Region' AS 'Region Repeats'\n        SETTINGS '{\"mode\":\"categorical\",\"sort\":\"countDesc\",\"includeEmpty\":true}';\n    GENERATE DISTRIBUTION;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example duplicates-find step 3';\nEND;\n\nWORK ORDER 'Example duplicates-find step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    DISTRIBUTION COLUMN 'Region' AS 'Region Repeats'\n        SETTINGS '{\"mode\":\"categorical\",\"sort\":\"countDesc\",\"includeEmpty\":true}';\n    GENERATE DISTRIBUTION;\nEND;\n",
+        "filename": "duplicates-find-step-3.dsworkflow"
+      },
+      {
+        "text": "Inspect counts greater than 1. This identifies repeated values, not individual duplicate rows."
+      }
+    ],
+    "outcome": "NS, NS, NB → NS count 2, NB count 1.",
+    "note": "TBD: exact multi-column duplicate row selection."
+  },
+  "duplicates-remove": {
+    "steps": [
+      {
+        "text": "Review the current capability in the Feature Dictionary. Build 47 does not remove duplicate rows; Frequency/Describe can identify repeated single-column values."
+      },
+      {
+        "text": "TBD — no runnable Build 47 procedure is available for this task."
+      }
+    ],
+    "outcome": "TBD — feature details and output semantics await implementation and qualification.",
+    "note": "DS-STEPS: TBD (not executable in Build 47)."
+  },
+  "sort-rows": {
+    "steps": [
+      {
+        "text": "Review the current capability in the Feature Dictionary. Build CSV retains original row order; sorting is a planned Work Order."
+      },
+      {
+        "text": "TBD — no runnable Build 47 procedure is available for this task."
+      }
+    ],
+    "outcome": "TBD — feature details and output semantics await implementation and qualification.",
+    "note": "DS-STEPS: TBD (not executable in Build 47)."
+  },
+  "calculate": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Calculated Column; use actual ID alias; choose NUMBER and Double ID."
+      },
+      {
+        "text": "Set whitespace Both, row-error policy Blank (counted), missing result Blank; validate/preview and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"ID\"],\"outputs\":[\"Double ID\"],\"settings\":{\"versi'\n        'on\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"ID\\\")) * 2'\n        ';\",\"outputType\":\"NUMBER\",\"whitespace\":\"both\",\"blankIsMissing'\n        '\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"errorPol'\n        'icy\":\"blank\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example calculate step 3';\nEND;\n\nWORK ORDER 'Example calculate step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"ID\"],\"outputs\":[\"Double ID\"],\"settings\":{\"versi'\n        'on\":1,\"mode\":\"row\",\"program\":\"RETURN NUMBER(COL(\\\"ID\\\")) * 2'\n        ';\",\"outputType\":\"NUMBER\",\"whitespace\":\"both\",\"blankIsMissing'\n        '\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"errorPol'\n        'icy\":\"blank\"}}';\nEND;\n",
+        "filename": "calculate-step-3.dsworkflow",
+        "program": "RETURN NUMBER(COL(\"ID\")) * 2;"
+      },
+      {
+        "text": "Check the result and its Receipt."
+      }
+    ],
+    "outcome": "ID 3 → 6; [space]3[space] → 6; missing stays blank; invalid or overflowing numbers yield a counted blank error.",
+    "note": ""
+  },
+  "conditional": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Calculated Column; choose TEXT output, Score Band, exact Value alias."
+      },
+      {
+        "text": "Set whitespace Both, row-error policy Blank (counted), missing result Blank. Enter guarded branches, validate/preview and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Score Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nIF v >='\n        ' 60 { RETURN \\\"Pass\\\"; } ELSE { RETURN \\\"Review\\\"; }\",\"outpu'\n        'tType\":\"TEXT\",\"whitespace\":\"both\",\"blankIsMissing\":true,\"mis'\n        'singMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"blank'\n        '\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example conditional step 3';\nEND;\n\nWORK ORDER 'Example conditional step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Score Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nIF v >='\n        ' 60 { RETURN \\\"Pass\\\"; } ELSE { RETURN \\\"Review\\\"; }\",\"outpu'\n        'tType\":\"TEXT\",\"whitespace\":\"both\",\"blankIsMissing\":true,\"mis'\n        'singMarkers\":[],\"missingPolicy\":\"blank\",\"errorPolicy\":\"blank'\n        '\"}}';\nEND;\n",
+        "filename": "conditional-step-3.dsworkflow",
+        "program": "LET v: NUMBER = NUMBER(COL(\"Value\"));\nIF IS_MISSING(v) { RETURN MISSING; }\nIF v >= 60 { RETURN \"Pass\"; } ELSE { RETURN \"Review\"; }"
+      },
+      {
+        "text": "Inspect branch results and configure missing/error handling appropriately."
+      }
+    ],
+    "outcome": "60 → Pass; [space]60[space] → Pass; 59 → Review; missing stays blank; invalid numeric text yields a counted blank error.",
+    "note": ""
+  },
+  "bin": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Create Calculated Column; use numeric Value, choose TEXT and Value Band; define boundary at 10."
+      },
+      {
+        "text": "Set whitespace Both, row-error policy Blank (counted), missing result Blank. Validate/preview and Run the guarded classification.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nCASE WH'\n        'EN v < 10 { RETURN \\\"Under 10\\\"; }\\nELSE { RETURN \\\"10 or mo'\n        're\\\"; }\",\"outputType\":\"TEXT\",\"whitespace\":\"both\",\"blankIsMis'\n        'sing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"erro'\n        'rPolicy\":\"blank\"}}';\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example bin step 3';\nEND;\n\nWORK ORDER 'Example bin step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    CALCULATE COLUMN CONFIGURATION\n        '{\"columns\":[\"Value\"],\"outputs\":[\"Value Band\"],\"settings\":{\"v'\n        'ersion\":1,\"mode\":\"row\",\"program\":\"LET v: NUMBER = NUMBER(COL'\n        '(\\\"Value\\\"));\\nIF IS_MISSING(v) { RETURN MISSING; }\\nCASE WH'\n        'EN v < 10 { RETURN \\\"Under 10\\\"; }\\nELSE { RETURN \\\"10 or mo'\n        're\\\"; }\",\"outputType\":\"TEXT\",\"whitespace\":\"both\",\"blankIsMis'\n        'sing\":true,\"missingMarkers\":[],\"missingPolicy\":\"blank\",\"erro'\n        'rPolicy\":\"blank\"}}';\nEND;\n",
+        "filename": "bin-step-3.dsworkflow",
+        "program": "LET v: NUMBER = NUMBER(COL(\"Value\"));\nIF IS_MISSING(v) { RETURN MISSING; }\nCASE WHEN v < 10 { RETURN \"Under 10\"; }\nELSE { RETURN \"10 or more\"; }"
+      },
+      {
+        "text": "Confirm the previous output and its exact registered alias. Add Frequency Distributions for Value Band; categorical, count descending."
+      },
+      {
+        "text": "Set Band Counts and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    DISTRIBUTION COLUMN 'Value Band' AS 'Band Counts'\n        SETTINGS '{\"mode\":\"categorical\",\"sort\":\"countDesc\",\"includeEmpty\":true}';\n    GENERATE DISTRIBUTION;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example bin step 5';\nEND;\n\nWORK ORDER 'Example bin step 5';\nBEGIN\n    USE STORE 'Example.csv';\n    DISTRIBUTION COLUMN 'Value Band' AS 'Band Counts'\n        SETTINGS '{\"mode\":\"categorical\",\"sort\":\"countDesc\",\"includeEmpty\":true}';\n    GENERATE DISTRIBUTION;\nEND;\n",
+        "filename": "bin-step-5.dsworkflow"
+      },
+      {
+        "text": "Verify threshold inclusion and counts."
+      }
+    ],
+    "outcome": "9 → Under 10; [space]10[space] → 10 or more; missing stays blank; invalid numeric text yields a counted blank error.",
+    "note": ""
+  },
+  "count-group": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Frequency Distributions; choose Region, categorical mode, count descending and compatible masks if required."
+      },
+      {
+        "text": "Set Region Counts and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    DISTRIBUTION COLUMN 'Region' AS 'Region Counts'\n        SETTINGS '{\"mode\":\"categorical\",\"sort\":\"countDesc\",\"includeEmpty\":true}';\n    GENERATE DISTRIBUTION;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example count-group step 3';\nEND;\n\nWORK ORDER 'Example count-group step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    DISTRIBUTION COLUMN 'Region' AS 'Region Counts'\n        SETTINGS '{\"mode\":\"categorical\",\"sort\":\"countDesc\",\"includeEmpty\":true}';\n    GENERATE DISTRIBUTION;\nEND;\n",
+        "filename": "count-group-step-3.dsworkflow"
+      },
+      {
+        "text": "Inspect the complete frequency CSV and percentage fields."
+      }
+    ],
+    "outcome": "NS, NS, NB → counts 2 and 1.",
+    "note": ""
+  },
+  "summary-group": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Describe Column with Group By; choose Value, Numeric, group key Region and group limits."
+      },
+      {
+        "text": "Set Value by Region and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    DESCRIBE COLUMN 'Value' AS 'Value by Region'\n        SETTINGS '{\"mode\":\"numeric\"}';\n    GROUP BY CONFIGURATION\n        '{\"columns\":[\"Region\"],\"whitespace\":\"preserve\",\"maxGroups\":12'\n        '8,\"chartLimit\":12}';\n    GENERATE REPORT;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example summary-group step 3';\nEND;\n\nWORK ORDER 'Example summary-group step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    DESCRIBE COLUMN 'Value' AS 'Value by Region'\n        SETTINGS '{\"mode\":\"numeric\"}';\n    GROUP BY CONFIGURATION\n        '{\"columns\":[\"Region\"],\"whitespace\":\"preserve\",\"maxGroups\":12'\n        '8,\"chartLimit\":12}';\n    GENERATE REPORT;\nEND;\n",
+        "filename": "summary-group-step-3.dsworkflow"
+      },
+      {
+        "text": "Read the long-form per-group statistics and Receipt."
+      }
+    ],
+    "outcome": "A statistical report by Region, not a reusable aggregate Store.",
+    "note": "TBD: custom aggregations and reusable aggregate-table transformations."
+  },
+  "within-group": {
+    "steps": [
+      {
+        "text": "Review the current capability in the Feature Dictionary. Group-wise DS-CALC is planned, not implemented. Grouped Describe reports statistics only."
+      },
+      {
+        "text": "TBD — no runnable Build 47 procedure is available for this task."
+      }
+    ],
+    "outcome": "TBD — feature details and output semantics await implementation and qualification.",
+    "note": "DS-STEPS: TBD (not executable in Build 47)."
+  },
+  "running": {
+    "steps": [
+      {
+        "text": "Review the current capability in the Feature Dictionary. Sequential DS-CALC is planned, not implemented."
+      },
+      {
+        "text": "TBD — no runnable Build 47 procedure is available for this task."
+      }
+    ],
+    "outcome": "TBD — feature details and output semantics await implementation and qualification.",
+    "note": "DS-STEPS: TBD (not executable in Build 47)."
+  },
+  "stack": {
+    "steps": [
+      {
+        "text": "Open standalone Combine CSV Files; no certified Suitcase is required."
+      },
+      {
+        "text": "Select Part1.csv and Part2.csv with matching exact headers; arrange in that order and choose a destination folder."
+      },
+      {
+        "text": "Set Combined.csv and Run.",
+        "dssteps": "BEGIN\n    COMBINE CSV FILES CONFIGURATION\n        '{\"mode\":\"combine\",\"sources\":[\"Part1.csv\",\"Part2.csv\"],\"outpu'\n        't\":\"Combined.csv\",\"alias\":\"Combined example\",\"comments\":\"\"}';\nEND;\n",
+        "workflow": "REQUIRES\n    FILE 'Part1.csv';\n    FILE 'Part2.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example stack step 3';\nEND;\n\nWORK ORDER 'Example stack step 3';\nBEGIN\n    COMBINE CSV FILES CONFIGURATION\n        '{\"mode\":\"combine\",\"sources\":[\"Part1.csv\",\"Part2.csv\"],\"outpu'\n        't\":\"Combined.csv\",\"alias\":\"Combined example\",\"comments\":\"\"}';\nEND;\n",
+        "filename": "stack-step-3.dsworkflow"
+      },
+      {
+        "text": "Check combined counts/fingerprints and standalone Receipt; no schema union."
+      }
+    ],
+    "outcome": "For two one-row files with identical headers, one header and two data rows.",
+    "note": ""
+  },
+  "split-large": {
+    "steps": [
+      {
+        "text": "Open standalone Split CSV Files; select Example.csv and a destination folder."
+      },
+      {
+        "text": "Set maximum rows 1000, prefix part, number width 4, manifest enabled."
+      },
+      {
+        "text": "Review and Run.",
+        "dssteps": "BEGIN\n    SPLIT CSV FILES CONFIGURATION\n        '{\"mode\":\"split\",\"source\":\"Example.csv\",\"rows\":1000,\"prefix\":'\n        '\"part\",\"width\":4,\"manifest\":true,\"alias\":\"Parts\",\"comments\":'\n        '\"\"}';\nEND;\n",
+        "workflow": "REQUIRES\n    FILE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example split-large step 3';\nEND;\n\nWORK ORDER 'Example split-large step 3';\nBEGIN\n    SPLIT CSV FILES CONFIGURATION\n        '{\"mode\":\"split\",\"source\":\"Example.csv\",\"rows\":1000,\"prefix\":'\n        '\"part\",\"width\":4,\"manifest\":true,\"alias\":\"Parts\",\"comments\":'\n        '\"\"}';\nEND;\n",
+        "filename": "split-large-step-3.dsworkflow"
+      },
+      {
+        "text": "Inspect each output header, manifest and standalone Receipt."
+      }
+    ],
+    "outcome": "2,001 data rows → parts with 1,000, 1,000 and 1 rows.",
+    "note": ""
+  },
+  "lookup": {
+    "steps": [
+      {
+        "text": "Make a two-column Replacements.csv with exact Original Value,Replacement Value headers; each key must map unambiguously. Example NS,Nova Scotia. Place it in Suitcase before certification."
+      },
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Replace Values for Region, dictionary Replacements.csv, case Sensitive, whitespace Both."
+      },
+      {
+        "text": "Set Region Lookup and Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    REPLACE VALUES COLUMN 'Region' USING FILE\n        'Replacements.csv' AS 'Region Lookup'\n        CASE SENSITIVE WHITESPACE BOTH;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n    FILE 'Replacements.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example lookup step 4';\nEND;\n\nWORK ORDER 'Example lookup step 4';\nBEGIN\n    USE STORE 'Example.csv';\n    REPLACE VALUES COLUMN 'Region' USING FILE\n        'Replacements.csv' AS 'Region Lookup'\n        CASE SENSITIVE WHITESPACE BOTH;\nEND;\n",
+        "filename": "lookup-step-4.dsworkflow"
+      },
+      {
+        "text": "Inspect unmatched and replaced values; this is whole-value lookup, not a join."
+      }
+    ],
+    "outcome": "NS → Nova Scotia; unmatched text remains unchanged.",
+    "note": "TBD: true joins and multiple output rows or columns."
+  },
+  "join": {
+    "steps": [
+      {
+        "text": "Review the current capability in the Feature Dictionary. No vector join operation exists in Build 47."
+      },
+      {
+        "text": "TBD — no runnable Build 47 procedure is available for this task."
+      }
+    ],
+    "outcome": "TBD — feature details and output semantics await implementation and qualification.",
+    "note": "DS-STEPS: TBD (not executable in Build 47)."
+  },
+  "wide-long": {
+    "steps": [
+      {
+        "text": "Review the current capability in the Feature Dictionary. No unpivot Work Order exists in Build 47."
+      },
+      {
+        "text": "TBD — no runnable Build 47 procedure is available for this task."
+      }
+    ],
+    "outcome": "TBD — feature details and output semantics await implementation and qualification.",
+    "note": "DS-STEPS: TBD (not executable in Build 47)."
+  },
+  "long-wide": {
+    "steps": [
+      {
+        "text": "Review the current capability in the Feature Dictionary. No pivot Work Order exists in Build 47."
+      },
+      {
+        "text": "TBD — no runnable Build 47 procedure is available for this task."
+      }
+    ],
+    "outcome": "TBD — feature details and output semantics await implementation and qualification.",
+    "note": "DS-STEPS: TBD (not executable in Build 47)."
+  },
+  "export-csv": {
+    "steps": [
+      {
+        "text": "Complete “Before every governed task”; use the actual Store."
+      },
+      {
+        "text": "Add Build CSV; choose ID, Region and Date in that order. Choose masks only if they already exist and are compatible."
+      },
+      {
+        "text": "Set Cleaned.csv and Run this unfiltered example.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    KEEP\n        COLUMN 'ID';\n        COLUMN 'Region';\n        COLUMN 'Date';\n    OUTPUT 'Cleaned.csv';\n    BUILD CSV;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example export-csv step 3';\nEND;\n\nWORK ORDER 'Example export-csv step 3';\nBEGIN\n    USE STORE 'Example.csv';\n    KEEP\n        COLUMN 'ID';\n        COLUMN 'Region';\n        COLUMN 'Date';\n    OUTPUT 'Cleaned.csv';\n    BUILD CSV;\nEND;\n",
+        "filename": "export-csv-step-3.dsworkflow"
+      },
+      {
+        "text": "Open the output and check the header, counts, hash and Receipt; no overwrite."
+      }
+    ],
+    "outcome": "CSV with ID,Region,Date in selected column order.",
+    "note": ""
+  },
+  "keep-record": {
+    "steps": [
+      {
+        "text": "Retain the original source, certified Suitcase and registered aliases. Review a supported single Work Order; for example, Trim Whitespace on Name."
+      },
+      {
+        "text": "Set Name Trimmed, use Both ends and explicitly Run.",
+        "dssteps": "BEGIN\n    USE STORE 'Example.csv';\n    TRIM WHITESPACE COLUMN 'Name' AS 'Name Trimmed' USING BOTH;\nEND;\n",
+        "workflow": "REQUIRES\n    STORE 'Example.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example keep-record step 2';\nEND;\n\nWORK ORDER 'Example keep-record step 2';\nBEGIN\n    USE STORE 'Example.csv';\n    TRIM WHITESPACE COLUMN 'Name' AS 'Name Trimmed' USING BOTH;\nEND;\n",
+        "filename": "keep-record-step-2.dsworkflow"
+      },
+      {
+        "text": "After confirmed success, open Last GUI Work Order in DS-WORKFLOW, inspect the actual executed program and export it."
+      },
+      {
+        "text": "Retain the actual Receipt, output and executed workflow together. Do not fabricate evidence for a generated or edited program."
+      }
+    ],
+    "outcome": "Example executed Trim Work Order plus its actual governed output and Receipt.",
+    "note": "Export/receipt inspection and certification are GUI actions, not commands."
+  },
+  "certify-personal": {
+    "steps": [
+      {
+        "text": "Choose the local Personal Suitcase and confirm that no other analyst is writing to it."
+      },
+      {
+        "text": "Enter or review the suitcase purpose and optional supporting ZIP. Enter your own approved Certifier ID (8–150 characters)."
+      },
+      {
+        "text": "Select Certify Suitcase. Check the retained HTML Certificate for the declared ID, UTC, and browser-reported environment."
+      },
+      {
+        "text": "If you reopen the page or select another folder, obtain fresh explicit certification; do not infer an active Certificate from older Receipts."
+      }
+    ],
+    "outcome": "A new retained Certificate binds this authorized personal work session. Declared identity and observations are corroborating evidence, not authentication.",
+    "note": "GUI-only: no DS-STEPS certification command."
+  },
+  "inspect-wide": {
+    "steps": [
+      {
+        "text": "Certify the Personal Suitcase, then open DS-HEADERS and inspect Wide.csv. Confirm the actual source ordinals; the 1 MiB header-read bound and 16,384-field cap apply."
+      },
+      {
+        "text": "Search Header, Definition or Usage Notes using Contains or Exact. Page through the complete inventory; inspect duplicates, blanks and whitespace diagnostics."
+      },
+      {
+        "text": "For this illustrative 16,384-column source, select Sample ID at ordinal 1 and Measure Z at ordinal 16384; stage the selection with Use in next Materialize Work Order."
+      },
+      {
+        "text": "Add Select Source & Materialize in your Master Work Order. Select Wide.csv, inspect its header again and confirm the two selected ordinals and unique aliases."
+      },
+      {
+        "text": "Set Store alias Wide Selection, review and explicitly Run.",
+        "dssteps": "BEGIN\n    SOURCE 'Wide.csv';\n    STORE AS 'Wide Selection';\n    KEEP\n        COLUMN 1 AS 'Sample ID';\n        COLUMN 16384 AS 'Measure Z';\n    MATERIALIZE;\nEND;\n",
+        "workflow": "REQUIRES\n    FILE 'Wide.csv';\n\nBEGIN\n    EXECUTE 'How-to example';\nEND;\n\nMASTER WORK ORDER 'How-to example';\nBEGIN\n    EXECUTE 'Example inspect-wide step 5';\nEND;\n\nWORK ORDER 'Example inspect-wide step 5';\nBEGIN\n    SOURCE 'Wide.csv';\n    STORE AS 'Wide Selection';\n    KEEP\n        COLUMN 1 AS 'Sample ID';\n        COLUMN 16384 AS 'Measure Z';\n    MATERIALIZE;\nEND;\n",
+        "filename": "inspect-wide-step-5.dsworkflow"
+      },
+      {
+        "text": "Verify the two materialized columns, retained Certificate linkage and Receipt; inspect all other headers without materializing them."
+      }
+    ],
+    "outcome": "Only the two selected source columns become governed COL artifacts. Source inspection and dictionary coverage remain full-width.",
+    "note": "GUI-only header inspection and selection handoff have no DS-STEPS command. Only the actual Materialize Work Order has executable DS-STEPS. Source width does not increase the 32-column materialization ceiling."
+  },
+  "export-dictionary": {
+    "steps": [
+      {
+        "text": "Certify the Personal Suitcase and inspect the selected source in DS-HEADERS."
+      },
+      {
+        "text": "Choose Export blank dictionary to obtain every original header in source order; for existing metadata choose Export dictionary. Use the exact Header,Definition,Usage Notes columns."
+      },
+      {
+        "text": "Enter human-reviewed definitions and usage notes as free text. Keep original headers unchanged and quote commas/newlines in CSV."
+      },
+      {
+        "text": "Keep the generated CSV and linked local Receipt; dictionary export includes every source position, not just the current selection."
+      }
+    ],
+    "outcome": "A full-width dictionary CSV; no data-column materialization and no source change.",
+    "note": "GUI-only metadata publication; no executable DS-STEPS. 16 MiB UTF-8 cell and 64 MiB artifact/import cap."
+  },
+  "import-dictionary": {
+    "steps": [
+      {
+        "text": "After certifying and inspecting the same source, choose Import dictionary and select a three-column CSV: Header,Definition,Usage Notes."
+      },
+      {
+        "text": "Review exact-name matches. Resolve duplicate and blank headers by explicit source ordinal; explicitly SKIP unmatched entries or abort. Empty imported cells retain prior text."
+      },
+      {
+        "text": "Review changed, unchanged and excluded counts and confirm saving a new version. Conflicting assignments refuse; cancel to retain prior version."
+      },
+      {
+        "text": "Use Load retained dictionary; confirm the source-bound metadata, retained DICT version and its Certificate-linked Receipt."
+      }
+    ],
+    "outcome": "An immutable dictionary version with source/header identity and prior version reference; original source data remains unchanged.",
+    "note": "GUI-only metadata publication; no executable DS-STEPS. Explicit metadata clearing and richer row-level preview are pending."
+  },
+  "audit-receipt": {
+    "steps": [
+      {
+        "text": "After a governed run, open the retained Receipt and the exact named HTML Certificate; do not substitute the newest Certificate."
+      },
+      {
+        "text": "Compare the declared Certifier ID, Certificate ID, exact filename and recorded SHA-256. Preserve the Certificate, Receipt and output; compare actual Certificate bytes to the recorded digest using an independently trusted verification method when needed."
+      },
+      {
+        "text": "Review certification UTC, execution timing, browser-reported observations and operation-specific measurements. Missing observations are not proof of missing hardware."
+      },
+      {
+        "text": "Distinguish self-declared identity from authentication and a digest from a digital signature. A changed active Certificate refuses verified linkage; recertify explicitly."
+      }
+    ],
+    "outcome": "Evidence triangulation of declared responsibility, operation, time and observed environment. Historical legacy Receipts may lack Build 47 fields.",
+    "note": "GUI-only evidence inspection; no DS-STEPS audit or general-purpose SHA-256 command. DS-FINGERPRINT generation is available separately as a manual utility; DS-DATASTORY is not implemented."
+  },
+  "fingerprint-files": {
+    "steps": [
+      {
+        "text": "Choose and certify the active Personal Suitcase, open DS-FINGERPRINT and click Refresh files."
+      },
+      {
+        "text": "Select the exact desired root files, or Select all. Clear selection returns to no files selected."
+      },
+      {
+        "text": "Click Generate fingerprints. Inspect progress; Cancel or leave the view to withhold partial output."
+      },
+      {
+        "text": "Save the requested Fingerprint.csv download. Place it into the Suitcase yourself if desired. It contains exactly Filename,SHA-256, including full 64-digit recorded digests; view untrusted filenames as text."
+      }
+    ],
+    "outcome": "A two-column CSV with the selected file names and raw-byte SHA-256 values; no source or Suitcase files modified by the operation.",
+    "note": "GUI-only manual utility; no executable DS-STEPS or Work Order, no verification against prior digests and no automatic Receipt. Future DS-DATASTORY displays recorded filename matches without recomputing."
+  }
+}

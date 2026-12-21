@@ -1,0 +1,19 @@
+REQUIRES
+    FILE 'Wide.csv';
+
+BEGIN
+    EXECUTE 'Prepare wide source';
+END;
+MASTER WORK ORDER 'Prepare wide source';
+BEGIN
+    EXECUTE 'Materialize chosen columns';
+END;
+WORK ORDER 'Materialize chosen columns';
+BEGIN
+    SOURCE 'Wide.csv';
+    STORE AS 'Wide Selection';
+    KEEP
+        COLUMN 1 AS 'Sample ID';
+        COLUMN 16384 AS 'Measure Z';
+    MATERIALIZE;
+END;
