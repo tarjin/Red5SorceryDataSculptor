@@ -1,0 +1,22 @@
+REQUIRES
+    STORE 'Example';
+
+BEGIN
+    EXECUTE 'Prepare address';
+END;
+
+MASTER WORK ORDER 'Prepare address';
+BEGIN
+    EXECUTE 'Merge address parts';
+END;
+
+WORK ORDER 'Merge address parts';
+{
+Retain original address components.
+}
+BEGIN
+    USE STORE 'Example';
+    MERGE COLUMNS CONFIGURATION
+        '{"columns":["Street","City","Province"],"outputs":["Full Address"],'
+        '"settings":{"separator":", ","whitespace":"both","skipEmpty":true}}';
+END;
