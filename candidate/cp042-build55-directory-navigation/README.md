@@ -1,3 +1,7 @@
+## Build 55 documentation-only revision r24/d23
+
+Records the 21 December 2026 strategic development priority: performance is a maintained engineering guardrail, not the primary development driver. The focus is trustworthy analytical methodology, correctness, governance, usability, privacy, personal and institutional memory, and independent review. The canonical AI reference, web copy, PDF and matching human guide convey this direction. No changes to executable DS-WORKFLOW, DS-STEPS, DS-CALC, analytical engines, runtime, qualification boundaries, benchmark scoring or production Build 28. The previous r23/d22 documentation and qualified runtime remain historical evidence.
+
 ## Build 55 documentation-only revision r23/d22
 
 Clarifies the **30,000 observed root files per SDIR snapshot** and **64 MiB serialized HTML per SDIR** publication/restore boundaries, not Suitcase storage or source dataset size limits. The Data Story inventory has its own independent 30,000-file bound; automatic recovery and Directory History budgets are separate. Runtime, executable languages, analytical engines, production, and benchmarking baselines are byte-for-byte unchanged from qualified r22/d21 source commit `96ed478f32fe684c399a1cb32f8f80a39b3a0b44`. No new unlimited-capacity claim; large-inventory Windows/N100 qualification remains pending.

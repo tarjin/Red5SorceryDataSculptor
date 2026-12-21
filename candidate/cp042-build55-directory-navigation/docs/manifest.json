@@ -1,11 +1,11 @@
 {
   "candidate": "Build 55",
-  "revision": "2026-12-21 d22",
-  "language_revision": "2026-12-21 r23",
+  "revision": "2026-12-21 d23",
+  "language_revision": "2026-12-21 r24",
   "language_sha256": {
-    "source_sha256": "c881b83122c4aa8255f49f77071d34d6bda33f20dfeb6f911970e0b71092b9e2",
-    "page_sha256": "c80f25ce051c29e6c7c89b659e0c36a615620c6019e91e500d557ce6f91e68a7",
-    "pdf_sha256": "bc97feafe4a845d0e4ff327f6fc83f9fbd4fa07a289325fa0be35d90c20fc34e"
+    "source_sha256": "e6305ec243ee7c0c0d2ff3dc685151292a52ee1edda4b2ca844fa309098e7bab",
+    "page_sha256": "54085b2a4d01850d28ccf56af2b24d84443080088afd098c624a7b5d7c6489bc",
+    "pdf_sha256": "db2112f99d42e31c10086234d92de803e3e9b305cfb201408e2341ed000404cd"
   },
   "feature_count": 36,
   "task_count": 70,
@@ -13,11 +13,11 @@
   "sha256": {
     "features.tsv": "d7ce433cf034b64007cc2b3e31fe90447eff111e39fbadb65e0e1c1a47129c57",
     "how-to.tsv": "ea34913c71146efc1e449706d9ac6a364744542f45d1183fc2d9fa6b969a1f4a",
-    "page.template.html": "13507ac99d89973c463f4b5683cd0db01c6dd56267e1c4ce0e37b57b7e9b99ac",
-    "index.html": "74763ebd966a410c5c115b6993072e30cc3670e6f265bce86e144bff53b054ec",
-    "USER-DOCUMENTATION.md": "a88e855946dd6765337337b556168ec280d9d5645d930d4f54cda499496412c8",
-    "USER-DOCUMENTATION.pdf": "62136da2233ead1b4e4ab18d98254b6dfafa97385f4188af0e26d50219b50821",
+    "page.template.html": "f6b0a4892c5fa512fa7cc8e251428a581bceaa4405180f0c8b8aec50c9e84537",
+    "index.html": "ecf218cf1dcb6fd08b7e5cfeec9e5f868a84400ed477b539dde97c1dd80c8bab",
+    "USER-DOCUMENTATION.md": "c0949805a53fc5e95bca62a28208806e887a1c69eed4ba4dc7886a2fb592327d",
+    "USER-DOCUMENTATION.pdf": "da62b2f5657d84c67ae8acfdfed04beefe81ec736b1742e5a82d63a93e8019ad",
     "how-to-recipes.json": "a4515e6dddc33397a170710839832e314072123f17efdae23dc59af9f24b817d",
-    "HOW-TO-EXAMPLES.zip": "097e837441c6bf20fc3dc183a7bbd0310d7645d8d2eff366f6075f7331679b9e"
+    "HOW-TO-EXAMPLES.zip": "42c76a8ded65ac6756a21d0640c55e3a2444d1e004033185822947074ed31c7e"
   }
 }
