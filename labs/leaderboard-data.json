@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "updated": "2026-12-19",
-  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 18 reviewed engine/arena combinations (including dplyr/readr on all three arenas and Julia on N100; 2,160 formal observations). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7; 480 formal observations). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed December 19, 2026 (Halifax). New i7 and Ryzen 7 dplyr/readr: 288 trial archives independently rehashed, all 4,608 recorded native/canonical column comparisons reconciled. Julia full N100 Q01 passed (74.586919 s heavyweight); Julia N100 Campaign 1 complete: 144 archives independently rehashed, 2,304 recorded column fingerprints reconciled, 384 retained sample CSVs independently raw-rehashed; all formal observations valid for their scored metrics. Historical interim analysis retained separately. pandas, Dask DataFrame and SQLite CLI remain disqualified programme-wide under the N100 time gate.",
+  "updated": "2026-12-20",
+  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 20 reviewed engine/arena combinations (including dplyr/readr and Julia on all three arenas; 2,400 formal observations). Campaign 2: four reviewed replications (DS on all three arenas and Polars on Ryzen 7; 480 formal observations). Four pooled descriptive records from individual formal observations across two completed campaigns; comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed through December 20, 2026 (Halifax). New i7 and Ryzen 7 dplyr/readr: 288 trial archives independently rehashed, all 4,608 recorded native/canonical column comparisons reconciled. Julia full N100 Q01 passed (74.586919 s heavyweight); Julia N100 Campaign 1 complete: 144 archives independently rehashed, 2,304 recorded column fingerprints reconciled, 384 retained sample CSVs independently raw-rehashed; all formal observations valid for their scored metrics. Historical interim analysis retained separately. pandas, Dask DataFrame and SQLite CLI remain disqualified programme-wide under the N100 time gate. New Julia i7 and Ryzen 7 Campaign 1: 288 trial archives independently SHA-256 rehashed against both receipts; eight session summaries exactly reconciled; 4,608 recorded column fingerprints reconciled to accepted native references; 768 retained sample CSVs raw-rehashed. Full Speed, eligible Effort and Greed coverage on both arenas. Campaign 2 remains pending for Julia.",
   "classes": [
     {
       "id": "500",
@@ -266,27 +266,7 @@
       "source": "#julia-n100-campaign1",
       "disqualified": false,
       "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
-      "reason": "N100 Q6-only screen 103.059629 s; later full six-fixture Native Reference Q01 passed, heavyweight 74.586919 s with 16/16 canonical matches. The N100 Campaign 1 is complete and reviewed; other arenas are not qualified by N100 evidence."
-    },
-    {
-      "campaign": "*",
-      "hardware": "i7",
-      "engine": "julia",
-      "status": "N100 gate passed; arena qualification and formal data pending",
-      "source": "#julia-n100-reference-and-progress",
-      "disqualified": false,
-      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
-      "reason": "N100 Q6-only screen 103.059629 s; later full six-fixture Native Reference Q01 passed, heavyweight 74.586919 s with 16/16 canonical matches. The N100 Campaign 1 is complete and reviewed; other arenas are not qualified by N100 evidence."
-    },
-    {
-      "campaign": "*",
-      "hardware": "ryzen7",
-      "engine": "julia",
-      "status": "N100 gate passed; arena qualification and formal data pending",
-      "source": "#julia-n100-reference-and-progress",
-      "disqualified": false,
-      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
-      "reason": "N100 Q6-only screen 103.059629 s; later full six-fixture Native Reference Q01 passed, heavyweight 74.586919 s with 16/16 canonical matches. The N100 Campaign 1 is complete and reviewed; other arenas are not qualified by N100 evidence."
+      "reason": "N100 full six-fixture Q01 passed and Campaign 1 reviewed. Julia i7 and Ryzen 7 Campaign 1 independently reviewed; Campaign 2 remains pending on all arenas."
     },
     {
       "campaign": "*",
@@ -405,6 +385,66 @@
       "disqualified": false,
       "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
       "reason": "24/24 session qualifications and 120/120 formal trials passed; complete evidence and telemetry reviewed. Final programme awards remain pending."
+    },
+    {
+      "hardware": "i7",
+      "engine": "julia",
+      "source": "#julia-i7-campaign1",
+      "disqualified": false,
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "campaign": "1",
+      "status": "Complete · 120/120 formal trials reviewed",
+      "reason": "Accepted six-fixture arena reference; 24/24 in-session qualifications and 120/120 formal trials passed. All trial archives, correctness records and telemetry reviewed. Official awards pending."
+    },
+    {
+      "hardware": "i7",
+      "engine": "julia",
+      "source": "#julia-i7-campaign1",
+      "disqualified": false,
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "campaign": "2",
+      "status": "Campaign 2 pending",
+      "reason": "Campaign 1 reviewed; second temporally separated campaign pending."
+    },
+    {
+      "hardware": "i7",
+      "engine": "julia",
+      "source": "#julia-i7-campaign1",
+      "disqualified": false,
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "campaign": "pooled",
+      "status": "Campaign 2 replication pending",
+      "reason": "Pooled descriptive measurements require two completed campaigns."
+    },
+    {
+      "hardware": "ryzen7",
+      "engine": "julia",
+      "source": "#julia-ryzen7-campaign1",
+      "disqualified": false,
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "campaign": "1",
+      "status": "Complete · 120/120 formal trials reviewed",
+      "reason": "Accepted six-fixture arena reference; 24/24 in-session qualifications and 120/120 formal trials passed. All trial archives, correctness records and telemetry reviewed. Official awards pending."
+    },
+    {
+      "hardware": "ryzen7",
+      "engine": "julia",
+      "source": "#julia-ryzen7-campaign1",
+      "disqualified": false,
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "campaign": "2",
+      "status": "Campaign 2 pending",
+      "reason": "Campaign 1 reviewed; second temporally separated campaign pending."
+    },
+    {
+      "hardware": "ryzen7",
+      "engine": "julia",
+      "source": "#julia-ryzen7-campaign1",
+      "disqualified": false,
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "campaign": "pooled",
+      "status": "Campaign 2 replication pending",
+      "reason": "Pooled descriptive measurements require two completed campaigns."
     }
   ],
   "records": [
@@ -2467,6 +2507,158 @@
         "effort": 28.45,
         "greed": 5881.4
       }
+    },
+    {
+      "campaign": "1",
+      "hardware": "i7",
+      "engine": "julia",
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#julia-i7-campaign1",
+      "classes": {
+        "500": {
+          "speed": 1.58,
+          "effort": null,
+          "greed": 16.1,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 2.373,
+          "effort": 0.0,
+          "greed": 271.5,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 2.818,
+          "effort": 0.0,
+          "greed": 388.3,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 7.22,
+          "effort": 0.0,
+          "greed": 2188.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 12.955,
+          "effort": 7.59,
+          "greed": 4052.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 38.833,
+          "effort": 3.89,
+          "greed": 9111.6,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 172.92,
+        "effort": 4.15,
+        "greed": 6950.6
+      }
+    },
+    {
+      "campaign": "1",
+      "hardware": "ryzen7",
+      "engine": "julia",
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#julia-ryzen7-campaign1",
+      "classes": {
+        "500": {
+          "speed": 1.142,
+          "effort": null,
+          "greed": 5.2,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 1.758,
+          "effort": 0.0,
+          "greed": 107.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 2.107,
+          "effort": 0.0,
+          "greed": 435.3,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 5.395,
+          "effort": 0.0,
+          "greed": 2130.6,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 9.408,
+          "effort": 0.0,
+          "greed": 4155.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 25.206,
+          "effort": 0.0,
+          "greed": 8917.6,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 252.68,
+        "effort": 0.0,
+        "greed": 6842.5
+      }
     }
   ],
   "entryGate": {
@@ -2522,6 +2714,12 @@
         243.4368376000002,
         236.18629770000092,
         196.71623249999993
+      ],
+      "julia": [
+        74.5338505,
+        75.68307869999948,
+        78.0552661000006,
+        75.89382039999961
       ]
     },
     "statuses": {
@@ -3086,6 +3284,70 @@
       "completedSessionSummaries": 4,
       "scoringStatus": "COMPLETE_REVIEWED_DESCRIPTIVE",
       "evidenceScope": "144 trial archives SHA-256 matched to campaign and four session summaries; 2,304 recorded native/canonical fingerprints reconciled, 384 retained sample CSVs raw-rehashed. Valid 120 Speed, 100 Effort, 120 Greed observations."
+    },
+    {
+      "engine": "julia",
+      "hardware": "i7",
+      "campaign": "1",
+      "asOfUtc": "2026-12-20T10:03:16.703Z",
+      "formalArchives": 120,
+      "qualificationArchives": 24,
+      "expectedFormal": 120,
+      "expectedQualification": 24,
+      "lastArchive": "campaign_summary.zip",
+      "completedSessionSummaries": 4,
+      "scoringStatus": "COMPLETE_REVIEWED_DESCRIPTIVE",
+      "evidenceScope": "144 trial archives SHA-256 matched to campaign and four session summaries; 2,304 recorded native/canonical fingerprints reconciled, 384 retained sample CSVs raw-rehashed; accepted decision and exact 120-position schedule verified. Valid 120 Speed, 100 Effort, 120 Greed observations.",
+      "summarySHA256": "aae4edcb5c2273ed29608358d6ddad253450c85a0d9394bb7ea46cdce1ffd956",
+      "audit": {
+        "fingerprints": 2304,
+        "retained samples": 384,
+        "trial archives": 144,
+        "baseline issues": 0,
+        "baseline skipped ticks": 0,
+        "workload issues": 0,
+        "workload skipped ticks": 0,
+        "missing physical samples": 0
+      },
+      "minScoredCpuCoveragePct": 97.1,
+      "qualificationHeavyweightSeconds": [
+        39.25877480000001,
+        38.931007199999875,
+        38.239318700000645,
+        38.09517890000157
+      ]
+    },
+    {
+      "engine": "julia",
+      "hardware": "ryzen7",
+      "campaign": "1",
+      "asOfUtc": "2026-12-20T09:54:17.023Z",
+      "formalArchives": 120,
+      "qualificationArchives": 24,
+      "expectedFormal": 120,
+      "expectedQualification": 24,
+      "lastArchive": "campaign_summary.zip",
+      "completedSessionSummaries": 4,
+      "scoringStatus": "COMPLETE_REVIEWED_DESCRIPTIVE",
+      "evidenceScope": "144 trial archives SHA-256 matched to campaign and four session summaries; 2,304 recorded native/canonical fingerprints reconciled, 384 retained sample CSVs raw-rehashed; accepted decision and exact 120-position schedule verified. Valid 120 Speed, 100 Effort, 120 Greed observations.",
+      "summarySHA256": "f8cee410872bf0d28b3e619f80d789d6a18398c840f77eada981947af104133f",
+      "audit": {
+        "fingerprints": 2304,
+        "retained samples": 384,
+        "trial archives": 144,
+        "baseline issues": 1778,
+        "baseline skipped ticks": 0,
+        "workload issues": 93,
+        "workload skipped ticks": 0,
+        "missing physical samples": 0
+      },
+      "minScoredCpuCoveragePct": 93.82,
+      "qualificationHeavyweightSeconds": [
+        25.56746730000002,
+        25.004495600000023,
+        25.235930200000293,
+        25.169343800000846
+      ]
     }
   ],
   "interimSnapshots": [
