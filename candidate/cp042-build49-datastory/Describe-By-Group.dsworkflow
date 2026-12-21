@@ -1,0 +1,32 @@
+REQUIRES
+    STORE 'Crime.csv';
+
+BEGIN
+    EXECUTE 'Grouped profile';
+END;
+
+MASTER WORK ORDER 'Grouped profile';
+BEGIN
+    EXECUTE 'Grouped crime profile';
+END;
+
+WORK ORDER 'Grouped crime profile';
+{
+Exact descriptive statistics by geography and reference year
+}
+BEGIN
+    USE STORE 'Crime.csv';
+    DESCRIBE COLUMN 'VALUE' AS 'Value by province and year' SETTINGS '{"mode":"numeric","whitespace":"preserve","emptyMissing":tru'
+        'e,"blankMissing":false,"markers":["NA","N/A"],"trim":10,"per'
+        'centiles":[1,5,10,90,95,99],"histogram":true,"boxplot":true,'
+        '"svg":true,"png":true,"binMode":"count","bins":20,"binWidth"'
+        ':"1","min":"","max":"","metric":"count","hist":{"title":"","'
+        'subtitle":"","xLabel":"","yLabel":"","color":"#568bb6","back'
+        'ground":"#ffffff","width":1200,"height":800,"orientation":"v'
+        'ertical"},"box":{"title":"","subtitle":"","xLabel":"","yLabe'
+        'l":"","color":"#568bb6","background":"#ffffff","width":1200,'
+        '"height":800,"orientation":"vertical"}}';
+    GROUP BY CONFIGURATION '{"columns":["GEO","REF_DATE"],"whitespace":"preserve","maxGr'
+        'oups":128,"chartLimit":12}';
+    GENERATE REPORT;
+END;
