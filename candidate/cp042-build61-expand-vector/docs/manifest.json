@@ -1,11 +1,11 @@
 {
   "candidate": "Build 61",
-  "revision": "2026-12-21 d31",
-  "language_revision": "2026-12-21 r32",
+  "revision": "2026-12-21 d31a",
+  "language_revision": "2026-12-21 r32a",
   "language_sha256": {
-    "source_sha256": "8e3e0eb8d6b374f7294191d641c4009f0617d471e72c97b2df480f17377939cf",
-    "page_sha256": "8e77d99a6c3e28e6a0cf689a2a52b9d414bdf25e65c5e3017b71b013b986bafd",
-    "pdf_sha256": "41220ec0faaabcb20feac51d3c8a975a82f25fe1d7aa94441be90e6e074a800a"
+    "source_sha256": "a6108725949ebd20d6640dd65f40462fac66b1e14f4c5deeb060ed6297095263",
+    "page_sha256": "a297986be036a8e9f01e6f5ab37f586a419de76d38f6530a1562047916951bf2",
+    "pdf_sha256": "ff12e9b38fddeda0e77f85b914207327829a01bbe946335534b0ac4a9ddb3cfb"
   },
   "feature_count": 41,
   "task_count": 75,
@@ -13,11 +13,11 @@
   "sha256": {
     "features.tsv": "c9d0b851825ee5cc29202b1f29fc13bd0db4ddc98606ee1be4e32b4e9b887cb5",
     "how-to.tsv": "eb9add01868a7ae75798ff2388892be7647993b875775dffe382390f657641cd",
-    "page.template.html": "71c2e59bb36cf43d5834d8d3ce6ebb412f2e88d3513340fa1b192916e32f4a7d",
-    "index.html": "266c7bdee475d874aa58544d79710d09a235897959f11e7fdef48745ce033bd8",
-    "USER-DOCUMENTATION.md": "c7d05f5ddc38083ed4d7f41043671e19becab21521edbc4bb78e7b0b07b27685",
-    "USER-DOCUMENTATION.pdf": "f9d86813ed7b9564286efba4fdb3bc8b418362febc43aa51b375ec9ac78c33e5",
+    "page.template.html": "e30d6815d5877b20c34c52e4cd6cb23f6a479fa3f87560aea52e6a345c50a2ec",
+    "index.html": "1c0c9e281f1399dc31e54d41ed01e87be4afed283337991e3e011d0b164e66bf",
+    "USER-DOCUMENTATION.md": "db4f0328f6d3c904e56cab574364fe60beac1da944b30099b363d15e2bd2968e",
+    "USER-DOCUMENTATION.pdf": "8aa9fb32d54a6c0fc8a012ede5d5ecb61c592a830335f959d945474d640b7fda",
     "how-to-recipes.json": "9bcab55861c0fc6125f243765b8e50039637ce92ff0bba4a3b49e0e78fd9b3f8",
-    "HOW-TO-EXAMPLES.zip": "18a13ca46becab1252b3a7b2385ff8129cd956e9acf1b9334758363e119709cf"
+    "HOW-TO-EXAMPLES.zip": "aa91445bf6af49e92b300496a9e31bb5f1feba03cdaf3c6f86d5b1e3410b0990"
   }
 }

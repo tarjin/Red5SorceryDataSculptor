@@ -1,6 +1,6 @@
 ## AI-Assistance documentation revision r32a — scientific market positioning
 
-Documentation-only alignment: broad scientific applicability, active qualified formats, FITS and DICOM deferred indefinitely, planned statistical/geospatial/visualization capabilities and human-led AI review. Canonical Markdown, visible web page, Copy for AI, downloadable PDF and manifest regenerated together. No runtime, executable grammar, user-guide revision or production changes. Original r32 remains the historical baseline.
+Documentation-only alignment: broad scientific applicability, active qualified formats, FITS and DICOM deferred indefinitely, planned statistical/geospatial/visualization capabilities and human-led AI review. Canonical Markdown, visible web page, Copy for AI, downloadable PDF and manifest regenerated together. The companion user guide received a cross-reference-only revision to align the AI language revision and fingerprint; no feature or tutorial changes. No runtime, executable grammar or production changes. Original r32 remains the historical baseline.
 
 # Build 61 — Expand Vector into Columns (r32/d31)
 
