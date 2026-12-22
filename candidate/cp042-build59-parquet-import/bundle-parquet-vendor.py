@@ -25,6 +25,11 @@ def module(file):
   src=src.replace('  /** @type {Uint8Array} */\n  let page','  if(!Number.isSafeInteger(uncompressed_page_size)||uncompressed_page_size<0||uncompressed_page_size>32*1024*1024)throw Error("Parquet page exceeds 32 MiB safety limit");\n  /** @type {Uint8Array} */\n  let page')
  if name=='hyparquet/src/column.js':
   src=src.replace('  // read compressed_page_size bytes','  for(const n of [header.compressed_page_size,header.uncompressed_page_size])if(!Number.isSafeInteger(n)||n<0||n>32*1024*1024)throw Error("Parquet page size safety limit");\n  for(const h of [header.data_page_header,header.data_page_header_v2,header.dictionary_page_header])if(h&&(!Number.isSafeInteger(h.num_values)||h.num_values<0||h.num_values>1000000))throw Error("Parquet page value count limit");\n  // read compressed_page_size bytes')
+ if name=='hyparquet/src/metadata.js':
+  # No predicate or statistics evaluation in DS ingestion. Raw binary min/max may not be UTF-8.
+  old="statistics: convertStats(column.field_3.field_12, columnSchema[columnIndex], allParsers),"
+  assert old in src
+  src=src.replace(old,"statistics: undefined, // DS does not interpret data statistics for conversion")
  if name=='hyparquet/src/convert.js':
   a=src.index("    const scale = decimalScale(element)"); b=src.index("    return arr",a)
   src=src[:a]+'''    const scale = decimalScale(element)
