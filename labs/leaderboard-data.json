@@ -238,7 +238,7 @@
       "campaign": "*",
       "hardware": "n100",
       "engine": "clickhouse",
-      "status": "Pending N100 qualification and formal data",
+      "status": "Deferred from this edition — experimental native Windows support; not assessed",
       "source": "#expanded-engine-roster",
       "disqualified": false
     },
@@ -246,7 +246,7 @@
       "campaign": "*",
       "hardware": "i7",
       "engine": "clickhouse",
-      "status": "Pending N100 gate and arena qualification",
+      "status": "Deferred from this edition — no qualification or formal data",
       "source": "#expanded-engine-roster",
       "disqualified": false
     },
@@ -254,7 +254,7 @@
       "campaign": "*",
       "hardware": "ryzen7",
       "engine": "clickhouse",
-      "status": "Pending N100 gate and arena qualification",
+      "status": "Deferred from this edition — no qualification or formal data",
       "source": "#expanded-engine-roster",
       "disqualified": false
     },
@@ -4757,7 +4757,7 @@
       "df": "PASS",
       "dplyr": "PASS",
       "pandas": "DQ",
-      "clickhouse": "PENDING_REVIEW",
+      "clickhouse": "NOT_ASSESSED",
       "julia": "PASS",
       "dask": "DQ",
       "sqlite": "DQ"
