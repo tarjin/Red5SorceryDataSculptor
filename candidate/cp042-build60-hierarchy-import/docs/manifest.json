@@ -1,11 +1,11 @@
 {
   "candidate": "Build 60",
-  "revision": "2026-12-22 d30d",
-  "language_revision": "2026-12-22 r31d",
+  "revision": "2026-12-22 d30e",
+  "language_revision": "2026-12-22 r31e",
   "language_sha256": {
-    "source_sha256": "b16400dc7d1b028f315cde05f19ac455f6f24e8b380f75add1bf4a30670101a1",
-    "page_sha256": "e0b491ea31d2594fe0c6cf007de1c447fb9f79bd6879c8ca4a4243866ca3da4a",
-    "pdf_sha256": "5e915e079d52eba31bd00c51300c1751aafa86fee3219287a72e8769eb623566"
+    "source_sha256": "ce86db12c627cb011aa1fdde1924288c8f92580f63aa06a811b9c57775a4bfce",
+    "page_sha256": "b88e54e24016ad6c1d6762045bf2b0be5692b5e4b26f1fed1aaec94fc12ce3a3",
+    "pdf_sha256": "dc9dac77783e9bdebab992060b0a5097094e6f58183f33849cd01564cff1fe62"
   },
   "feature_count": 40,
   "task_count": 74,
@@ -13,11 +13,11 @@
   "sha256": {
     "features.tsv": "27f52327d31e5eebdcd605bc4b4e3399e7f8ea856ed0debfd4f96e9b832c9880",
     "how-to.tsv": "5dcfae522d454a7f20139be0474b03c1926da2b4e8e0da3872af14f231e7005a",
-    "page.template.html": "f7960cda1b2a6e156874576c8307366bef87aae5cedf57b5a9e8103b162ce440",
-    "index.html": "40ae73952387df8295fed2ec8bc6a38ffd7ff902619a8c5f399fba944b81e090",
-    "USER-DOCUMENTATION.md": "f9cc971f2b076f27fa791019b07205091fdc218ceed7600dbf398874e489bfb2",
-    "USER-DOCUMENTATION.pdf": "43b5c09bf4e8cf2f43350dfcd92a0e187f7df75385f3bbc160acddf1b1901436",
+    "page.template.html": "ab7f0a28c0f25a270a74d93a4bc29030fb11b0c3f55fefb5e480747ff374a2c8",
+    "index.html": "63d0fe50e6ce97a550e6325dceedac1e6da6992ef208cc00f77421c10aca8284",
+    "USER-DOCUMENTATION.md": "2e1cadeaf99bc98025f4ee3144b1aea642a657aad924a9ab30ea76b154c96058",
+    "USER-DOCUMENTATION.pdf": "73d2cca3e4b8f061a502881c7f893e72808d23e02d358e8efa15953105343f31",
     "how-to-recipes.json": "eb8d7ae0490ce242d62673d877796b118c1cb19432c369446fdc4c51db3f9756",
-    "HOW-TO-EXAMPLES.zip": "c23e643225dcba8b865b6f6947566791d22b0d03380d9ed0f40fd1a38dd895b7"
+    "HOW-TO-EXAMPLES.zip": "b4d3b14da2abe66d5572910367b79e43912a82cbd4d8703ca65dd8e42268a023"
   }
 }

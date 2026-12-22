@@ -2,7 +2,7 @@
 
 **Red5Sorcery Data Sculptor | CP042 Build 60 DS-IMPORT LABS candidate**
 
-Documentation revision: 2026-12-22 r31d (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Applies to the isolated Build 60 development candidate, not production Build 28.
+Documentation revision: 2026-12-22 r31e (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Applies to the isolated Build 60 development candidate, not production Build 28.
 
 Build 56 extends qualified Build 55 r25/d24 (source commit eb797c1dff3509731a6298c3b552001288da4af8; qualification run 50931018841) with public research navigation and candidate provenance labels only. Analytical engines, executable languages, SDIR and Data Story schemas, production Build 28 and benchmark scoring are unchanged. Build 55 extends the qualified Build 54 searchable SDIR candidate (f3bc77e8a9a54e241d6ed108a459151ad86e793f; qualification run 50919283629) with direct local file navigation, preserving all search, filtering, sorting and lineage semantics. The frozen Build 52 baseline is baseline/build52-qualified, commit 7ad564a97e788610ea9683a41ade880714035a3b (r17/d16; 296 automated tests and Linux Chromium simulated filesystem acceptance, run 50907359750). Build 52 documentation-only r18/d17 clarified evolving-Suitcase reconciliation (qualification 50910127930). Build 53 r20/d19 removed the fixed 32-publication Directory History ceiling from the earlier r19/d18 candidate, retaining actual resource budgets. Build 55 r25/d24 clarifies the observed seconds-scale performance tradeoff; Build 55 r24/d23 records the strategic development priority without changing runtime or executable grammar. Build 55 r23/d22 is a documentation-only clarification of SDIR snapshot limits versus Suitcase capacity; the qualified r22/d21 runtime is unchanged (96ed478f32fe684c399a1cb32f8f80a39b3a0b44, run 50922292209). Build 55 adds no analytical engine or executable grammar changes; native Windows/Edge and N100 acceptance remain pending.
 
@@ -35,7 +35,7 @@ Based in Halifax, Nova Scotia, Canada, Red5Sorcery Research Labs aspires to beco
 - Physics
 - Astronomy
 - Environmental science
-- Geospatial and regional analysis
+- Geographic information systems (GIS), geospatial science and regional analysis
 - Data engineering and computational efficiency
 - Scientific reproducibility
 - Data governance and analytical knowledge preservation
@@ -45,6 +45,8 @@ Based in Halifax, Nova Scotia, Canada, Red5Sorcery Research Labs aspires to beco
 **If your data can be represented in CSV format, we can explore its analytical potential.**
 
 Our research interests are not limited to the disciplines listed above. Data Sculptor is our enabling research workbench, designed to provide a common foundation for data preparation, transformation, integration, statistical analysis, visualization, geospatial analysis, governance and reproducibility, subject to supported and validated analytical methods.
+
+The planned GEO module is intended to support GIS and geospatial workflows, including thematic mapping and comparisons by province and census metropolitan area (CMA), and spatial analysis. GEO is a roadmap capability, not a feature of the current builds; analytical methods must be validated before research use.
 
 We welcome new scientific questions, new datasets and new applications across disciplines.
 

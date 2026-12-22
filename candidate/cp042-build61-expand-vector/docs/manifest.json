@@ -1,11 +1,11 @@
 {
   "candidate": "Build 61",
-  "revision": "2026-12-22 d31d",
-  "language_revision": "2026-12-22 r32d",
+  "revision": "2026-12-22 d31e",
+  "language_revision": "2026-12-22 r32e",
   "language_sha256": {
-    "source_sha256": "f89a24319559212b0971369f40eba7dfea748e1a13cd8242cb2147081d315826",
-    "page_sha256": "aeff5d2c5df91f1e65eaa226b613e7b15c8ddd78925ad5aa04411b8452ae36ef",
-    "pdf_sha256": "7632b42ea82f3efa492e171a95ad16e4e6b9debc183cce5c0f56fa516928ea0d"
+    "source_sha256": "d5f85ea9b6e820990e96368c8dc5098bf161972ec27914a78ec76b80463a80dc",
+    "page_sha256": "1012fd48f05172c594c169b634320fafbe89bc0b494afd5ea080b7eec52cb52b",
+    "pdf_sha256": "723708d671d4428e493d548e79283bb3bec2d1b8bf88451cb0bd6eae0fb49e9c"
   },
   "feature_count": 41,
   "task_count": 75,
@@ -13,11 +13,11 @@
   "sha256": {
     "features.tsv": "c9d0b851825ee5cc29202b1f29fc13bd0db4ddc98606ee1be4e32b4e9b887cb5",
     "how-to.tsv": "eb9add01868a7ae75798ff2388892be7647993b875775dffe382390f657641cd",
-    "page.template.html": "f3707c77d18b7ada3e8bb7ddb3d12edcd1059f37cec43b6c1652ead5f43d70f6",
-    "index.html": "782f5bf60e13529be69bdaf057e4c9b8a7ff8706b96af21310ec49919b6158b0",
-    "USER-DOCUMENTATION.md": "10ca81e73f092cc920aef4555341df859f9bc59207901e3087bfff4a5171a9ac",
-    "USER-DOCUMENTATION.pdf": "65891217d82930e976748079a58a3c4998631f6a19ed93c795e8a5a08c98194c",
+    "page.template.html": "f6b6d8674f121f67107d0f6dfd203d59f2ccd1727bc88e90517eb0edc4f17aa5",
+    "index.html": "099f4e229928a27c5363f9369c9679125ac651101980c21a76de11cd82b468bc",
+    "USER-DOCUMENTATION.md": "ded9bb1d1d6fb4aff1a4d44dfe0d7be5068bea5bebbea667a7be95c5da75e40a",
+    "USER-DOCUMENTATION.pdf": "c4688a9472fd81f4cb09eb544d5e0b753210bbdfc1a231e09bc38df6301ada2e",
     "how-to-recipes.json": "9bcab55861c0fc6125f243765b8e50039637ce92ff0bba4a3b49e0e78fd9b3f8",
-    "HOW-TO-EXAMPLES.zip": "c6358bbebd511fd4f39a49d7136f6878c259b199f78e5c05e34549358d423640"
+    "HOW-TO-EXAMPLES.zip": "36554f4977d8596e8b2d337d546e08e7cc68975d8e06381daa8205f4d333711a"
   }
 }
