@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "updated": "2026-12-21",
-  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 20 reviewed engine/arena combinations (including dplyr/readr and Julia on all three arenas; 2,400 formal observations). Campaign 2: thirteen reviewed replications (DS, Polars and Apache Arrow on all three arenas; DuckDB on N100/Ryzen 7; Apache DataFusion on i7/Ryzen 7; 1,560 formal observations). Thirteen pooled descriptive records from individual formal observations across two completed campaigns; provisional pooled event ranks, medals and championship points shown only among fully reviewed replicated engine/arena combinations; final comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed through December 21, 2026 (Halifax). New i7 and Ryzen 7 dplyr/readr: 288 trial archives independently rehashed, all 4,608 recorded native/canonical column comparisons reconciled. Julia full N100 Q01 passed (74.586919 s heavyweight); Julia N100 Campaign 1 complete: 144 archives independently rehashed, 2,304 recorded column fingerprints reconciled, 384 retained sample CSVs independently raw-rehashed; all formal observations valid for their scored metrics. Historical interim analysis retained separately. pandas, Dask DataFrame and SQLite CLI remain disqualified programme-wide under the N100 time gate. New Julia i7 and Ryzen 7 Campaign 1: 288 trial archives independently SHA-256 rehashed against both receipts; eight session summaries exactly reconciled; 4,608 recorded column fingerprints reconciled to accepted native references; 768 retained sample CSVs raw-rehashed. Full Speed, eligible Effort and Greed coverage on both arenas. Campaign 2 remains pending for Julia. December 21 replications: all 432 trial ZIPs independently SHA-256 rehashed, 12 session summaries reconciled, 6,912 recorded column fingerprints reconciled and 1,152 retained sample CSVs independently raw-rehashed. All 360 formal trials passed; one N100 DuckDB 10M workload monitor failure (S4-T18) excluded from Effort and Greed only. 360 Speed, 299 eligible Effort and 359 Greed observations. For the three new pooled records, 360 previously reviewed Campaign 1 formal ZIPs were independently rehashed and all published Campaign 1 class/overall scores reproduced exactly; pooled medians use individual observations, not an average of campaign medians. All three replications exceeded the 24-hour separation requirement. No official awards. Later December 21 review: N100 Polars and i7/Ryzen 7 Arrow add 360 formal and 72 qualification passes. All 432 new trial ZIPs independently rehashed; 12 session summaries reconciled; 6,912 recorded column fingerprints and 1,152 retained sample CSV hashes checked. All 360 Speed, 300 eligible Effort and 360 Greed observations available; Ryzen 7 Arrow has 10 missing positive aggregate CPU intervals omitted from the Effort denominator. All three underlying Campaign 1 published descriptive scores reproduced from 360 independently rehashed formal ZIPs. At the earlier December 21 snapshot, ten pairings were pooled from trial-level observations; no final comparative pooled awards. Provisional pooled rankings use the same displayed-precision competition ranks as Campaign 1 and Campaign 2, with all 20 eligible events per arena. Unreplicated entries remain unranked. Official pooled awards remain withheld. Evening December 21: N100 Arrow and i7/Ryzen 7 DataFusion add 360 formal and 72 qualification passes. All 432 new trial ZIPs independently SHA-256 rehashed; 12 session summaries exactly reconciled; 6,912 recorded raw/canonical column fingerprints reconciled to the pinned native references and 1,152 retained sample CSV hashes independently checked. All 360 Speed, 300 eligible Effort and 360 Greed observations available; one missing positive workload aggregate CPU interval on N100 Arrow and seven on Ryzen 7 DataFusion excluded from the interval denominator, not imputed. The 360 corresponding Campaign 1 formal ZIPs were independently rehashed and every published class median, valid count and overall score reproduced exactly. All three temporal gaps are within 24–168 hours; unchanged schedule and native references verified. Thirteen replicated pairings; 3,960 reviewed formal observations and 792 in-session qualifications across both campaigns. Official awards remain withheld.",
+  "updated": "2026-12-22",
+  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 20 reviewed engine/arena combinations (including dplyr/readr and Julia on all three arenas; 2,400 formal observations). Campaign 2: sixteen reviewed replications (DS, Polars, Apache Arrow and Apache DataFusion on all three arenas; DuckDB and Julia on their two replicated arenas; 1,920 formal observations). Sixteen pooled descriptive records from individual formal observations across two completed campaigns; provisional pooled event ranks, medals and championship points shown only among fully reviewed replicated engine/arena combinations; final comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed through December 22, 2026 (Halifax). New i7 and Ryzen 7 dplyr/readr: 288 trial archives independently rehashed, all 4,608 recorded native/canonical column comparisons reconciled. Julia full N100 Q01 passed (74.586919 s heavyweight); Julia N100 Campaign 1 complete: 144 archives independently rehashed, 2,304 recorded column fingerprints reconciled, 384 retained sample CSVs independently raw-rehashed; all formal observations valid for their scored metrics. Historical interim analysis retained separately. pandas, Dask DataFrame and SQLite CLI remain disqualified programme-wide under the N100 time gate. New Julia i7 and Ryzen 7 Campaign 1: 288 trial archives independently SHA-256 rehashed against both receipts; eight session summaries exactly reconciled; 4,608 recorded column fingerprints reconciled to accepted native references; 768 retained sample CSVs raw-rehashed. Full Speed, eligible Effort and Greed coverage on both arenas. At the Campaign 1 review snapshot, Campaign 2 remained pending for Julia. December 21 replications: all 432 trial ZIPs independently SHA-256 rehashed, 12 session summaries reconciled, 6,912 recorded column fingerprints reconciled and 1,152 retained sample CSVs independently raw-rehashed. All 360 formal trials passed; one N100 DuckDB 10M workload monitor failure (S4-T18) excluded from Effort and Greed only. 360 Speed, 299 eligible Effort and 359 Greed observations. For the three new pooled records, 360 previously reviewed Campaign 1 formal ZIPs were independently rehashed and all published Campaign 1 class/overall scores reproduced exactly; pooled medians use individual observations, not an average of campaign medians. All three replications exceeded the 24-hour separation requirement. No official awards. Later December 21 review: N100 Polars and i7/Ryzen 7 Arrow add 360 formal and 72 qualification passes. All 432 new trial ZIPs independently rehashed; 12 session summaries reconciled; 6,912 recorded column fingerprints and 1,152 retained sample CSV hashes checked. All 360 Speed, 300 eligible Effort and 360 Greed observations available; Ryzen 7 Arrow has 10 missing positive aggregate CPU intervals omitted from the Effort denominator. All three underlying Campaign 1 published descriptive scores reproduced from 360 independently rehashed formal ZIPs. At the earlier December 21 snapshot, ten pairings were pooled from trial-level observations; no final comparative pooled awards. Provisional pooled rankings use the same displayed-precision competition ranks as Campaign 1 and Campaign 2, with all 20 eligible events per arena. Unreplicated entries remain unranked. Official pooled awards remain withheld. Evening December 21: N100 Arrow and i7/Ryzen 7 DataFusion add 360 formal and 72 qualification passes. All 432 new trial ZIPs independently SHA-256 rehashed; 12 session summaries exactly reconciled; 6,912 recorded raw/canonical column fingerprints reconciled to the pinned native references and 1,152 retained sample CSV hashes independently checked. All 360 Speed, 300 eligible Effort and 360 Greed observations available; one missing positive workload aggregate CPU interval on N100 Arrow and seven on Ryzen 7 DataFusion excluded from the interval denominator, not imputed. The 360 corresponding Campaign 1 formal ZIPs were independently rehashed and every published class median, valid count and overall score reproduced exactly. All three temporal gaps are within 24–168 hours; unchanged schedule and native references verified. At the December 21 snapshot: thirteen replicated pairings; 3,960 reviewed formal observations and 792 in-session qualifications across both campaigns. Official awards remain withheld. December 22: N100 DataFusion and i7/Ryzen 7 Julia add 360 formal and 72 qualification passes. Independently rehashed 432 new trial ZIPs and 12 session summaries, reconciled 6,912 recorded native/canonical column fingerprints and rehashed 1,152 retained sample CSVs. Two N100 DataFusion workload monitor preflight failures (S2-T05 29M, S3-T10 1M) retain Speed and correctness but exclude Effort and Greed, giving 360 Speed, 298 eligible Effort and 358 Greed observations; no imputation. All other positive collected CPU readings and physical memory samples available; no skipped ticks in collected monitor records. Rehashed 360 matching Campaign 1 formal archives and reproduced all class medians, valid counts and overall scores exactly. All three replication gaps were within 24–168 hours and schedule, accepted references and freeze decisions unchanged. Sixteen replicated pairings; 4,320 reviewed formal observations and 864 in-session qualifications across both campaigns. Julia N100 and dplyr/readr on three arenas remain unreplicated. Final awards withheld.",
   "classes": [
     {
       "id": "500",
@@ -266,7 +266,7 @@
       "source": "#julia-n100-campaign1",
       "disqualified": false,
       "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
-      "reason": "N100 full six-fixture Q01 passed and Campaign 1 reviewed. Julia i7 and Ryzen 7 Campaign 1 independently reviewed; Campaign 2 remains pending on all arenas."
+      "reason": "N100 full six-fixture Q01 passed and Campaign 1 reviewed. i7 and Ryzen 7 Campaign 2 reviewed on December 22; N100 temporal replication remains pending."
     },
     {
       "campaign": "*",
@@ -397,26 +397,6 @@
       "reason": "Accepted six-fixture arena reference; 24/24 in-session qualifications and 120/120 formal trials passed. All trial archives, correctness records and telemetry reviewed. Official awards pending."
     },
     {
-      "hardware": "i7",
-      "engine": "julia",
-      "source": "#julia-i7-campaign1",
-      "disqualified": false,
-      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
-      "campaign": "2",
-      "status": "Campaign 2 pending",
-      "reason": "Campaign 1 reviewed; second temporally separated campaign pending."
-    },
-    {
-      "hardware": "i7",
-      "engine": "julia",
-      "source": "#julia-i7-campaign1",
-      "disqualified": false,
-      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
-      "campaign": "pooled",
-      "status": "Campaign 2 replication pending",
-      "reason": "Pooled descriptive measurements require two completed campaigns."
-    },
-    {
       "hardware": "ryzen7",
       "engine": "julia",
       "source": "#julia-ryzen7-campaign1",
@@ -425,26 +405,6 @@
       "campaign": "1",
       "status": "Complete · 120/120 formal trials reviewed",
       "reason": "Accepted six-fixture arena reference; 24/24 in-session qualifications and 120/120 formal trials passed. All trial archives, correctness records and telemetry reviewed. Official awards pending."
-    },
-    {
-      "hardware": "ryzen7",
-      "engine": "julia",
-      "source": "#julia-ryzen7-campaign1",
-      "disqualified": false,
-      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
-      "campaign": "2",
-      "status": "Campaign 2 pending",
-      "reason": "Campaign 1 reviewed; second temporally separated campaign pending."
-    },
-    {
-      "hardware": "ryzen7",
-      "engine": "julia",
-      "source": "#julia-ryzen7-campaign1",
-      "disqualified": false,
-      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
-      "campaign": "pooled",
-      "status": "Campaign 2 replication pending",
-      "reason": "Pooled descriptive measurements require two completed campaigns."
     },
     {
       "campaign": "2",
@@ -625,6 +585,66 @@
       "disqualified": false,
       "version": "55.0.0",
       "reason": "All trial archives and recorded correctness evidence reconciled; provisional event ranks among reviewed eligible measurements only. Official comparative rankings and awards remain pending."
+    },
+    {
+      "campaign": "2",
+      "hardware": "n100",
+      "engine": "df",
+      "status": "Complete · 120/120 formal trials reviewed",
+      "source": "#df-n100-campaign2",
+      "disqualified": false,
+      "version": "55.0.0",
+      "reason": "All trial archives, recorded correctness and available telemetry reviewed. Provisional event positions only; official awards remain pending. Two workload-monitor preflight failures (PDH invalid instance 0,3, 0xC0000BBA): S2-T05 (29M) and S3-T10 (1M). Correctness and wall time remain valid; Effort and Greed are missing for those trials and excluded rather than imputed. Each affected class has 19/20 resource observations in Campaign 2 and 39/40 pooled; timing retains all 20/40."
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "n100",
+      "engine": "df",
+      "status": "Two campaigns complete · pooled descriptive measurements",
+      "source": "#df-n100-pooled",
+      "disqualified": false,
+      "version": "55.0.0",
+      "reason": "All trial archives, recorded correctness and available telemetry reviewed. Provisional event positions only; official awards remain pending. Two workload-monitor preflight failures (PDH invalid instance 0,3, 0xC0000BBA): S2-T05 (29M) and S3-T10 (1M). Correctness and wall time remain valid; Effort and Greed are missing for those trials and excluded rather than imputed. Each affected class has 19/20 resource observations in Campaign 2 and 39/40 pooled; timing retains all 20/40."
+    },
+    {
+      "campaign": "2",
+      "hardware": "i7",
+      "engine": "julia",
+      "status": "Complete · 120/120 formal trials reviewed",
+      "source": "#julia-i7-campaign2",
+      "disqualified": false,
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "reason": "All trial archives, recorded correctness and available telemetry reviewed. Provisional event positions only; official awards remain pending. All eligible telemetry observations available; no missing positive collected CPU intervals."
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "i7",
+      "engine": "julia",
+      "status": "Two campaigns complete · pooled descriptive measurements",
+      "source": "#julia-i7-pooled",
+      "disqualified": false,
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "reason": "All trial archives, recorded correctness and available telemetry reviewed. Provisional event positions only; official awards remain pending. All eligible telemetry observations available; no missing positive collected CPU intervals."
+    },
+    {
+      "campaign": "2",
+      "hardware": "ryzen7",
+      "engine": "julia",
+      "status": "Complete · 120/120 formal trials reviewed",
+      "source": "#julia-ryzen7-campaign2",
+      "disqualified": false,
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "reason": "All trial archives, recorded correctness and available telemetry reviewed. Provisional event positions only; official awards remain pending. All eligible telemetry observations available; no missing positive collected CPU intervals."
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "ryzen7",
+      "engine": "julia",
+      "status": "Two campaigns complete · pooled descriptive measurements",
+      "source": "#julia-ryzen7-pooled",
+      "disqualified": false,
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "reason": "All trial archives, recorded correctness and available telemetry reviewed. Provisional event positions only; official awards remain pending. All eligible telemetry observations available; no missing positive collected CPU intervals."
     }
   ],
   "records": [
@@ -4207,6 +4227,462 @@
         "effort": 0.0,
         "greed": 8203.0
       }
+    },
+    {
+      "campaign": "2",
+      "hardware": "n100",
+      "engine": "df",
+      "version": "55.0.0",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#df-n100-campaign2",
+      "classes": {
+        "500": {
+          "speed": 0.169,
+          "effort": null,
+          "greed": -13.2,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 1.633,
+          "effort": 0.0,
+          "greed": 92.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 2.607,
+          "effort": 0.0,
+          "greed": 427.2,
+          "counts": {
+            "speed": 20,
+            "effort": 19,
+            "greed": 19
+          }
+        },
+        "5000000": {
+          "speed": 12.395,
+          "effort": 24.09,
+          "greed": 2180.1,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 25.538,
+          "effort": 23.48,
+          "greed": 4021.2,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 79.035,
+          "effort": 16.59,
+          "greed": 9361.7,
+          "counts": {
+            "speed": 20,
+            "effort": 19,
+            "greed": 19
+          }
+        }
+      },
+      "overall": {
+        "speed": 93.71,
+        "effort": 18.38,
+        "greed": 7101.1
+      }
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "n100",
+      "engine": "df",
+      "version": "55.0.0",
+      "formal": 240,
+      "qualification": 48,
+      "source": "#df-n100-pooled",
+      "classes": {
+        "500": {
+          "speed": 0.167,
+          "effort": null,
+          "greed": -8.1,
+          "counts": {
+            "speed": 40,
+            "effort": 0,
+            "greed": 40
+          }
+        },
+        "500000": {
+          "speed": 1.626,
+          "effort": 0.0,
+          "greed": 89.9,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "1000000": {
+          "speed": 2.607,
+          "effort": 0.0,
+          "greed": 429.7,
+          "counts": {
+            "speed": 40,
+            "effort": 39,
+            "greed": 39
+          }
+        },
+        "5000000": {
+          "speed": 12.387,
+          "effort": 24.13,
+          "greed": 2182.9,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "10000000": {
+          "speed": 25.469,
+          "effort": 23.51,
+          "greed": 3984.1,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "29014718": {
+          "speed": 78.955,
+          "effort": 16.72,
+          "greed": 9326.8,
+          "counts": {
+            "speed": 40,
+            "effort": 39,
+            "greed": 39
+          }
+        }
+      },
+      "overall": {
+        "speed": 93.84,
+        "effort": 18.48,
+        "greed": 7071.0
+      }
+    },
+    {
+      "campaign": "2",
+      "hardware": "i7",
+      "engine": "julia",
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#julia-i7-campaign2",
+      "classes": {
+        "500": {
+          "speed": 1.586,
+          "effort": null,
+          "greed": 13.0,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 2.36,
+          "effort": 0.0,
+          "greed": 271.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 2.818,
+          "effort": 0.0,
+          "greed": 381.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 7.259,
+          "effort": 0.0,
+          "greed": 2166.3,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 12.902,
+          "effort": 0.0,
+          "greed": 4000.7,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 38.865,
+          "effort": 5.2,
+          "greed": 9144.6,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 172.89,
+        "effort": 3.31,
+        "greed": 6957.6
+      }
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "i7",
+      "engine": "julia",
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "formal": 240,
+      "qualification": 48,
+      "source": "#julia-i7-pooled",
+      "classes": {
+        "500": {
+          "speed": 1.585,
+          "effort": null,
+          "greed": 14.0,
+          "counts": {
+            "speed": 40,
+            "effort": 0,
+            "greed": 40
+          }
+        },
+        "500000": {
+          "speed": 2.366,
+          "effort": 0.0,
+          "greed": 271.5,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "1000000": {
+          "speed": 2.818,
+          "effort": 0.0,
+          "greed": 383.8,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "5000000": {
+          "speed": 7.237,
+          "effort": 0.0,
+          "greed": 2175.6,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "10000000": {
+          "speed": 12.951,
+          "effort": 0.0,
+          "greed": 4019.6,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "29014718": {
+          "speed": 38.865,
+          "effort": 5.08,
+          "greed": 9120.6,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        }
+      },
+      "overall": {
+        "speed": 172.81,
+        "effort": 3.24,
+        "greed": 6947.5
+      }
+    },
+    {
+      "campaign": "2",
+      "hardware": "ryzen7",
+      "engine": "julia",
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#julia-ryzen7-campaign2",
+      "classes": {
+        "500": {
+          "speed": 1.142,
+          "effort": null,
+          "greed": 7.3,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 1.758,
+          "effort": 0.0,
+          "greed": 122.5,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 2.109,
+          "effort": 0.0,
+          "greed": 437.3,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 5.414,
+          "effort": 0.0,
+          "greed": 2095.5,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 9.395,
+          "effort": 0.0,
+          "greed": 4179.2,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 24.99,
+          "effort": 0.0,
+          "greed": 8913.4,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 253.85,
+        "effort": 0.0,
+        "greed": 6841.3
+      }
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "ryzen7",
+      "engine": "julia",
+      "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
+      "formal": 240,
+      "qualification": 48,
+      "source": "#julia-ryzen7-pooled",
+      "classes": {
+        "500": {
+          "speed": 1.142,
+          "effort": null,
+          "greed": 5.8,
+          "counts": {
+            "speed": 40,
+            "effort": 0,
+            "greed": 40
+          }
+        },
+        "500000": {
+          "speed": 1.758,
+          "effort": 0.0,
+          "greed": 115.0,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "1000000": {
+          "speed": 2.108,
+          "effort": 0.0,
+          "greed": 435.3,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "5000000": {
+          "speed": 5.396,
+          "effort": 0.0,
+          "greed": 2109.6,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "10000000": {
+          "speed": 9.405,
+          "effort": 0.0,
+          "greed": 4161.9,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "29014718": {
+          "speed": 25.173,
+          "effort": 0.0,
+          "greed": 8915.4,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        }
+      },
+      "overall": {
+        "speed": 252.87,
+        "effort": 0.0,
+        "greed": 6840.2
+      }
     }
   ],
   "entryGate": {
@@ -5203,6 +5679,109 @@
         32.833712600000204
       ],
       "replicationGapHours": 88.803
+    },
+    {
+      "engine": "df",
+      "hardware": "n100",
+      "campaign": "2",
+      "asOfUtc": "2026-12-22T09:54:28.336Z",
+      "formalArchives": 120,
+      "qualificationArchives": 24,
+      "expectedFormal": 120,
+      "expectedQualification": 24,
+      "lastArchive": "campaign_summary.zip",
+      "completedSessionSummaries": 4,
+      "scoringStatus": "COMPLETE_REVIEWED_DESCRIPTIVE",
+      "evidenceScope": "144 trial ZIPs independently SHA-256 matched both receipts; four session summaries checked against archived hashes and reconciled exactly. All 2,304 recorded column fingerprints matched the accepted native reference and 384 retained 500-row sample CSVs were raw-rehashed. All ZIP CRCs passed, source-validation records and all 120 frozen schedule positions verified. Larger deleted output bytes and source fixture bytes were not independently rehashed. Valid 120 Speed, 98 Effort, 118 Greed observations. Baseline/workload issue records: 21/1; zero skipped ticks and missing physical-memory samples among collected records. Minimum valid positive scored CPU interval duration relative to wall time 90.97%. Two workload-monitor preflight failures (PDH invalid instance 0,3, 0xC0000BBA): S2-T05 (29M) and S3-T10 (1M). Correctness and wall time remain valid; Effort and Greed are missing for those trials and excluded rather than imputed. Each affected class has 19/20 resource observations in Campaign 2 and 39/40 pooled; timing retains all 20/40.",
+      "summarySHA256": "7aeb4049f7764b0ec3e4597712738c809573e387fbb263be7d85945c22fc0934",
+      "audit": {
+        "trial archives": 144,
+        "fingerprints": 2304,
+        "retained samples": 384,
+        "baseline issues": 21,
+        "baseline skipped ticks": 0,
+        "missing physical samples": 0,
+        "workload issues": 1,
+        "workload skipped ticks": 0,
+        "missing positive CPU intervals": 0,
+        "workload monitor missing": 2
+      },
+      "minScoredCpuCoveragePct": 90.97,
+      "qualificationHeavyweightSeconds": [
+        79.51649469999992,
+        78.14896380000003,
+        77.15691709999926,
+        81.7284065000005
+      ],
+      "replicationGapHours": 100.141
+    },
+    {
+      "engine": "julia",
+      "hardware": "i7",
+      "campaign": "2",
+      "asOfUtc": "2026-12-22T09:23:41.175Z",
+      "formalArchives": 120,
+      "qualificationArchives": 24,
+      "expectedFormal": 120,
+      "expectedQualification": 24,
+      "lastArchive": "campaign_summary.zip",
+      "completedSessionSummaries": 4,
+      "scoringStatus": "COMPLETE_REVIEWED_DESCRIPTIVE",
+      "evidenceScope": "144 trial ZIPs independently SHA-256 matched both receipts; four session summaries checked against archived hashes and reconciled exactly. All 2,304 recorded column fingerprints matched the accepted native reference and 384 retained 500-row sample CSVs were raw-rehashed. All ZIP CRCs passed, source-validation records and all 120 frozen schedule positions verified. Larger deleted output bytes and source fixture bytes were not independently rehashed. Valid 120 Speed, 100 Effort, 120 Greed observations. Baseline/workload issue records: 0/0; zero skipped ticks and missing physical-memory samples among collected records. Minimum valid positive scored CPU interval duration relative to wall time 96.80%. All eligible telemetry observations available; no missing positive collected CPU intervals.",
+      "summarySHA256": "c699e2da5f51b0dc4f22cdaa65f79117c88173e3cff8fef26777ce850bf6891b",
+      "audit": {
+        "trial archives": 144,
+        "fingerprints": 2304,
+        "retained samples": 384,
+        "baseline issues": 0,
+        "baseline skipped ticks": 0,
+        "missing physical samples": 0,
+        "workload issues": 0,
+        "workload skipped ticks": 0,
+        "missing positive CPU intervals": 0
+      },
+      "minScoredCpuCoveragePct": 96.8,
+      "qualificationHeavyweightSeconds": [
+        40.83309229999996,
+        38.234365199999885,
+        38.498528799999505,
+        39.42085020000115
+      ],
+      "replicationGapHours": 43.566
+    },
+    {
+      "engine": "julia",
+      "hardware": "ryzen7",
+      "campaign": "2",
+      "asOfUtc": "2026-12-22T08:59:06.705Z",
+      "formalArchives": 120,
+      "qualificationArchives": 24,
+      "expectedFormal": 120,
+      "expectedQualification": 24,
+      "lastArchive": "campaign_summary.zip",
+      "completedSessionSummaries": 4,
+      "scoringStatus": "COMPLETE_REVIEWED_DESCRIPTIVE",
+      "evidenceScope": "144 trial ZIPs independently SHA-256 matched both receipts; four session summaries checked against archived hashes and reconciled exactly. All 2,304 recorded column fingerprints matched the accepted native reference and 384 retained 500-row sample CSVs were raw-rehashed. All ZIP CRCs passed, source-validation records and all 120 frozen schedule positions verified. Larger deleted output bytes and source fixture bytes were not independently rehashed. Valid 120 Speed, 100 Effort, 120 Greed observations. Baseline/workload issue records: 1,792/63; zero skipped ticks and missing physical-memory samples among collected records. Minimum valid positive scored CPU interval duration relative to wall time 90.96%. All eligible telemetry observations available; no missing positive collected CPU intervals.",
+      "summarySHA256": "e11c5b27fe9642154f83c9dfe80d3ceddcdda298428b32dc4348aff44dca54c0",
+      "audit": {
+        "trial archives": 144,
+        "fingerprints": 2304,
+        "retained samples": 384,
+        "baseline issues": 1792,
+        "baseline skipped ticks": 0,
+        "missing physical samples": 0,
+        "workload issues": 63,
+        "workload skipped ticks": 0,
+        "missing positive CPU intervals": 0
+      },
+      "minScoredCpuCoveragePct": 90.96,
+      "qualificationHeavyweightSeconds": [
+        24.697650900000006,
+        24.97899220000021,
+        24.90662999999989,
+        24.94253769999929
+      ],
+      "replicationGapHours": 43.81
     }
   ],
   "interimSnapshots": [
