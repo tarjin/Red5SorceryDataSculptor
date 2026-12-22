@@ -1,11 +1,11 @@
 {
   "candidate": "Build 61",
-  "revision": "2026-12-22 d31c",
-  "language_revision": "2026-12-22 r32c",
+  "revision": "2026-12-22 d31d",
+  "language_revision": "2026-12-22 r32d",
   "language_sha256": {
-    "source_sha256": "f91f1a2d7854d72bd711f95b994ee648896ef034635cca057d3cca971b073416",
-    "page_sha256": "78e2d03699a69f46ac4cdc4249f3bddbb9bc56a59f58764789cb86f513aa8e29",
-    "pdf_sha256": "bab29475d0928cbef9b5f057972ab7983436596e4e58893452050b610e81f03b"
+    "source_sha256": "f89a24319559212b0971369f40eba7dfea748e1a13cd8242cb2147081d315826",
+    "page_sha256": "aeff5d2c5df91f1e65eaa226b613e7b15c8ddd78925ad5aa04411b8452ae36ef",
+    "pdf_sha256": "7632b42ea82f3efa492e171a95ad16e4e6b9debc183cce5c0f56fa516928ea0d"
   },
   "feature_count": 41,
   "task_count": 75,
@@ -13,11 +13,11 @@
   "sha256": {
     "features.tsv": "c9d0b851825ee5cc29202b1f29fc13bd0db4ddc98606ee1be4e32b4e9b887cb5",
     "how-to.tsv": "eb9add01868a7ae75798ff2388892be7647993b875775dffe382390f657641cd",
-    "page.template.html": "f449ecc65ffdab7ed8bd829f6e75023ef7ba8175be7ada3281842e8b57416e6d",
-    "index.html": "4bf2d15ca376105391ce5e97004e908b384e786a4a4b568d1cc2f2fa000b8151",
-    "USER-DOCUMENTATION.md": "9a5dd848b70f73a0c37c435f0ea1f137f643ae510b3c30416397ab9a3a974e4a",
-    "USER-DOCUMENTATION.pdf": "c27fd6bc4b33678d4573211e80ed88fd83af5c0ad45fa39cb13203be9def626d",
+    "page.template.html": "f3707c77d18b7ada3e8bb7ddb3d12edcd1059f37cec43b6c1652ead5f43d70f6",
+    "index.html": "782f5bf60e13529be69bdaf057e4c9b8a7ff8706b96af21310ec49919b6158b0",
+    "USER-DOCUMENTATION.md": "10ca81e73f092cc920aef4555341df859f9bc59207901e3087bfff4a5171a9ac",
+    "USER-DOCUMENTATION.pdf": "65891217d82930e976748079a58a3c4998631f6a19ed93c795e8a5a08c98194c",
     "how-to-recipes.json": "9bcab55861c0fc6125f243765b8e50039637ce92ff0bba4a3b49e0e78fd9b3f8",
-    "HOW-TO-EXAMPLES.zip": "612e44717b40c6ba5b8268f1758a17bba5bfa5e85c21d5e1ceb1c5633880bca7"
+    "HOW-TO-EXAMPLES.zip": "c6358bbebd511fd4f39a49d7136f6878c259b199f78e5c05e34549358d423640"
   }
 }

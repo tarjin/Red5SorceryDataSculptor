@@ -1,3 +1,7 @@
+## AI-Assistance documentation revision r31d — Finance, legal studies and government
+
+Documentation-only update dated 22 December 2026: finance and financial economics; law, legal studies and regulatory research; and government, public policy and public administration are added to the approved Research Labs About section in the canonical DS-WORKFLOW / DS-STEPS Markdown, visible AI Assistance page, Copy AI Documentation payload and downloadable PDF. Human guide revision d30d aligns the language-reference revision and fingerprints. No runtime, executable grammar, candidate qualification, or production Build 28 changes. Historical revisions remain in Git.
+
 ## AI-Assistance documentation revision r31c — Nutrition and dietary science
 
 Documentation-only update dated 22 December 2026: nutrition and dietary science is added to the approved Research Labs About section in the canonical DS-WORKFLOW / DS-STEPS Markdown, visible AI Assistance page, Copy AI Documentation payload and downloadable PDF. Human guide revision d30c aligns the language-reference revision and fingerprints. No runtime, executable grammar, candidate qualification, or production Build 28 changes. Historical revisions remain in Git.
