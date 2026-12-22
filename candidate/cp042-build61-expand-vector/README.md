@@ -1,3 +1,7 @@
+## AI-Assistance documentation revision r32a — scientific market positioning
+
+Documentation-only alignment: broad scientific applicability, active qualified formats, FITS and DICOM deferred indefinitely, planned statistical/geospatial/visualization capabilities and human-led AI review. Canonical Markdown, visible web page, Copy for AI, downloadable PDF and manifest regenerated together. No runtime, executable grammar, user-guide revision or production changes. Original r32 remains the historical baseline.
+
 # Build 61 — Expand Vector into Columns (r32/d31)
 
 Extends the accepted Build 60 baseline e776e44aaccfd0c2d88e696687ef0e78cbc60756. One explicitly declared vector COL or four hierarchy companion COLs, read-only full length analysis and preview, 1–100 selected one-based positions, explicit container/short/long/non-vector policies. Dedicated native Work Order page and executable DS-WORKFLOW/DS-STEPS operation. Governed host-streaming kernel and inherited column transaction; original COLs/SRID unchanged. No vector joins, tree-child pivot, FITS/DICOM or production changes. Native Windows/N100/Portable acceptance pending.
