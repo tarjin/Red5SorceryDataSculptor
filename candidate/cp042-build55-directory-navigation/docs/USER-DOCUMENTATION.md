@@ -1,6 +1,6 @@
 # Data Sculptor user documentation
 
-Build 55 LABS candidate | Human documentation 2026-12-21 d23 | Language reference r24
+Build 55 LABS candidate | Human documentation 2026-12-21 d24 | Language reference r25
 
 Not production Build 28. Supported = available in Build 55; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
@@ -13,6 +13,8 @@ DS-HEADERS inspection is read-only; dictionary and inventory publication retain 
 **Development priority:**
 
 Performance is no longer the primary development priority. Speed enables practical work on ordinary hardware. Data Sculptor focuses on correctness, professional judgment, governance, reproducible methodology, usable workflows, knowledge retention and transfer, and local privacy. Performance remains a guardrail against material regressions; do not sacrifice evidence or correctness for speed. AI should favor supported, reviewable methods and distinguish proposed work from actual execution and verification. This documentation change introduces no new runtime capability.
+
+The practical performance tradeoff is measured in seconds. On the pooled N100 heavyweight benchmark (29,014,718 rows; 7.25 GB CSV), Build 28 took 92.296 s versus Polars 90.167 s (2.129 s slower) and DuckDB 96.234 s (3.938 s faster). Other machine and weight-class gaps can reach tens of seconds; repeated operations may accumulate latency. These are observed whole-workflow elapsed-time differences, not isolated governance overhead. Prioritize material user impact over timed-event rankings. See [AI Assistance and DS Data Games evidence](../ai/).
 
 **Why the three languages matter:** Show the analytical workings, not merely the answer.
 
@@ -2731,4 +2733,4 @@ Governed GUI metadata and report; Introduced: 55.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r24 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r25 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.

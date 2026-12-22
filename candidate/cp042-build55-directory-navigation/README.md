@@ -1,3 +1,7 @@
+## Build 55 documentation-only revision r25/d24
+
+Clarifies the measured seconds-scale tradeoff using the reviewed December 21 pooled N100 heavyweight medians: Build 28 92.296 s, Polars 90.167 s, DuckDB 96.234 s. The comparative field remains incomplete; whole-workflow differences are not isolated governance costs, and other arenas or repeated operations may have larger practical gaps. The AI Assistance web/Markdown/PDF and human guides align. No runtime, examples, grammar, production or benchmark scoring changes. Prior r24/d23 is preserved at source commit `d1383683ef3a89f7d892e43a75eff4cdd771175f` (qualification run 50929623048).
+
 ## Build 55 documentation-only revision r24/d23
 
 Records the 21 December 2026 strategic development priority: performance is a maintained engineering guardrail, not the primary development driver. The focus is trustworthy analytical methodology, correctness, governance, usability, privacy, personal and institutional memory, and independent review. The canonical AI reference, web copy, PDF and matching human guide convey this direction. No changes to executable DS-WORKFLOW, DS-STEPS, DS-CALC, analytical engines, runtime, qualification boundaries, benchmark scoring or production Build 28. The previous r23/d22 documentation and qualified runtime remain historical evidence.
