@@ -1556,10 +1556,10 @@
   "import-tsv": {
     "steps": [
       {
-        "text": "Place a UTF-8 .tsv file inside your authorized Personal Suitcase and certify. Open DS-IMPORT in the left workspace."
+        "text": "Place a UTF-8 .tsv file inside your authorized Personal Suitcase and certify. Open Convert to CSV in the left workspace."
       },
       {
-        "text": "TSV, JSON / JSON Lines and Parquet (flat projection and automatic hierarchy) are available; FITS is clearly marked planned. Select the TSV file, a new CSV filename, quoted or literal-tab dialect, and first-record or generated headers."
+        "text": "TSV, JSON / JSON Lines and Parquet (flat projection and automatic hierarchy) are available; Only active formats are shown. FITS and DICOM are deferred. Select the TSV file, a new CSV filename, quoted or literal-tab dialect, and first-record or generated headers."
       },
       {
         "text": "Inspect sample to check bounded preview and estimate; this is not full validation or measured free disk space. Click Convert to CSV; cancellation is available before final publication. No data types or null markers are inferred."
@@ -1574,7 +1574,7 @@
   "import-json": {
     "steps": [
       {
-        "text": "Place a UTF-8 .json, .jsonl or .ndjson in an authorized Personal Suitcase and certify. Open DS-IMPORT, then Open JSON / JSON Lines."
+        "text": "Place a UTF-8 .json, .jsonl or .ndjson in an authorized Personal Suitcase and certify. Open Convert to CSV, then Open JSON / JSON Lines."
       },
       {
         "text": "Choose the source, new CSV filename, format and record selection. JSON selects an array of objects or one object at an explicit JSON Pointer; JSON Lines requires one root object per physical line."
@@ -1587,12 +1587,12 @@
       }
     ],
     "outcome": "One CSV row per selected record, with aligned ordered vector cells and retained evidence.",
-    "note": "GUI-only; no executable import command, implicit row expansion or vector-aware analytical operation. Automatic hierarchy is a separate mode; FITS remains planned."
+    "note": "GUI-only; no executable import command, implicit row expansion or vector-aware analytical operation. Automatic hierarchy is a separate mode; FITS and DICOM are deferred."
   },
   "import-parquet": {
     "steps": [
       {
-        "text": "Place a .parquet file inside the authorized Personal Suitcase and certify. Open DS-IMPORT, then Open Parquet."
+        "text": "Place a .parquet file inside the authorized Personal Suitcase and certify. Open Convert to CSV, then Open Parquet."
       },
       {
         "text": "Choose the local source and new CSV filename. Inspect schema to show rows, row groups, source column names, physical/logical types, codecs and supported status; no full validation yet."
@@ -1605,12 +1605,12 @@
       }
     ],
     "outcome": "Governed selected-column CSV derivative without a native Parquet analytical store.",
-    "note": "GUI-only; UNCOMPRESSED, SNAPPY, GZIP and ZSTD for qualified flat types; flat projection only; automatic hierarchy is separate; FITS planned. No executable import command or reverse export."
+    "note": "GUI-only; UNCOMPRESSED, SNAPPY, GZIP and ZSTD for qualified flat types; flat projection only; automatic hierarchy is separate; FITS and DICOM deferred. No executable import command or reverse export."
   },
   "import-hierarchy": {
     "steps": [
       {
-        "text": "Certify the authorized Personal Suitcase. Open DS-IMPORT and select Automatic hierarchy for JSON / JSON Lines or Parquet. Choose the source and a new hierarchy CSV name."
+        "text": "Certify the authorized Personal Suitcase. Open Convert to CSV and select Automatic hierarchy for JSON / JSON Lines or Parquet. Choose the source and a new hierarchy CSV name."
       },
       {
         "text": "JSON document mode retains one complete root; JSON Lines retains one root per physical nonblank line. No manual field mapping. For Parquet inspect schema and select supported top-level fields; canonical LIST, STRUCT and MAP are supported with qualified leaves."

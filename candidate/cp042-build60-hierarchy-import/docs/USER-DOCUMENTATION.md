@@ -1,6 +1,6 @@
 # Data Sculptor user documentation
 
-Build 60 LABS candidate | Human documentation 2026-12-21 d29 | Language reference r30
+Build 60 LABS candidate | Human documentation 2026-12-21 d30 | Language reference r31
 
 Not production Build 28. Supported = available in Build 60; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
@@ -2365,9 +2365,9 @@ Features: DS-DIRECTORY. Power Query: Not equivalent. R / tidyverse: Not equivale
 
 **GUI instructions**
 
-**1.** Place a UTF-8 .tsv file inside your authorized Personal Suitcase and certify. Open DS-IMPORT in the left workspace.
+**1.** Place a UTF-8 .tsv file inside your authorized Personal Suitcase and certify. Open Convert to CSV in the left workspace.
 
-**2.** TSV, JSON / JSON Lines and Parquet (flat projection and automatic hierarchy) are available; FITS is clearly marked planned. Select the TSV file, a new CSV filename, quoted or literal-tab dialect, and first-record or generated headers.
+**2.** TSV, JSON / JSON Lines and Parquet (flat projection and automatic hierarchy) are available; Only active formats are shown. FITS and DICOM are deferred. Select the TSV file, a new CSV filename, quoted or literal-tab dialect, and first-record or generated headers.
 
 **3.** Inspect sample to check bounded preview and estimate; this is not full validation or measured free disk space. Click Convert to CSV; cancellation is available before final publication. No data types or null markers are inferred.
 
@@ -2385,7 +2385,7 @@ Features: DS-IMPORT — TSV to CSV. Power Query: Get Data from Text/CSV. R / tid
 
 **GUI instructions**
 
-**1.** Place a UTF-8 .json, .jsonl or .ndjson in an authorized Personal Suitcase and certify. Open DS-IMPORT, then Open JSON / JSON Lines.
+**1.** Place a UTF-8 .json, .jsonl or .ndjson in an authorized Personal Suitcase and certify. Open Convert to CSV, then Open JSON / JSON Lines.
 
 **2.** Choose the source, new CSV filename, format and record selection. JSON selects an array of objects or one object at an explicit JSON Pointer; JSON Lines requires one root object per physical line.
 
@@ -2395,7 +2395,7 @@ Features: DS-IMPORT — TSV to CSV. Power Query: Get Data from Text/CSV. R / tid
 
 **Expected result:** One CSV row per selected record, with aligned ordered vector cells and retained evidence.
 
-**Scope:** GUI-only; no executable import command, implicit row expansion or vector-aware analytical operation. Automatic hierarchy is a separate mode; FITS remains planned.
+**Scope:** GUI-only; no executable import command, implicit row expansion or vector-aware analytical operation. Automatic hierarchy is a separate mode; FITS and DICOM are deferred.
 
 **Considerations:** GUI-only; no implicit row expansion or command; preserve original and Receipt.
 
@@ -2405,7 +2405,7 @@ Features: DS-IMPORT — JSON and JSON Lines to CSV. Power Query: Power Query JSO
 
 **GUI instructions**
 
-**1.** Place a .parquet file inside the authorized Personal Suitcase and certify. Open DS-IMPORT, then Open Parquet.
+**1.** Place a .parquet file inside the authorized Personal Suitcase and certify. Open Convert to CSV, then Open Parquet.
 
 **2.** Choose the local source and new CSV filename. Inspect schema to show rows, row groups, source column names, physical/logical types, codecs and supported status; no full validation yet.
 
@@ -2415,7 +2415,7 @@ Features: DS-IMPORT — JSON and JSON Lines to CSV. Power Query: Power Query JSO
 
 **Expected result:** Governed selected-column CSV derivative without a native Parquet analytical store.
 
-**Scope:** GUI-only; UNCOMPRESSED, SNAPPY, GZIP and ZSTD for qualified flat types; flat projection only; automatic hierarchy is separate; FITS planned. No executable import command or reverse export.
+**Scope:** GUI-only; UNCOMPRESSED, SNAPPY, GZIP and ZSTD for qualified flat types; flat projection only; automatic hierarchy is separate; FITS and DICOM deferred. No executable import command or reverse export.
 
 **Considerations:** GUI-only; source and Receipt retained; no executable import command.
 
@@ -2425,7 +2425,7 @@ Features: DS-IMPORT — Parquet to selected-column CSV. Power Query: Power Query
 
 **GUI instructions**
 
-**1.** Certify the authorized Personal Suitcase. Open DS-IMPORT and select Automatic hierarchy for JSON / JSON Lines or Parquet. Choose the source and a new hierarchy CSV name.
+**1.** Certify the authorized Personal Suitcase. Open Convert to CSV and select Automatic hierarchy for JSON / JSON Lines or Parquet. Choose the source and a new hierarchy CSV name.
 
 **2.** JSON document mode retains one complete root; JSON Lines retains one root per physical nonblank line. No manual field mapping. For Parquet inspect schema and select supported top-level fields; canonical LIST, STRUCT and MAP are supported with qualified leaves.
 
@@ -2520,9 +2520,9 @@ GUI metadata operation; Introduced: 47.
 Governed GUI conversion; Introduced: 57.
 
 - Inputs: Authorized local .tsv and verified Personal Suitcase; unique output name.
-- Procedure: Open DS-IMPORT, choose TSV, source, header/dialect, inspect sample and Convert to CSV.
+- Procedure: Open Convert to CSV, choose TSV, source, header/dialect, inspect sample and Convert to CSV.
 - Outputs and governance: New ordinary UTF-8 CSV and linked Receipt containing source/output SHA-256 and conversion settings.
-- Limits: GUI-only; UTF-8 optional BOM, strict widths, no coercion or overwrite, 32,768 columns; 1 Mi UTF-16 field and 4 Mi code-point record bound. Windows/N100 and Portable qualification pending. FITS is planned.
+- Limits: GUI-only; UTF-8 optional BOM, strict widths, no coercion or overwrite, 32,768 columns; 1 Mi UTF-16 field and 4 Mi code-point record bound. Windows/N100 and Portable qualification pending. FITS and DICOM are deferred.
 - Worked example: [Convert TSV into governed CSV](index.html#task-import-tsv) — governed TSV-to-CSV conversion
 
 #### DS-IMPORT — JSON and JSON Lines to CSV — Supported
@@ -2532,7 +2532,7 @@ Governed GUI conversion; Introduced: 58.
 - Inputs: Authorized local JSON/JSONL/NDJSON and verified Personal Suitcase; explicit record and field paths.
 - Procedure: Choose JSON adapter, select record object(s), inspect sample, declare scalar/vector fields and convert.
 - Outputs and governance: Ordinary CSV, one row per selected record; aligned ordered vectors using |~|; Receipt with SHA-256 and representation.
-- Limits: GUI-only, bounded UTF-8 parser; explicit missing/null/empty markers; reject ambiguity and deeper selected arrays. Vector-aware analytics, automatic hierarchy (separate mode) and FITS remain planned.
+- Limits: GUI-only, bounded UTF-8 parser; explicit missing/null/empty markers; reject ambiguity and deeper selected arrays. Automatic hierarchy is a separate available mode; vector-aware analytics remain planned. FITS and DICOM are deferred.
 - Worked example: [Convert JSON and JSON Lines into governed CSV](index.html#task-import-json) — governed JSON-to-CSV vector projection
 
 #### DS-IMPORT — Parquet to selected-column CSV — Supported
@@ -2542,7 +2542,7 @@ Governed GUI conversion; Introduced: 59.
 - Inputs: Authorized local .parquet and verified Personal Suitcase; supported flat columns.
 - Procedure: Open Parquet, inspect schema, select columns, review chunk sizes and Convert selected columns to CSV.
 - Outputs and governance: Ordinary CSV retaining source rows and selected columns; exact typed representation and source/output SHA-256 in Receipt.
-- Limits: UNCOMPRESSED, SNAPPY, GZIP, ZSTD; bounded sequential row groups; flat mode excludes nested fields; use Automatic hierarchy for compatible LIST/STRUCT/MAP; other codecs and FITS planned.
+- Limits: UNCOMPRESSED, SNAPPY, GZIP, ZSTD; bounded sequential row groups; flat mode excludes nested fields; use Automatic hierarchy for compatible LIST/STRUCT/MAP; other codecs and FITS and DICOM deferred.
 - Worked example: [Convert selected Parquet columns into governed CSV](index.html#task-import-parquet) — governed selected-column Parquet-to-CSV conversion
 
 #### DS-IMPORT — Automatic hierarchy to CSV — Supported
@@ -2859,4 +2859,4 @@ Governed GUI metadata and report; Introduced: 55.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r30 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r31 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
