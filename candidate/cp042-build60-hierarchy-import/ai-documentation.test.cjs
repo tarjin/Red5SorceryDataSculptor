@@ -15,7 +15,7 @@ const hash=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
 const payload=html.toString().match(/<script id="ai-documentation" type="application\/json">([\s\S]+?)<\/script>/);
 test("canonical guide, embedded text, generated PDF and manifest agree",()=>{
   assert.equal(manifest.source,"DS-WORKFLOW-LANGUAGE-REFERENCE.md");
-  assert.equal(manifest.revision,"2026-12-21 r31");
+  assert.equal(manifest.revision,"2026-12-21 r31a");
   assert.equal(hash(source),manifest.source_sha256);
   assert.equal(hash(html),manifest.page_sha256);
   assert.equal(hash(pdf),manifest.pdf_sha256);
@@ -89,8 +89,8 @@ test("documented literal DS-CALC escapes execute correctly and survive workflow 
   assert.equal(programs[1],"RETURN 'A"+slash+slash+"nB';");
   await verify(programs[0],"A\nB");
   await verify(programs[1],"A"+slash+"nB");
-  assert.match(md,/2026-12-21 r31 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
-  assert.match(html.toString(),/2026-12-21 r31 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
+  assert.match(md,/2026-12-21 r31a \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
+  assert.match(html.toString(),/2026-12-21 r31a \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
 });
 
 test("worked three-layer example matches canonical serialization and executes after import",async()=>{
@@ -253,7 +253,7 @@ test("inherited r05 canonical YEAR fragments split a JSON escape and import exac
 });
 test("r23 rendered PDF contains the clarified contract and exact YEAR escape fragments",()=>{
  const cp=require("node:child_process"),text=cp.execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
- for(const x of ["2026-12-21 r31","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
+ for(const x of ["2026-12-21 r31a","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
 });
 
 test("Build 60 published guides and download links match the implemented evidence contract",()=>{
@@ -385,5 +385,14 @@ test("Build 60 import manual and Copy for AI explain JSON vector contract",()=>{
   assert.match(value,/__DS_VECTOR_MISSING__/);
   assert.match(value,/ambiguous delimiter boundaries/);
   assert.match(value,/no executable DS-WORKFLOW, DS-STEPS or DS-CALC command/);
+ }
+});
+
+
+test("scientific market positioning and capability boundaries agree in all AI formats",()=>{
+ const pdfText=require("node:child_process").execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
+ for(const raw of [source.toString(),JSON.parse(payload[1]),pdfText,html.toString().split('<script id="ai-documentation"')[0]]){
+  const text=raw.replace(/\s+/g," ");
+  for(const phrase of ["broad applicability, not universal format compatibility","FITS and DICOM are deferred indefinitely","qualified Convert to CSV adapters","Do not invent FITS or DICOM commands","scientific visualization and DS Portable are roadmap capabilities","without requiring raw source data","regulatory compliance","Economics of Public Safety in Canada"])assert(text.includes(phrase),phrase);
  }
 });

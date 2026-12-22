@@ -1,3 +1,7 @@
+## AI-Assistance documentation revision r31a — scientific market positioning
+
+Documentation-only alignment: broad scientific applicability, active qualified formats, FITS and DICOM deferred indefinitely, planned statistical/geospatial/visualization capabilities and human-led AI review. Canonical Markdown, visible web page, Copy for AI, downloadable PDF and manifest regenerated together. No runtime, executable grammar, user-guide revision or production changes. Original r31 remains the historical baseline.
+
 ## Build 60 navigation revision (r31/d30)
 
 The collapsible human-facing workspace entry is **Convert to CSV**, with TSV, JSON / JSON Lines and Parquet only. DS-IMPORT remains the internal module and Receipt operation identifier. FITS and DICOM are deferred without a scheduled implementation. No change to converter cores, analytical engines, receipt semantics or production.
