@@ -27,11 +27,11 @@ test("all relative and internal help links resolve; human guide reachable from A
  for(const [,href] of html.matchAll(/\shref="([^"]+)"/g)){if(href.startsWith("#"))assert(anchors.has(href.slice(1)),href);else if(href.startsWith("data:text/plain;charset=utf-8;base64,")){assert.doesNotThrow(()=>require(path.join(baseline,"workflow-core.js")).parse(Buffer.from(href.split(",")[1],"base64").toString("utf8")))}else if(href==="https://red5sorcerydatasculptor.com/labs/"){assert.match(html,/href="https:\/\/red5sorcerydatasculptor\.com\/labs\/" target="_blank" rel="noopener noreferrer"/)}else{assert(!/^[a-z]+:/i.test(href),href);assert(fs.existsSync(path.resolve(docs,href)),href)}}
  assert.match(fs.readFileSync(path.join(base,"ai/index.html"),"utf8"),/href="\.\.\/docs\/"/);
  const ai=JSON.parse(fs.readFileSync(path.join(base,"ai/documentation-manifest.json"),"utf8"));
- assert.equal(ai.revision,"2026-12-21 r31");assert.equal(manifest.language_revision,ai.revision);
+ assert.equal(ai.revision,"2026-12-21 r31a");assert.equal(manifest.language_revision,ai.revision);
  for(const [name,key] of [["DS-WORKFLOW-LANGUAGE-REFERENCE.md","source_sha256"],["ai/index.html","page_sha256"],["ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf","pdf_sha256"]]){
   assert.equal(sha(path.join(base,name)),ai[key]);assert.equal(manifest.language_sha256[key],ai[key]);
  }
- assert.match(html,/AI language reference r31/);assert.match(md,/Language reference r31/);
+ assert.match(html,/AI language reference r31a/);assert.match(md,/Language reference r31a/);
 });
 test("search and status filtering, reset, and cross-link navigation work together",()=>{
  const handlers={},els={};
@@ -136,8 +136,8 @@ test("documentation examples preserve hard resource limits and date provenance r
  }
  await assert.rejects(()=>runCalc(calcExamples["date-days"],["9999.12.25.00.00.00.000"],{date:true}),/Row 0:/);
 });
-test("d30 usability contracts stay consistent across guide, workflow filenames, source and dictionary",()=>{
- assert.match(manifest.revision,/d30$/);
+test("d30a usability contracts stay consistent across guide, workflow filenames, source and dictionary",()=>{
+ assert.match(manifest.revision,/d30a$/);
  assert.equal((md.match(/Before every governed task:/g)||[]).length,1);
  assert.equal((html.match(/Before every governed task:/g)||[]).length,1);
  assert(!md.includes("Choose and certify the Suitcase and select or create a Master Work Order"));
@@ -170,12 +170,12 @@ test("published ZIP contains the exact 62 runnable examples and PDF preserves fi
  const python="import zipfile,json,sys\nr=json.load(open(sys.argv[1],encoding='utf8'))\nwith zipfile.ZipFile(sys.argv[2]) as z:\n e={s['filename']:s['workflow'].encode() for v in r.values() for s in v['steps'] if 'workflow' in s}; assert set(z.namelist())==set(e)|{'README.txt'}; assert z.testzip() is None; assert all(z.read(n)==b for n,b in e.items())";
  cp.execFileSync("python3",["-c",python,path.join(docs,"how-to-recipes.json"),path.join(docs,"HOW-TO-EXAMPLES.zip")]);
  const pages=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"}).split("\f");
- const text=pages.join("\n");assert.match(text,/Before every governed task:/);assert.match(text,/Build 60 LABS \| d30/);
+ const text=pages.join("\n");assert.match(text,/Before every governed task:/);assert.match(text,/Build 60 LABS \| d30a/);
  for(const marker of ["[space][space]NS[space][space][space]","A[space][space][space]B","IF IS_MISSING(v)","IF IS_MISSING(name)","RETURN COL(\"Old\");","Proposed, unscheduled","Replacement may be empty"])assert(text.includes(marker),marker);
  for(const r of Object.values(recipes))r.steps.forEach((s,i)=>{if(s.workflow){const hits=pages.filter(p=>p.includes(s.filename));assert.equal(hits.length,1,s.filename);assert(hits[0].includes("DS-STEPS for step "+Number(s.filename.match(/-step-(\d+)\.dsworkflow$/)[1]))&&hits[0].includes("BEGIN")&&hits[0].includes("END;"),s.filename)}});
  assert.equal(expected.length,62);
 });
-test("d30 tutorial revisions: explicit trimmed conversion, visible short input, precise date, common prerequisite and separate rename procedures",()=>{
+test("d30a tutorial revisions: explicit trimmed conversion, visible short input, precise date, common prerequisite and separate rename procedures",()=>{
  for(const id of ["parse-number","conversion-errors","convert","calculate","conditional","bin"]){
   const job=wf.parse(calcExamples[id].workflow).jobs[0];
   assert.equal(job.settings.whitespace,"both",id);assert.equal(job.settings.errorPolicy,"blank",id);
@@ -193,7 +193,7 @@ test("d30 tutorial revisions: explicit trimmed conversion, visible short input, 
  assert.match(a,/Choose one procedure; they are independent alternatives/);
  assert.match(a,/Procedure A: Existing Store/);assert.match(a,/Procedure B: New Store/);
  const pdf=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"});
- for(const x of ["Procedure A: Existing Store","Procedure B: New Store","NB → NB","2026.12.26.00.00.00.000","Before every governed task","Language reference r31"])assert(pdf.includes(x),x);
+ for(const x of ["Procedure A: Existing Store","Procedure B: New Store","NB → NB","2026.12.26.00.00.00.000","Before every governed task","Language reference r31a"])assert(pdf.includes(x),x);
 });
 
 test("three knowledge retention walkthroughs are searchable GUI-only guidance in all human guides",()=>{
@@ -237,7 +237,7 @@ test("user guide, task catalog and PDF contain only maintained use cases",()=>{
  for(const raw of [html,md,pdf,read("features.tsv"),read("how-to.tsv"),read("how-to-recipes.json")])assert.doesNotMatch(raw,/manuscript|prepare-manuscript|share the research story, not the source data/i);
  assert.equal(manifest.feature_count,40);assert.equal(manifest.task_count,74);assert.equal(manifest.workflow_examples,62);
 });
-test("d30 Data Story guided directory history and current annotation scope included in all human guides",()=>{
+test("d30a Data Story guided directory history and current annotation scope included in all human guides",()=>{
  const pdf=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"});
  for(const raw of [html,md,pdf]){
   const normalized=raw.replace(/\s+/g," ").toLowerCase();
@@ -245,7 +245,7 @@ test("d30 Data Story guided directory history and current annotation scope inclu
  }
 });
 
-test("d30 SDIR local file navigation is explained in each human guide without an executable command",()=>{
+test("d30a SDIR local file navigation is explained in each human guide without an executable command",()=>{
  const id="annotate-directory",r=recipes[id],pdf=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"});
  assert(r.steps.every(s=>!s.workflow&&!s.dssteps));
  for(const raw of [html,md,pdf]){
@@ -254,7 +254,7 @@ test("d30 SDIR local file navigation is explained in each human guide without an
  }
 });
 
-test("d30 human guides explain the SDIR and Data Story operation limits separately from Suitcase capacity",()=>{
+test("d30a human guides explain the SDIR and Data Story operation limits separately from Suitcase capacity",()=>{
  const id="annotate-directory",r=recipes[id],pdf=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"});
  assert(r.steps.every(s=>!s.workflow&&!s.dssteps));
  for(const raw of [html,md,pdf]){
@@ -263,13 +263,13 @@ test("d30 human guides explain the SDIR and Data Story operation limits separate
  }
 });
 
-test("d30 human guides express the same maintained-performance priority",()=>{
+test("d30a human guides express the same maintained-performance priority",()=>{
  const pdf=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"}).replace(/\s+/g," ");
  for(const raw of [html,md,pdf]){assert(raw.includes("Performance is no longer the primary development priority."));assert(raw.includes("Performance remains a guardrail against material regressions"));}
 });
 
 
-test("d30 human guides preserve benchmark scope and seconds-scale tradeoff",()=>{
+test("d30a human guides preserve benchmark scope and seconds-scale tradeoff",()=>{
  const pdf=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"});
  for(const raw of [html,md,pdf]){
   const t=raw.replace(/\s+/g," ");
