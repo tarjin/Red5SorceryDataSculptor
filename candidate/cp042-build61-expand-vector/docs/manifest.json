@@ -1,11 +1,11 @@
 {
   "candidate": "Build 61",
-  "revision": "2026-12-21 d31a",
-  "language_revision": "2026-12-21 r32a",
+  "revision": "2026-12-22 d31b",
+  "language_revision": "2026-12-22 r32b",
   "language_sha256": {
-    "source_sha256": "a6108725949ebd20d6640dd65f40462fac66b1e14f4c5deeb060ed6297095263",
-    "page_sha256": "a297986be036a8e9f01e6f5ab37f586a419de76d38f6530a1562047916951bf2",
-    "pdf_sha256": "ff12e9b38fddeda0e77f85b914207327829a01bbe946335534b0ac4a9ddb3cfb"
+    "source_sha256": "e86abc7cf269f61d9577df57dd6ded06779fbc0f22ee0936fb0d741039de97c6",
+    "page_sha256": "63a7bd95aaf2195492a1dab36a79aa945afadd0ea4b7e7ca6bd47af5cd03b5cb",
+    "pdf_sha256": "6cc700247fa4b6842550af9c6641495d4983dcd8f39233f661fbcbd71e87a14d"
   },
   "feature_count": 41,
   "task_count": 75,
@@ -13,11 +13,11 @@
   "sha256": {
     "features.tsv": "c9d0b851825ee5cc29202b1f29fc13bd0db4ddc98606ee1be4e32b4e9b887cb5",
     "how-to.tsv": "eb9add01868a7ae75798ff2388892be7647993b875775dffe382390f657641cd",
-    "page.template.html": "e30d6815d5877b20c34c52e4cd6cb23f6a479fa3f87560aea52e6a345c50a2ec",
-    "index.html": "1c0c9e281f1399dc31e54d41ed01e87be4afed283337991e3e011d0b164e66bf",
-    "USER-DOCUMENTATION.md": "db4f0328f6d3c904e56cab574364fe60beac1da944b30099b363d15e2bd2968e",
-    "USER-DOCUMENTATION.pdf": "8aa9fb32d54a6c0fc8a012ede5d5ecb61c592a830335f959d945474d640b7fda",
+    "page.template.html": "1dda3b7a9c107bbb9b2b538fa7446ac830b5e43c755ef5da66725d813bcc34c7",
+    "index.html": "0b94bffee359d4364980ec406716aef346c9389f77d08902c260d5d23bc45308",
+    "USER-DOCUMENTATION.md": "0f0174809ff4e871ae04356c8524aba25a816621bad239c53ca3d1683b6b9eb5",
+    "USER-DOCUMENTATION.pdf": "8c95c8edcbeb127a58bc7d440886c4f4439db2a18975b603b2df17472ec545ab",
     "how-to-recipes.json": "9bcab55861c0fc6125f243765b8e50039637ce92ff0bba4a3b49e0e78fd9b3f8",
-    "HOW-TO-EXAMPLES.zip": "aa91445bf6af49e92b300496a9e31bb5f1feba03cdaf3c6f86d5b1e3410b0990"
+    "HOW-TO-EXAMPLES.zip": "9164c37854c496209c90a36e74176ed7638848cea9a2debfa891eda6ee489369"
   }
 }

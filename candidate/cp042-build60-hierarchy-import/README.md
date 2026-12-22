@@ -1,3 +1,7 @@
+## AI-Assistance documentation revision r31b — About Red5Sorcery Research Labs
+
+Documentation-only update dated 22 December 2026: the approved institutional About section, multidisciplinary research interests, CSV analytical potential and research commitments are included verbatim in the canonical DS-WORKFLOW / DS-STEPS Markdown, visible AI Assistance page, Copy AI Documentation payload and downloadable PDF. Human guide revision d30b aligns the language-reference revision and fingerprints. No changes to runtime, executable grammar, candidate qualification or production Build 28. Historical revisions remain in Git.
+
 ## AI-Assistance documentation revision r31a — scientific market positioning
 
 Documentation-only alignment: broad scientific applicability, active qualified formats, FITS and DICOM deferred indefinitely, planned statistical/geospatial/visualization capabilities and human-led AI review. Canonical Markdown, visible web page, Copy for AI, downloadable PDF and manifest regenerated together. The companion user guide received a cross-reference-only revision to align the AI language revision and fingerprint; no feature or tutorial changes. No runtime, executable grammar or production changes. Original r31 remains the historical baseline.

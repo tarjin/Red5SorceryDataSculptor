@@ -2,7 +2,7 @@
 
 **Red5Sorcery Data Sculptor | CP042 Build 61 Vector Expansion LABS candidate**
 
-Documentation revision: 2026-12-21 r32a (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Applies to the isolated Build 61 development candidate, not production Build 28.
+Documentation revision: 2026-12-22 r32b (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Applies to the isolated Build 61 development candidate, not production Build 28.
 
 Build 56 extends qualified Build 55 r25/d24 (source commit eb797c1dff3509731a6298c3b552001288da4af8; qualification run 50931018841) with public research navigation and candidate provenance labels only. Analytical engines, executable languages, SDIR and Data Story schemas, production Build 28 and benchmark scoring are unchanged. Build 55 extends the qualified Build 54 searchable SDIR candidate (f3bc77e8a9a54e241d6ed108a459151ad86e793f; qualification run 50919283629) with direct local file navigation, preserving all search, filtering, sorting and lineage semantics. The frozen Build 52 baseline is baseline/build52-qualified, commit 7ad564a97e788610ea9683a41ade880714035a3b (r17/d16; 296 automated tests and Linux Chromium simulated filesystem acceptance, run 50907359750). Build 52 documentation-only r18/d17 clarified evolving-Suitcase reconciliation (qualification 50910127930). Build 53 r20/d19 removed the fixed 32-publication Directory History ceiling from the earlier r19/d18 candidate, retaining actual resource budgets. Build 55 r25/d24 clarifies the observed seconds-scale performance tradeoff; Build 55 r24/d23 records the strategic development priority without changing runtime or executable grammar. Build 55 r23/d22 is a documentation-only clarification of SDIR snapshot limits versus Suitcase capacity; the qualified r22/d21 runtime is unchanged (96ed478f32fe684c399a1cb32f8f80a39b3a0b44, run 50922292209). Build 55 adds no analytical engine or executable grammar changes; native Windows/Edge and N100 acceptance remain pending.
 
@@ -13,6 +13,53 @@ Build 50 extends frozen Build 49 (r10/d09, DS-DATASTORY); Build 49 extends froze
 Qualification: 217/217 frozen Build 46 regression tests and 5/5 new governance core tests passed; the composed-engine synthetic disk/worker test linked 28/28 governed Receipts to the exact Certificate SHA-256 and declared Certifier ID. The disk-backed metadata smoke test published, reloaded and exported a 16,384-column dictionary and refused a modified active Certificate. Build 48 uses the separately qualified Rust 1.100.1 DS-FINGERPRINT payload (3/3 native Rust tests, 6/6 host/WASM tests and byte-identical rebuild); its integrated host is further qualified against the packed WASM. Build 50 r12/d11 passed the complete isolated GitHub Actions qualification (run 50889078653), including 217 inherited tests, 69 candidate tests and Linux Chromium with simulated Suitcase permission APIs. The subsequent r13/d12 independent-review documentation passed the complete isolated GitHub Actions qualification (run 50894288476). Revision r14/d13 passed the complete isolated qualification (run 50898893856). Revision r15/d14 updates documentation scope only; the runtime is unchanged. Native Windows/Edge file permissions/rename and native N100 tests remain pending. This is a development candidate, not a production or lab-qualified release. Do not use a candidate-created successor SMAP with an older build.
 
 Build 51 is a development candidate. Its qualification results are tracked separately; no native Windows/Edge or N100 qualification is implied.
+
+## About Red5Sorcery Research Labs
+
+Based in Halifax, Nova Scotia, Canada, Red5Sorcery Research Labs aspires to become a nationally trusted, independent Canadian research institute dedicated to open, rigorous and reproducible scientific research, with an international outlook.
+
+### Our research interests
+
+- Economics of public safety
+- Poverty and economic inequality
+- Housing affordability
+- Employment and economic mobility
+- Demographic and social change
+- Psychology and social sciences
+- Biotechnology and life sciences
+- Chemistry and materials science
+- Physics
+- Astronomy
+- Environmental science
+- Geospatial and regional analysis
+- Data engineering and computational efficiency
+- Scientific reproducibility
+- Data governance and analytical knowledge preservation
+
+### Beyond disciplinary boundaries
+
+**If your data can be represented in CSV format, we can explore its analytical potential.**
+
+Our research interests are not limited to the disciplines listed above. Data Sculptor is our enabling research workbench, designed to provide a common foundation for data preparation, transformation, integration, statistical analysis, visualization, geospatial analysis, governance and reproducibility, subject to supported and validated analytical methods.
+
+We welcome new scientific questions, new datasets and new applications across disciplines.
+
+### Our commitment
+
+We are committed to:
+
+- Scientific integrity
+- Editorial independence
+- Nonpartisan inquiry
+- Analytical transparency
+- Research reproducibility
+- Data privacy and responsible data stewardship
+
+We follow the evidence regardless of whether it supports our initial hypotheses.
+
+Our ambition is to make meaningful, reproducible research accessible to researchers, educators, students, journalists, policymakers and the public.
+
+**Preserve the entire Data Story. Advance human knowledge.**
 
 ## Scientific market positioning — broad applicability, not universal format compatibility
 
