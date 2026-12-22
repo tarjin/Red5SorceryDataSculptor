@@ -108,6 +108,7 @@ function mountJSON(body,box,captured){
  const form=el("div");form.className="ds57-form";body.append(form);
  const label=(name,input)=>{const l=el("label",name);l.append(input);form.append(l);return input;};
  const select=(id,rows,v)=>{const s=el("select",undefined,id);for(const [value,text] of rows){const o=el("option",text);o.value=value;s.append(o)}s.value=v;return s;};
+ const restoredSource=jsonState.source;
  const source=label("Local JSON or JSON Lines source",select("ds58-source",[["","Select a source file"]],jsonState.source));
  const output=label("New CSV filename",el("input",undefined,"ds58-output"));output.value=jsonState.output;output.placeholder="dataset-import.csv";
  const format=label("Input format",select("ds58-format",[["json","JSON document"],["jsonl","JSON Lines (.jsonl / .ndjson)"]],jsonState.format));
@@ -124,7 +125,7 @@ function mountJSON(body,box,captured){
  const alias=label("CSV column name",el("input",undefined,"ds58-alias"));alias.placeholder="Email";
  const add=el("button","Add selected field","ds58-add");form.append(add);
  const fields=el("div",undefined,"ds58-fields");form.append(fields);
- const policy=el("p","Representation: primitive type consistency is strict; numbers retain exact source spelling. Null, missing and empty-vector states are distinct. Missing/null/empty-string vector elements use visible reserved markers; literal collisions and ambiguous |~| boundaries are refused. Deeper arrays or objects selected as a value are refused; choose scalar leaf paths. Vector-aware analytical operations are not introduced by this adapter.");form.append(policy);
+ const policy=el("p","Representation: primitive type consistency is strict; numbers retain exact source spelling. Null, missing and empty-vector states are distinct. Scalar missing/null = __DS_MISSING__ / __DS_NULL__; empty scalar = blank. Empty vector = blank; missing/null vector = __DS_VECTOR_MISSING__ / __DS_VECTOR_NULL__. Missing/null/empty-string elements = __DS_MISSING__ / __DS_NULL__ / __DS_EMPTY_STRING__; literal collisions and ambiguous |~| boundaries are refused. Deeper arrays or objects selected as a value are refused; choose scalar leaf paths. Vector-aware analytical operations are not introduced by this adapter.");form.append(policy);
  const info=el("p",jsonState.status,"ds58-status");info.setAttribute("role","status");
  const bar=el("progress",undefined,"ds58-progress");bar.hidden=true;form.append(bar,info);
  const actions=el("div");actions.className="ds57-actions";form.append(actions);const go=el("button","Convert to CSV","ds58-convert"),cancel=el("button","Cancel","ds58-cancel");go.className="primary";cancel.disabled=true;actions.append(go,cancel);
@@ -146,7 +147,7 @@ function mountJSON(body,box,captured){
   else{const ul=el("ul");for(const f of suggestions){const li=el("li",f.alias+" ("+f.mode+")");ul.append(li)}preview.append(ul)}
  }catch(e){preview.append(el("p","Inspect refused: "+e.message));}finally{if(panel===box)update()}};
  use.onclick=()=>{try{const next=[...jsonState.fields];for(const f of suggestions){if(next.some(x=>x.mode===f.mode&&x.path===f.path&&(x.elementPath||"")===(f.elementPath||"")))continue;let a=f.alias,k=2;while(next.some(x=>x.alias===a))a=f.alias+" ("+(k++)+")";next.push({...f,alias:a})}J.normalizeConfig({...config(),fields:next});jsonState.fields=next;info.textContent="Review and remove unwanted fields before conversion.";paintFields()}catch(e){info.textContent=e.message}};
- (async()=>{try{const names=[];for await(const [n,x] of captured.handle.entries())if(x.kind==="file"&&jsonSource(n))names.push(n);if(panel!==box||suitcase!==captured)return;for(const n of names.sort()){const option=el("option",n);option.value=n;source.append(option)}source.value=jsonState.source;update();if(!names.length)info.textContent="Place a .json, .jsonl or .ndjson file in this Personal Suitcase, then reopen DS-IMPORT.";}catch(e){info.textContent="Cannot list JSON files: "+e.message}})();paintFields();
+ (async()=>{try{const names=[];for await(const [n,x] of captured.handle.entries())if(x.kind==="file"&&jsonSource(n))names.push(n);if(panel!==box||suitcase!==captured)return;for(const n of names.sort()){const option=el("option",n);option.value=n;source.append(option)}source.value=restoredSource;update();if(!names.length)info.textContent="Place a .json, .jsonl or .ndjson file in this Personal Suitcase, then reopen DS-IMPORT.";}catch(e){info.textContent="Cannot list JSON files: "+e.message}})();paintFields();
  cancel.onclick=()=>{if(!committing)control?.abort()};
  go.onclick=async()=>{
   if(!available()||suitcase!==captured||!jsonSource(source.value)||!safeOutput(output.value))return;
