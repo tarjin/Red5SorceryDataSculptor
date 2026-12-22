@@ -1,0 +1,31 @@
+REQUIRES
+    STORE 'Fixture.csv';
+
+BEGIN
+    EXECUTE 'Calculate scores';
+END;
+
+MASTER WORK ORDER 'Calculate scores';
+BEGIN
+    EXECUTE 'Calculate Score Band';
+END;
+
+WORK ORDER 'Calculate Score Band';
+{
+Adapt ID and Store alias to your certified data; original source and SRID remain immutable.
+}
+BEGIN
+    USE STORE 'Fixture.csv';
+    CALCULATE COLUMN CONFIGURATION
+        '{"columns":["ID"],"outputs":["Score Band"],"settings":{"vers'
+        'ion":1,"mode":"row","program":"// DS-CALC row-wise example; '
+        'adapt exact aliases to your Store.\nLET score: NUMBER = NUMB'
+        'ER(COL(\"ID\"));\nIF IS_MISSING(score) {\n    RETURN MISSING'
+        ';\n}\nLET adjusted: NUMBER = score;\nFOR increment IN [1, 2,'
+        ' 3] {\n    adjusted = adjusted + increment;\n}\nCASE WHEN ad'
+        'justed >= 90 { RETURN \"High\"; }\nWHEN adjusted >= 60 { RET'
+        'URN \"Medium\"; }\nELSE { RETURN \"Low\"; }\n","outputType":'
+        '"TEXT","whitespace":"preserve","blankIsMissing":true,"missin'
+        'gMarkers":["NA","N/A"],"missingPolicy":"blank","errorPolicy"'
+        ':"abort"}}';
+END;
