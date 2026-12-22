@@ -1,0 +1,80 @@
+# Build 57 — DS-IMPORT workspace and TSV ingestion candidate
+
+Isolated from qualified Build 56 commit 829637f711a5f8bd6dde38934b2bcc2c794c15c5. Adds DS-IMPORT left workspace, one working TSV adapter and planned JSON/JSONL, Parquet, FITS options. FITS will have its own HDU inspection/selection workflow when qualified; it is not executable now. Strict UTF-8 streaming browser host conversion and banked Rust/WASM SHA-256, source retention, checked staged CSV, Certificate-linked Receipt, no overwrite, cancellation before commit and attributable cleanup. No executable import grammar or alternate analytical engine. AI Assistance r27 and guide d26. Native Windows/Edge/N100 and Portable qualification pending. Production Build 28 and benchmark baseline unchanged.
+
+# Build 56 — Research and documentation navigation
+
+Build 56 adds three keyboard-accessible links to the workspace sidebar: Documentation, AI Assistance, and R&D & Benchmarks. The public LABS link opens a new tab only on user action, with noopener/noreferrer; no Suitcase data or credentials are appended, no automatic research fetch and no new usage analytics. The analytical workspace remains active. The guide links LABS and records the purpose, evidence scope, provisional rankings, connectivity dependency and no new command. AI Assistance r26 and user guide d25, including their downloadable formats. Candidate provenance labels updated; existing analytical engines, executable examples, grammar and artifact schemas remain unchanged. Isolated from qualified Build 55 r25/d24 source eb797c1dff3509731a6298c3b552001288da4af8 (run 50931018841). Production Build 28 and benchmark baselines untouched. Native Windows/N100 acceptance remains pending.
+
+## Build 55 documentation-only revision r25/d24
+
+Clarifies the measured seconds-scale tradeoff using the reviewed December 21 pooled N100 heavyweight medians: Build 28 92.296 s, Polars 90.167 s, DuckDB 96.234 s. The comparative field remains incomplete; whole-workflow differences are not isolated governance costs, and other arenas or repeated operations may have larger practical gaps. The AI Assistance web/Markdown/PDF and human guides align. No runtime, examples, grammar, production or benchmark scoring changes. Prior r24/d23 is preserved at source commit `d1383683ef3a89f7d892e43a75eff4cdd771175f` (qualification run 50929623048).
+
+## Build 55 documentation-only revision r24/d23
+
+Records the 21 December 2026 strategic development priority: performance is a maintained engineering guardrail, not the primary development driver. The focus is trustworthy analytical methodology, correctness, governance, usability, privacy, personal and institutional memory, and independent review. The canonical AI reference, web copy, PDF and matching human guide convey this direction. No changes to executable DS-WORKFLOW, DS-STEPS, DS-CALC, analytical engines, runtime, qualification boundaries, benchmark scoring or production Build 28. The previous r23/d22 documentation and qualified runtime remain historical evidence.
+
+## Build 55 documentation-only revision r23/d22
+
+Clarifies the **30,000 observed root files per SDIR snapshot** and **64 MiB serialized HTML per SDIR** publication/restore boundaries, not Suitcase storage or source dataset size limits. The Data Story inventory has its own independent 30,000-file bound; automatic recovery and Directory History budgets are separate. Runtime, executable languages, analytical engines, production, and benchmarking baselines are byte-for-byte unchanged from qualified r22/d21 source commit `96ed478f32fe684c399a1cb32f8f80a39b3a0b44`. No new unlimited-capacity claim; large-inventory Windows/N100 qualification remains pending.
+
+# Build 55 — Navigable standalone SDIR candidate
+
+Isolated from qualified Build 54 r21/d20 (f3bc77e8a9a54e241d6ed108a459151ad86e793f; run 50919283629). A newly published standalone SDIR opened as a hostless local file beside the Suitcase files supports double-click on linked filenames and keyboard-accessible Open file links. Only observed supported document/data/report/image filenames get safely encoded relative basename links; no absolute drive paths, traversal, executables, scripts, shortcuts, macro-enabled or unknown file types. Hosted/embedded reports and JavaScript-disabled viewing do not enable navigation. New tabs use noopener/noreferrer; the browser decides preview or download. No native Windows app launcher, installation, or guarantee of target existence/identity or access control. Open trusted files only. Search/sort cache original values; action labels are not metadata. Original SDIR/Receipt bytes and historical snapshots unchanged. Build 54 search/filter/group-local sorting and governance retained.
+
+Why: reviewers, colleagues and future analysts can move from contextual discovery directly to retained evidence without copying long filenames or running Data Sculptor. Portable institutional/personal memory. AI Assistance r22 and user documentation d21; no new executable command, analytical engine or production/benchmark change. Native Windows/Edge/N100 qualification remains pending.
+
+# Build 54 — Searchable standalone SDIR candidate
+
+Isolated from banked Build 53 r20/d19 (`e5fe8698e7afbb5d8383ae0bed7471902cd05be4`). Production Build 28, analytical engines and benchmark baselines are unchanged. New SDIR HTML reports allow offline global search across all table columns (hidden metadata included), combined per-column filters, ascending/descending group-local sorting, result row count, and reset to published order. Sizes sort by exact bytes, source column ordinals numerically, and text naturally; empty values last, stable ties. Existing grouping, historical context, reveal and print controls remain. Filtered printing identifies the active view; no original report, manifest, Receipt or source data is edited. Older SDIRs do not acquire new controls. JavaScript-disabled readers retain static content. Filters are not redaction.
+
+**Why:** accessible, context-aware institutional and personal memory for reviewers and recipients who do not have Data Sculptor. AI Assistance r21 and human guide d20 describe scope, use and limitations; no new executable command. Browser acceptance uses Linux Chromium and simulated filesystem permission APIs; native Windows/Edge/N100 remains pending.
+
+# Build 53 — DS-DATASTORY Directory History candidate
+
+Isolated from banked Build 52 runtime plus its qualified documentation-only r18/d17 update. Build 53 adds Directory History and scope-aware current annotation restoration to DS-DATASTORY. All five metadata fields are displayed, each eligible SDIR and linked Certificate's exact bytes are checked against its unique successful publication Receipt, and changes are compared only against a validated in-scope recorded predecessor. Filtered rows require selected evidence references; complete current inventory opt-in does not broaden annotation scope. No source file bytes are scanned or historical artifacts modified. No fixed SDIR-count limit: all scoped eligible publications are processed incrementally within the actual 200,000 retained-observation and 64 MiB metadata/output budgets. Resource omissions are counted, bounded validated history is retained, and current annotations withheld if latest cannot be established. Explicit limits and ambiguity handling; no executable language, analytical engines or production changes. AI Assistance r20 / human documentation d19. Native Windows/Edge/N100 acceptance pending.
+
+## Why: institutional and personal memory
+
+An analyst can understand what the current files mean and how a Suitcase evolved, without conflating historic metadata with live observations. Modified or new files are not assigned stale annotations; deleted items remain visible in historical snapshots. Directory observations are not file-content verification. Reviewers can follow the exact publication certificate and predecessor rather than assuming chronological adjacency or inferring a rename.
+
+# Build 52 — DS-DIRECTORY session continuity candidate
+
+Build 52 extends the isolated Build 51 SDIR baseline without changes to the analytical engines, executable language, production Build 28 or benchmarking baselines. Newly opened and certified Personal Suitcases automatically restore the latest uniquely valid SDIR by canonical UTC filename timestamp, verify the exact report bytes against the retained successful Receipt and recorded Certificate reference, and reconcile metadata by exact observed filename, size and last-modified time. Invalid newer candidates are reported and skipped. Equal-time competing valid snapshots or exhausted search bounds require explicit selection. The automatic operation is read-only, runs once per newly opened certified Suitcase, and does not replace drafts or historical selection on refresh or in-place recertification. Publication remains explicit and immutable. AI Assistance r17 / human documentation d16. Native Windows permission and rename qualification remains pending.
+
+## Banked Build 52 and evolving-Suitcase documentation
+Qualified release r17/d16 is preserved at `baseline/build52-qualified` (7ad564a97e788610ea9683a41ade880714035a3b). Qualification run 50907359750 passed 296 automated tests and Linux Chromium simulated filesystem acceptance. Documentation-only r18/d17 explicitly explains current-filesystem authority, exact observation matching, new/modified/deleted/renamed files, skipped annotated entry counts, immutable historic snapshots, and why same-size/same-time replacements cannot be independently detected by observation matching. No runtime changes or production promotion. Native Windows/Edge and N100 acceptance remain pending.
+
+
+## Inherited Build 51 — DS-DIRECTORY candidate
+
+New isolated candidate based on the banked Build 50 governance baseline and r15/d14 documentation. Production Build 28 and benchmark baselines remain unchanged. DS-DIRECTORY preserves existing groupings and artifacts while adding five optional visible-by-default metadata columns (two descriptions, row highlight colour, text colour and tags), search including hidden columns, group-local sorting and Add/Edit Metadata. User-authored drafts are retained by explicit SDIR publication with a linked RCPT. Load an explicitly selected prior SDIR with the matching report digest and exact observed file name/size/mtime; no source integrity or authentication claim. No executable language changes. All AI Assistance formats and human guide explain personal/institutional context, handover and independent review (r16/d15). Native Windows permission and strict rename qualification remain pending.
+
+Specification: https://docs.google.com/document/d/1zEg-7qC_InoEiqy0P9JGZ5ctD8p0ubsEEswVMJpVcVU/edit
+
+# Inherited Build 50 — Project governance candidate
+
+Isolated from frozen Build 49 (r10/d09); production Build 28 remains unchanged. Required Certifier ID and optional Project ID accept Unicode identifiers. Project context is recorded in newly issued Certificates only; historical records are not rewritten. DS-DATASTORY filters exact linked Project IDs and records effective scope. No executable workflow grammar change. DS Portable is out of scope. Native Windows/Edge qualification remains separate.
+
+## Inherited DS-DATASTORY capability
+
+Built on frozen Build 49 documentation baseline `f5110d0c5e8eaad6a36993b8c38f1539ec4c4954`, which inherits frozen Build 48. Production Build 28 and all existing analytical engines and earlier benchmark baselines are unchanged.
+
+Specification: https://docs.google.com/document/d/1eLGmPgGckKtnveSvePTwwRocTMHMKho7KNf94kKGf3w/edit
+
+## Feature
+Choose and certify a Personal Suitcase, open DS-DATASTORY, inspect retained evidence, choose period, exact independent Certifier, Certificate and Project ID filters, report sections, selected supporting artifacts and optional narrative. Preview the exact output size and evidence scope. Generate and save an immutable `__DS__DSTR__<UTC>__<UUID>.html` plus exact linked RCPT. Download the HTML, read offline, navigate, search and print. Output schema 1. Current inventory and dictionary snapshot inclusion outside filtered history is explicit.
+
+Reads only bounded metadata, retained selected results/charts, and explicit fingerprint CSV manifests; no analytical kernel invocation, raw source/column scans or input hash recalculation. No historical source-file digest verification; selected SDIR and linked Certificate bytes are checked against their publication Receipt in Build 53. Active Certificate verification and the digest of the newly created HTML are separate publication checks. Filename matches do not prove unchanged contents. Two staged artifacts with readback, collision refusal, rollback of owned files on failed commit, no overwrite. Single-user Suitcase semantics apply; filesystem does not support atomic two-file transactions.
+
+## Known candidate limits
+- Retained certified records are interpreted only where known; unknown formats, missing fields/refs, historical Certificate digests not recomputed except linked SDIR publication validation in Build 53. Stored Work Order files are inert, Master Work Order hierarchy only where retained in aliases/maps. Explicit SMAP/Receipt relationships, not graph reconstruction.
+- Full-width recorded dictionary data supports 16,384 ordinals. Exact historical header names require retained source-bound HINV evidence; sparse DICT versions alone cannot reconstruct headers. No source scans.
+- Existing PNG graphics only; unsafe or unsupported SVG is explicitly declined. No companion file hyperlinks (exact names and in-document anchors instead). Results and graphics are selected and opt-in. Author narrative is free text. No new executable DS-WORKFLOW or DS-STEPS command.
+- Inventory cap 30,000 root files, each metadata artifact 16 MiB, cumulative metadata bytes 64 MiB, each PNG 8 MiB and 16 million pixels, each CSV 200,000 rows, generated HTML 64 MiB. Limits are explicit; resource/performance qualification on N100 pending. Large or missing metadata is disclosed; oversized report refuses. Certificate access uses existing bounded canonical authorization. File metadata change detection is best-effort, not a filesystem lock.
+- Linux Chromium fixture uses simulated filesystem/permissions; native Windows/Edge and Chrome strict rename, resource and operational qualification remain pending.
+- AI Assistance language reference r15; human documentation d14; 69 tasks, including GUI-only walkthroughs for institutional knowledge transfer, regulated evidence review and personal knowledge retention after a year; original executable grammar and examples preserved.
+
+## Qualification
+The Build 50 runtime and r11/d10 documentation baseline passed the complete isolated GitHub Actions qualification (run 50887497538). The banked r12/d11 release also passed full qualification (run 50889078653) and remains unchanged at baseline/build50-qualified. Revision r13/d12 added the product philosophy, personal/institutional memory and independent analytical review procedure and passed full qualification (run 50894288476). Revision r14/d13 explains why DS-CALC, DS-WORKFLOW and DS-STEPS exist, their complementary relationship to governed evidence, and the explain-before-generating AI authoring principle; it passed full qualification (run 50898893856). Revision r15/d14 updates the documentation scope. Cross-Suitcase search remains prospective. No runtime or workflow grammar changes.
+Run `node --test governance.test.cjs ai-documentation.test.cjs user-documentation.test.cjs fingerprint.test.mjs datastory.test.cjs`, `node verify-composition.cjs`, `node metadata-smoke.cjs`, `node engine-smoke.cjs`, and `node browser-smoke.cjs`. See isolated candidate Actions for results. Regenerate guides with `python generate-ai-docs.py && python generate-user-docs.py`.
