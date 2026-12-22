@@ -2,7 +2,7 @@
 
 **Red5Sorcery Data Sculptor | CP042 Build 60 DS-IMPORT LABS candidate**
 
-Documentation revision: 2026-12-22 r31b (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Applies to the isolated Build 60 development candidate, not production Build 28.
+Documentation revision: 2026-12-22 r31c (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Applies to the isolated Build 60 development candidate, not production Build 28.
 
 Build 56 extends qualified Build 55 r25/d24 (source commit eb797c1dff3509731a6298c3b552001288da4af8; qualification run 50931018841) with public research navigation and candidate provenance labels only. Analytical engines, executable languages, SDIR and Data Story schemas, production Build 28 and benchmark scoring are unchanged. Build 55 extends the qualified Build 54 searchable SDIR candidate (f3bc77e8a9a54e241d6ed108a459151ad86e793f; qualification run 50919283629) with direct local file navigation, preserving all search, filtering, sorting and lineage semantics. The frozen Build 52 baseline is baseline/build52-qualified, commit 7ad564a97e788610ea9683a41ade880714035a3b (r17/d16; 296 automated tests and Linux Chromium simulated filesystem acceptance, run 50907359750). Build 52 documentation-only r18/d17 clarified evolving-Suitcase reconciliation (qualification 50910127930). Build 53 r20/d19 removed the fixed 32-publication Directory History ceiling from the earlier r19/d18 candidate, retaining actual resource budgets. Build 55 r25/d24 clarifies the observed seconds-scale performance tradeoff; Build 55 r24/d23 records the strategic development priority without changing runtime or executable grammar. Build 55 r23/d22 is a documentation-only clarification of SDIR snapshot limits versus Suitcase capacity; the qualified r22/d21 runtime is unchanged (96ed478f32fe684c399a1cb32f8f80a39b3a0b44, run 50922292209). Build 55 adds no analytical engine or executable grammar changes; native Windows/Edge and N100 acceptance remain pending.
 
@@ -27,6 +27,7 @@ Based in Halifax, Nova Scotia, Canada, Red5Sorcery Research Labs aspires to beco
 - Demographic and social change
 - Psychology and social sciences
 - Biotechnology and life sciences
+- Nutrition and dietary science
 - Chemistry and materials science
 - Physics
 - Astronomy

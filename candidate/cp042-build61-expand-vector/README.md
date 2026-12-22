@@ -1,3 +1,7 @@
+## AI-Assistance documentation revision r32c — Nutrition and dietary science
+
+Documentation-only update dated 22 December 2026: nutrition and dietary science is added to the approved Research Labs About section in the canonical DS-WORKFLOW / DS-STEPS Markdown, visible AI Assistance page, Copy AI Documentation payload and downloadable PDF. Human guide revision d31c aligns the language-reference revision and fingerprints. No runtime, executable grammar, candidate qualification, or production Build 28 changes. Historical revisions remain in Git.
+
 ## AI-Assistance documentation revision r32b — About Red5Sorcery Research Labs
 
 Documentation-only update dated 22 December 2026: the approved institutional About section, multidisciplinary research interests, CSV analytical potential and research commitments are included verbatim in the canonical DS-WORKFLOW / DS-STEPS Markdown, visible AI Assistance page, Copy AI Documentation payload and downloadable PDF. Human guide revision d31b aligns the language-reference revision and fingerprints. No changes to runtime, executable grammar, candidate qualification or production Build 28. Historical revisions remain in Git.

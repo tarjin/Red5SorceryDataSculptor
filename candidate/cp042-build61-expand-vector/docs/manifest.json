@@ -1,11 +1,11 @@
 {
   "candidate": "Build 61",
-  "revision": "2026-12-22 d31b",
-  "language_revision": "2026-12-22 r32b",
+  "revision": "2026-12-22 d31c",
+  "language_revision": "2026-12-22 r32c",
   "language_sha256": {
-    "source_sha256": "e86abc7cf269f61d9577df57dd6ded06779fbc0f22ee0936fb0d741039de97c6",
-    "page_sha256": "63a7bd95aaf2195492a1dab36a79aa945afadd0ea4b7e7ca6bd47af5cd03b5cb",
-    "pdf_sha256": "6cc700247fa4b6842550af9c6641495d4983dcd8f39233f661fbcbd71e87a14d"
+    "source_sha256": "f91f1a2d7854d72bd711f95b994ee648896ef034635cca057d3cca971b073416",
+    "page_sha256": "78e2d03699a69f46ac4cdc4249f3bddbb9bc56a59f58764789cb86f513aa8e29",
+    "pdf_sha256": "bab29475d0928cbef9b5f057972ab7983436596e4e58893452050b610e81f03b"
   },
   "feature_count": 41,
   "task_count": 75,
@@ -13,11 +13,11 @@
   "sha256": {
     "features.tsv": "c9d0b851825ee5cc29202b1f29fc13bd0db4ddc98606ee1be4e32b4e9b887cb5",
     "how-to.tsv": "eb9add01868a7ae75798ff2388892be7647993b875775dffe382390f657641cd",
-    "page.template.html": "1dda3b7a9c107bbb9b2b538fa7446ac830b5e43c755ef5da66725d813bcc34c7",
-    "index.html": "0b94bffee359d4364980ec406716aef346c9389f77d08902c260d5d23bc45308",
-    "USER-DOCUMENTATION.md": "0f0174809ff4e871ae04356c8524aba25a816621bad239c53ca3d1683b6b9eb5",
-    "USER-DOCUMENTATION.pdf": "8c95c8edcbeb127a58bc7d440886c4f4439db2a18975b603b2df17472ec545ab",
+    "page.template.html": "f449ecc65ffdab7ed8bd829f6e75023ef7ba8175be7ada3281842e8b57416e6d",
+    "index.html": "4bf2d15ca376105391ce5e97004e908b384e786a4a4b568d1cc2f2fa000b8151",
+    "USER-DOCUMENTATION.md": "9a5dd848b70f73a0c37c435f0ea1f137f643ae510b3c30416397ab9a3a974e4a",
+    "USER-DOCUMENTATION.pdf": "c27fd6bc4b33678d4573211e80ed88fd83af5c0ad45fa39cb13203be9def626d",
     "how-to-recipes.json": "9bcab55861c0fc6125f243765b8e50039637ce92ff0bba4a3b49e0e78fd9b3f8",
-    "HOW-TO-EXAMPLES.zip": "9164c37854c496209c90a36e74176ed7638848cea9a2debfa891eda6ee489369"
+    "HOW-TO-EXAMPLES.zip": "612e44717b40c6ba5b8268f1758a17bba5bfa5e85c21d5e1ceb1c5633880bca7"
   }
 }
