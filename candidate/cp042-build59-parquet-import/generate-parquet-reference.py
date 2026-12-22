@@ -10,9 +10,11 @@ def quote(x):
  if x=="" or any(c in x for c in ',\r\n"'):return '"'+x.replace('"','""')+'"'
  return x
 def value(n,a,i):
+ if n=="timestamp":
+  x=a.cast(pa.int64())[i].as_py()
+  return "__DS_NULL__" if x is None else str(x)
  x=a[i].as_py()
  if x is None:return "__DS_NULL__"
- if n=="timestamp":return str(a.cast(pa.int64())[i].as_py())
  if n=="bool":return str(x).lower()
  if n=="bin":return "0x"+x.hex()
  return str(x)
