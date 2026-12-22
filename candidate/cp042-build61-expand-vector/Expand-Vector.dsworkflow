@@ -1,0 +1,24 @@
+REQUIRES
+    STORE 'Example.csv';
+
+BEGIN
+    EXECUTE 'Expand measurements master';
+END;
+
+MASTER WORK ORDER 'Expand measurements master';
+BEGIN
+    EXECUTE 'Expand measurements';
+END;
+
+WORK ORDER 'Expand measurements';
+{
+Review import Receipt and declared numeric vectors before execution.
+}
+BEGIN
+    USE STORE 'Example.csv';
+    EXPAND VECTOR INTO COLUMNS CONFIGURATION
+        '{"columns":["Measurements"],"outputs":["Measurement 1","Meas'
+        'urement 3"],"settings":{"mode":"projection","declared":true,'
+        '"itemKind":"NUMBER","positions":[1,3],"short":"missing","lon'
+        'g":"selected","container":"markers","nonVector":"missing"}}';
+END;

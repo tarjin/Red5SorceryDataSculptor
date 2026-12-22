@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0910">
+<meta name="description" content="Teach your preferred AI assistant to author DS-WORKFLOW programs without uploading your private source data.">
+<title>AI Assistance | Red5Sorcery Data Sculptor</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0910;--panel:#141019;--raised:#1b1524;--line:#352942;--text:#eee8f4;--muted:#a69ab6;--purple:#c4a0ff;--green:#8ddcb5;--accent:#7041b5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 'Segoe UI',system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:32px 24px 24px}header{display:flex;align-items:center;gap:13px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.logo{display:grid;grid-template-columns:repeat(2,12px);gap:4px;padding:11px;border:1px solid #69469c;border-radius:12px;background:#20162d}
+.logo i{width:12px;height:12px;background:#e8d9ff;border-radius:2px}.logo i:last-child{background:#a36af7}
+.eyebrow{color:var(--purple);text-transform:uppercase;letter-spacing:.15em;font-size:10px;font-weight:700}
+.brand{font-size:25px;font-weight:650;letter-spacing:-.05em;line-height:1.2}.brand span{color:var(--purple)}
+h1{font-size:clamp(29px,5vw,38px);letter-spacing:-.045em;line-height:1.15;margin:32px 0 12px}h2{font-size:20px;margin:0 0 10px;line-height:1.25}
+.intro{color:var(--muted);margin:0 0 24px}.panel{border:1px solid #544764;background:var(--panel);padding:24px;border-radius:12px}
+ol{margin:0 0 24px;padding-left:24px}li{padding-left:6px;margin:0 0 9px}li::marker{color:var(--purple);font-weight:600}
+.action{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:15px 16px;border:1px solid #544764;border-radius:8px;color:var(--text);background:var(--raised);font:inherit;cursor:pointer;text-decoration:none}
+.action+.action{margin-top:10px}.action strong{display:block;font-weight:650;font-size:16px;line-height:1.3}.action small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.primary{background:var(--accent);border-color:#a574ed;color:white}.primary small{color:#eee3ff}.action:hover:not(:disabled){border-color:var(--purple);filter:brightness(1.1)}
+.action:disabled{opacity:.6;cursor:not-allowed}a:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+.icon{flex:0 0 23px;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+a{color:var(--purple)}.reference{margin:10px 0 0;font-size:13px}.status{margin:10px 0 0;color:var(--green);font-size:13px}.status[data-error="true"]{color:#ebcb8b}.status:empty{display:none}
+#manual-copy{margin-top:12px;color:var(--muted);font-size:14px}#manual-copy textarea{width:100%;margin-top:8px;min-height:180px;background:var(--bg);color:var(--text);font:13px/1.4 monospace;border:1px solid var(--line);border-radius:6px;padding:10px;resize:vertical}
+.privacy{display:flex;gap:12px;align-items:flex-start;margin:24px 0;padding:0 3px}.privacy .icon{color:var(--green);margin-top:2px}.privacy p{color:var(--muted);font-size:14px;margin:2px 0 0}
+footer{border-top:1px solid var(--line);padding:16px 0;margin-top:18px;text-align:center;color:var(--muted);font-size:12px}footer strong{color:var(--purple);font-size:14px;font-weight:600}
+@media(max-width:480px){main{padding:24px 16px}.panel{padding:18px 16px}.action{padding:13px 12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div><div class="eyebrow">Red5Sorcery / LABS</div><div class="brand">Data <span>Sculptor</span></div></div>
+</header>
+<h1>AI Assistance: Author, Understand and Review</h1>
+<p class="intro">Use your preferred AI assistant to create or explain a DS-WORKFLOW, understand retained evidence, or plan an independent review for the Build 61 LABS candidate. <a href="../docs/">Official documentation: How-To Guide and Feature Dictionary</a>.</p>
+<section class="panel" aria-labelledby="documentation-heading">
+  <h2 id="documentation-heading">AI Documentation</h2>
+  <p><strong>Designed for personal and institutional memory, governance and independent review.</strong> Data Sculptor is more than a fast CSV processor. It preserves the analytical process alongside results so that you or an authorized colleague can understand the work long after it was performed. Evidence supports accountability, not automatic proof of correctness. Reproducibility alone is not proof of methodological correctness.</p>
+  <h3>Scientific market positioning — broad applicability, not universal format compatibility</h3>
+  <p>Data Sculptor is a local-first scientific data preparation, analysis and governance workbench for universities, independent researchers, biotechnology and pharmaceutical R&amp;D, epidemiology, public health, economics, social and behavioural sciences, environmental science, ecology, and quantitative laboratory and engineering research. Astronomy, genomics and clinical research can use supported structured catalogues, measurements, metadata and derived results from specialist tools. This is market positioning, not a claim of native imaging, sequencing, clinical diagnosis, instrument decoding or scientific-method qualification.</p>
+  <p>CSV and the qualified Convert to CSV adapters for TSV, JSON / JSON Lines and Parquet are the active input boundary. Build 60 automatic hierarchy preserves supported logical structure using explicit paths, compact vectors and child-row fallback. Build 61 Expand Vector into Columns is a separate governed positional transformation; use its explicit configuration and review the candidate qualification status before relying on it. FITS and DICOM are deferred indefinitely, without scheduled implementation or coming-soon workspace entries. Retain original specialist files, use appropriate established tools to produce documented structured derivatives, and record conversion provenance, types, units, ordering, null/empty semantics, lineage and limitations. Do not invent FITS or DICOM commands, assume support for all format variants, or claim universal lossless conversion.</p>
+  <p>Prioritize rigorous statistical analysis, geospatial analysis, governed publication-quality figures, reusable research workflows and the entire reproducible Data Story. Statistics, geospatial analysis, scientific visualization and DS Portable are roadmap capabilities except for specifically documented and qualified operations in this build. Preserve commodity-hardware accessibility, local processing, dictionaries, Work Orders, Certificate-linked Receipts and source/output fingerprints. AI assistance is optional and human-led: use authorized schema, research intent, method, metadata and selected evidence without requiring raw source data or confidential research files. Evidence supports review and reproducibility but does not independently establish scientific validity, identity or regulatory compliance. The flagship Economics of Public Safety in Canada study remains a future research demonstration after statistical and geospatial qualification.</p>
+  <p><strong>DS-IMPORT (Build 61, GUI only).</strong> Choose Convert to CSV in the left workspace. TSV conversion is available in the candidate: choose an authorized local .tsv, explicit dialect/header policy and a new CSV output; inspect a bounded sample if desired, then Convert. Preserve output and Certificate-linked Receipt with source/output hashes. JSON / JSON Lines is now available: select record objects and explicit scalar paths or vector arrays; one record per CSV row, fixed |~| delimiter, aligned positional fields, declared null/missing/empty policies, collision refusal and representation recorded in the Receipt. No child CSVs or implicit expansion in this adapter; Build 61 adds separate governed vector expansion. Parquet is now available for supported flat columns: inspect the schema and select required columns before decoding; preserve exact signed/unsigned integers and decimals, typed representation and null policy in the Receipt. UNCOMPRESSED, SNAPPY, GZIP and ZSTD; the flat mode excludes nested fields and other codecs. Automatic hierarchy is now available for JSON, JSON Lines and selected compatible Parquet LIST/STRUCT/MAP fields. Ordinal paths such as 1.1.1, explicit keys/node kinds and parent relations preserve logical structure. Safe primitive arrays compact automatically with |~|; ambiguous or nested collections use explicit child rows instead. Null, empty and absent states remain distinct. Receipts distinguish input roots, output rows and logical nodes; retain original source. No byte-identical reconstruction or reverse exporter is provided. FITS and DICOM are deferred, not available or listed as workspace options. No import language command; ordinary CSV source selection follows conversion. Original source stays unchanged; no reverse conversion.</p>
+  <p><strong>Expand Vector into Columns (Build 61).</strong> Governed transformation with its own page: select current Store, declare UVE |~| projection vector and primitive kind or bind hierarchy Value, Value encoding, Vector count and Vector item kind COLs. Choose 1–100 increasing one-based positions and aliases, missing/short/long/container/non-vector policies; analyze lengths and preview read only. One vector per Work Order; retain SRID, input COLs, successor SMAP, verified output COLs and Certificate-linked Receipt. Explicit executable EXPAND VECTOR INTO COLUMNS CONFIGURATION in DS-WORKFLOW/DS-STEPS; never infer representation from punctuation, and review the source declaration before execution. Vector joins and child-node pivots remain planned.</p>
+  <p><strong>Performance is no longer the primary development priority.</strong> Speed enables practical work on ordinary hardware. Scientific trust and the entire Data Story are the focus: correctness, accessible workflows, governance, reproducibility, knowledge retention and local privacy. AI should favor supported, reviewable methods and explain intent, assumptions, policies and evidence rather than chase speed. Performance remains a guardrail against material regressions. Benchmark results concern Build 28, not qualification of Build 61.</p>
+  <p>The practical performance tradeoff is measured in seconds. On the pooled N100 heavyweight benchmark (29,014,718 rows; 7.25 GB CSV), Build 28 took 92.296 s versus Polars 90.167 s (2.129 s slower) and DuckDB 96.234 s (3.938 s faster). Other machine and weight-class gaps can reach tens of seconds; repeated operations may accumulate latency. These are observed whole-workflow elapsed-time differences, not isolated governance overhead. Prioritize material user impact over timed-event rankings. <a href="https://red5sorcerydatasculptor.com/labs/">DS Data Games evidence</a>.</p>
+  <p><strong>Research transparency.</strong> R&amp;D &amp; Benchmarks is available in the workspace left navigation, below Documentation and AI Assistance, and in this guide. Open LABS in a separate tab to consult benchmark methods, commodity-hardware Speed, Effort and Greed results, provisional standings, retained evidence and publications as available. Explicitly user-initiated; requires connectivity for LABS. No Suitcase data, Work Orders, Certificates or Receipts are transmitted by the link. Research on Build 28 is not qualification of Build 61. It is not an executable command or analytical operation; local work is unaffected if the page is unavailable. <a href="https://red5sorcerydatasculptor.com/labs/" target="_blank" rel="noopener noreferrer">Open LABS research (new tab)</a>.</p>
+  <p><strong>Why the three languages matter.</strong> Show the analytical workings, not merely the answer.</p>
+  <ul>
+    <li><strong>DS-CALC preserves analytical reasoning.</strong> Explicit row-wise rules and policies make derived columns understandable and reviewable; comments preserve the analyst’s rationale.</li>
+    <li><strong>DS-WORKFLOW preserves analytical methodology.</strong> Portable plain-text programs describe intended Work Orders, dependencies and parameters for reuse and knowledge transfer.</li>
+    <li><strong>DS-STEPS makes each analytical operation reviewable.</strong> Individual Work Order statements and matching GUI instructions support step-by-step authoring, learning and review.</li>
+  </ul>
+  <p>A proposed program is not execution evidence. Build 61 runs one executable Work Order at a time; multi-Work-Order plans can be represented but cannot execute as a sequence. Retained snapshots, Receipts and Certificates distinguish the intended method from what ran. AI should explain the purpose, assumptions and checks before generating code; human judgment and authorization remain essential.</p>
+  <p><strong>Review a colleague’s analysis.</strong> Use the independent analytical review procedure and AI-assisted peer review prompt in the reference to inspect retained methods, lineage, parameters, inclusions, exclusions and results, distinguish evidence from assumptions, identify gaps, and plan independent checks. No source data needs to be shared with AI to plan such a review. The responsible human reviewer makes the final judgment.</p>
+  <ol>
+    <li>Copy or download the AI documentation below.</li>
+    <li>Paste the text or attach the Markdown/PDF to your preferred AI conversation.</li>
+    <li>Describe the operation and provide only the necessary logical schema, aliases and requirements.</li>
+    <li>Save the generated .dsworkflow, then use DS-WORKFLOW in the left navigation to open it.</li>
+    <li>Resolve dependencies, certify the Personal Suitcase with your required Certifier ID and optional Project ID when applicable, review the Work Order, and explicitly run it.</li>
+  </ol>
+  <p><strong>Understand a Personal Suitcase before acting.</strong> For institutional knowledge transfer, regulated evidence review, or reopening your own project a year later, read DS-DATASTORY offline and use the read-only evidence review prompt in the language reference. Share only authorized, necessary excerpts with AI. Separate recorded facts, gaps and uncertainties, and proposed next steps. A report is not fingerprint verification or a regulatory compliance determination.</p>
+  <p><a href="../docs/#task-handover-personal-suitcase">Handover guide</a> · <a href="../docs/#task-review-regulated-evidence">Regulated evidence review</a> · <a href="../docs/#task-reorient-project">Return to a project after a year</a></p>
+  <p><strong>Institutional Suitcase archives and searchable catalogues.</strong> Consistent Certifier and Project IDs, unique Certificate IDs and certification UTC can help an organization find relevant archived Suitcases over time. Build 61 filters within one Suitcase; archive-wide search is a prospective use case, not a DS command. See the reference for an authorized local metadata-only catalogue design prompt. No source data needs to be shared with AI.</p>
+  <button type="button" class="action primary" id="copy-doc" disabled>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/></svg>
+    <span><strong>Copy AI Documentation</strong><small>Complete Markdown text, ready to paste into your AI conversation.</small></span>
+  </button>
+  <a class="action" href="DS-WORKFLOW-LANGUAGE-REFERENCE.pdf" download="DS-WORKFLOW-LANGUAGE-REFERENCE.pdf" id="download-pdf">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 11v7m-3-3 3 3 3-3"/></svg>
+    <span><strong>Download PDF</strong><small>Attach the complete language reference to your AI conversation.</small></span>
+  </a>
+  <a class="action" href="../DS-WORKFLOW-LANGUAGE-REFERENCE.md" download="DS-WORKFLOW-LANGUAGE-REFERENCE.md" id="download-markdown"><span><strong>Download Markdown</strong><small>The complete canonical DS-WORKFLOW and DS-STEPS reference.</small></span></a>
+  <h3>DS-DIRECTORY — why annotate a Suitcase?</h3>
+  <p>Ordinary filename listings lose context. DS-DIRECTORY preserves user-authored descriptions, tags and visual review cues so a person returning to a project, or an authorized colleague inheriting one, can discover what files are relevant and why. It complements DS-DATASTORY's retained execution evidence and DS-HEADERS' column semantics. All five optional metadata columns are visible by default; hide them independently without losing values, search hidden metadata, sort within groups, and publish a new immutable SDIR HTML plus linked Receipt. Offline readers can reveal hidden columns. Edits are drafts until publication. On opening and certifying a Suitcase, automatically restore the newest valid SDIR by its canonical UTC publication timestamp, verify exact report SHA-256 against its successful linked Receipt and recorded Certificate reference, disclose invalid newer candidates, restore only matching filename/size/time observations, and leave new files unannotated. Report ambiguous ties or search limits (32 candidates / 256 MiB) and require explicit selection; if no valid snapshot exists, begin unannotated. Preserve manual historical selection and offer Load latest valid; refresh and in-place recertification never overwrite drafts. This makes personal and institutional context persistent without silently carrying stale annotations forward. Metadata is author-supplied, colours are not verification, and filename/size/time observations are not proof of content integrity. No raw source data needs to be shared with AI. DS-DIRECTORY is GUI-only; never invent executable commands.</p><p><a href="../docs/#task-annotate-directory">Annotate, publish and reopen a Suitcase directory</a>.</p>
+  <h3>Resume an evolving Suitcase</h3>
+  <p>The current filesystem is authoritative for what exists; the latest valid SDIR is historical context. Unchanged observed filename, byte size and last-modified time restore all five metadata fields. Added files are listed with blank metadata; deleted files are absent from the live listing but remain in prior snapshots; modified files are listed without stale annotations; a renamed file is treated as a missing old filename and a new unannotated filename. Hidden values and colours are retained for observed matches. The status reports skipped changed/missing annotated entries and new inventory files, not a full change journal. File observations are not byte-integrity verification; a same-size replacement with the same timestamp may go undetected. Preserve historical SDIRs and publish revisions explicitly. If the scan or reconciliation fails, refresh and retry; ordinary folder changes between sessions are expected. AI must not infer a rename, fabricate provenance, or invent executable directory commands.</p>
+  <section><h2>Why DS-DATASTORY Directory History matters</h2><p>DS-DIRECTORY preserves what files mean; DS-DATASTORY makes the evolution of a Suitcase reviewable. The current inventory restores all five metadata fields only from the latest uniquely valid in-scope SDIR with exact name, byte size and modification time matches. Directory History preserves dated publications, author-supplied annotations, exact Certificate, Certifier and Project IDs and observation differences against an explicitly linked validated in-scope prior SDIR. Missing or excluded predecessors are not inferred. Filtered reports limit displayed annotations and history rows to explicitly referenced names; a complete current inventory opt-in does not broaden annotation scope. Selected SDIR and linked Certificate metadata bytes must match publication Receipt digests. No fixed SDIR-count limit: all eligible snapshots are processed incrementally within the metadata-byte and retained-observation budgets. Resource omissions are counted; partial validated history is retained and latest annotations withheld if the latest cannot be established. No source scans or source fingerprint recomputation; observations do not prove content identity or infer renames. This is a GUI-only report, not a DS-WORKFLOW or DS-STEPS command. AI should separate historical observations, current metadata, actual executed work and gaps, using authorized excerpts only.</p></section>
+  <section><h2>Why interactive SDIR reports matter</h2><p>Open a new SDIR in an ordinary browser offline, without Data Sculptor. Global search covers all table columns, including hidden metadata. Combined column filters use AND; sort any available column ascending or descending within each table, preserving groups and lineage. Count table rows (repeated references included); reset restores published order and all rows. Print reflects the selected view. No source reads, network, edits or new certification. Historical SDIR and linked Receipt bytes are unchanged; filters and hidden columns are not redaction. Reviewers discover file meaning and context for handover and institutional memory without needing the analytical engine. GUI-only; no executable DS-WORKFLOW or DS-STEPS command.</p></section>
+<section><h2>Why local SDIR file navigation matters</h2><p>Open a newly published SDIR as a local file beside the Suitcase files. Double-click a linked filename or click its keyboard-accessible Open file link. Safely encoded relative basenames remain portable when the whole folder moves. Only supported types actually observed at publication are linked; executable, script, shortcut, macro-enabled, unknown and invalid names remain plain text. The browser determines preview/download; no Windows desktop-app launch guarantee, helper installation, or hosted link navigation. Missing or changed targets are possible; no current identity or content verification. Open only trusted files. Search excludes action labels. No original SDIR or Receipt is edited, no source scan or new certification for reading. This connects contextual discovery to retained evidence for institutional memory, handover and independent review; GUI-only, no executable DS-WORKFLOW or DS-STEPS command.</p></section>
+<section><h2>SDIR snapshot limits are not Suitcase capacity</h2><p>One SDIR snapshot supports up to 30,000 observed root files and 64 MiB of serialized HTML. These bound the catalogue, not the Personal Suitcase itself or source dataset sizes. Physical root files count once, including governance artifacts; repeated displayed references do not add files. Either exceeded bound refuses publication; a live filter does not bypass it. No silent truncation or removal of prior evidence. DS-DATASTORY has its own independent 30,000-file inventory limit and other operation-specific budgets. Do not promise unlimited storage or inventory support. Large-inventory Windows/N100 qualification remains pending. Why: institutional archives can grow far beyond a single bounded catalogue; users and AI must distinguish archive capacity from operation limits.</p></section>
+<p class="reference"><a href="../DS-WORKFLOW-LANGUAGE-REFERENCE.md">Read the DS-WORKFLOW and DS-STEPS language reference (Markdown)</a><br>Matches the CP042 Build 61 Vector Expansion LABS candidate. Revision: 2026-12-21 r32a (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY).</p>
+  <p class="status" id="copy-status" role="status" aria-live="polite"></p>
+  <details id="manual-copy" hidden>
+    <summary>Copy the documentation manually</summary>
+    <label for="manual-text">Complete Markdown text</label>
+    <textarea id="manual-text" readonly spellcheck="false"></textarea>
+  </details>
+  <noscript><p>JavaScript is required for clipboard copying. Download the PDF or open the Markdown reference instead.</p></noscript>
+</section>
+<section class="privacy" aria-labelledby="privacy-title">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>
+  <div><strong id="privacy-title">Your data stays yours.</strong><p>Copying this documentation does not copy any source records, file metadata or Suitcase information. Share only the transformation requirements and relevant schema information you choose. Do not send your Certifier or Project ID, private Certificates, environment details or entire Personal Suitcase to an AI simply to obtain a workflow. Data Sculptor executes authorized Workflows locally and retains governed evidence.</p></div>
+</section>
+<footer><strong>Any AI. Your data. Your choice.</strong><br>Free. Fast. Private. Pretty.</footer>
+</main>
+<script id="ai-documentation" type="application/json">__AI_DOCUMENTATION_JSON__</script>
+<script>
+"use strict";
+(() => {
+  const copy = document.getElementById("copy-doc");
+  const status = document.getElementById("copy-status");
+  const manual = document.getElementById("manual-copy");
+  const text = document.getElementById("manual-text");
+  const markdown = JSON.parse(document.getElementById("ai-documentation").textContent);
+  text.value = markdown;
+  copy.disabled = false;
+  copy.addEventListener("click", async () => {
+    copy.disabled = true;
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") throw Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(markdown);
+      manual.hidden = true;
+      manual.open = false;
+      status.dataset.error = "false";
+      status.textContent = "AI documentation copied. Paste it into your AI conversation.";
+    } catch {
+      manual.hidden = false;
+      manual.open = true;
+      text.focus();
+      text.select();
+      status.dataset.error = "true";
+      status.textContent = "Automatic copy unavailable. Copy the selected text manually, or download the PDF.";
+    } finally {
+      copy.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
