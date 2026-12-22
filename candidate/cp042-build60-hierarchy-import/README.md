@@ -1,3 +1,7 @@
+## Build 60 navigation revision (r31/d30)
+
+The collapsible human-facing workspace entry is **Convert to CSV**, with TSV, JSON / JSON Lines and Parquet only. DS-IMPORT remains the internal module and Receipt operation identifier. FITS and DICOM are deferred without a scheduled implementation. No change to converter cores, analytical engines, receipt semantics or production.
+
 # Build 60 — Automatic hierarchical path and vector conversion
 
 Isolated candidate extending Build 59, not production. DS-IMPORT Automatic hierarchy handles arbitrary JSON roots, JSON Lines roots and selected compatible nested Parquet columns. One dot path separator, explicit ordered parent/child relationships and typed keys/values; safe primitive arrays compact to |~| and unsafe arrays fall back to explicit nodes. Original source retained, same Certificate-linked publication transaction, no native vector analysis or reverse export. See language r30 and human guide d29 for representation and safety limits. Qualification includes independent typed PyArrow fixtures and browser tests; native Windows acceptance remains separate.
