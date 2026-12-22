@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-22",
-  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 20 reviewed engine/arena combinations (including dplyr/readr and Julia on all three arenas; 2,400 formal observations). Campaign 2: sixteen reviewed replications (DS, Polars, Apache Arrow and Apache DataFusion on all three arenas; DuckDB and Julia on their two replicated arenas; 1,920 formal observations). Sixteen pooled descriptive records from individual formal observations across two completed campaigns; provisional pooled event ranks, medals and championship points shown only among fully reviewed replicated engine/arena combinations; final comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed through December 22, 2026 (Halifax). New i7 and Ryzen 7 dplyr/readr: 288 trial archives independently rehashed, all 4,608 recorded native/canonical column comparisons reconciled. Julia full N100 Q01 passed (74.586919 s heavyweight); Julia N100 Campaign 1 complete: 144 archives independently rehashed, 2,304 recorded column fingerprints reconciled, 384 retained sample CSVs independently raw-rehashed; all formal observations valid for their scored metrics. Historical interim analysis retained separately. pandas, Dask DataFrame and SQLite CLI remain disqualified programme-wide under the N100 time gate. New Julia i7 and Ryzen 7 Campaign 1: 288 trial archives independently SHA-256 rehashed against both receipts; eight session summaries exactly reconciled; 4,608 recorded column fingerprints reconciled to accepted native references; 768 retained sample CSVs raw-rehashed. Full Speed, eligible Effort and Greed coverage on both arenas. At the Campaign 1 review snapshot, Campaign 2 remained pending for Julia. December 21 replications: all 432 trial ZIPs independently SHA-256 rehashed, 12 session summaries reconciled, 6,912 recorded column fingerprints reconciled and 1,152 retained sample CSVs independently raw-rehashed. All 360 formal trials passed; one N100 DuckDB 10M workload monitor failure (S4-T18) excluded from Effort and Greed only. 360 Speed, 299 eligible Effort and 359 Greed observations. For the three new pooled records, 360 previously reviewed Campaign 1 formal ZIPs were independently rehashed and all published Campaign 1 class/overall scores reproduced exactly; pooled medians use individual observations, not an average of campaign medians. All three replications exceeded the 24-hour separation requirement. No official awards. Later December 21 review: N100 Polars and i7/Ryzen 7 Arrow add 360 formal and 72 qualification passes. All 432 new trial ZIPs independently rehashed; 12 session summaries reconciled; 6,912 recorded column fingerprints and 1,152 retained sample CSV hashes checked. All 360 Speed, 300 eligible Effort and 360 Greed observations available; Ryzen 7 Arrow has 10 missing positive aggregate CPU intervals omitted from the Effort denominator. All three underlying Campaign 1 published descriptive scores reproduced from 360 independently rehashed formal ZIPs. At the earlier December 21 snapshot, ten pairings were pooled from trial-level observations; no final comparative pooled awards. Provisional pooled rankings use the same displayed-precision competition ranks as Campaign 1 and Campaign 2, with all 20 eligible events per arena. Unreplicated entries remain unranked. Official pooled awards remain withheld. Evening December 21: N100 Arrow and i7/Ryzen 7 DataFusion add 360 formal and 72 qualification passes. All 432 new trial ZIPs independently SHA-256 rehashed; 12 session summaries exactly reconciled; 6,912 recorded raw/canonical column fingerprints reconciled to the pinned native references and 1,152 retained sample CSV hashes independently checked. All 360 Speed, 300 eligible Effort and 360 Greed observations available; one missing positive workload aggregate CPU interval on N100 Arrow and seven on Ryzen 7 DataFusion excluded from the interval denominator, not imputed. The 360 corresponding Campaign 1 formal ZIPs were independently rehashed and every published class median, valid count and overall score reproduced exactly. All three temporal gaps are within 24–168 hours; unchanged schedule and native references verified. At the December 21 snapshot: thirteen replicated pairings; 3,960 reviewed formal observations and 792 in-session qualifications across both campaigns. Official awards remain withheld. December 22: N100 DataFusion and i7/Ryzen 7 Julia add 360 formal and 72 qualification passes. Independently rehashed 432 new trial ZIPs and 12 session summaries, reconciled 6,912 recorded native/canonical column fingerprints and rehashed 1,152 retained sample CSVs. Two N100 DataFusion workload monitor preflight failures (S2-T05 29M, S3-T10 1M) retain Speed and correctness but exclude Effort and Greed, giving 360 Speed, 298 eligible Effort and 358 Greed observations; no imputation. All other positive collected CPU readings and physical memory samples available; no skipped ticks in collected monitor records. Rehashed 360 matching Campaign 1 formal archives and reproduced all class medians, valid counts and overall scores exactly. All three replication gaps were within 24–168 hours and schedule, accepted references and freeze decisions unchanged. Sixteen replicated pairings; 4,320 reviewed formal observations and 864 in-session qualifications across both campaigns. Julia N100 and dplyr/readr on three arenas remain unreplicated. Final awards withheld.",
+  "basis": "Published descriptive class medians and overall scores, rounded to displayed precision. Campaign 1: 20 reviewed engine/arena combinations (including dplyr/readr and Julia on all three arenas; 2,400 formal observations). Campaign 2: nineteen reviewed replications (DS, Polars, Apache Arrow, Apache DataFusion and dplyr/readr on all three arenas; DuckDB and Julia on their two replicated arenas; 2,280 formal observations). Nineteen pooled descriptive records from individual formal observations across two completed campaigns; provisional pooled event ranks, medals and championship points shown only among fully reviewed replicated engine/arena combinations; final comparative pooled standings and official awards withheld pending further replication and eligibility review. Evidence reviewed through December 22, 2026 (Halifax). New i7 and Ryzen 7 dplyr/readr: 288 trial archives independently rehashed, all 4,608 recorded native/canonical column comparisons reconciled. Julia full N100 Q01 passed (74.586919 s heavyweight); Julia N100 Campaign 1 complete: 144 archives independently rehashed, 2,304 recorded column fingerprints reconciled, 384 retained sample CSVs independently raw-rehashed; all formal observations valid for their scored metrics. Historical interim analysis retained separately. pandas, Dask DataFrame and SQLite CLI remain disqualified programme-wide under the N100 time gate. New Julia i7 and Ryzen 7 Campaign 1: 288 trial archives independently SHA-256 rehashed against both receipts; eight session summaries exactly reconciled; 4,608 recorded column fingerprints reconciled to accepted native references; 768 retained sample CSVs raw-rehashed. Full Speed, eligible Effort and Greed coverage on both arenas. At the Campaign 1 review snapshot, Campaign 2 remained pending for Julia. December 21 replications: all 432 trial ZIPs independently SHA-256 rehashed, 12 session summaries reconciled, 6,912 recorded column fingerprints reconciled and 1,152 retained sample CSVs independently raw-rehashed. All 360 formal trials passed; one N100 DuckDB 10M workload monitor failure (S4-T18) excluded from Effort and Greed only. 360 Speed, 299 eligible Effort and 359 Greed observations. For the three new pooled records, 360 previously reviewed Campaign 1 formal ZIPs were independently rehashed and all published Campaign 1 class/overall scores reproduced exactly; pooled medians use individual observations, not an average of campaign medians. All three replications exceeded the 24-hour separation requirement. No official awards. Later December 21 review: N100 Polars and i7/Ryzen 7 Arrow add 360 formal and 72 qualification passes. All 432 new trial ZIPs independently rehashed; 12 session summaries reconciled; 6,912 recorded column fingerprints and 1,152 retained sample CSV hashes checked. All 360 Speed, 300 eligible Effort and 360 Greed observations available; Ryzen 7 Arrow has 10 missing positive aggregate CPU intervals omitted from the Effort denominator. All three underlying Campaign 1 published descriptive scores reproduced from 360 independently rehashed formal ZIPs. At the earlier December 21 snapshot, ten pairings were pooled from trial-level observations; no final comparative pooled awards. Provisional pooled rankings use the same displayed-precision competition ranks as Campaign 1 and Campaign 2, with all 20 eligible events per arena. Unreplicated entries remain unranked. Official pooled awards remain withheld. Evening December 21: N100 Arrow and i7/Ryzen 7 DataFusion add 360 formal and 72 qualification passes. All 432 new trial ZIPs independently SHA-256 rehashed; 12 session summaries exactly reconciled; 6,912 recorded raw/canonical column fingerprints reconciled to the pinned native references and 1,152 retained sample CSV hashes independently checked. All 360 Speed, 300 eligible Effort and 360 Greed observations available; one missing positive workload aggregate CPU interval on N100 Arrow and seven on Ryzen 7 DataFusion excluded from the interval denominator, not imputed. The 360 corresponding Campaign 1 formal ZIPs were independently rehashed and every published class median, valid count and overall score reproduced exactly. All three temporal gaps are within 24–168 hours; unchanged schedule and native references verified. At the December 21 snapshot: thirteen replicated pairings; 3,960 reviewed formal observations and 792 in-session qualifications across both campaigns. Official awards remain withheld. December 22: N100 DataFusion and i7/Ryzen 7 Julia add 360 formal and 72 qualification passes. Independently rehashed 432 new trial ZIPs and 12 session summaries, reconciled 6,912 recorded native/canonical column fingerprints and rehashed 1,152 retained sample CSVs. Two N100 DataFusion workload monitor preflight failures (S2-T05 29M, S3-T10 1M) retain Speed and correctness but exclude Effort and Greed, giving 360 Speed, 298 eligible Effort and 358 Greed observations; no imputation. All other positive collected CPU readings and physical memory samples available; no skipped ticks in collected monitor records. Rehashed 360 matching Campaign 1 formal archives and reproduced all class medians, valid counts and overall scores exactly. All three replication gaps were within 24–168 hours and schedule, accepted references and freeze decisions unchanged. At that earlier December 22 snapshot: sixteen replicated pairings; 4,320 reviewed formal observations and 864 in-session qualifications across both campaigns. Julia N100 and dplyr/readr on three arenas remained unreplicated. Final awards withheld. Later December 22: dplyr/readr completes all three replications, adding 360 formal and 72 qualification passes. All 432 new trial archives independently SHA-256 matched both recorded receipts; 12 session summaries reconciled exactly, 6,912 recorded raw/canonical column fingerprints reconciled, 1,152 retained 500-row output CSVs raw-rehashed. All 360 Speed, 300 eligible Effort and 360 Greed observations available; N100 recorded 10 workload skipped ticks, Ryzen 7 23 missing positive collected workload aggregate CPU intervals; only valid positive collected CPU intervals contribute to Effort, no imputation. Archived evidence of physical RAM samples remains complete among recorded samples. Source fixture and deleted larger output bytes were not independently rehashed. All 360 corresponding Campaign 1 formal archives independently rehashed, every published class median, count and overall score reproduced exactly, and pooled scores calculated from individual observations. Frozen schedule, reference and freeze-decision identities, recorded boot timestamps and inter-session rest evidence checked; temporal gaps within 24–168 hours. Nineteen replicated pairs, 4,680 of 4,800 formal trials and 936 of 960 qualifications reviewed. Only Julia N100 Campaign 2 remains. Final comparative eligibility and awards pending.",
   "classes": [
     {
       "id": "500",
@@ -327,54 +327,6 @@
       "disqualified": true,
       "reason": "SQLite CLI 3.55.0 remained running at the N100 Q6 300-second deadline (observed 300.0045165 s; censored, not a completed timing). Native canonical smoke passed. Last recorded stage IMPORT_STARTED, no import-completion marker or CSV outputs, stderr empty. Full Q6 correctness unverified; controlled termination succeeded; zero formal trials. Programme-wide DQ under Methods v1.8 for the native CLI configuration only.",
       "version": "3.55.0"
-    },
-    {
-      "campaign": "2",
-      "hardware": "n100",
-      "engine": "dplyr",
-      "status": "Campaign 2 replication pending",
-      "source": "#dplyr-n100-campaign1",
-      "disqualified": false
-    },
-    {
-      "campaign": "pooled",
-      "hardware": "n100",
-      "engine": "dplyr",
-      "status": "Campaign 2 replication pending",
-      "source": "#dplyr-n100-campaign1",
-      "disqualified": false
-    },
-    {
-      "campaign": "2",
-      "hardware": "i7",
-      "engine": "dplyr",
-      "status": "Campaign 2 replication pending",
-      "source": "#dplyr-i7-campaign1",
-      "disqualified": false
-    },
-    {
-      "campaign": "pooled",
-      "hardware": "i7",
-      "engine": "dplyr",
-      "status": "Campaign 2 replication pending",
-      "source": "#dplyr-i7-campaign1",
-      "disqualified": false
-    },
-    {
-      "campaign": "2",
-      "hardware": "ryzen7",
-      "engine": "dplyr",
-      "status": "Campaign 2 replication pending",
-      "source": "#dplyr-ryzen7-campaign1",
-      "disqualified": false
-    },
-    {
-      "campaign": "pooled",
-      "hardware": "ryzen7",
-      "engine": "dplyr",
-      "status": "Campaign 2 replication pending",
-      "source": "#dplyr-ryzen7-campaign1",
-      "disqualified": false
     },
     {
       "campaign": "1",
@@ -2729,7 +2681,7 @@
         },
         "500000": {
           "speed": 2.373,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 271.5,
           "counts": {
             "speed": 20,
@@ -2739,7 +2691,7 @@
         },
         "1000000": {
           "speed": 2.818,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 388.3,
           "counts": {
             "speed": 20,
@@ -2749,7 +2701,7 @@
         },
         "5000000": {
           "speed": 7.22,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2188.7,
           "counts": {
             "speed": 20,
@@ -2805,7 +2757,7 @@
         },
         "500000": {
           "speed": 1.758,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 107.7,
           "counts": {
             "speed": 20,
@@ -2815,7 +2767,7 @@
         },
         "1000000": {
           "speed": 2.107,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 435.3,
           "counts": {
             "speed": 20,
@@ -2825,7 +2777,7 @@
         },
         "5000000": {
           "speed": 5.395,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2130.6,
           "counts": {
             "speed": 20,
@@ -2835,7 +2787,7 @@
         },
         "10000000": {
           "speed": 9.408,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 4155.9,
           "counts": {
             "speed": 20,
@@ -2845,7 +2797,7 @@
         },
         "29014718": {
           "speed": 25.206,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 8917.6,
           "counts": {
             "speed": 20,
@@ -2856,7 +2808,7 @@
       },
       "overall": {
         "speed": 252.68,
-        "effort": 0.0,
+        "effort": 0,
         "greed": 6842.5
       }
     },
@@ -2881,7 +2833,7 @@
         },
         "500000": {
           "speed": 1.87,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 117.7,
           "counts": {
             "speed": 20,
@@ -2891,7 +2843,7 @@
         },
         "1000000": {
           "speed": 2.894,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 330.7,
           "counts": {
             "speed": 20,
@@ -2933,7 +2885,7 @@
       "overall": {
         "speed": 87.14,
         "effort": 54.02,
-        "greed": 7341.0
+        "greed": 7341
       }
     },
     {
@@ -2948,7 +2900,7 @@
         "500": {
           "speed": 0.124,
           "effort": null,
-          "greed": -6.0,
+          "greed": -6,
           "counts": {
             "speed": 40,
             "effort": 0,
@@ -2957,7 +2909,7 @@
         },
         "500000": {
           "speed": 1.874,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 113.9,
           "counts": {
             "speed": 40,
@@ -2967,7 +2919,7 @@
         },
         "1000000": {
           "speed": 2.901,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 337.8,
           "counts": {
             "speed": 40,
@@ -3009,7 +2961,7 @@
       "overall": {
         "speed": 86.9,
         "effort": 53.05,
-        "greed": 7344.0
+        "greed": 7344
       }
     },
     {
@@ -3033,7 +2985,7 @@
         },
         "500000": {
           "speed": 1.11,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 1314.9,
           "counts": {
             "speed": 20,
@@ -3100,7 +3052,7 @@
         "500": {
           "speed": 0.107,
           "effort": null,
-          "greed": 0.0,
+          "greed": 0,
           "counts": {
             "speed": 40,
             "effort": 0,
@@ -3109,7 +3061,7 @@
         },
         "500000": {
           "speed": 1.113,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 1325.1,
           "counts": {
             "speed": 40,
@@ -3185,7 +3137,7 @@
         },
         "500000": {
           "speed": 0.767,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 59.5,
           "counts": {
             "speed": 20,
@@ -3195,7 +3147,7 @@
         },
         "1000000": {
           "speed": 1.015,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 233.8,
           "counts": {
             "speed": 20,
@@ -3205,7 +3157,7 @@
         },
         "5000000": {
           "speed": 3.354,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2477.8,
           "counts": {
             "speed": 20,
@@ -3261,8 +3213,8 @@
         },
         "500000": {
           "speed": 0.767,
-          "effort": 0.0,
-          "greed": 48.0,
+          "effort": 0,
+          "greed": 48,
           "counts": {
             "speed": 40,
             "effort": 40,
@@ -3271,7 +3223,7 @@
         },
         "1000000": {
           "speed": 1.024,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 326.4,
           "counts": {
             "speed": 40,
@@ -3281,7 +3233,7 @@
         },
         "5000000": {
           "speed": 3.34,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2504.3,
           "counts": {
             "speed": 40,
@@ -3328,7 +3280,7 @@
         "500": {
           "speed": 0.172,
           "effort": null,
-          "greed": -2.0,
+          "greed": -2,
           "counts": {
             "speed": 20,
             "effort": 0,
@@ -3337,7 +3289,7 @@
         },
         "500000": {
           "speed": 2.167,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 1880.9,
           "counts": {
             "speed": 20,
@@ -3404,7 +3356,7 @@
         "500": {
           "speed": 0.172,
           "effort": null,
-          "greed": -3.0,
+          "greed": -3,
           "counts": {
             "speed": 40,
             "effort": 0,
@@ -3413,7 +3365,7 @@
         },
         "500000": {
           "speed": 2.165,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 1889.3,
           "counts": {
             "speed": 40,
@@ -3489,7 +3441,7 @@
         },
         "500000": {
           "speed": 1.192,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 240.7,
           "counts": {
             "speed": 20,
@@ -3499,7 +3451,7 @@
         },
         "1000000": {
           "speed": 1.985,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 407.3,
           "counts": {
             "speed": 20,
@@ -3509,7 +3461,7 @@
         },
         "5000000": {
           "speed": 8.993,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2285.9,
           "counts": {
             "speed": 20,
@@ -3519,7 +3471,7 @@
         },
         "10000000": {
           "speed": 17.562,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 5062.7,
           "counts": {
             "speed": 20,
@@ -3529,8 +3481,8 @@
         },
         "29014718": {
           "speed": 55.21,
-          "effort": 0.0,
-          "greed": 14949.0,
+          "effort": 0,
+          "greed": 14949,
           "counts": {
             "speed": 20,
             "effort": 20,
@@ -3540,7 +3492,7 @@
       },
       "overall": {
         "speed": 133.58,
-        "effort": 0.0,
+        "effort": 0,
         "greed": 10904.3
       }
     },
@@ -3565,7 +3517,7 @@
         },
         "500000": {
           "speed": 1.19,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 241.2,
           "counts": {
             "speed": 40,
@@ -3575,7 +3527,7 @@
         },
         "1000000": {
           "speed": 1.986,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 407.3,
           "counts": {
             "speed": 40,
@@ -3585,8 +3537,8 @@
         },
         "5000000": {
           "speed": 9.049,
-          "effort": 0.0,
-          "greed": 2291.0,
+          "effort": 0,
+          "greed": 2291,
           "counts": {
             "speed": 40,
             "effort": 40,
@@ -3595,8 +3547,8 @@
         },
         "10000000": {
           "speed": 17.734,
-          "effort": 0.0,
-          "greed": 5053.0,
+          "effort": 0,
+          "greed": 5053,
           "counts": {
             "speed": 40,
             "effort": 40,
@@ -3605,7 +3557,7 @@
         },
         "29014718": {
           "speed": 56.109,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 15008.7,
           "counts": {
             "speed": 40,
@@ -3616,7 +3568,7 @@
       },
       "overall": {
         "speed": 131.84,
-        "effort": 0.0,
+        "effort": 0,
         "greed": 10940.9
       }
     },
@@ -3641,7 +3593,7 @@
         },
         "500000": {
           "speed": 0.813,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 3.6,
           "counts": {
             "speed": 20,
@@ -3651,7 +3603,7 @@
         },
         "1000000": {
           "speed": 1.324,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 350.9,
           "counts": {
             "speed": 20,
@@ -3661,7 +3613,7 @@
         },
         "5000000": {
           "speed": 5.983,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2041.7,
           "counts": {
             "speed": 20,
@@ -3671,7 +3623,7 @@
         },
         "10000000": {
           "speed": 11.677,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 5040.1,
           "counts": {
             "speed": 20,
@@ -3681,7 +3633,7 @@
         },
         "29014718": {
           "speed": 34.325,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 14726.1,
           "counts": {
             "speed": 20,
@@ -3692,7 +3644,7 @@
       },
       "overall": {
         "speed": 209.58,
-        "effort": 0.0,
+        "effort": 0,
         "greed": 10726.6
       }
     },
@@ -3708,7 +3660,7 @@
         "500": {
           "speed": 0.15,
           "effort": null,
-          "greed": 1.0,
+          "greed": 1,
           "counts": {
             "speed": 40,
             "effort": 0,
@@ -3717,7 +3669,7 @@
         },
         "500000": {
           "speed": 0.814,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 1.7,
           "counts": {
             "speed": 40,
@@ -3727,7 +3679,7 @@
         },
         "1000000": {
           "speed": 1.326,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 330.5,
           "counts": {
             "speed": 40,
@@ -3737,7 +3689,7 @@
         },
         "5000000": {
           "speed": 5.982,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2030.2,
           "counts": {
             "speed": 40,
@@ -3747,7 +3699,7 @@
         },
         "10000000": {
           "speed": 11.683,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 5032.1,
           "counts": {
             "speed": 40,
@@ -3757,7 +3709,7 @@
         },
         "29014718": {
           "speed": 34.929,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 14670.2,
           "counts": {
             "speed": 40,
@@ -3768,7 +3720,7 @@
       },
       "overall": {
         "speed": 207.25,
-        "effort": 0.0,
+        "effort": 0,
         "greed": 10687.5
       }
     },
@@ -3793,7 +3745,7 @@
         },
         "500000": {
           "speed": 2.272,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 218.7,
           "counts": {
             "speed": 20,
@@ -3803,7 +3755,7 @@
         },
         "1000000": {
           "speed": 3.813,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 361.3,
           "counts": {
             "speed": 20,
@@ -3813,7 +3765,7 @@
         },
         "5000000": {
           "speed": 18.018,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2464.1,
           "counts": {
             "speed": 20,
@@ -3823,7 +3775,7 @@
         },
         "10000000": {
           "speed": 35.171,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 5068.5,
           "counts": {
             "speed": 20,
@@ -3833,7 +3785,7 @@
         },
         "29014718": {
           "speed": 114.871,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 12518.9,
           "counts": {
             "speed": 20,
@@ -3844,7 +3796,7 @@
       },
       "overall": {
         "speed": 65.21,
-        "effort": 0.0,
+        "effort": 0,
         "greed": 9374.9
       }
     },
@@ -3869,7 +3821,7 @@
         },
         "500000": {
           "speed": 2.28,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 228.9,
           "counts": {
             "speed": 40,
@@ -3879,7 +3831,7 @@
         },
         "1000000": {
           "speed": 3.829,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 361.5,
           "counts": {
             "speed": 40,
@@ -3889,7 +3841,7 @@
         },
         "5000000": {
           "speed": 18.352,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2438.3,
           "counts": {
             "speed": 40,
@@ -3899,7 +3851,7 @@
         },
         "10000000": {
           "speed": 36.322,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 5036.7,
           "counts": {
             "speed": 40,
@@ -3909,7 +3861,7 @@
         },
         "29014718": {
           "speed": 117.693,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 12574.1,
           "counts": {
             "speed": 40,
@@ -3920,7 +3872,7 @@
       },
       "overall": {
         "speed": 63.63,
-        "effort": 0.0,
+        "effort": 0,
         "greed": 9400.4
       }
     },
@@ -3945,7 +3897,7 @@
         },
         "500000": {
           "speed": 0.847,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 36.4,
           "counts": {
             "speed": 20,
@@ -3955,7 +3907,7 @@
         },
         "1000000": {
           "speed": 1.376,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 461.9,
           "counts": {
             "speed": 20,
@@ -3965,7 +3917,7 @@
         },
         "5000000": {
           "speed": 6.238,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2326.2,
           "counts": {
             "speed": 20,
@@ -3975,7 +3927,7 @@
         },
         "10000000": {
           "speed": 12.393,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 4580.7,
           "counts": {
             "speed": 20,
@@ -4021,7 +3973,7 @@
         },
         "500000": {
           "speed": 0.847,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 37.6,
           "counts": {
             "speed": 40,
@@ -4031,7 +3983,7 @@
         },
         "1000000": {
           "speed": 1.361,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 456.1,
           "counts": {
             "speed": 40,
@@ -4041,7 +3993,7 @@
         },
         "5000000": {
           "speed": 6.245,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2332.4,
           "counts": {
             "speed": 40,
@@ -4051,7 +4003,7 @@
         },
         "10000000": {
           "speed": 12.29,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 4605.8,
           "counts": {
             "speed": 40,
@@ -4097,7 +4049,7 @@
         },
         "500000": {
           "speed": 0.666,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 18.9,
           "counts": {
             "speed": 20,
@@ -4107,7 +4059,7 @@
         },
         "1000000": {
           "speed": 1.059,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 496.6,
           "counts": {
             "speed": 20,
@@ -4117,7 +4069,7 @@
         },
         "5000000": {
           "speed": 4.698,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2440.7,
           "counts": {
             "speed": 20,
@@ -4127,7 +4079,7 @@
         },
         "10000000": {
           "speed": 9.177,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 4889.7,
           "counts": {
             "speed": 20,
@@ -4137,7 +4089,7 @@
         },
         "29014718": {
           "speed": 31.022,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 10769.6,
           "counts": {
             "speed": 20,
@@ -4148,7 +4100,7 @@
       },
       "overall": {
         "speed": 243.47,
-        "effort": 0.0,
+        "effort": 0,
         "greed": 8218.7
       }
     },
@@ -4173,8 +4125,8 @@
         },
         "500000": {
           "speed": 0.671,
-          "effort": 0.0,
-          "greed": 31.0,
+          "effort": 0,
+          "greed": 31,
           "counts": {
             "speed": 40,
             "effort": 40,
@@ -4183,7 +4135,7 @@
         },
         "1000000": {
           "speed": 1.065,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 507.2,
           "counts": {
             "speed": 40,
@@ -4193,7 +4145,7 @@
         },
         "5000000": {
           "speed": 4.688,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2440.7,
           "counts": {
             "speed": 40,
@@ -4203,7 +4155,7 @@
         },
         "10000000": {
           "speed": 9.168,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 4809.6,
           "counts": {
             "speed": 40,
@@ -4213,8 +4165,8 @@
         },
         "29014718": {
           "speed": 31.884,
-          "effort": 0.0,
-          "greed": 10772.0,
+          "effort": 0,
+          "greed": 10772,
           "counts": {
             "speed": 40,
             "effort": 40,
@@ -4224,8 +4176,8 @@
       },
       "overall": {
         "speed": 239.1,
-        "effort": 0.0,
-        "greed": 8203.0
+        "effort": 0,
+        "greed": 8203
       }
     },
     {
@@ -4249,7 +4201,7 @@
         },
         "500000": {
           "speed": 1.633,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 92.9,
           "counts": {
             "speed": 20,
@@ -4259,7 +4211,7 @@
         },
         "1000000": {
           "speed": 2.607,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 427.2,
           "counts": {
             "speed": 20,
@@ -4325,7 +4277,7 @@
         },
         "500000": {
           "speed": 1.626,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 89.9,
           "counts": {
             "speed": 40,
@@ -4335,7 +4287,7 @@
         },
         "1000000": {
           "speed": 2.607,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 429.7,
           "counts": {
             "speed": 40,
@@ -4377,7 +4329,7 @@
       "overall": {
         "speed": 93.84,
         "effort": 18.48,
-        "greed": 7071.0
+        "greed": 7071
       }
     },
     {
@@ -4392,7 +4344,7 @@
         "500": {
           "speed": 1.586,
           "effort": null,
-          "greed": 13.0,
+          "greed": 13,
           "counts": {
             "speed": 20,
             "effort": 0,
@@ -4401,7 +4353,7 @@
         },
         "500000": {
           "speed": 2.36,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 271.7,
           "counts": {
             "speed": 20,
@@ -4411,7 +4363,7 @@
         },
         "1000000": {
           "speed": 2.818,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 381.7,
           "counts": {
             "speed": 20,
@@ -4421,7 +4373,7 @@
         },
         "5000000": {
           "speed": 7.259,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2166.3,
           "counts": {
             "speed": 20,
@@ -4431,7 +4383,7 @@
         },
         "10000000": {
           "speed": 12.902,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 4000.7,
           "counts": {
             "speed": 20,
@@ -4468,7 +4420,7 @@
         "500": {
           "speed": 1.585,
           "effort": null,
-          "greed": 14.0,
+          "greed": 14,
           "counts": {
             "speed": 40,
             "effort": 0,
@@ -4477,7 +4429,7 @@
         },
         "500000": {
           "speed": 2.366,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 271.5,
           "counts": {
             "speed": 40,
@@ -4487,7 +4439,7 @@
         },
         "1000000": {
           "speed": 2.818,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 383.8,
           "counts": {
             "speed": 40,
@@ -4497,7 +4449,7 @@
         },
         "5000000": {
           "speed": 7.237,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2175.6,
           "counts": {
             "speed": 40,
@@ -4507,7 +4459,7 @@
         },
         "10000000": {
           "speed": 12.951,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 4019.6,
           "counts": {
             "speed": 40,
@@ -4553,7 +4505,7 @@
         },
         "500000": {
           "speed": 1.758,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 122.5,
           "counts": {
             "speed": 20,
@@ -4563,7 +4515,7 @@
         },
         "1000000": {
           "speed": 2.109,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 437.3,
           "counts": {
             "speed": 20,
@@ -4573,7 +4525,7 @@
         },
         "5000000": {
           "speed": 5.414,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2095.5,
           "counts": {
             "speed": 20,
@@ -4583,7 +4535,7 @@
         },
         "10000000": {
           "speed": 9.395,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 4179.2,
           "counts": {
             "speed": 20,
@@ -4593,7 +4545,7 @@
         },
         "29014718": {
           "speed": 24.99,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 8913.4,
           "counts": {
             "speed": 20,
@@ -4604,7 +4556,7 @@
       },
       "overall": {
         "speed": 253.85,
-        "effort": 0.0,
+        "effort": 0,
         "greed": 6841.3
       }
     },
@@ -4629,8 +4581,8 @@
         },
         "500000": {
           "speed": 1.758,
-          "effort": 0.0,
-          "greed": 115.0,
+          "effort": 0,
+          "greed": 115,
           "counts": {
             "speed": 40,
             "effort": 40,
@@ -4639,7 +4591,7 @@
         },
         "1000000": {
           "speed": 2.108,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 435.3,
           "counts": {
             "speed": 40,
@@ -4649,7 +4601,7 @@
         },
         "5000000": {
           "speed": 5.396,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 2109.6,
           "counts": {
             "speed": 40,
@@ -4659,7 +4611,7 @@
         },
         "10000000": {
           "speed": 9.405,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 4161.9,
           "counts": {
             "speed": 40,
@@ -4669,7 +4621,7 @@
         },
         "29014718": {
           "speed": 25.173,
-          "effort": 0.0,
+          "effort": 0,
           "greed": 8915.4,
           "counts": {
             "speed": 40,
@@ -4680,8 +4632,602 @@
       },
       "overall": {
         "speed": 252.87,
-        "effort": 0.0,
+        "effort": 0,
         "greed": 6840.2
+      }
+    },
+    {
+      "campaign": "2",
+      "hardware": "n100",
+      "engine": "dplyr",
+      "version": "R 4.6.2 · dplyr 1.2.1 / readr 2.2.0",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#dplyr-n100-campaign2",
+      "classes": {
+        "500": {
+          "speed": 1.997,
+          "effort": null,
+          "greed": 38,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 5.217,
+          "effort": 0,
+          "greed": 200.8,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 8.966,
+          "effort": 0,
+          "greed": 460.4,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 35.18,
+          "effort": 16.99,
+          "greed": 2461.8,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 63.615,
+          "effort": 17.25,
+          "greed": 4943.5,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 201.981,
+          "effort": 17.1,
+          "greed": 12839,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 35.89,
+        "effort": 16.56,
+        "greed": 9553.2
+      },
+      "audit": {
+        "archiveSha256": "f2a6a42e1195bc0ed04af6bbc510583940c2dc18b5b16fb59911f087edf6555a",
+        "formalArchiveRehashes": 120,
+        "qualificationArchiveRehashes": 24,
+        "canonicalAndRawChecks": 2304,
+        "independentlyRehashedRetainedSamples": 384,
+        "issues": {
+          "Baseline_issues": 34,
+          "Baseline_skipped": 0,
+          "Baseline_observe_errors": 0,
+          "Baseline_missing_ram": 0,
+          "Baseline_missing_cpu_pos": 4,
+          "Workload_issues": 3,
+          "Workload_skipped": 10,
+          "Workload_observe_errors": 0,
+          "Workload_missing_ram": 0,
+          "Workload_missing_cpu_pos": 0
+        },
+        "minimumCoveragePct": 95.4057494079417,
+        "minimumWallCoveragePct": 95.64682738448984,
+        "maxPhysicalMiB": 16027.38671875,
+        "sessionHeavyMedians": [
+          218.3308521999996,
+          207.1669997000005,
+          198.2029508999996,
+          192.2193605999984
+        ],
+        "heavySD": 27.254249613782864,
+        "q6": [
+          197.33549770000008,
+          259.7697226999998,
+          222.93480099999906,
+          186.95572300000117
+        ],
+        "scheduleSha256": "dc6540d27a69ff67f2cecbe14bfc7147dcefdf47a28223d440cd22c90daf6025",
+        "nativeReferenceSHA256": "eb73ddfb5bab664dedfb457c423762f39bb88b663689d69b97dec2ac2589f0e7",
+        "completion": "COMPLETE",
+        "firstStart": "2026-12-22T16:02:44.465Z",
+        "lastEnd": "2026-12-22T21:47:31.991Z",
+        "lastBackup": "2026-12-22T21:47:33.6622833Z",
+        "campaignLogLast": "2026-12-22T21:48:13.817Z [PASS] PowerShell and Google Drive Desktop retained; application closure completed",
+        "sessionsReconciled": 4,
+        "gapHoursAfterLastTrialBackup": 86.86055323888888,
+        "coverageDefinition": "Valid positive collected aggregate CPU interval duration / all positive recorded workload interval duration, minimum across scored trials.",
+        "referenceFingerprintComparisons": "Recorded canonical and native raw fingerprints matched accepted references. Independently rehashed retained sample CSVs; deleted larger outputs and source bytes not independently rehashed."
+      }
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "n100",
+      "engine": "dplyr",
+      "version": "R 4.6.2 · dplyr 1.2.1 / readr 2.2.0",
+      "formal": 240,
+      "qualification": 48,
+      "source": "#dplyr-n100-pooled",
+      "classes": {
+        "500": {
+          "speed": 2.079,
+          "effort": null,
+          "greed": 38,
+          "counts": {
+            "speed": 40,
+            "effort": 0,
+            "greed": 40
+          }
+        },
+        "500000": {
+          "speed": 5.277,
+          "effort": 0,
+          "greed": 204.2,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "1000000": {
+          "speed": 8.984,
+          "effort": 0,
+          "greed": 460.2,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "5000000": {
+          "speed": 35.156,
+          "effort": 17.06,
+          "greed": 2456.2,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "10000000": {
+          "speed": 63.719,
+          "effort": 16.22,
+          "greed": 4951.6,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "29014718": {
+          "speed": 201.132,
+          "effort": 16.44,
+          "greed": 12929,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        }
+      },
+      "overall": {
+        "speed": 35.96,
+        "effort": 15.92,
+        "greed": 9611.8
+      }
+    },
+    {
+      "campaign": "2",
+      "hardware": "i7",
+      "engine": "dplyr",
+      "version": "R 4.6.2 · dplyr 1.2.1 / readr 2.2.0",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#dplyr-i7-campaign2",
+      "classes": {
+        "500": {
+          "speed": 1.075,
+          "effort": null,
+          "greed": 24,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 3.523,
+          "effort": 0,
+          "greed": 281.8,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 5.704,
+          "effort": 0,
+          "greed": 551.3,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 20.501,
+          "effort": 0,
+          "greed": 2560.2,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 35.606,
+          "effort": 7.03,
+          "greed": 4991.8,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 96.544,
+          "effort": 5.18,
+          "greed": 14423.2,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 69.8,
+        "effort": 4.84,
+        "greed": 10587.4
+      },
+      "audit": {
+        "archiveSha256": "bafb789e016029ae602fff081dd176243e272add2a09816265ccd52ac26f7b34",
+        "formalArchiveRehashes": 120,
+        "qualificationArchiveRehashes": 24,
+        "canonicalAndRawChecks": 2304,
+        "independentlyRehashedRetainedSamples": 384,
+        "issues": {
+          "Baseline_issues": 0,
+          "Baseline_skipped": 0,
+          "Baseline_observe_errors": 0,
+          "Baseline_missing_ram": 0,
+          "Baseline_missing_cpu_pos": 0,
+          "Workload_issues": 0,
+          "Workload_skipped": 0,
+          "Workload_observe_errors": 0,
+          "Workload_missing_ram": 0,
+          "Workload_missing_cpu_pos": 0
+        },
+        "minimumCoveragePct": 99.88799667755951,
+        "minimumWallCoveragePct": 99.94326914630278,
+        "maxPhysicalMiB": 19523.15234375,
+        "sessionHeavyMedians": [
+          96.75167510000011,
+          96.90933829999994,
+          96.05355189999938,
+          95.69280260000005
+        ],
+        "heavySD": 1.5295748361800623,
+        "q6": [
+          104.90436970000005,
+          95.95332629999984,
+          95.70980320000089,
+          96.43530609999969
+        ],
+        "scheduleSha256": "dc6540d27a69ff67f2cecbe14bfc7147dcefdf47a28223d440cd22c90daf6025",
+        "nativeReferenceSHA256": "5d10260a49277eafb45169f41c3f5759c6b0d5ae3cb1143d069606f2dfda8613",
+        "completion": "COMPLETE",
+        "firstStart": "2026-12-22T16:09:52.759Z",
+        "lastEnd": "2026-12-22T20:29:46.998Z",
+        "lastBackup": "2026-12-22T20:29:48.3850637Z",
+        "campaignLogLast": "2026-12-22T20:30:12.654Z [PASS] PowerShell and Google Drive Desktop retained; application closure completed",
+        "sessionsReconciled": 4,
+        "gapHoursAfterLastTrialBackup": 66.14463590277778,
+        "coverageDefinition": "Valid positive collected aggregate CPU interval duration / all positive recorded workload interval duration, minimum across scored trials.",
+        "referenceFingerprintComparisons": "Recorded canonical and native raw fingerprints matched accepted references. Independently rehashed retained sample CSVs; deleted larger outputs and source bytes not independently rehashed."
+      }
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "i7",
+      "engine": "dplyr",
+      "version": "R 4.6.2 · dplyr 1.2.1 / readr 2.2.0",
+      "formal": 240,
+      "qualification": 48,
+      "source": "#dplyr-i7-pooled",
+      "classes": {
+        "500": {
+          "speed": 1.076,
+          "effort": null,
+          "greed": 23.6,
+          "counts": {
+            "speed": 40,
+            "effort": 0,
+            "greed": 40
+          }
+        },
+        "500000": {
+          "speed": 3.523,
+          "effort": 0,
+          "greed": 283.6,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "1000000": {
+          "speed": 5.708,
+          "effort": 0,
+          "greed": 551.3,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "5000000": {
+          "speed": 20.51,
+          "effort": 0,
+          "greed": 2555,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "10000000": {
+          "speed": 35.602,
+          "effort": 5.71,
+          "greed": 4997.1,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "29014718": {
+          "speed": 96.585,
+          "effort": 5.16,
+          "greed": 14416.3,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        }
+      },
+      "overall": {
+        "speed": 69.78,
+        "effort": 4.55,
+        "greed": 10583.6
+      }
+    },
+    {
+      "campaign": "2",
+      "hardware": "ryzen7",
+      "engine": "dplyr",
+      "version": "R 4.6.2 · dplyr 1.2.1 / readr 2.2.0",
+      "formal": 120,
+      "qualification": 24,
+      "source": "#dplyr-ryzen7-campaign2",
+      "classes": {
+        "500": {
+          "speed": 0.963,
+          "effort": null,
+          "greed": -0.9,
+          "counts": {
+            "speed": 20,
+            "effort": 0,
+            "greed": 20
+          }
+        },
+        "500000": {
+          "speed": 3.963,
+          "effort": 0,
+          "greed": 188.9,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "1000000": {
+          "speed": 5.694,
+          "effort": 0,
+          "greed": 460.6,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "5000000": {
+          "speed": 17.163,
+          "effort": 0,
+          "greed": 2164.8,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "10000000": {
+          "speed": 28.452,
+          "effort": 0,
+          "greed": 5083.8,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        },
+        "29014718": {
+          "speed": 71.32,
+          "effort": 1.47,
+          "greed": 14053.1,
+          "counts": {
+            "speed": 20,
+            "effort": 20,
+            "greed": 20
+          }
+        }
+      },
+      "overall": {
+        "speed": 89.17,
+        "effort": 0.94,
+        "greed": 10325.2
+      },
+      "audit": {
+        "archiveSha256": "ef75d053293195c4a00adf2fda69648b771f2439e52e1a5356ca295343125b8a",
+        "formalArchiveRehashes": 120,
+        "qualificationArchiveRehashes": 24,
+        "canonicalAndRawChecks": 2304,
+        "independentlyRehashedRetainedSamples": 384,
+        "issues": {
+          "Baseline_issues": 2419,
+          "Baseline_skipped": 0,
+          "Baseline_observe_errors": 0,
+          "Baseline_missing_ram": 0,
+          "Baseline_missing_cpu_pos": 16,
+          "Workload_issues": 2774,
+          "Workload_skipped": 0,
+          "Workload_observe_errors": 0,
+          "Workload_missing_ram": 0,
+          "Workload_missing_cpu_pos": 23
+        },
+        "minimumCoveragePct": 82.35516597988966,
+        "minimumWallCoveragePct": 82.44737496840483,
+        "maxPhysicalMiB": 19931.015625,
+        "sessionHeavyMedians": [
+          77.37294339999998,
+          71.1664495000001,
+          71.32116500000097,
+          71.19673889999837
+        ],
+        "heavySD": 14.669279741260967,
+        "q6": [
+          105.63236100000003,
+          71.22479949999973,
+          71.29003239999992,
+          71.26583640000038
+        ],
+        "scheduleSha256": "dc6540d27a69ff67f2cecbe14bfc7147dcefdf47a28223d440cd22c90daf6025",
+        "nativeReferenceSHA256": "e0f564bb050adf1455b22c27690bcb8ff8ac297406dbf5f97e509849f5ebcc45",
+        "completion": "COMPLETE",
+        "firstStart": "2026-12-22T16:17:27.749Z",
+        "lastEnd": "2026-12-22T20:06:56.091Z",
+        "lastBackup": "2026-12-22T20:06:57.3282829Z",
+        "campaignLogLast": "2026-12-22T20:07:28.832Z [PASS] PowerShell and Google Drive Desktop retained; application closure completed",
+        "sessionsReconciled": 4,
+        "gapHoursAfterLastTrialBackup": 66.52915537361112,
+        "coverageDefinition": "Valid positive collected aggregate CPU interval duration / all positive recorded workload interval duration, minimum across scored trials.",
+        "referenceFingerprintComparisons": "Recorded canonical and native raw fingerprints matched accepted references. Independently rehashed retained sample CSVs; deleted larger outputs and source bytes not independently rehashed."
+      }
+    },
+    {
+      "campaign": "pooled",
+      "hardware": "ryzen7",
+      "engine": "dplyr",
+      "version": "R 4.6.2 · dplyr 1.2.1 / readr 2.2.0",
+      "formal": 240,
+      "qualification": 48,
+      "source": "#dplyr-ryzen7-pooled",
+      "classes": {
+        "500": {
+          "speed": 0.963,
+          "effort": null,
+          "greed": -0.2,
+          "counts": {
+            "speed": 40,
+            "effort": 0,
+            "greed": 40
+          }
+        },
+        "500000": {
+          "speed": 3.959,
+          "effort": 0,
+          "greed": 180.1,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "1000000": {
+          "speed": 5.695,
+          "effort": 0,
+          "greed": 453.3,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "5000000": {
+          "speed": 17.145,
+          "effort": 0,
+          "greed": 2167,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "10000000": {
+          "speed": 28.402,
+          "effort": 0,
+          "greed": 5100.3,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        },
+        "29014718": {
+          "speed": 71.207,
+          "effort": 1.45,
+          "greed": 14037.6,
+          "counts": {
+            "speed": 40,
+            "effort": 40,
+            "greed": 40
+          }
+        }
+      },
+      "overall": {
+        "speed": 89.3,
+        "effort": 0.92,
+        "greed": 10319
       }
     }
   ],
@@ -5782,6 +6328,108 @@
         24.94253769999929
       ],
       "replicationGapHours": 43.81
+    },
+    {
+      "engine": "dplyr",
+      "hardware": "n100",
+      "campaign": "2",
+      "asOfUtc": "2026-12-22T21:48:13.817Z",
+      "formalArchives": 120,
+      "qualificationArchives": 24,
+      "expectedFormal": 120,
+      "expectedQualification": 24,
+      "lastArchive": "campaign_summary.zip",
+      "completedSessionSummaries": 4,
+      "scoringStatus": "COMPLETE_REVIEWED_DESCRIPTIVE",
+      "evidenceScope": "144 trial ZIP SHA-256 hashes independently matched both recorded receipts; four session summaries reconciled exactly; 2,304 recorded column fingerprints matched accepted native references; 384 retained 500-row output CSVs independently raw-rehashed. Exact schedule, recorded source hashes, native references and freeze decisions match. Valid 120 Speed, 100 Effort, 120 Greed observations; 0 missing positive collected aggregate CPU intervals omitted from effort denominator, 10 recorded workload skipped ticks disclosed; no imputation.",
+      "summarySHA256": "f2a6a42e1195bc0ed04af6bbc510583940c2dc18b5b16fb59911f087edf6555a",
+      "audit": {
+        "trial archives": 144,
+        "fingerprints": 2304,
+        "retained samples": 384,
+        "baseline issues": 34,
+        "baseline skipped ticks": 0,
+        "workload issues": 3,
+        "workload skipped ticks": 10,
+        "missing physical samples": 0,
+        "missing positive CPU intervals": 0
+      },
+      "minScoredCpuCoveragePct": 95.65,
+      "qualificationHeavyweightSeconds": [
+        197.33549770000008,
+        259.7697226999998,
+        222.93480099999906,
+        186.95572300000117
+      ],
+      "replicationGapHours": 86.849
+    },
+    {
+      "engine": "dplyr",
+      "hardware": "i7",
+      "campaign": "2",
+      "asOfUtc": "2026-12-22T20:30:12.654Z",
+      "formalArchives": 120,
+      "qualificationArchives": 24,
+      "expectedFormal": 120,
+      "expectedQualification": 24,
+      "lastArchive": "campaign_summary.zip",
+      "completedSessionSummaries": 4,
+      "scoringStatus": "COMPLETE_REVIEWED_DESCRIPTIVE",
+      "evidenceScope": "144 trial ZIP SHA-256 hashes independently matched both recorded receipts; four session summaries reconciled exactly; 2,304 recorded column fingerprints matched accepted native references; 384 retained 500-row output CSVs independently raw-rehashed. Exact schedule, recorded source hashes, native references and freeze decisions match. Valid 120 Speed, 100 Effort, 120 Greed observations; 0 missing positive collected aggregate CPU intervals omitted from effort denominator, 0 recorded workload skipped ticks disclosed; no imputation.",
+      "summarySHA256": "bafb789e016029ae602fff081dd176243e272add2a09816265ccd52ac26f7b34",
+      "audit": {
+        "trial archives": 144,
+        "fingerprints": 2304,
+        "retained samples": 384,
+        "baseline issues": 0,
+        "baseline skipped ticks": 0,
+        "workload issues": 0,
+        "workload skipped ticks": 0,
+        "missing physical samples": 0,
+        "missing positive CPU intervals": 0
+      },
+      "minScoredCpuCoveragePct": 99.94,
+      "qualificationHeavyweightSeconds": [
+        104.90436970000005,
+        95.95332629999984,
+        95.70980320000089,
+        96.43530609999969
+      ],
+      "replicationGapHours": 66.137
+    },
+    {
+      "engine": "dplyr",
+      "hardware": "ryzen7",
+      "campaign": "2",
+      "asOfUtc": "2026-12-22T20:07:28.832Z",
+      "formalArchives": 120,
+      "qualificationArchives": 24,
+      "expectedFormal": 120,
+      "expectedQualification": 24,
+      "lastArchive": "campaign_summary.zip",
+      "completedSessionSummaries": 4,
+      "scoringStatus": "COMPLETE_REVIEWED_DESCRIPTIVE",
+      "evidenceScope": "144 trial ZIP SHA-256 hashes independently matched both recorded receipts; four session summaries reconciled exactly; 2,304 recorded column fingerprints matched accepted native references; 384 retained 500-row output CSVs independently raw-rehashed. Exact schedule, recorded source hashes, native references and freeze decisions match. Valid 120 Speed, 100 Effort, 120 Greed observations; 23 missing positive collected aggregate CPU intervals omitted from effort denominator, 0 recorded workload skipped ticks disclosed; no imputation.",
+      "summarySHA256": "ef75d053293195c4a00adf2fda69648b771f2439e52e1a5356ca295343125b8a",
+      "audit": {
+        "trial archives": 144,
+        "fingerprints": 2304,
+        "retained samples": 384,
+        "baseline issues": 2419,
+        "baseline skipped ticks": 0,
+        "workload issues": 2774,
+        "workload skipped ticks": 0,
+        "missing physical samples": 0,
+        "missing positive CPU intervals": 23
+      },
+      "minScoredCpuCoveragePct": 82.45,
+      "qualificationHeavyweightSeconds": [
+        105.63236100000003,
+        71.22479949999973,
+        71.29003239999992,
+        71.26583640000038
+      ],
+      "replicationGapHours": 66.52
     }
   ],
   "interimSnapshots": [
