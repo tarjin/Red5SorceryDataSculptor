@@ -262,11 +262,11 @@
       "campaign": "2",
       "hardware": "n100",
       "engine": "julia",
-      "status": "Campaign 2 pending",
+      "status": "Campaign 2 pending — archive checked Dec 23",
       "source": "#julia-n100-campaign1",
       "disqualified": false,
       "version": "Julia 1.13.5 / CSV.jl 1.3.0 / DataFrames.jl 1.8.3",
-      "reason": "N100 full six-fixture Q01 passed and Campaign 1 reviewed. i7 and Ryzen 7 Campaign 2 reviewed on December 22; N100 temporal replication remains pending."
+      "reason": "N100 full six-fixture Q01 passed and Campaign 1 reviewed. i7 and Ryzen 7 Campaign 2 reviewed on December 22. The December 23 Halifax evidence inventory found no additional N100 Julia formal campaign archive; execution status is unconfirmed and no Campaign 2 observations are available for review. The temporal replication and pooled ranking remain pending."
     },
     {
       "campaign": "*",
