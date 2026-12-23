@@ -4,23 +4,23 @@ The public-facing site for **Data Sculptor**, a local-first browser-based analyt
 
 ## Public development preview
 
-The site is served by GitHub Pages at https://red5sorcerydatasculptor.com/. The LABS app is served from `app/index.html`, a fingerprint-verified launcher and co-located application asset. The private source repository is not published here. The preview is free to use; desktop Chrome or Edge is recommended for local folder access.
+The site is served by GitHub Pages at https://red5sorcerydatasculptor.com/. The production web app is served from `app/index.html`, a fingerprint-verified launcher with pinned runtime and inherited engine assets. The private source repository is not published here. The preview is free to use; desktop Chrome or Edge is recommended for local folder access.
 
 Current supported workflow: select a local Suitcase, prepare selected CSV columns in a Store, create text selection masks, combine masks and build CSV output, review Work Orders and Receipts, and export workspace HTML documentation. Getting Started and Glossary are available without a Suitcase.
 
 LABS is not a stable production release or independent certification. Some visible procedures are design previews. Keep backups and independently verify important results. Future capabilities and licensing terms will be announced as development proceeds.
 
-## Public app release — CP041 Build 4 (2026-12-05)
+## Current public app release — CP042 Build 64 (2026-12-23)
 
-Promoted after user review and approval. Includes mandatory explicit Suitcase purpose/context certification, governed supporting ZIP handling and original-filename download, collapsible panels, and removal of obsolete session/recovery controls. The certified Suitcase overview and Directory remain accessible. The approved candidate is retained at `/candidate/cp041-build4/`; the previous production launcher is recoverable from commit `7be58dcb51702f8d1c6857da92f0df4143f6fffa`. Production promotion changes only the launcher title and its relative base-asset URL; the tested patch sequence and pinned base asset remain unchanged. LABS remains a development preview.
+Production at [Data Sculptor](/app/) is Build 64, promoted from the qualified development candidate with AI Assistance r41 and user guide d40. Automated engine/composition/documentation and Linux Chromium qualification passed; native Windows/Edge/N100 and DS-Portable acceptance remain separate. DS-Portable remains Coming Soon. The prior Build 28 remains available as the frozen [research baseline](/candidate/cp042-build28/) for the whitepaper and DS Data Games; the outgoing production wrapper is separately [archived](/archive/cp042-build28/). See [release provenance](app/README.md).
 
 ## Running locally
 
-Serve the website root with a local HTTP server (localhost) or HTTPS, then open `/app/` in a compatible desktop browser. The launcher loads its co-located application asset and verifies SHA-256 before applying the approved CP041 Build 4 patch sequence (on the CP036 base). Direct `file://` launch is not supported. No analytical cloud service is required.
+Serve the website root with a local HTTP server (localhost) or HTTPS, then open `/app/` in a compatible desktop browser. The launcher verifies SHA-256 fingerprints for its frozen inherited engine and Build 64 modules before composing the app (on the CP036 base). Direct `file://` launch is not supported. No analytical cloud service is required.
 
 ## Publishing
 
-GitHub Pages serves the default branch, repository root. `.nojekyll` disables Jekyll processing; `CNAME` preserves the custom domain. The app assets' SHA-256 checksums are recorded in `app/SHA256SUMS.txt`.
+GitHub Pages serves the default branch, repository root. `.nojekyll` disables Jekyll processing; `CNAME` preserves the custom domain. The co-located runtime assets' SHA-256 checksums are recorded in `app/SHA256SUMS.txt`; inherited module pins are retained in the launcher.
 
 ## Licence
 

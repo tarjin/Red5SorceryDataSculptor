@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Sculptor · CP042 Build 28</title><meta name="theme-color" content="#0b0910"><style>:root{color-scheme:dark;background:#0b0910;color:#eee8f4;font:14px/1.5 'Segoe UI',system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center}#status{max-width:min(36rem,calc(100vw - 48px));margin:24px;overflow-wrap:anywhere;text-align:center}.error{color:#ffb5bb}</style></head><body><p id="status" role="status">Opening Build #28 candidate…</p><script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Sculptor · CP042 Build 64</title><meta name="theme-color" content="#0b0910"><style>:root{color-scheme:dark;background:#0b0910;color:#eee8f4;font:14px/1.5 'Segoe UI',system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center}#status{max-width:min(36rem,calc(100vw - 48px));margin:24px;overflow-wrap:anywhere;text-align:center}.error{color:#ffb5bb}</style></head><body><p id="status" role="status">Opening Build #64…</p><script>
 "use strict";
 function cp019StreamBridge(bridge,input,wasmBytes){
   let pos=0,tail=new Uint8Array(0);input.validatedBytes=0;input.complete=false;
@@ -541,6 +541,36 @@ function cp027TextOnly(launcher){
  s=exact(s,"const limit=Math.min(4,Number.isInteger(reported)&&reported>0?reported:1);","const limit=Math.min(Number.isInteger(reported)&&reported>0?reported:1,Math.max(1,...s.items.map(p=>p.chosen.length)));");
  return exact(launcher,line,line.replace(literal,()=>JSON.stringify(s).replace(/</g,"\\u003c")));
 }
+function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,maskUI,buildUI,ui,previewCore,previewUI,frequencyCore,frequencyUI,replaceCore,replaceUI,shapeCore,shapeUI,describeCore,describeUI,csvFilesCore,csvFilesUI,groupedCore,calcCore,calcUI,navigationUI,governanceCore,governanceUI,governancePatch,fingerprintRuntime,storyCore,storyUI,directoryCore,directoryUI,jsonImportCore,parquetVendor,parquetImportCore,hierarchyCore,parquetHierarchyCore,importRuntime,vectorCore,vectorUI,letterCaseUI){
+ const exact=(s,a,b)=>{if(s.split(a).length!==2)throw Error("Build 30 anchor mismatch: "+a.slice(0,100));return s.replace(a,()=>b);};
+ const line=launcher.split("\n").find(x=>x.includes("html=html.replace(cp042Anchor,"));
+ if(!line)throw Error("Build 30 runtime not found");
+ const literal=line.slice(line.indexOf(',"')+1,line.lastIndexOf("+cp042Anchor"));
+ let runtime=JSON.parse(literal);
+ runtime=exact(runtime,'!lookup(r.node.id)||!r.node.enabled','(!lookup(r.node.id)&&!ds30WorkflowRefs.has(r))||!r.node.enabled');
+ runtime=exact(runtime,'j.receipt=rc.filename;','j.receipt=rc.filename;j.p.ds30ReceiptRetained=true;j.p.ds30ReceiptFilename=rc.filename;ds30ManualSuccess(r,s,j);');
+ runtime=exact(runtime,'s.busy=true;certBusy=true;s.summary="Preparing governed Work Orders…";','ds30ManualStart(r,s);s.busy=true;certBusy=true;s.summary="Preparing governed Work Orders…";');
+ runtime=exact(runtime,'p.materializationCommitted=false;p.cleanup=[];','p.materializationCommitted=false;p.ds30ReceiptRetained=false;p.ds30ReceiptFilename=null;p.cleanup=[];');
+ runtime=exact(runtime,'maps.add(x.names.MAP.final);j.result=x;p.materializationCommitted=true;','maps.add(x.names.MAP.final);j.result=x;p.materializationCommitted=true;p.ds30CommittedRows=x.rows;');
+ const end=runtime.lastIndexOf("})();");
+ if(end<0||runtime.slice(end).trim()!=="})();")throw Error("Build 30 closure boundary mismatch");
+ runtime=runtime.slice(0,end)+"\n"+normCore+"\n"+maskCore+"\n"+buildCore+"\n"+core+"\n"+normUI+"\n"+maskUI+"\n"+buildUI+"\n"+ui+"\n"+previewCore+"\n"+previewUI+"\n"+frequencyCore+"\n"+frequencyUI+"\n"+replaceCore+"\n"+replaceUI+"\n"+calcCore+"\n"+shapeCore+"\n"+vectorCore+"\n"+shapeUI+"\n"+vectorUI+"\n"+calcUI+"\n"+letterCaseUI+"\n"+describeCore+"\n"+groupedCore+"\n"+describeUI+"\n"+csvFilesCore+"\n"+csvFilesUI+"\n"+navigationUI+"\n"+governanceCore+"\n"+governanceUI+"\n"+fingerprintRuntime+"\n"+storyCore+"\n"+storyUI+"\n"+directoryCore+"\n"+directoryUI+"\n"+jsonImportCore+"\n"+parquetVendor+"\n"+parquetImportCore+"\n"+hierarchyCore+"\n"+parquetHierarchyCore+"\n"+importRuntime+"\n"+runtime.slice(end);
+ launcher=exact(launcher,line,line.replace(literal,()=>JSON.stringify(runtime).replace(/</g,"\\u003c")).replace("html=html.replace(cp042Anchor,","html=html.replace(cp042Anchor,()=>"));
+ const ds30RecertPatches=[["function cp040Paint(){","let ds30PendingCertification=()=>false;\nfunction ds30RecertAllowed(c){return ds30PendingCertification(c);}\nfunction cp040Paint(){"],["||(!!suitcase&&!dirty);","||(!!suitcase&&!dirty&&!ds30RecertAllowed(c));"],["||(suitcase&&!cp040Dirty(c)))return;","||(suitcase&&!cp040Dirty(c)&&!ds30RecertAllowed(c)))return;"],["$('cp040Prior').textContent=suitcase?","$('cp040Prior').textContent=ds30RecertAllowed(c)?'Review the purpose and certify this Suitcase for the pending workflow run.':suitcase?"],["c.message?c.message:suitcase&&!dirty?'Certification successful.'","ds30RecertAllowed(c)&&!busy?'Select Certify Suitcase to retain a new certificate for this workflow run.':c.message?c.message:suitcase&&!dirty?'Certification successful.'"]];
+ const ds31Patches=[
+ ["seenMask||!Number.isInteger(n)||n<=previous||n>16384","seenMask||!Number.isInteger(n)||n<=previous||n>32768"],
+ ["if(node.fxId==='filtertext')return cp032Editor(r);","if(node.fxId==='filtertext')return ds36LegacyEditor(r);if((node.fxId==='normalizedatetime'||node.fxId==='trimwhitespace'))return ds31Editor(r);if(node.fxId==='filtermask'||node.fxId==='combinemasks')return ds32Editor(r);if(node.fxId==='describe')return ds41Editor(r);if(node.fxId==='frequency')return ds35Editor(r);if(node.fxId==='replacevalues')return ds37Editor(r);if(node.fxId==='mergecolumns'||node.fxId==='splitcolumns'||node.fxId==='replacetext'||node.fxId==='calculatedcolumn'||node.fxId==='expandvector'||node.fxId==='changelettercase')return ds38Editor(r);"],
+ ["if(kind==='procedure'&&node.fxId==='filtertext')cp032Bind(r);","if(kind==='procedure'&&node.fxId==='filtertext')ds36LegacyBind(r);if(kind==='procedure'&&(node.fxId==='normalizedatetime'||node.fxId==='trimwhitespace'))ds31Bind(r);if(kind==='procedure'&&(node.fxId==='filtermask'||node.fxId==='combinemasks'))ds32Bind(r);if(kind==='procedure'&&node.fxId==='describe')ds41Bind(r);if(kind==='procedure'&&node.fxId==='frequency')ds35Bind(r);if(kind==='procedure'&&node.fxId==='replacevalues')ds37Bind(r);if(kind==='procedure'&&(node.fxId==='mergecolumns'||node.fxId==='splitcolumns'||node.fxId==='replacetext'||node.fxId==='calculatedcolumn'||node.fxId==='expandvector'||node.fxId==='changelettercase'))ds38Bind(r);"],
+ ["const fx=[","let ds36LegacyEditor,ds36LegacyBind;let ds31Editor,ds31Bind;let ds32Editor,ds32Bind;let ds35Editor,ds35Bind;let ds37Editor,ds37Bind;let ds38Editor,ds38Bind;let ds41Editor,ds41Bind;const fx=[{id:'changelettercase',name:'Change Letter Case',group:'Data shaping',icon:'Aa',sub:'Uppercase, lowercase, sentence or title case',status:'Available',desc:'Create a governed text column using one of four case conversions.'},{id:'expandvector',name:'Expand Vector into Columns',group:'Data shaping',icon:'▦',sub:'Declared UVE positional expansion',status:'Available',desc:'Expand selected positions of a declared vector into governed COLs without changing row cardinality.'},{id:'calculatedcolumn',name:'Create Calculated Column',group:'Data shaping',icon:'▦',sub:'DS-CALC governed row-wise programs',status:'Available',desc:'Compile and execute an original bounded DS-CALC program; create one immutable-lineage derived column.'},{id:'describe',name:'Describe Column',group:'Analysis',icon:'▥',sub:'Profile and describe a governed column',status:'Available',desc:'Exact descriptive statistics, completeness, histogram and Tukey box plot.'},{id:'replacetext',name:'Replace Text',group:'Data shaping',icon:'▦',sub:'Replace a literal character or string',status:'Available',desc:'Select one governed source or derived column and create a new COL with literal replacements.'},{id:'splitcolumns',name:'Split Columns',group:'Data shaping',icon:'▦',sub:'Separate text into governed columns',status:'Available',desc:'Create two or more governed COLs without changing row cardinality.'},{id:'mergecolumns',name:'Merge Columns',group:'Data shaping',icon:'▦',sub:'Combine ordered text columns',status:'Available',desc:'Create a new governed COL from two or more compatible columns.'},{id:'replacevalues',name:'Replace Values',group:'Data shaping',icon:'▦',sub:'Governed batch replacement',status:'Available',desc:'Create a new COL using a local replacement dictionary.'},{id:'trimwhitespace',name:'Trim Whitespace',group:'Data shaping',icon:'▦',sub:'Trim Unicode boundary whitespace',status:'Available',desc:'Create one governed trimmed COL without changing its source.'},{id:'frequency',name:'Frequency Distributions',group:'Descriptive statistics',icon:'▥',sub:'Exact frequency tables and histograms',status:'Available',desc:'Analyze one governed column, optionally filtered; export CSV and charts.'},{id:'filtermask',name:'Create Filter Mask',group:'Data shaping',icon:'▧',sub:'Text, numeric, temporal, blank and exception filters',status:'Available',desc:'Create one governed MASK in the original Store.'},{id:'combinemasks',name:'Combine Filter Masks',group:'Data shaping',icon:'▥',sub:'Combine reusable masks',status:'Available',desc:'Create a new governed MASK from compatible masks.'},{id:'normalizedatetime',name:'Normalize Date/Time',group:'Data shaping',icon:'▦',sub:'Normalize mixed temporal values',status:'Available',desc:'Create one governed normalized date/time COL in the original Store.'},"]
+ ];
+ const ds31PatchCode="for(const [a,b] of "+JSON.stringify(ds31Patches)+"){if(html.split(a).length!==2)throw Error('Normalize candidate anchor mismatch: '+a);html=html.replace(a,()=>b);}\n";
+ const ds30RecertCode="for(const [a,b] of "+JSON.stringify(ds30RecertPatches)+"){if(html.split(a).length!==2)throw Error('Build 30 Suitcase certification anchor mismatch: '+a);html=html.replace(a,()=>b);}\n";
+ // Apply only to the generated UI, after all original fingerprint checks.
+ const write="document.open();document.write(html);document.close();";
+ launcher=exact(launcher,write,
+   'html=html.replaceAll("DS-STEPS and DS-SQL are proposed analytical authoring choices; DS-VERIFY and DS-SHELL remain distinct roles under discussion. DS-PIPE is deferred.","DS-STEPS describes transformations; DS-WORKFLOW is the portable program format.");\n'+ds30RecertCode+ds31PatchCode+"html=("+governancePatch.trim()+")(html);\n"+write);
+ return launcher;
+}
 (async()=>{
  const status=document.getElementById("status");
  try{
@@ -552,8 +582,61 @@ function cp027TextOnly(launcher){
   const candidate=cp027TextOnly(cp020Outer(html).replaceAll("CP042 Build 20","CP042 Build 21")).replaceAll("<title>Data Sculptor · CP042 Build 21","<title>Data Sculptor · CP042 Build 28");
   // Production-only cosmetic footer; the frozen benchmark candidate is unchanged.
   const footerWrite="document.open();document.write(html);document.close();";
-  const decorated=candidate.split(footerWrite).length===2?candidate.replace(footerWrite,()=>"html=html.replace(\"<footer class=\\\"footer\\\">\",\"<footer class=\\\"footer\\\"><span id=\\\"ds-build-label\\\">CP042 · Build 28</span>\");\ndocument.open();document.write(html);document.close();"):candidate;
-  document.open();document.write(decorated);document.close();
- }catch(e){status.className="error";status.setAttribute("role","alert");status.textContent="Build 28 refused to start: "+e.message;}
+  const decorated=candidate.split(footerWrite).length===2?candidate.replace(footerWrite,()=>"html=html.replace(\"<footer class=\\\"footer\\\">\",\"<footer class=\\\"footer\\\"><span id=\\\"ds-build-label\\\">CP042 · Build 64</span>\");\ndocument.open();document.write(html);document.close();"):candidate;
+  const assets=await Promise.all([
+   ["normalize-core.js","fec73ed04eec5f88be010db9426329fc5b86987b463f13f7af2d95c0099e6faa"],
+   ["mask-core.js","edb1f083a41585822f0a87b0d807391438a0ca81ac86af8b893a0759192d5678"],
+   ["build-csv-core.js","478fba06964dc1f6c12d69a63c4041131ba4177e43d7d19eafe3a230c6c440dd"],
+   ["workflow-core.js","9f3969aeadbd1d111a11725b41b92a56252381f69ed7c71df40a5d9a61912058"],
+   ["normalize-ui.js","86101aa5289490dad6d3c8d4b9ee56ed27cf928f6d197a01874fad9d3cdd19d8"],
+   ["mask-ui.js","d882316e6fea1eac15637325b2d09d4695df04f4faf15bff1ab57055b44c1cae"],
+   ["build-csv-ui.js","78f1b08804efdc931d3233c947e292e68aaf567ed7a213d165a886e82deb767b"],
+   ["workflow-ui.js","b010589a11d99a1c36cd57d6ca1167c76d0ba1aa5c5d88ad90ef6010ce801feb"],
+   ["preview-core.js","66dcefc767fac11b428f341becb3d71608a69593389731f2459833459324f9c5"],
+   ["preview-ui.js","6669fff5837f8136c19dedb71d6849439a560cf66954bb438e9e4921484f49a5"],
+   ["frequency-core.js","99bce83af855394702ff4e1942d908c87e5446c8561097af7ada99f08cd5dd42"],
+   ["frequency-ui.js","05db3e5478c9df23f5b9196c71bb89706efa205a63b44a46028d0b00946cf03e"]
+,
+   ["replace-core.js","f266346490906e15c2243f8d6266b5e9d2fb9c80f90e702599da024bdc2eb1c4"],
+   ["replace-ui.js","4fe351886c05db382b62b5a005cbbecbf2420657349f0555108f342d62416d34"],
+   ["shape-core.js","cbd0145bd1aff0967dd07664eda240143051a842607e692f570a5a5dfc8ec918"],
+   ["shape-ui.js","fb1dd2545253c012d0d0d37c87422acdc2d740371e360caffd110cff7575586c"]
+,
+   ["describe-core.js","9c72fd40145600f6447eaa1f0be0117d4ea831e1bb67285cc2573f913e51e7ba"],
+   ["describe-ui.js","337ca1cf323a5b0b3ab3ba82b3357d822891c371b73f857499bd49bbeb95d516"],
+   ["csv-files-core.js","e041a92c192801909bfdd57f067710a35d00c68513b9621788df7b5573fc7f38"],
+   ["csv-files-ui.js","fdd0662fbe04a642d60d517a40821ba8c08001ff9e9a741c705be3c649025fab"],
+   ["grouped-core.js","a9a521254782688ba3cd20736164e983af112ba6b0ce35c0aaf399f848922a96"],
+   ["calc-core.js","00f1a551055931f260ca67b8f26a4185bdcd9eaf477627ec22393c8dce478bd0"],
+   ["calc-ui.js","93a4223d0767cdd91155c357ba31253e56b63575fa81e44f2d3dbbb3650179e4"],
+   ["navigation-ui.js","74a8f858560650b53541e0b67496f066fbf84bdc4d8b63fc6f70e0a887ed3b41"],
+   ["governance-core.js","28f101f2466dc8a42df1e2510b43b3d71ab0ed7e06a2c3ca08b70d1b4bb16253"],
+   ["governance-ui.js","1249c1a33478f19b85d83dd333995fde550bbd2b1f9d36cfddb197cecd836bc8"],
+   ["patch-generated.js","91ec53538e5d34abaf63c7bb6aab764a488f6f00ed78cdb972fd529409979f66"],
+   ["fingerprint-runtime.js","a079a69226d0685e3d74e84975f107ee2f3e18e134467f397ccf1dd88aecbbc2"],
+   ["datastory-core.js","9199ec4ab6697df2f31fb3243b24f956f8351d821095874c3cbcd33d23870268"],
+   ["datastory-ui.js","cc78166d1e5dbb615044a6c1898b5bf8d52c7c27a0da76ff508c1bc19239ddf0"],
+   ["directory-core.js","2d4379f7a7d7dccb4a6c578432b9b49378a759c773ca3bf0f41c16e2c4137ceb"],
+   ["directory-ui.js","e1958ca3ca6590940e73fb2462e8c2ea52ff334701f7a7c0612390d4f8163d46"],
+   ["json-import-core.js","5600d56e1ca98ee84ddf8738ca701339bed9ad9382626bd74301a39982ece39e"],
+   ["parquet-vendor.js","7f5a4a8958608d6234768fa682379670a1e794aadabe5d6eec38e0737b95d164"],
+   ["parquet-import-core.js","1009c3ba4995a82c77606bacfc12edc169a4c72eaad643b217dea0c17f6314b5"],
+   ["hierarchy-import-core.js","756f082eaf83da466104e3fde718d60bb4143c05652f32a7a10c82d90be9d4af"],
+   ["parquet-hierarchy-core.js","bb508898dcc046e41c90ef58e0843008ec57e8843deda4d63715d6df963401de"],
+   ["import-runtime.js","413c725c47ec2aeba7cc988a9132d6ea5086d933364b0f37ca5c57a99b1df92b"],
+   ["vector-core.js","4638c9716d3c42e83af1712ca2221ffef5088ec42436411fd7db7b324c82ce83"],
+   ["vector-ui.js","8b70c71b4e50c28d1b90974630ceaec16e7e8659939d901395ece2438839ac79"],
+   ["letter-case-ui.js","d0caed5fd545ddeaf415d0ff153daa175875a28985e37b1fa7551cbb423673f9"]
+  ].map(async ([name,expected])=>{
+   const r=await fetch(new URL(["governance-core.js","governance-ui.js","patch-generated.js","fingerprint-runtime.js","datastory-core.js","datastory-ui.js","directory-core.js","directory-ui.js","json-import-core.js","parquet-vendor.js","parquet-import-core.js","hierarchy-import-core.js","parquet-hierarchy-core.js","import-runtime.js","shape-ui.js","workflow-core.js","workflow-ui.js","navigation-ui.js","vector-core.js","vector-ui.js","calc-core.js","letter-case-ui.js"].includes(name)?name:"/candidate/cp042-build46-work-order-navigation/"+name,location.href),{cache:"no-store"});
+   if(!r.ok)throw Error("Build 30 workflow asset unavailable: "+name);
+   const bytes=await r.arrayBuffer();
+   const actual=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
+   if(actual!==expected)throw Error("Build 30 workflow asset fingerprint mismatch: "+name);
+   return new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+  }));
+  const workflow=cp030WorkflowOuter(decorated,...assets).replaceAll("<title>Data Sculptor · CP042 Build 28","<title>Data Sculptor · CP042 Build 64");
+  document.open();document.write(workflow);document.close();
+ }catch(e){status.className="error";status.setAttribute("role","alert");status.textContent="Build 64 refused to start: "+e.message;}
 })();
 </script></body></html>
