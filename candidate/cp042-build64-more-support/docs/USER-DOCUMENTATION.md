@@ -1,6 +1,6 @@
 # Data Sculptor user documentation
 
-Build 64 LABS candidate | Human documentation 2026-12-23 d39 | Language reference r40
+Build 64 LABS candidate | Human documentation 2026-12-23 d40 | Language reference r41
 
 Not production Build 28. Supported = available in Build 64; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
@@ -29,6 +29,12 @@ R&D & Benchmarks is available in the workspace left navigation, below Documentat
 **DS-STEPS makes each analytical operation reviewable.** Individual Work Order statements and matching GUI instructions support step-by-step authoring, learning and review.
 
 A proposed program is not execution evidence. Build 64 runs one executable Work Order at a time; multi-Work-Order plans can be represented but cannot execute as a sequence. Retained snapshots, Receipts and Certificates distinguish the intended method from what ran. AI should explain the purpose, assumptions and checks before generating code; human judgment and authorization remain essential.
+
+## Governance by design: the path of least resistance
+
+Human Factors design principle: make good governance the path of least resistance. Notebook-based and scripted research can implement comparable provenance with disciplined conventions and tooling, but manually reconstructing routine execution evidence competes with the analyst's primary task. Data Sculptor is designed to capture routine governance evidence as a natural by-product of governed analytical work, not a separate paperwork exercise. The analyst explicitly authorizes and certifies the Personal Suitcase, supplies the required self-declared Certifier ID and optional Project ID, and reviews the intended Work Order before execution. The Certificate ID is generated for the certified session; governed executions retain available Certificate-linked Receipts and actual parameters. These local artifacts support review and transfer; DS-DATASTORY presents a selected view of retained evidence. Read-only actions and planned or imported work are not automatically executed or certified.
+
+Preserve deliberate friction where it protects consent, scope, safety and professional judgment. Remove avoidable duplicate data entry, manual reconstruction and context switching, not the user's responsibility to choose appropriate methods, authorize operations, record substantive rationale, inspect outputs and acknowledge uncertainty. For AI assistance, recommend the simplest supported governed workflow and its native evidence artifacts rather than asking users to recreate routine execution metadata manually. Do not invent identifiers, imply a Receipt proves scientific correctness, circumvent certification or authorization, or present absent evidence as established. Human Factors evaluation should measure redundant entry, task time, cognitive effort, evidence completeness and independent-review accuracy against a comparable convention-based workflow. These are intended design benefits, not measured usability or universal superiority claims.
 
 ## More: voluntary support and DS-Portable coming soon
 
@@ -2926,4 +2932,4 @@ Governed GUI metadata and report; Introduced: 63.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r40 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r41 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
