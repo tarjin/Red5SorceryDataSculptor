@@ -1,11 +1,11 @@
 {
   "candidate": "Build 64",
-  "revision": "2026-12-22 d37",
-  "language_revision": "2026-12-22 r38",
+  "revision": "2026-12-23 d38",
+  "language_revision": "2026-12-23 r39",
   "language_sha256": {
-    "source_sha256": "3fd428d4a3f9b22a4241888228f8070429c07f0ef2e673083be0adbc921fa0d4",
-    "page_sha256": "ab4734509d7d21378a11a2c35c1e794f9e405adca1517f16be9c150c254cbd38",
-    "pdf_sha256": "a86b38acd549869bb6f3f2849f1578f945bf1ff9a0a02841754306096b4cc3b7"
+    "source_sha256": "7cf133ddd462c2c367b36c1bd477178718d314882ffff90cadb7d4e541896da9",
+    "page_sha256": "0c36b80f89b8525eeeb9f449308ee8170560b1ec9d418fd81f90ac4da6a8272c",
+    "pdf_sha256": "40a23f2adb8e9bbb03a2c52702e38bc0e2de2b2b599e4fc8f72fb6bfea24748a"
   },
   "feature_count": 42,
   "task_count": 75,
@@ -13,11 +13,11 @@
   "sha256": {
     "features.tsv": "4e4163112bad75c8604f85170304a0b6ec34fc3045016a54069c11c1024810eb",
     "how-to.tsv": "aaa634d8dac8680629e23286e1fc042b6ed0415330010991380a5aafbe5a667e",
-    "page.template.html": "95dde4d55d8e90ce06a484410586f382b769d6a949bca1aba5fde83dcefc49d1",
-    "index.html": "65e3fc4aae09b7c502e58057f43ea6e07eea3638614ea76a7072c037c54f9d12",
-    "USER-DOCUMENTATION.md": "d693d10ce6a0f0ee2684e7e2f24d8516c5c70d68e1eb4af9455792ac599d6b81",
-    "USER-DOCUMENTATION.pdf": "f3f58553fa5a0ccf6d340085200868456763d32902a4462d0b841a889f08292d",
+    "page.template.html": "961b91a175dd39cf5e51061e853a50d681d5d1fe95b8364937977b0887320512",
+    "index.html": "04d3f07dc651822d41cfd7c349faf433018bf57d029dbe4973d08f1ca726bdf1",
+    "USER-DOCUMENTATION.md": "94751fa8de2d213331594a806fd458ff3bf784759b19ed5f9588103aaf5fb66b",
+    "USER-DOCUMENTATION.pdf": "e366876cd1dd12889f917981808f315b7fd3165024aa1c82f0e364eeb3d58cbb",
     "how-to-recipes.json": "6ea29443ece8d808650f384ffd301ef2036eeee2a8e48ccc127ff677c46c69c0",
-    "HOW-TO-EXAMPLES.zip": "94f42c58221c2a94e575aa1a866848e9208f5697b27bfd8169b37c3056225899"
+    "HOW-TO-EXAMPLES.zip": "dd889fac988ee7a8749884981ddaae9a0700c5c66ec28e2728828094e9aa6e26"
   }
 }
