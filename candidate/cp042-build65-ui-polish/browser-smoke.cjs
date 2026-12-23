@@ -1,4 +1,4 @@
-/* Build 64 browser acceptance. Chromium with an in-memory File System Access
+/* Build 65 browser acceptance. Chromium with an in-memory File System Access
    test folder, not native Windows permission qualification. */
 const {chromium}=require("playwright"),http=require("node:http"),fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
 const root=process.env.DS_BASELINE_ROOT||path.resolve(__dirname,"../..");
@@ -7,7 +7,7 @@ const root=process.env.DS_BASELINE_ROOT||path.resolve(__dirname,"../..");
  const server=http.createServer((req,res)=>{
    if(req.url==="/__qa_sd55.html"&&standaloneReport){res.setHeader("Content-Type","text/html; charset=utf-8");res.end(standaloneReport);return;}
    const u=decodeURIComponent(new URL(req.url,"http://localhost").pathname);
-   let p=u.startsWith("/candidate/cp042-build64-more-support/")?path.resolve(__dirname,u.slice("/candidate/cp042-build64-more-support/".length)):path.resolve(root,"."+u);
+   let p=u.startsWith("/candidate/cp042-build65-ui-polish/")?path.resolve(__dirname,u.slice("/candidate/cp042-build65-ui-polish/".length)):path.resolve(root,"."+u);
    if(!p.startsWith(root+path.sep)&&p!==__dirname&&!p.startsWith(__dirname+path.sep)){res.writeHead(403).end();return;}
    if(fs.existsSync(p)&&fs.statSync(p).isDirectory())p=path.join(p,"index.html");
    if(!fs.existsSync(p)){res.writeHead(404).end();return;}
@@ -42,9 +42,15 @@ const root=process.env.DS_BASELINE_ROOT||path.resolve(__dirname,"../..");
   });
   let researchRequests=0,researchRequest;
   await page.context().route("https://red5sorcerydatasculptor.com/labs/",async route=>{researchRequests++;researchRequest=route.request();await route.fulfill({status:200,contentType:"text/html",body:"<!doctype html><title>LABS research test</title><h1>LABS research test</h1>"});});
-  await page.goto("http://127.0.0.1:"+server.address().port+"/candidate/cp042-build64-more-support/");
+  await page.goto("http://127.0.0.1:"+server.address().port+"/candidate/cp042-build65-ui-polish/");
   const cat=page.locator("#ds46-catalogue"),heading=page.locator("#heading"),tree=page.locator("#tree");
   await cat.waitFor({timeout:30000});assert.equal(await cat.locator("details").count(),4);
+  const tagline=page.locator(".shell > header .brand h1 + #ds65-privacy-tagline");
+  assert.equal(await tagline.count(),1);assert.equal(await tagline.innerText(),"Your data. Your private Suitcases. Local processing, no cloud uploads.");
+  assert(await tagline.isVisible());assert.equal(await tagline.evaluate(el=>getComputedStyle(el).fontSize),"12px");
+  await page.setViewportSize({width:390,height:844});
+  const tagBox=await tagline.boundingBox();assert(tagBox.x>=0&&tagBox.x+tagBox.width<=391&&await tagline.isVisible());
+  await page.setViewportSize({width:1440,height:900});
   const resources=page.locator("#ds56-resources"),researchLink=resources.getByRole("link",{name:"R&D & Benchmarks (opens in new tab)"});
   assert.equal(await resources.locator("a").count(),3);
   assert.deepEqual(await resources.locator("a").evaluateAll(a=>a.map(x=>[x.getAttribute("href"),x.target,x.rel])),[["docs/","_blank","noopener noreferrer"],["ai/","_blank","noopener noreferrer"],["https://red5sorcerydatasculptor.com/labs/","_blank","noopener noreferrer"]]);
