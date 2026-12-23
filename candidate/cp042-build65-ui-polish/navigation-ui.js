@@ -223,7 +223,7 @@ function ds64InstallMore(){
   const brandTitle=header.querySelector(".brand h1");
   if(!brandTitle||document.getElementById("ds65-privacy-tagline"))throw Error("Build 65 privacy tagline anchor mismatch");
   const tagline=document.createElement("p");tagline.id="ds65-privacy-tagline";
-  tagline.textContent="Your data. Your private Suitcases. Local processing, no cloud uploads.";
+  tagline.textContent="Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.";
   brandTitle.after(tagline);
   const style=document.createElement("style");
   style.textContent=`

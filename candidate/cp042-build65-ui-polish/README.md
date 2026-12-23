@@ -4,7 +4,7 @@ Build 65 UI polish: The workspace tree uses Work Orders, not Procedures. Purpose
 
 Build 65 refinement: DS-Portable remains Coming Soon. The dialog now concisely explains Windows offline use, C$100 CAD per installation, perpetual licence, honour-system licensing and free updates for life. Contact Tarjin Rahman links to https://www.linkedin.com/in/red5sorcery/ for general inquiries, not purchase or download. The longer commercial and licensing terms remain in the version-matched documentation.
 
-Build 65 header refinement: the name now carries the small privacy-oriented line “Your data. Your private Suitcases. Local processing, no cloud uploads.” The line is descriptive, not a security or compliance guarantee; no runtime or governance behaviour changes.
+Build 65 header refinement: the name now carries the small privacy-oriented line “Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.” The line is descriptive, not a security or compliance guarantee; no runtime or governance behaviour changes.
 
 ## Direct customer relationship and data sovereignty
 

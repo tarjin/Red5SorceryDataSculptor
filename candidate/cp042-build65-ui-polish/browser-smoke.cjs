@@ -46,7 +46,7 @@ const root=process.env.DS_BASELINE_ROOT||path.resolve(__dirname,"../..");
   const cat=page.locator("#ds46-catalogue"),heading=page.locator("#heading"),tree=page.locator("#tree");
   await cat.waitFor({timeout:30000});assert.equal(await cat.locator("details").count(),4);
   const tagline=page.locator(".shell > header .brand h1 + #ds65-privacy-tagline");
-  assert.equal(await tagline.count(),1);assert.equal(await tagline.innerText(),"Your data. Your private Suitcases. Local processing, no cloud uploads.");
+  assert.equal(await tagline.count(),1);assert.equal(await tagline.innerText(),"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
   assert(await tagline.isVisible());assert.equal(await tagline.evaluate(el=>getComputedStyle(el).fontSize),"12px");
   await page.setViewportSize({width:390,height:844});
   const tagBox=await tagline.boundingBox();assert(tagBox.x>=0&&tagBox.x+tagBox.width<=391&&await tagline.isVisible());
