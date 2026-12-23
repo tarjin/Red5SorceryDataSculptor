@@ -1,0 +1,3 @@
+Header,Definition,Usage Notes
+REF_DATE,Reference date,Normalize before date arithmetic.
+VALUE,Reported value,"Check unit, scale and missing markers."
