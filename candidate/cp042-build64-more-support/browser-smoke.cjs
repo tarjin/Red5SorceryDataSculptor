@@ -68,7 +68,7 @@ const root=process.env.DS_BASELINE_ROOT||path.resolve(__dirname,"../..");
   assert.equal(await portable.isVisible(),true);assert.match(await portable.innerText(),/C\$100/);assert.match(await portable.innerText(),/Perpetual licence/);assert.match(await portable.innerText(),/separate from optional PayPal donations/);assert.match(await portable.innerText(),/no package is available/);
   assert.equal(await portable.locator(".ds64-link").getAttribute("href"),destinations[1]);assert.equal(await page.locator("#ds64-portable input,#ds64-portable form").count(),0);assert.equal(external.length,0);
   await page.keyboard.press("Escape");assert.equal(await portable.isVisible(),false);await page.waitForFunction(()=>document.activeElement?.id==="ds64-more-summary");
-  await summary.click();await page.locator(".ds-app-tagline").click();assert.equal(await more.getAttribute("open"),null);
+  await summary.click();await heading.click();assert.equal(await more.getAttribute("open"),null);
   await page.setViewportSize({width:390,height:844});
   await summary.click();const menuBox=await more.locator("#ds64-menu").boundingBox();assert(menuBox.x>=0&&menuBox.x+menuBox.width<=391);
   await more.getByRole("button",{name:"Donate via PayPal"}).click();const mobileBox=await donate.boundingBox();assert(mobileBox.x>=0&&mobileBox.x+mobileBox.width<=391);await donate.getByRole("button",{name:"Close"}).click();
