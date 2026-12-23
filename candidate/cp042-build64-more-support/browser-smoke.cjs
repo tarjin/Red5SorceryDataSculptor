@@ -59,28 +59,31 @@ const root=process.env.DS_BASELINE_ROOT||path.resolve(__dirname,"../..");
   await summary.focus();await page.keyboard.press("Enter");assert.equal(await more.getByRole("button",{name:"Donate via PayPal"}).isVisible(),true);
   await page.keyboard.press("Escape");assert.equal(await more.getAttribute("open"),null);
   await summary.click();await more.getByRole("button",{name:"Donate via PayPal"}).click();assert.equal(await donate.isVisible(),true);
-  assert.match(await donate.innerText(),/voluntary contribution/);assert.match(await donate.innerText(),/@SymphonyCSVStudio/);
+  assert.match(await donate.innerText(),/voluntary contribution/);assert.match(await donate.innerText(),/@SymphonyCSVStudio/);assert.match(await donate.innerText(),/free for everyone, including commercial users/);assert.match(await donate.innerText(),/without a subscription, trial, session limit/);
   assert.equal(await donate.locator(".ds64-link").getAttribute("href"),destinations[0]);
   assert.equal(await donate.locator(".ds64-link").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(196, 160, 255)");
   assert.equal(external.length,0);
   await donate.getByRole("button",{name:"Close"}).click();assert.equal(await donate.isVisible(),false);
-  await summary.click();await more.getByRole("button",{name:"Request DS-Portable"}).click();
+  await summary.click();await more.getByRole("button",{name:"DS-Portable — Coming Soon"}).click();
   assert.equal(await portable.isVisible(),true);assert.match(await portable.innerText(),/C\$100/);assert.match(await portable.innerText(),/Perpetual licence/);assert.match(await portable.innerText(),/Free updates for life/);assert.match(await portable.innerText(),/including major upgrades/);assert.match(await portable.innerText(),/latest qualified full-featured edition/);assert.match(await portable.innerText(),/separate from optional PayPal donations/);assert.match(await portable.innerText(),/no package is available/);
-  assert.equal(await portable.locator(".ds64-link").getAttribute("href"),destinations[1]);assert.equal(await page.locator("#ds64-portable input,#ds64-portable form").count(),0);assert.equal(external.length,0);
+  assert.match(await portable.innerText(),/Not yet available/);assert.match(await portable.innerText(),/feature parity/);assert.match(await portable.innerText(),/Personal technical support/);assert.match(await portable.innerText(),/installation UUID/);assert.match(await portable.innerText(),/requests are not yet open/);assert.equal(await portable.locator("#ds64-portable-contact").isDisabled(),true);assert.equal(await portable.locator("a[href]").count(),0);assert.equal(await page.locator("#ds64-portable input,#ds64-portable form").count(),0);assert.equal(external.length,0);
   await page.keyboard.press("Escape");assert.equal(await portable.isVisible(),false);await page.waitForFunction(()=>document.activeElement?.id==="ds64-more-summary");
   await summary.click();await heading.click();assert.equal(await more.getAttribute("open"),null);
   await page.setViewportSize({width:390,height:844});
   await summary.click();const menuBox=await more.locator("#ds64-menu").boundingBox();assert(menuBox.x>=0&&menuBox.x+menuBox.width<=391);
   await more.getByRole("button",{name:"Donate via PayPal"}).click();const mobileBox=await donate.boundingBox();assert(mobileBox.x>=0&&mobileBox.x+mobileBox.width<=391);await donate.getByRole("button",{name:"Close"}).click();
+  await summary.click();await more.getByRole("button",{name:"DS-Portable — Coming Soon"}).click();const portableMobile=await portable.boundingBox();assert(portableMobile.x>=0&&portableMobile.x+portableMobile.width<=391&&portableMobile.y>=0&&portableMobile.y+portableMobile.height<=845);assert(await portable.locator("#ds64-portable-contact").isDisabled());await portable.getByRole("button",{name:"Close"}).click();
   await page.setViewportSize({width:1440,height:900});
   const beforeMore=await page.evaluate(()=>({files:qaFiles(),writes:qaWriteCount(),url:location.href,heading:document.querySelector("#heading").textContent}));
-  for(const [button,dialog,url] of [["Donate via PayPal",donate,destinations[0]],["Request DS-Portable",portable,destinations[1]]]){
+  for(const [button,dialog,url] of [["Donate via PayPal",donate,destinations[0]]]){
     await summary.click();await more.getByRole("button",{name:button}).click();
     const popupReady=page.waitForEvent("popup");await dialog.locator(".ds64-link").click();const popup=await popupReady;await popup.waitForLoadState("domcontentloaded");assert.equal(popup.url(),url);assert.equal(await popup.evaluate(()=>window.opener===null),true);await popup.close();await dialog.getByRole("button",{name:"Close"}).click();
   }
-  assert.equal(external.length,2);assert(external.every(r=>r.headers.referer===undefined));
+  assert.equal(external.length,1);assert.equal(external[0].url,destinations[0]);
+  await summary.click();await more.getByRole("button",{name:"DS-Portable — Coming Soon"}).click();
+  const noPopupCount=page.context().pages().length;await portable.locator("#ds64-portable-contact").evaluate(e=>e.click());await page.waitForTimeout(100);assert.equal(page.context().pages().length,noPopupCount);assert.equal(external.length,1);await portable.getByRole("button",{name:"Close"}).click();assert(external.every(r=>r.headers.referer===undefined));
   assert.deepEqual(await page.evaluate(()=>({files:qaFiles(),writes:qaWriteCount(),url:location.href,heading:document.querySelector("#heading").textContent})),beforeMore);
-  console.log("PASS: Build 64 More, purple donation dialog, independent LinkedIn request, keyboard/mobile, explicit isolated external navigation and no local writes");
+  console.log("PASS: Build 64 More, purple donation dialog, coming-soon Portable, disabled LinkedIn request, keyboard/mobile, explicit isolated external navigation and no local writes");
 
   const feature=id=>cat.locator('[data-ds46-feature="'+id+'"]');
   assert.equal(await feature("calculatedcolumn").count(),1);assert.equal(await feature("describe").count(),1);assert.equal(await feature("@grouped").count(),1);

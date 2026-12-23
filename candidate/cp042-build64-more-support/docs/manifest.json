@@ -1,11 +1,11 @@
 {
   "candidate": "Build 64",
-  "revision": "2026-12-22 d35",
-  "language_revision": "2026-12-22 r36",
+  "revision": "2026-12-22 d37",
+  "language_revision": "2026-12-22 r38",
   "language_sha256": {
-    "source_sha256": "c4882d5ddd5bffa007bb0e60b942788b47a83004057c47b6f0b9041d86827f7c",
-    "page_sha256": "87861f50b5ea47a5a018583178af5f1ba9b821eb0f8a85bd7ff5f76da59595e8",
-    "pdf_sha256": "0e6cc9952c56695ec70027e5fae45378fe585cdea013fc271e76d19eb1ad9bf6"
+    "source_sha256": "3fd428d4a3f9b22a4241888228f8070429c07f0ef2e673083be0adbc921fa0d4",
+    "page_sha256": "ab4734509d7d21378a11a2c35c1e794f9e405adca1517f16be9c150c254cbd38",
+    "pdf_sha256": "a86b38acd549869bb6f3f2849f1578f945bf1ff9a0a02841754306096b4cc3b7"
   },
   "feature_count": 42,
   "task_count": 75,
@@ -13,11 +13,11 @@
   "sha256": {
     "features.tsv": "4e4163112bad75c8604f85170304a0b6ec34fc3045016a54069c11c1024810eb",
     "how-to.tsv": "aaa634d8dac8680629e23286e1fc042b6ed0415330010991380a5aafbe5a667e",
-    "page.template.html": "9e5c3fbcb0f0bb3d5622f6f375bee28502fb0d7eac711f31b9f29a83f7e5aea9",
-    "index.html": "2cb096fd351013ca6778cd491d8dd6dfe3ea6eb80cb151843c7afd746680b9da",
-    "USER-DOCUMENTATION.md": "e5ce9d6a7638b6a81ad2eacbaf56fd0a876b94a84bce54645af4d1fe29068a66",
-    "USER-DOCUMENTATION.pdf": "5a4aac6d3a31a23006e16acfd68ca7a96e3f1b3a9abb7e1cb3b7652a9918c22f",
+    "page.template.html": "95dde4d55d8e90ce06a484410586f382b769d6a949bca1aba5fde83dcefc49d1",
+    "index.html": "65e3fc4aae09b7c502e58057f43ea6e07eea3638614ea76a7072c037c54f9d12",
+    "USER-DOCUMENTATION.md": "d693d10ce6a0f0ee2684e7e2f24d8516c5c70d68e1eb4af9455792ac599d6b81",
+    "USER-DOCUMENTATION.pdf": "f3f58553fa5a0ccf6d340085200868456763d32902a4462d0b841a889f08292d",
     "how-to-recipes.json": "6ea29443ece8d808650f384ffd301ef2036eeee2a8e48ccc127ff677c46c69c0",
-    "HOW-TO-EXAMPLES.zip": "807bce7906e80b5e6b253e5444876a1b51ab801471e1191d46fa8d9d3197d95f"
+    "HOW-TO-EXAMPLES.zip": "94f42c58221c2a94e575aa1a866848e9208f5697b27bfd8169b37c3056225899"
   }
 }

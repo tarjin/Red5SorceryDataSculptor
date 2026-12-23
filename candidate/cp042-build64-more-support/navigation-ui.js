@@ -176,7 +176,7 @@ function ds46Install(){
 // Native browser UI only; the legacy Node engine harness uses a minimal mock DOM.
 if(typeof HTMLElement==="function"&&document.querySelector(".layout") instanceof HTMLElement)ds46Install();
 
-/* Build 64: user-initiated support and Portable inquiries, independent of analysis. */
+/* Build 64: user-initiated support and coming-soon Portable information, independent of analysis. */
 function ds64InstallMore(){
   const header=document.querySelector(".shell > header"),actions=header?.querySelector(".actions");
   if(!actions||document.getElementById("ds64-more"))throw Error("Build 64 More menu anchor mismatch");
@@ -200,12 +200,13 @@ function ds64InstallMore(){
     .ds64-dialog a{color:var(--purple)}
     .ds64-dialog a.ds64-link{display:inline-block;text-decoration:none;padding:10px 16px;background:var(--purple);color:var(--bg);font-weight:700;border:1px solid var(--purple);border-radius:7px;margin:1px 0 5px}
     .ds64-dialog a.ds64-link:hover{background:var(--text);border-color:var(--text)}
+    .ds64-dialog .ds64-unavailable{display:inline-block;padding:10px 16px;border-radius:7px;margin:1px 0 5px;font-weight:700;border:1px solid var(--line);background:var(--raised);color:var(--muted);cursor:not-allowed;opacity:1}
     .ds64-dialog .small{font-size:12px;overflow-wrap:anywhere}
     @media(max-width:720px){.shell > header > .actions{width:100%}#ds64-more{margin-left:auto}#ds64-menu{min-width:200px;max-width:calc(100vw - 32px)}.ds64-dialog{padding:17px}}
   `;
   document.head.append(style);
   const more=document.createElement("details");more.id="ds64-more";
-  more.innerHTML='<summary id="ds64-more-summary">More <span aria-hidden="true" class="ds64-caret">▼</span></summary><div id="ds64-menu"><button type="button" id="ds64-donate-open">Donate via PayPal</button><button type="button" id="ds64-portable-open">Request DS-Portable</button></div>';
+  more.innerHTML='<summary id="ds64-more-summary">More <span aria-hidden="true" class="ds64-caret">▼</span></summary><div id="ds64-menu"><button type="button" id="ds64-donate-open">Donate via PayPal</button><button type="button" id="ds64-portable-open">DS-Portable — Coming Soon</button></div>';
   actions.append(more);
   const modal=(id,title,body)=>{
     const el=document.createElement("dialog");el.id=id;el.className="ds64-dialog";el.setAttribute("aria-labelledby",id+"-heading");
@@ -218,15 +219,19 @@ function ds64InstallMore(){
   };
   const donate=modal("ds64-donate","Support Data Sculptor",
     '<p>Data Sculptor is built for independent research and analysis. If you find it useful and would like to support its continued development, you can make a voluntary contribution.</p>'+
-    '<p><strong>No subscription or donation is required to use the features available under the applicable DS Web licence. Donating does not grant access to DS-Portable.</strong></p>'+
+    '<p><strong>DS Web is free for everyone, including commercial users. Every released module is available without a subscription, trial, session limit, unlock code or paid feature gate. Donations are voluntary and do not grant access to DS-Portable.</strong></p>'+
     '<p>We share a PayPal account with our sister products, <a href="https://symphonycsvstudio.com/" target="_blank" rel="noopener noreferrer">SymphonyCSVStudio.com</a> and <a href="https://cloakyoursecrets.com/" target="_blank" rel="noopener noreferrer">CloakYourSecrets.com</a>. You will see <strong>@SymphonyCSVStudio</strong> when making a contribution.</p>'+
     '<a class="ds64-link" href="https://paypal.me/SymphonyCSVStudio" target="_blank" rel="noopener noreferrer">Donate via PayPal ↗</a>'+
     '<p class="small">PayPal handles payments on its own website. Data Sculptor does not receive your payment details.</p>');
-  const portable=modal("ds64-portable","Request DS-Portable",
-    '<p>DS-Portable is the planned standalone Windows web application: the same local-first Data Sculptor workbench, designed to run without an internet connection after acquisition and setup.</p><p style="font-size:20px;color:var(--purple);margin:14px 0"><strong style="color:var(--purple)">C$100</strong> <span style="font-size:13px;color:var(--muted)">· Perpetual licence</span></p><p>One purchase, no subscription. <strong>Free updates for life.</strong> Every future full-featured DS-Portable release, including major upgrades, is included at no additional cost. Always receive the latest qualified full-featured edition, not a reduced-feature or free online substitute. Retain earlier versions on your own Windows computer, continue working when disconnected, and preserve your exact analytical environment alongside Personal Suitcases and Data Stories.</p><p>It is designed to include the local launcher, analytical engine and version-matched help so your long-term research does not depend on retrieving that version from a hosted service.</p>'+
-    '<p><strong>Request DS-Portable directly.</strong> The C$100 perpetual licence is separate from optional PayPal donations. Release availability, compatibility, licence terms and delivery will be discussed directly; no package is available through this dialog.</p>'+
-    '<a class="ds64-link" href="https://www.linkedin.com/in/red5sorcery/" target="_blank" rel="noopener noreferrer">Contact Tarjin on LinkedIn ↗</a>'+
-    '<p class="small">Contact me directly through LinkedIn to request DS-Portable. Mention your intended offline use. LinkedIn opens in a new tab; send the message yourself. Do not include research data, source files, Suitcase details or confidential information.</p>');
+  const portable=modal("ds64-portable","DS-Portable — Coming Soon",
+    '<p><strong>Not yet available.</strong> DS-Portable is our planned standalone Windows web application, designed to run offline after acquisition and setup. DS Web remains free for everyone, including commercial users, with all released modules and no session limits or paid feature gates.</p>'+
+    '<p style="font-size:20px;color:var(--purple);margin:14px 0"><strong style="color:var(--purple)">C$100 CAD</strong> <span style="font-size:13px;color:var(--muted)">· Perpetual licence</span></p>'+
+    '<p>One purchase, no subscription. <strong>Free updates for life.</strong> Every future full-featured DS-Portable release, including major upgrades, is included at no additional cost. Always receive the latest qualified full-featured edition, with feature parity across DS Web and DS-Portable.</p>'+
+    '<p><strong>Why Portable?</strong> Retain earlier licensed versions, the local launcher and version-matched documentation. Preserve your research environment with Personal Suitcases and Data Stories, and keep working without an internet connection. Personal technical support, training and consulting are separate from lifetime updates.</p>'+
+    '<p class="small"><strong>Planned privacy-preserving usage reporting:</strong> a random installation UUID and build version accompany only existing Cloudflare app-loaded and Suitcase-validated usage events when connected. No research data, certification IDs, payment details or module-level usage is sent. No licence check, offline reporting queue or retrospective reporting. This reporting is not yet implemented for Portable.</p>'+
+    '<p>DS-Portable is separate from optional PayPal donations. Release availability, compatibility and distribution terms remain subject to qualification. No package is available and requests are not yet open.</p>'+
+    '<button type="button" class="ds64-unavailable" id="ds64-portable-contact" disabled>Contact Tarjin on LinkedIn — Coming Soon</button>'+
+    '<p class="small">The LinkedIn request button will be enabled when DS-Portable is ready. No message is sent by Data Sculptor.</p>');
   const open=el=>{more.open=false;el.showModal();};
   more.querySelector("#ds64-donate-open").onclick=()=>open(donate);
   more.querySelector("#ds64-portable-open").onclick=()=>open(portable);
