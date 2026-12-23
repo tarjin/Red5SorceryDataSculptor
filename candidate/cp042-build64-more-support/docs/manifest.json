@@ -1,11 +1,11 @@
 {
   "candidate": "Build 64",
-  "revision": "2026-12-23 d38",
-  "language_revision": "2026-12-23 r39",
+  "revision": "2026-12-23 d39",
+  "language_revision": "2026-12-23 r40",
   "language_sha256": {
-    "source_sha256": "7cf133ddd462c2c367b36c1bd477178718d314882ffff90cadb7d4e541896da9",
-    "page_sha256": "0c36b80f89b8525eeeb9f449308ee8170560b1ec9d418fd81f90ac4da6a8272c",
-    "pdf_sha256": "40a23f2adb8e9bbb03a2c52702e38bc0e2de2b2b599e4fc8f72fb6bfea24748a"
+    "source_sha256": "81b4c1f9cb477a8e3d8a660733fd84763c68d1a1646896de4a9b7a4b5894fd36",
+    "page_sha256": "d20992cc391fcc09d14cc9d93ce744ac7f7305b35d0380c11c0ec396d2ba5e8b",
+    "pdf_sha256": "2ddbd0adde84bf3e0b1d80e5ebcb716b518d51193ef6202b141d0e5d5541967f"
   },
   "feature_count": 42,
   "task_count": 75,
@@ -13,11 +13,11 @@
   "sha256": {
     "features.tsv": "4e4163112bad75c8604f85170304a0b6ec34fc3045016a54069c11c1024810eb",
     "how-to.tsv": "aaa634d8dac8680629e23286e1fc042b6ed0415330010991380a5aafbe5a667e",
-    "page.template.html": "961b91a175dd39cf5e51061e853a50d681d5d1fe95b8364937977b0887320512",
-    "index.html": "04d3f07dc651822d41cfd7c349faf433018bf57d029dbe4973d08f1ca726bdf1",
-    "USER-DOCUMENTATION.md": "94751fa8de2d213331594a806fd458ff3bf784759b19ed5f9588103aaf5fb66b",
-    "USER-DOCUMENTATION.pdf": "e366876cd1dd12889f917981808f315b7fd3165024aa1c82f0e364eeb3d58cbb",
+    "page.template.html": "5cf0d4e8a24caac022ae076a6c5993a8f88b51d267127b5af2a4468245f19391",
+    "index.html": "e31eeb1aca2c529bf129c8e122994d839c2e6a90c454d3544d1ec65a55e98947",
+    "USER-DOCUMENTATION.md": "efb0ffac6776a96b2ad072ec9f110d5f8672cbc4a63e5d0261e518606305108f",
+    "USER-DOCUMENTATION.pdf": "6af181583ffa032ede03308bd08ff74cf301256f32326e206b024908f00a1e9b",
     "how-to-recipes.json": "6ea29443ece8d808650f384ffd301ef2036eeee2a8e48ccc127ff677c46c69c0",
-    "HOW-TO-EXAMPLES.zip": "dd889fac988ee7a8749884981ddaae9a0700c5c66ec28e2728828094e9aa6e26"
+    "HOW-TO-EXAMPLES.zip": "e6f4838d0835796ef43202f2528fe7cf757f82a756a91eddc0c1df64108110de"
   }
 }
