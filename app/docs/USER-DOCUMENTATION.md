@@ -1,8 +1,8 @@
 # Data Sculptor user documentation
 
-Build 64 LABS candidate | Human documentation 2026-12-23 d40 | Language reference r41
+Build 64 DS Web production | Human documentation 2026-12-23 d40p | Language reference r41p
 
-Not production Build 28. Supported = available in Build 64; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
+Production release 2026-12-23: CP042 Build 64 is live. Build 28 is the separate frozen scientific benchmark baseline. Automated Build 64 engine, composition and Chromium qualification passed; native Windows/Edge/N100 and DS-Portable acceptance remain separate. DS-Portable remains Coming Soon. This production publication changes release identity only; technical content derives from frozen candidate r41/d40. Supported = available in Build 64; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
 > **Before every governed task:** Choose and certify the Personal Suitcase with your required 8–150 character self-declared Certifier ID. For an executable Work Order, select or create a Master Work Order. Browse the Feature catalogue, explicitly Add Work Order, select the actual Store and aliases, review settings and Run. Confirm each output and Receipt before a dependent Work Order.
 
@@ -2932,4 +2932,4 @@ Governed GUI metadata and report; Introduced: 63.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r41 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r41p language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.

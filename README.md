@@ -12,7 +12,7 @@ LABS is not a stable production release or independent certification. Some visib
 
 ## Current public app release — CP042 Build 64 (2026-12-23)
 
-Production at [Data Sculptor](/app/) is Build 64, promoted from the qualified development candidate with AI Assistance r41 and user guide d40. Automated engine/composition/documentation and Linux Chromium qualification passed; native Windows/Edge/N100 and DS-Portable acceptance remain separate. DS-Portable remains Coming Soon. The prior Build 28 remains available as the frozen [research baseline](/candidate/cp042-build28/) for the whitepaper and DS Data Games; the outgoing production wrapper is separately [archived](/archive/cp042-build28/). See [release provenance](app/README.md).
+Production at [Data Sculptor](/app/) is Build 64, promoted from the qualified development candidate with AI Assistance r41p and user guide d40p (production-only release identity revisions of candidate r41/d40). Automated engine/composition/documentation and Linux Chromium qualification passed; native Windows/Edge/N100 and DS-Portable acceptance remain separate. DS-Portable remains Coming Soon. The prior Build 28 remains available as the frozen [research baseline](/candidate/cp042-build28/) for the whitepaper and DS Data Games; the outgoing production wrapper is separately [archived](/archive/cp042-build28/). See [release provenance](app/README.md).
 
 ## Running locally
 
