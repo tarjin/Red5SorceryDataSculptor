@@ -24,4 +24,4 @@ GitHub Pages serves the default branch, repository root. `.nojekyll` disables Je
 
 ## Licence
 
-Free-to-use proprietary software. Public-interest institutional source-code licensing and separate commercial source-code licensing remain planned, subject to finalized terms.
+DS Web is free for everyone, including commercial users, with all released modules and no time/session quotas or paid feature gates. DS-Portable is a planned optional Windows standalone edition: C$100 CAD perpetual licence, offline after acquisition and setup, free lifetime software updates including major upgrades, separate personalized support. Voluntary donations do not affect access. This is proprietary software, not a source-code or redistribution licence. See the [public licensing policy](https://red5sorcerydatasculptor.com/#licensing) for current terms, availability and planned usage reporting.
