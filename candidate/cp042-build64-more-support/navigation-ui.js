@@ -1,0 +1,237 @@
+/* Build 46: navigation only. All Work Order creation and engine guards remain native. */
+function ds46Install(){
+  const layout=document.querySelector(".layout"),sidebar=layout?.querySelector(".sidebar"),
+    workspace=layout?.querySelector(".workspace"),shell=document.querySelector(".shell");
+  if(!layout||!sidebar||!workspace||!shell||!$("tree")||!$("ds30-workflow")||!$("ds42-file-utilities")||!$("ds43-combine-utility"))throw Error("Build 46 navigation anchors missing");
+  const column=document.createElement("div");column.id="ds46-main-column";
+  layout.append(column);
+  // Move actual nodes; never clone forms, controls, dialogs, or listeners.
+  const context=$("cp040Context");
+  if(context)column.append(context);
+  for(const consolePanel of Array.from(shell.querySelectorAll(":scope > details.console")))column.append(consolePanel);
+  column.append(workspace,$("ds30-workflow"),$("ds42-file-utilities"),$("ds43-combine-utility"));
+  sidebar.setAttribute("aria-label","Data Sculptor navigation");
+  const style=document.createElement("style");style.id="ds46-style";
+  style.textContent=`
+    .layout{align-items:start;grid-template-columns:300px minmax(0,1fr);gap:16px}
+    .sidebar{position:sticky;top:12px;max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow:hidden}
+    #ds46-nav-scroll{overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;min-height:0;flex:1;padding-right:2px}
+    #ds46-main-column{min-width:0;display:flex;flex-direction:column;gap:12px}
+    #ds46-main-column>.workspace{min-height:440px}
+    #ds46-main-column>details,#ds46-main-column>section{margin:0!important;min-width:0;scroll-margin-top:14px}
+    #ds46-main-column>section input[type=file]{min-width:0}
+    #ds46-context{flex:none;padding:6px 8px 10px;margin:0 0 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+    #ds46-context strong{display:block;font-size:13px;color:var(--text);margin:4px 0 1px}
+    #ds46-context .small{display:block}
+    #ds46-jumps{display:flex;gap:5px;margin-top:8px}
+    #ds46-jumps button{flex:1;padding:5px;font-size:11px;white-space:nowrap}
+    #ds46-nav-scroll:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+    #ds46-catalogue{padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+    #ds46-catalogue details{margin:1px 3px 6px}
+    #ds46-catalogue summary{cursor:pointer;padding:7px 8px;font-size:12px;font-weight:650;color:var(--purple);border-radius:5px}
+    #ds46-catalogue summary:hover{background:var(--raised)}
+    #ds46-catalogue summary:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+    #ds46-catalogue .ds46-feature{display:block;text-align:left;width:calc(100% - 10px);margin:2px 0 2px 10px;padding:7px 8px;line-height:1.35;font-size:13px;border:1px solid transparent;background:transparent;overflow-wrap:anywhere}
+    #ds46-catalogue .ds46-feature:hover:not(:disabled){background:var(--raised);border-color:var(--line)}
+    #ds46-catalogue .ds46-feature[aria-current=true],.ds46-shortcut[aria-current=true]{background:#38244f;border-color:#8258b7;color:#fff}
+    #ds46-catalogue .ds46-feature[disabled]{opacity:.55}
+    #ds46-catalogue .ds46-feature[data-view]{display:flex}
+    #ds46-feature-card .field{max-width:460px;margin:12px 0}
+    #ds46-feature-card .actions{justify-content:flex-start}
+    #ds46-feature-card h3{margin-top:0}
+    #ds46-feature-card p{max-width:720px}
+    #ds46-main-column>.workspace,#ds46-main-column>.workspace .content{min-width:0}
+    @media(max-width:1050px){.layout{grid-template-columns:260px minmax(0,1fr)}}
+    @media(max-width:720px){.layout{grid-template-columns:minmax(0,1fr)}.sidebar{position:sticky;top:0;z-index:4;max-height:34dvh;border-radius:8px;overscroll-behavior:contain}#ds46-context{padding:3px 8px 5px}#ds46-context .eyebrow{display:none}#ds46-jumps{margin-top:4px}.workspace{min-height:360px}#ds46-main-column>section{scroll-margin-top:36dvh}}
+    @media print{.sidebar{position:static;max-height:none;overflow:visible}}
+  `;
+  document.head.append(style);
+  const ctx=document.createElement("div");ctx.id="ds46-context";
+  ctx.innerHTML='<div class="eyebrow">Active workspace</div><strong id="ds46-suitcase">No Suitcase selected</strong><span class="small muted" id="ds46-master">No Master Work Order selected</span><div id="ds46-jumps" role="group" aria-label="Jump within navigation"><button id="ds46-jump-orders" type="button">Work Orders</button><button id="ds46-jump-features" type="button">Features</button></div>';
+  sidebar.prepend(ctx);
+  const existingTree=$("tree"),catalogue=document.createElement("nav");catalogue.id="ds46-catalogue";catalogue.setAttribute("aria-label","Feature catalogue");
+  catalogue.innerHTML='<div class="sidehead eyebrow">Feature catalogue</div>';
+  existingTree.after(catalogue);
+  // Build 45 registers some proposed duplicates after their implemented counterparts.
+  // Offer only executable Work Order entries; use native fx metadata.
+  const available=new Map();
+  for(const f of fx)if(f.status==="Available"&&!available.has(f.id))available.set(f.id,f);
+  const groups=[
+    ["Data management",["select","@preview","@split","@combine"]],
+    ["Transformations",["normalizedatetime","trimwhitespace","replacevalues","replacetext","changelettercase","mergecolumns","splitcolumns","expandvector","calculatedcolumn"]],
+    ["Filtering & output",["filtermask","combinemasks","filtertext","buildcsv"]],
+    ["Analytics",["frequency","describe","@grouped"]]
+  ];
+  const represented=new Set(groups.flatMap(g=>g[1]));
+  const other=Array.from(available.keys()).filter(id=>!represented.has(id));
+  if(other.length)groups.push(["Other available features",other]);
+  let chosen=null,shortcut=null;
+  const buttons=new Map();
+  function sectionLink(label,id){
+    const b=document.createElement("button");b.type="button";b.className="ds46-feature ds46-shortcut";b.textContent=label;b.dataset.ds46Shortcut=id;
+    b.onclick=()=>{if(lock())return;shortcut=id;paint();const target=$(id);target.scrollIntoView({block:"start",behavior:"instant"});target.setAttribute("tabindex","-1");target.focus({preventScroll:true});};
+    return b;
+  }
+  const workflowLink=sectionLink("DS-WORKFLOW","ds30-workflow");
+  workflowLink.classList.remove("ds46-feature");workflowLink.classList.add("nav");
+  sidebar.querySelector('[data-view="Suitcases"]').after(workflowLink);
+  for(const [label,ids] of groups){
+    const d=document.createElement("details");d.open=true;
+    const summary=document.createElement("summary");summary.textContent=label;d.append(summary);
+    for(const id of ids){
+      let b;
+      if(id==="@preview"){
+        b=$("ds34Nav");if(!b)throw Error("Build 46 Preview navigation missing");
+        b.classList.add("ds46-feature");b.textContent="Preview Data";
+        b.onclick=()=>{if(lock())return;shortcut=null;chosen=null;navigate("Preview Data");showWorkspace();};
+      }else if(id==="@split")b=sectionLink("Split CSV Files","ds42-file-utilities");
+      else if(id==="@combine")b=sectionLink("Combine CSV Files","ds43-combine-utility");
+      else{
+        const f=available.get(id==="@grouped"?"describe":id);
+        if(!f)throw Error("Build 46 missing executable feature: "+id);
+        b=document.createElement("button");b.type="button";b.className="ds46-feature";b.dataset.ds46Feature=id;
+        b.textContent=id==="@grouped"?"Grouped Describe Column":f.name;
+        b.onclick=()=>{if(lock())return;chosen=id;shortcut=null;view="DS46 Feature";render();showWorkspace();};
+        buttons.set(id,b);
+      }
+      d.append(b);
+    }
+    catalogue.append(d);
+  }
+  const navScroll=document.createElement("div");navScroll.id="ds46-nav-scroll";navScroll.setAttribute("role","region");navScroll.setAttribute("aria-label","Work Orders and features");
+  for(const child of Array.from(sidebar.children))if(child!==ctx)navScroll.append(child);
+  sidebar.append(navScroll);
+  function jumpTo(el){
+    navScroll.scrollTop+=el.getBoundingClientRect().top-navScroll.getBoundingClientRect().top;
+    el.setAttribute("tabindex","-1");el.focus({preventScroll:true});
+  }
+  $("ds46-jump-orders").onclick=()=>jumpTo(existingTree);
+  $("ds46-jump-features").onclick=()=>jumpTo(catalogue);
+  // The main page retains the existing workflow and file utility panels. Shortcuts
+  // bring them directly into view, without resetting file selections or scripts.
+  function showWorkspace(){
+    const rect=workspace.getBoundingClientRect(),small=window.matchMedia("(max-width:720px)").matches;
+    if(small||rect.top<0||rect.top>window.innerHeight*.75){workspace.scrollIntoView({block:"start",behavior:"instant"});if(small)window.scrollBy(0,-sidebar.getBoundingClientRect().height-8);}
+    $("heading")?.setAttribute("tabindex","-1");$("heading")?.focus({preventScroll:true});
+  }
+  function currentMaster(){const r=lookup(targetOrder);return r?.kind==="order"?r.order:null;}
+  function editBlocked(){return lock()||!!existingTree.inert;}
+  function paint(){
+    $("ds46-suitcase").textContent=suitcase?.name||"No Suitcase selected";
+    $("ds46-master").textContent=currentMaster()?"Master Work Order: "+currentMaster().name:"No Master Work Order selected";
+    if(view!=="DS46 Feature")chosen=null;
+    const r=view==="Transformations"&&transformView==="editor"?lookup(selection):null;
+    for(const [id,b] of buttons){
+      const selected=!shortcut&&(chosen===id||!!(r?.kind==="procedure"&&(id==="@grouped"?r.node.fxId==="describe"&&!!r.node.ds41?.grouping?.columns?.length:r.node.fxId===id&&!(id==="describe"&&r.node.ds41?.grouping?.columns?.length))));
+      b.setAttribute("aria-current",String(selected));b.disabled=lock();
+    }
+    const add=$("ds46-add"),dest=$("ds46-destination");if(add&&dest)add.disabled=editBlocked()||!dest.value;
+    if($("ds46-new"))$("ds46-new").disabled=editBlocked();
+    for(const b of sidebar.querySelectorAll("[data-ds46-shortcut]")){
+      b.setAttribute("aria-current",String(shortcut===b.dataset.ds46Shortcut));b.disabled=lock();
+    }
+  }
+  // Scroll only native controls after explicit user navigation. Existing workflow
+  // imports, certificate and result scrolling remain intact.
+  for(const b of sidebar.querySelectorAll("[data-view]"))b.addEventListener("click",()=>{shortcut=null;paint();showWorkspace();});
+  existingTree.addEventListener("click",e=>{if(e.target.closest("[data-select],[data-add]")&&!lock()){shortcut=null;paint();showWorkspace();}});
+  $("nameForm").addEventListener("submit",()=>{if(view==="Transformations"&&!lock())showWorkspace();});
+  const navObserver=new MutationObserver(()=>paint());navObserver.observe(existingTree,{attributes:true,attributeFilter:["inert"]});
+  const originalChoose=chooseNode;
+  chooseNode=function(...args){shortcut=null;const v=originalChoose(...args);return v;};
+  const originalRenderContent=renderContent;
+  renderContent=function(...args){
+    if(view!=="DS46 Feature"||!chosen)return originalRenderContent(...args);
+    const f=available.get(chosen==="@grouped"?"describe":chosen);
+    if(!f)throw Error("Unknown Build 46 feature");
+    const label=chosen==="@grouped"?"Grouped Describe Column":f.name;
+    document.querySelector(".workhead").hidden=false;
+    $("crumb").textContent="Feature catalogue / "+label;$("heading").textContent=label;$("viewstatus").textContent="Available";
+    const master=currentMaster(),grouped=chosen==="@grouped";
+    const description=grouped?"Calculate descriptive statistics for categories using the Group By controls in Describe Column.":f.desc;
+    const body=!suitcase?'<p class="small muted">Choose and certify a Suitcase before creating a Work Order.</p><button id="ds46-choose" class="primary">Choose Suitcase</button>':
+      !orders.length?'<p class="small muted">Create a Master Work Order to organize your operations.</p><button id="ds46-new" class="primary">New Master Work Order</button>':
+      '<label class="field"><span>Add to Master Work Order</span><select id="ds46-destination">'+
+      '<option value="">Choose Master Work Order…</option>'+orders.map(o=>'<option value="'+esc(o.id)+'" '+(master?.id===o.id||!master&&orders.length===1?'selected':'')+'>'+esc(o.name)+'</option>').join("")+'</select></label><button id="ds46-add" type="button" class="primary">+ Add Work Order</button>';
+    $("content").innerHTML='<section class="section" id="ds46-feature-card"><div class="sectionbody"><p>'+esc(description)+'</p>'+
+      (grouped?'<p class="small muted">The same governed Describe Column editor supports both grouped and ungrouped statistics; choose one or more grouping columns there.</p>':'')+body+
+      '<p class="small muted">Browsing does not create a draft or execute an operation.</p></div></section>';
+    if($("ds46-choose"))$("ds46-choose").onclick=()=>{if(!lock())$("chooseSuitcase").click();};
+    if($("ds46-new")){$("ds46-new").disabled=editBlocked();$("ds46-new").onclick=()=>{if(!editBlocked())$("newOrder")?.click();};}
+    if($("ds46-add")){
+      const dest=$("ds46-destination"),add=$("ds46-add");
+      const sync=()=>{add.disabled=editBlocked()||!dest.value;};dest.onchange=sync;sync();
+      add.onclick=()=>{const destination=lookup(dest.value);if(editBlocked()||destination?.kind!=="order"||!suitcase)return;
+        targetOrder=destination.order.id;view="Transformations";transformView="library";addProcedure(f.id);showWorkspace();};
+    }
+  };
+  const originalRender=render;
+  render=function(...args){const result=originalRender(...args);paint();return result;};
+  // A utility workflow imported in DS-WORKFLOW routes to its existing panel.
+  const originalSplitLoad=ds42Load,originalCombineLoad=ds43Load;
+  ds42Load=function(...args){const result=originalSplitLoad(...args);shortcut="ds42-file-utilities";paint();$("ds42-file-utilities").scrollIntoView({block:"start",behavior:"instant"});return result;};
+  ds43Load=function(...args){const result=originalCombineLoad(...args);shortcut="ds43-combine-utility";paint();$("ds43-combine-utility").scrollIntoView({block:"start",behavior:"instant"});return result;};
+  paint();
+}
+// Native browser UI only; the legacy Node engine harness uses a minimal mock DOM.
+if(typeof HTMLElement==="function"&&document.querySelector(".layout") instanceof HTMLElement)ds46Install();
+
+/* Build 64: user-initiated support and Portable inquiries, independent of analysis. */
+function ds64InstallMore(){
+  const header=document.querySelector(".shell > header"),actions=header?.querySelector(".actions");
+  if(!actions||document.getElementById("ds64-more"))throw Error("Build 64 More menu anchor mismatch");
+  const style=document.createElement("style");
+  style.textContent=`
+    #ds64-more{position:relative;flex:none}
+    #ds64-more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:7px;padding:8px 13px;font-weight:600;white-space:nowrap}
+    #ds64-more summary::-webkit-details-marker{display:none}
+    #ds64-more summary:hover,#ds64-more[open] summary{border-color:var(--purple);background:#30213e}
+    #ds64-more summary:focus-visible,.ds64-link:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+    #ds64-more .ds64-caret{font-size:10px;color:var(--purple)}
+    #ds64-menu{position:absolute;right:0;top:calc(100% + 5px);z-index:20;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px;box-shadow:0 12px 32px #0008;display:grid;gap:6px}
+    #ds64-more:not([open]) #ds64-menu{display:none}
+    #ds64-menu button{text-align:left;width:100%;white-space:nowrap}
+    .ds64-dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(580px,calc(100% - 32px));max-height:calc(100dvh - 36px);padding:22px;overflow:auto;box-shadow:0 20px 60px #0008}
+    .ds64-dialog::backdrop{background:rgba(11,9,16,.77)}
+    .ds64-dialog h2{font-size:21px;line-height:1.3;margin:0;flex:1}
+    .ds64-title{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+    .ds64-dialog p{margin:0 0 11px;line-height:1.55;color:var(--muted)}
+    .ds64-dialog strong{color:var(--text)}
+    .ds64-dialog a{color:var(--purple)}
+    .ds64-dialog a.ds64-link{display:inline-block;text-decoration:none;padding:10px 16px;background:var(--purple);color:var(--bg);font-weight:700;border:1px solid var(--purple);border-radius:7px;margin:1px 0 5px}
+    .ds64-dialog a.ds64-link:hover{background:var(--text);border-color:var(--text)}
+    .ds64-dialog .small{font-size:12px;overflow-wrap:anywhere}
+    @media(max-width:720px){.shell > header > .actions{width:100%}#ds64-more{margin-left:auto}#ds64-menu{min-width:200px;max-width:calc(100vw - 32px)}.ds64-dialog{padding:17px}}
+  `;
+  document.head.append(style);
+  const more=document.createElement("details");more.id="ds64-more";
+  more.innerHTML='<summary id="ds64-more-summary">More <span aria-hidden="true" class="ds64-caret">▼</span></summary><div id="ds64-menu"><button type="button" id="ds64-donate-open">Donate via PayPal</button><button type="button" id="ds64-portable-open">Request DS-Portable</button></div>';
+  actions.append(more);
+  const modal=(id,title,body)=>{
+    const el=document.createElement("dialog");el.id=id;el.className="ds64-dialog";el.setAttribute("aria-labelledby",id+"-heading");
+    el.innerHTML='<div class="ds64-title"><h2 id="'+id+'-heading">'+title+'</h2><button type="button" class="ds64-close" autofocus>Close</button></div>'+body;
+    document.body.append(el);
+    el.querySelector(".ds64-close").onclick=()=>el.close();
+    el.addEventListener("close",()=>more.querySelector("summary").focus({preventScroll:true}));
+    el.addEventListener("click",e=>{if(e.target===el){const r=el.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)el.close();}});
+    return el;
+  };
+  const donate=modal("ds64-donate","Support Data Sculptor",
+    '<p>Data Sculptor is built for independent research and analysis. If you find it useful and would like to support its continued development, you can make a voluntary contribution.</p>'+
+    '<p><strong>No subscription or donation is required to use the features available under the applicable DS Web licence. Donating does not grant access to DS-Portable.</strong></p>'+
+    '<p>We share a PayPal account with our sister products, <a href="https://symphonycsvstudio.com/" target="_blank" rel="noopener noreferrer">SymphonyCSVStudio.com</a> and <a href="https://cloakyoursecrets.com/" target="_blank" rel="noopener noreferrer">CloakYourSecrets.com</a>. You will see <strong>@SymphonyCSVStudio</strong> when making a contribution.</p>'+
+    '<a class="ds64-link" href="https://paypal.me/SymphonyCSVStudio" target="_blank" rel="noopener noreferrer">Donate via PayPal ↗</a>'+
+    '<p class="small">PayPal handles payments on its own website. Data Sculptor does not receive your payment details.</p>');
+  const portable=modal("ds64-portable","Request DS-Portable",
+    '<p>DS-Portable is the planned standalone Windows web application: the same local-first Data Sculptor workbench, designed to run without an internet connection after acquisition and setup.</p><p style="font-size:20px;color:var(--purple);margin:14px 0"><strong style="color:var(--purple)">C$100</strong> <span style="font-size:13px;color:var(--muted)">· Perpetual licence</span></p><p>One purchase, no subscription. Retain the licensed release on your own Windows computer, continue working when disconnected, and preserve the exact analytical environment alongside your Personal Suitcases and Data Stories.</p><p>It is designed to include the local launcher, analytical engine and version-matched help so your long-term research does not depend on retrieving that version from a hosted service.</p>'+
+    '<p><strong>Request DS-Portable directly.</strong> The C$100 perpetual licence is separate from optional PayPal donations. Release availability, compatibility, licence terms and delivery will be discussed directly; no package is available through this dialog.</p>'+
+    '<a class="ds64-link" href="https://www.linkedin.com/in/red5sorcery/" target="_blank" rel="noopener noreferrer">Contact Tarjin on LinkedIn ↗</a>'+
+    '<p class="small">Contact me directly through LinkedIn to request DS-Portable. Mention your intended offline use. LinkedIn opens in a new tab; send the message yourself. Do not include research data, source files, Suitcase details or confidential information.</p>');
+  const open=el=>{more.open=false;el.showModal();};
+  more.querySelector("#ds64-donate-open").onclick=()=>open(donate);
+  more.querySelector("#ds64-portable-open").onclick=()=>open(portable);
+  document.addEventListener("pointerdown",e=>{if(more.open&&!more.contains(e.target))more.open=false;});
+  more.addEventListener("keydown",e=>{if(e.key==="Escape"&&more.open){e.preventDefault();more.open=false;more.querySelector("summary").focus();}});
+  more.addEventListener("focusout",e=>{if(e.relatedTarget&&!more.contains(e.relatedTarget))more.open=false;});
+}
+if(typeof HTMLElement==="function"&&document.querySelector(".shell > header") instanceof HTMLElement)ds64InstallMore();
