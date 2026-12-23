@@ -1,0 +1,12 @@
+// DS-CALC row-wise example; adapt exact aliases to your Store.
+LET score: NUMBER = NUMBER(COL("ID"));
+IF IS_MISSING(score) {
+    RETURN MISSING;
+}
+LET adjusted: NUMBER = score;
+FOR increment IN [1, 2, 3] {
+    adjusted = adjusted + increment;
+}
+CASE WHEN adjusted >= 90 { RETURN "High"; }
+WHEN adjusted >= 60 { RETURN "Medium"; }
+ELSE { RETURN "Low"; }

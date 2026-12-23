@@ -1,0 +1,23 @@
+REQUIRES
+    STORE 'Example';
+
+BEGIN
+    EXECUTE 'Separate location';
+END;
+
+MASTER WORK ORDER 'Separate location';
+BEGIN
+    EXECUTE 'Split location';
+END;
+
+WORK ORDER 'Split location';
+{
+Preserve the original location column.
+}
+BEGIN
+    USE STORE 'Example';
+    SPLIT COLUMNS CONFIGURATION
+        '{"columns":["Location"],"outputs":["City","Province","Country"],'
+        '"settings":{"method":"all","whitespace":"both","overflow":'
+        '"remainder","delimiter":",","quotes":false}}';
+END;
