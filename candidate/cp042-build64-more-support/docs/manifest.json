@@ -1,11 +1,11 @@
 {
   "candidate": "Build 64",
-  "revision": "2026-12-22 d34",
-  "language_revision": "2026-12-22 r35",
+  "revision": "2026-12-22 d35",
+  "language_revision": "2026-12-22 r36",
   "language_sha256": {
-    "source_sha256": "8799db88872e09f238f0dcb61a72c8bf66387d8bd085fbe694a85f4cdcd1c389",
-    "page_sha256": "08162c9bda7fd0be87ecdc07b9f2778c5296a9684d4d17e6a7556e9626ee981a",
-    "pdf_sha256": "e7212674ef4ed3eb64e4efc18dddae55affb1aba5d8798673be9bef27bf4cbb8"
+    "source_sha256": "c4882d5ddd5bffa007bb0e60b942788b47a83004057c47b6f0b9041d86827f7c",
+    "page_sha256": "87861f50b5ea47a5a018583178af5f1ba9b821eb0f8a85bd7ff5f76da59595e8",
+    "pdf_sha256": "0e6cc9952c56695ec70027e5fae45378fe585cdea013fc271e76d19eb1ad9bf6"
   },
   "feature_count": 42,
   "task_count": 75,
@@ -13,11 +13,11 @@
   "sha256": {
     "features.tsv": "4e4163112bad75c8604f85170304a0b6ec34fc3045016a54069c11c1024810eb",
     "how-to.tsv": "aaa634d8dac8680629e23286e1fc042b6ed0415330010991380a5aafbe5a667e",
-    "page.template.html": "a21ac25579bb0244766067b3d4bf75adba4d4686db669afcd981d026f68e2778",
-    "index.html": "7d83b5f041c3b940d434c57607e22aef3c14029386bae51ed49e68cc17eb4321",
-    "USER-DOCUMENTATION.md": "158cd8f73f18b6a47f7c2e96480c54a6dc4a4518103fff5213c34d9c90366d64",
-    "USER-DOCUMENTATION.pdf": "33c33112391171142ff9c4edf6ea16775c0649782a9a8e9bb8f2c7b6f20cf087",
+    "page.template.html": "9e5c3fbcb0f0bb3d5622f6f375bee28502fb0d7eac711f31b9f29a83f7e5aea9",
+    "index.html": "2cb096fd351013ca6778cd491d8dd6dfe3ea6eb80cb151843c7afd746680b9da",
+    "USER-DOCUMENTATION.md": "e5ce9d6a7638b6a81ad2eacbaf56fd0a876b94a84bce54645af4d1fe29068a66",
+    "USER-DOCUMENTATION.pdf": "5a4aac6d3a31a23006e16acfd68ca7a96e3f1b3a9abb7e1cb3b7652a9918c22f",
     "how-to-recipes.json": "6ea29443ece8d808650f384ffd301ef2036eeee2a8e48ccc127ff677c46c69c0",
-    "HOW-TO-EXAMPLES.zip": "a2471106810ff68729141e1a8ee754bcdd2b954937d9726424402142d1c37add"
+    "HOW-TO-EXAMPLES.zip": "807bce7906e80b5e6b253e5444876a1b51ab801471e1191d46fa8d9d3197d95f"
   }
 }
