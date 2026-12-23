@@ -15,7 +15,7 @@ const hash=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
 const payload=html.toString().match(/<script id="ai-documentation" type="application\/json">([\s\S]+?)<\/script>/);
 test("canonical guide, embedded text, generated PDF and manifest agree",()=>{
   assert.equal(manifest.source,"DS-WORKFLOW-LANGUAGE-REFERENCE.md");
-  assert.equal(manifest.revision,"2026-12-23 r44");
+  assert.equal(manifest.revision,"2026-12-23 r45");
   assert.equal(hash(source),manifest.source_sha256);
   assert.equal(hash(html),manifest.page_sha256);
   assert.equal(hash(pdf),manifest.pdf_sha256);
@@ -89,8 +89,8 @@ test("documented literal DS-CALC escapes execute correctly and survive workflow 
   assert.equal(programs[1],"RETURN 'A"+slash+slash+"nB';");
   await verify(programs[0],"A\nB");
   await verify(programs[1],"A"+slash+"nB");
-  assert.match(md,/2026-12-23 r44 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
-  assert.match(html.toString(),/2026-12-23 r44 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
+  assert.match(md,/2026-12-23 r45 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
+  assert.match(html.toString(),/2026-12-23 r45 \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
 });
 
 test("worked three-layer example matches canonical serialization and executes after import",async()=>{
@@ -253,7 +253,7 @@ test("inherited r05 canonical YEAR fragments split a JSON escape and import exac
 });
 test("r23 rendered PDF contains the clarified contract and exact YEAR escape fragments",()=>{
  const cp=require("node:child_process"),text=cp.execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
- for(const x of ["2026-12-23 r44","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
+ for(const x of ["2026-12-23 r45","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
 });
 
 test("Build 64 published guides and download links match the implemented evidence contract",()=>{
@@ -419,3 +419,10 @@ test("governance by design is consistent across all AI formats",()=>{
  const pdf=require("node:child_process").execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
  for(const raw of [source.toString(),JSON.parse(payload[1]),pdf,html.toString().split('<script id="ai-documentation"')[0]]){const t=raw.replace(/\s+/g," ");for(const phrase of ["Governance by design: the path of least resistance","natural by-product of governed analytical work","optional Project ID","Certificate ID is generated","Certificate-linked Receipts","Preserve deliberate friction","Do not invent identifiers","independent-review accuracy","not measured usability or universal superiority claims"])assert(t.includes(phrase),phrase);}
 });
+
+ test("direct customer relationship and data sovereignty are documented without new capability or entitlement claims",()=>{
+ const fs=require("node:fs"),path=require("node:path"),cp=require("node:child_process"),assert=require("node:assert/strict");
+ const normalize=s=>s.replace(/&#39;|&#x27;|&apos;/g,"'").replace(/\s+/g," ");
+ const contents=[fs.readFileSync(path.join(__dirname,"DS-WORKFLOW-LANGUAGE-REFERENCE.md"),"utf8"),fs.readFileSync(path.join(__dirname,"ai/index.html"),"utf8"),cp.execFileSync("pdftotext",[path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"})].map(normalize);
+ for(const phrase of ["Direct customer relationship and data sovereignty", "Data is intellectual capital", "Contact Tarjin Rahman link", "voluntary, founder-led channel for licence inquiries", "not a checkout or automated message", "does not guarantee cybersecurity", "No new analytics, account gate"])for(const text of contents)assert(text.includes(phrase),phrase);
+ });
