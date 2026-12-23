@@ -200,7 +200,6 @@ function ds64InstallMore(){
     .ds64-dialog a{color:var(--purple)}
     .ds64-dialog a.ds64-link{display:inline-block;text-decoration:none;padding:10px 16px;background:var(--purple);color:var(--bg);font-weight:700;border:1px solid var(--purple);border-radius:7px;margin:1px 0 5px}
     .ds64-dialog a.ds64-link:hover{background:var(--text);border-color:var(--text)}
-    .ds64-dialog .ds64-unavailable{display:inline-block;padding:10px 16px;border-radius:7px;margin:1px 0 5px;font-weight:700;border:1px solid var(--line);background:var(--raised);color:var(--muted);cursor:not-allowed;opacity:1}
     .ds64-dialog .small{font-size:12px;overflow-wrap:anywhere}
     @media(max-width:720px){.shell > header > .actions{width:100%}#ds64-more{margin-left:auto}#ds64-menu{min-width:200px;max-width:calc(100vw - 32px)}.ds64-dialog{padding:17px}}
   `;
@@ -224,16 +223,11 @@ function ds64InstallMore(){
     '<a class="ds64-link" href="https://paypal.me/SymphonyCSVStudio" target="_blank" rel="noopener noreferrer">Donate via PayPal ↗</a>'+
     '<p class="small">PayPal handles payments on its own website. Data Sculptor does not receive your payment details.</p>');
   const portable=modal("ds64-portable","DS-Portable — Coming Soon",
-    '<p><strong>Not yet available.</strong> DS-Portable is our planned standalone Windows web application, designed to run offline after acquisition and setup. DS Web remains free for everyone, including commercial users, with all released modules and no session limits or paid feature gates.</p>'+
+    '<p>Data Sculptor for Windows. Work offline with your own copy, independent of the hosted service.</p>'+
     '<p style="font-size:20px;color:var(--purple);margin:14px 0"><strong style="color:var(--purple)">C$100 CAD</strong> <span style="font-size:13px;color:var(--muted)">per installation · Perpetual licence</span></p>'+
-    '<p><strong>Honour-system licensing.</strong> One licence for each separately deployed installation, including enterprise installations. Reinstall on the same computer or transfer to a replacement computer at no additional cost, provided the original installation is retired when transferred.</p>'+
-    '<p>One purchase, no subscription. <strong>Free updates for life.</strong> Every future full-featured DS-Portable release, including major upgrades, is included at no additional cost. Always receive the latest qualified full-featured edition, with feature parity across DS Web and DS-Portable.</p>'+
-    '<p><strong>Vendor independence and institutional continuity.</strong> Your research should outlive your software vendor. Retain the complete qualified package, earlier licensed releases, local launcher, engine, modules, integrity manifest and version-matched help alongside Personal Suitcases and Data Stories. The retained release is designed to keep working on a compatible local environment even if the public website becomes unavailable or Red5Sorcery ceases operations, without vendor-hosted assets or activation servers.</p>'+
-    '<p><strong>Institutional self-hosting:</strong> a separate future deployment option to investigate and qualify; internal hosting and distribution rights remain to be defined. Future compatibility and availability of new releases after discontinuation are not guaranteed. Personal technical support, training and consulting are separate from lifetime software updates.</p>'+
-    '<p class="small"><strong>Planned privacy-preserving usage reporting:</strong> a random installation UUID and build version accompany only existing Cloudflare app-loaded and Suitcase-validated usage events when connected. No research data, certification IDs, payment details or module-level usage is sent. The UUID measures observed adoption, not licence compliance. No activation server, licence check, offline reporting queue or retrospective reporting. This reporting is not yet implemented for Portable.</p>'+
-    '<p>DS-Portable is separate from optional PayPal donations. Release availability, compatibility and distribution terms remain subject to qualification. No package is available and requests are not yet open.</p>'+
-    '<button type="button" class="ds64-unavailable" id="ds64-portable-contact" disabled>Contact Tarjin on LinkedIn — Coming Soon</button>'+
-    '<p class="small">The LinkedIn request button will be enabled when DS-Portable is ready. No message is sent by Data Sculptor.</p>');
+    '<p><strong>Free updates for life.</strong> Honour-system licensing. No subscription.</p>'+
+    '<p>Not yet available. For inquiries:</p>'+
+    '<a class="ds64-link" id="ds64-portable-contact" href="https://www.linkedin.com/in/red5sorcery/" target="_blank" rel="noopener noreferrer">Contact Tarjin Rahman</a>');
   const open=el=>{more.open=false;el.showModal();};
   more.querySelector("#ds64-donate-open").onclick=()=>open(donate);
   more.querySelector("#ds64-portable-open").onclick=()=>open(portable);

@@ -27,11 +27,11 @@ test("all relative and internal help links resolve; human guide reachable from A
  for(const [,href] of html.matchAll(/\shref="([^"]+)"/g)){if(href.startsWith("#"))assert(anchors.has(href.slice(1)),href);else if(href.startsWith("data:text/plain;charset=utf-8;base64,")){assert.doesNotThrow(()=>require("./workflow-core.js").parse(Buffer.from(href.split(",")[1],"base64").toString("utf8")))}else if(href==="https://red5sorcerydatasculptor.com/labs/"){assert.match(html,/href="https:\/\/red5sorcerydatasculptor\.com\/labs\/" target="_blank" rel="noopener noreferrer"/)}else{assert(!/^[a-z]+:/i.test(href),href);assert(fs.existsSync(path.resolve(docs,href)),href)}}
  assert.match(fs.readFileSync(path.join(base,"ai/index.html"),"utf8"),/href="\.\.\/docs\/"/);
  const ai=JSON.parse(fs.readFileSync(path.join(base,"ai/documentation-manifest.json"),"utf8"));
- assert.equal(ai.revision,"2026-12-23 r42");assert.equal(manifest.language_revision,ai.revision);
+ assert.equal(ai.revision,"2026-12-23 r43");assert.equal(manifest.language_revision,ai.revision);
  for(const [name,key] of [["DS-WORKFLOW-LANGUAGE-REFERENCE.md","source_sha256"],["ai/index.html","page_sha256"],["ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf","pdf_sha256"]]){
   assert.equal(sha(path.join(base,name)),ai[key]);assert.equal(manifest.language_sha256[key],ai[key]);
  }
- assert.match(html,/AI language reference r42/);assert.match(md,/Language reference r42/);
+ assert.match(html,/AI language reference r43/);assert.match(md,/Language reference r43/);
 });
 test("search and status filtering, reset, and cross-link navigation work together",()=>{
  const handlers={},els={};
@@ -137,7 +137,7 @@ test("documentation examples preserve hard resource limits and date provenance r
  await assert.rejects(()=>runCalc(calcExamples["date-days"],["9999.12.25.00.00.00.000"],{date:true}),/Row 0:/);
 });
 test("d40 usability contracts stay consistent across guide, workflow filenames, source and dictionary",()=>{
- assert.match(manifest.revision,/d41$/);
+ assert.match(manifest.revision,/d42$/);
  assert.equal((md.match(/Before every governed task:/g)||[]).length,1);
  assert.equal((html.match(/Before every governed task:/g)||[]).length,1);
  assert(!md.includes("Choose and certify the Suitcase and select or create a Master Work Order"));
@@ -170,7 +170,7 @@ test("published ZIP contains the exact 63 runnable examples and PDF preserves fi
  const python="import zipfile,json,sys\nr=json.load(open(sys.argv[1],encoding='utf8'))\nwith zipfile.ZipFile(sys.argv[2]) as z:\n e={s['filename']:s['workflow'].encode() for v in r.values() for s in v['steps'] if 'workflow' in s}; assert set(z.namelist())==set(e)|{'README.txt'}; assert z.testzip() is None; assert all(z.read(n)==b for n,b in e.items())";
  cp.execFileSync("python3",["-c",python,path.join(docs,"how-to-recipes.json"),path.join(docs,"HOW-TO-EXAMPLES.zip")]);
  const pages=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"}).split("\f");
- const text=pages.join("\n");assert.match(text,/Before every governed task:/);assert.match(text,/Build 65 LABS \| d41/);
+ const text=pages.join("\n");assert.match(text,/Before every governed task:/);assert.match(text,/Build 65 LABS \| d42/);
  for(const marker of ["[space][space]NS[space][space][space]","A[space][space][space]B","IF IS_MISSING(v)","IF IS_MISSING(name)","RETURN COL(\"Old\");","Proposed, unscheduled","Replacement may be empty"])assert(text.includes(marker),marker);
  for(const r of Object.values(recipes))r.steps.forEach((s,i)=>{if(s.workflow){const hits=pages.filter(p=>p.includes(s.filename));assert.equal(hits.length,1,s.filename);assert(hits[0].includes("DS-STEPS for step "+Number(s.filename.match(/-step-(\d+)\.dsworkflow$/)[1]))&&hits[0].includes("BEGIN")&&hits[0].includes("END;"),s.filename)}});
  assert.equal(expected.length,63);
@@ -193,7 +193,7 @@ test("d40 tutorial revisions: explicit trimmed conversion, visible short input, 
  assert.match(a,/Choose one procedure; they are independent alternatives/);
  assert.match(a,/Procedure A: Existing Store/);assert.match(a,/Procedure B: New Store/);
  const pdf=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"});
- for(const x of ["Procedure A: Existing Store","Procedure B: New Store","NB → NB","2026.12.26.00.00.00.000","Before every governed task","Language reference r42"])assert(pdf.includes(x),x);
+ for(const x of ["Procedure A: Existing Store","Procedure B: New Store","NB → NB","2026.12.26.00.00.00.000","Before every governed task","Language reference r43"])assert(pdf.includes(x),x);
 });
 
 test("three knowledge retention walkthroughs are searchable GUI-only guidance in all human guides",()=>{
@@ -295,9 +295,9 @@ test("Build 64 clean start is explained in all human guide formats",()=>{
  }
 });
 
-test("Build 64 optional support and disabled LinkedIn request are described in all user guides",()=>{
+test("Build 64 optional support and LinkedIn inquiry are described in all user guides",()=>{
  const pdfText=cp.execFileSync("pdftotext",[path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"}).replace(/\s+/g," ");
- for(const raw of [md,html,pdfText])for(const phrase of ["Donate via PayPal","DS-Portable — Coming Soon","voluntary and separate","requests are not yet open","button is disabled","no active LinkedIn link","no message is sent by Data Sculptor","C$100 CAD per installation","honour system","Each separately deployed installation requires one licence","replacement computer","original installation is retired","not licence compliance","Vendor independence and institutional continuity","integrity manifest","even if the public website becomes unavailable or Red5Sorcery ceases operations","compatible local environment","Institutional self-hosting is a separate future deployment option","internal hosting and distribution rights remain to be defined","does not guarantee future operating-system or browser compatibility","free updates for life","including major upgrades","latest qualified full-featured edition","free for everyone, including commercial users","installation UUID","app_loaded","suitcase_validated","No licence check","retrospective reporting","Personal technical support"])assert(raw.includes(phrase),phrase);
+ for(const raw of [md,html,pdfText])for(const phrase of ["Donate via PayPal","DS-Portable — Coming Soon","voluntary and separate","DS-Portable is not yet available","Contact Tarjin Rahman","personal LinkedIn profile","no message is sent by Data Sculptor","C$100 CAD per installation","honour system","Each separately deployed installation requires one licence","replacement computer","original installation is retired","not licence compliance","Vendor independence and institutional continuity","integrity manifest","even if the public website becomes unavailable or Red5Sorcery ceases operations","compatible local environment","Institutional self-hosting is a separate future deployment option","internal hosting and distribution rights remain to be defined","does not guarantee future operating-system or browser compatibility","free updates for life","including major upgrades","latest qualified full-featured edition","free for everyone, including commercial users","installation UUID","app_loaded","suitcase_validated","No licence check","retrospective reporting","Personal technical support"])assert(raw.includes(phrase),phrase);
 });
 
 

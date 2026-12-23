@@ -1,6 +1,8 @@
-# Build 65 — UI polish (r42/d41)
+# Build 65 — UI polish (r43/d42)
 
 Build 65 UI polish: The workspace tree uses Work Orders, not Procedures. Purpose of this Suitcase and Certifier ID are required, share the purple required-field treatment and have explicit required labels; Project ID and supporting ZIP remain optional. Buttons and fields, including file choosers, radio buttons and checkboxes, inherit the DS theme with visible keyboard focus and disabled states. Native file and date picker dialogs remain operating-system controlled. This is presentation and terminology only: certificate validation, Work Order identifiers, supported DS-WORKFLOW and DS-STEPS syntax, analytical engines, permissions and retained artifact formats remain unchanged. Build 64 remains production; Build 28 is the frozen DS Data Games benchmark build. This isolated candidate requires qualification before production promotion.
+
+Build 65 refinement: DS-Portable remains Coming Soon. The dialog now concisely explains Windows offline use, C$100 CAD per installation, perpetual licence, honour-system licensing and free updates for life. Contact Tarjin Rahman links to https://www.linkedin.com/in/red5sorcery/ for general inquiries, not purchase or download. The longer commercial and licensing terms remain in the version-matched documentation.
 
 ## Inherited Build 64 history
 
