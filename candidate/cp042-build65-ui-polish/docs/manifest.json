@@ -1,23 +1,23 @@
 {
   "candidate": "Build 65",
-  "revision": "2026-12-23 d42",
-  "language_revision": "2026-12-23 r43",
+  "revision": "2026-12-23 d43",
+  "language_revision": "2026-12-23 r44",
   "language_sha256": {
-    "source_sha256": "e1a9f8de3cf2dc217d870eee22b8624c5c4d46110cf71663a6c3957c87bd582d",
-    "page_sha256": "e1f4d01447268548fe262ede26b93b2af3fed0a8b1932dfe1ba43375efeaa538",
-    "pdf_sha256": "a0b088e2d157a99712509657fe99361d35f93f0106b364d0a81a606483f735e8"
+    "source_sha256": "bfedd1d8ecd5b9d3e411614623f60f9b875613a987e0c59f62609c3956a5dc34",
+    "page_sha256": "8039c3fc8813df9294a26bf377813c109f40b6fa3067ad3a6d2e5695ca7b34f3",
+    "pdf_sha256": "1b0153818a0810c3d77c0ac286a36070a57c4e80868844fd41579ff0d8ab1a1c"
   },
-  "feature_count": 42,
+  "feature_count": 43,
   "task_count": 75,
   "workflow_examples": 63,
   "sha256": {
-    "features.tsv": "4e4163112bad75c8604f85170304a0b6ec34fc3045016a54069c11c1024810eb",
-    "how-to.tsv": "aaa634d8dac8680629e23286e1fc042b6ed0415330010991380a5aafbe5a667e",
-    "page.template.html": "7d07c501ad5a5f8eaa5e0d956c13632ca22f3c6f19020e2b46fd36388d0e88aa",
-    "index.html": "e2233e93c290cee64939f0cd10c291d6f05cfa483a44679f0955e887013bb620",
-    "USER-DOCUMENTATION.md": "fac562886f0af37004b12e6ef3b2e2d9645c8b4f3501688194f44ebcb7e9e385",
-    "USER-DOCUMENTATION.pdf": "282adb66dd23bed5f24e83deee39ceab60aa7bbfda699474db36d20fc087a694",
-    "how-to-recipes.json": "6ea29443ece8d808650f384ffd301ef2036eeee2a8e48ccc127ff677c46c69c0",
-    "HOW-TO-EXAMPLES.zip": "1c30eeef40d7a6204ba9eb64352f88a37fa5b9ae834d9f0dcb67a84b13479667"
+    "features.tsv": "0bbaaeafb6f4d75e05396c5de6b10506e4440124485f361917d37228ca1e61c2",
+    "how-to.tsv": "21e6cde8146bf8f7a0b7f8dd7e75319af00433eff186a58d21daabfc227b152b",
+    "page.template.html": "e0d36908309b73b0826aca6d648b6518884c68a035f016679f11c099162aa620",
+    "index.html": "2974acdd0fc0698c9dcf77cb9ad070b841626933441b4749571fff13b1af3f14",
+    "USER-DOCUMENTATION.md": "7ec2d1681e9375d132229633e330c6d6e8dd37a53e259dc5ad9036929808513c",
+    "USER-DOCUMENTATION.pdf": "ee6cf03ce6b7db4a1a2066042a92236a40426f35d909a3c7ebe1777fe9f775ff",
+    "how-to-recipes.json": "1a46dd6121002f68ed7b97de6a3f32b0cb2c47332bcd49dc0aabd028bc81977d",
+    "HOW-TO-EXAMPLES.zip": "e45b352149cf9b230b2d92bbe0dbbb24d4cdb92f62cbf845e4a8632f1717e530"
   }
 }

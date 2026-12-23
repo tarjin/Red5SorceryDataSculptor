@@ -1,6 +1,6 @@
 # Data Sculptor user documentation
 
-Build 65 LABS candidate | Human documentation 2026-12-23 d42 | Language reference r43
+Build 65 LABS candidate | Human documentation 2026-12-23 d43 | Language reference r44
 
 Not production Build 64. Supported = available in Build 65; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
@@ -12,7 +12,7 @@ DS-HEADERS inspection is read-only; dictionary and inventory publication retain 
 
 ## Build 65 UI polish
 
-Build 65 UI polish: The workspace tree uses Work Orders, not Procedures. Purpose of this Suitcase and Certifier ID are required, share the purple required-field treatment and have explicit required labels; Project ID and supporting ZIP remain optional. Buttons and fields, including file choosers, radio buttons and checkboxes, inherit the DS theme with visible keyboard focus and disabled states. Native file and date picker dialogs remain operating-system controlled. This is presentation and terminology only: certificate validation, Work Order identifiers, supported DS-WORKFLOW and DS-STEPS syntax, analytical engines, permissions and retained artifact formats remain unchanged. Build 64 remains production; Build 28 is the frozen DS Data Games benchmark build. This isolated candidate requires qualification before production promotion.
+Build 65 UI polish: The workspace tree uses Work Orders, not Procedures. Purpose of this Suitcase and Certifier ID are required, share the purple required-field treatment and have explicit required labels; Project ID and supporting ZIP remain optional. Buttons and fields, including file choosers, radio buttons and checkboxes, inherit the DS theme with visible keyboard focus and disabled states. Native file and date picker dialogs remain operating-system controlled. This is presentation and terminology only: certificate validation, Work Order identifiers, supported DS-WORKFLOW and DS-STEPS syntax, analytical engines, permissions and retained artifact formats remain unchanged. Build 64 remains production; Build 28 is the frozen DS Data Games benchmark build. This isolated candidate requires qualification before production promotion. The left workspace panel now contains a collapsed CSV Utilities group. Select Split CSV Files or Combine CSV Files to open only that utility in the main workspace; neither editor appears on the default screen. Form selections are retained while navigating, and imported standalone utility workflows open the matching editor without execution. Windows-1252 CSV to UTF-8 is listed but disabled; no conversion or executable workflow command is available.
 
 **Development priority:**
 
@@ -1946,7 +1946,7 @@ Features: Sequential DS-CALC. Power Query: Index + self-merge/List.Accumulate. R
 
 **GUI instructions**
 
-**1.** Open standalone Combine CSV Files; no certified Suitcase is required.
+**1.** Open CSV Utilities in the left workspace panel and choose Combine CSV Files; no certified Suitcase is required.
 
 **2.** Select Part1.csv and Part2.csv with matching exact headers; arrange in that order and choose a destination folder.
 
@@ -1974,7 +1974,7 @@ Features: Combine CSV Files. Power Query: Append Queries. R / tidyverse: bind_ro
 
 **GUI instructions**
 
-**1.** Open standalone Split CSV Files; select Example.csv and a destination folder.
+**1.** Open CSV Utilities in the left workspace panel and choose Split CSV Files; select Example.csv and a destination folder.
 
 **2.** Set maximum rows 1000, prefix part, number width 4, manifest enabled.
 
@@ -2527,7 +2527,7 @@ Read-only workspace; Introduced: 34.
 Standalone utility; Introduced: 42.
 
 - Inputs: Local CSV and explicitly authorized destination folder.
-- Procedure: Set maximum data rows per part, prefix, numbering width and optional manifest; Run.
+- Procedure: Open CSV Utilities in the left workspace panel; set maximum data rows per part, prefix, numbering width and optional manifest; Run.
 - Outputs and governance: Header-bearing chunks, optional manifest and standalone Receipt.
 - Limits: No overwrite; maximum 10,000 parts; strict CSV validation; no Suitcase required.
 - Worked example: [Split-Crime-CSV.dsworkflow](../Split-Crime-CSV.dsworkflow)
@@ -2537,10 +2537,20 @@ Standalone utility; Introduced: 42.
 Standalone utility; Introduced: 43.
 
 - Inputs: Local CSVs with exact matching headers; destination folder and filename; optional split manifest.
-- Procedure: Select files, verify or adjust order, optionally select manifest, and Run.
+- Procedure: Open CSV Utilities in the left workspace panel; select files, verify or adjust order, optionally select manifest, and Run.
 - Outputs and governance: Combined CSV, standalone Receipt and verified output fingerprint.
 - Limits: Strict header compatibility; no schema union or join; no overwrite; no Suitcase required.
 - Worked example: [Combine-CSV-Files.dsworkflow](../Combine-CSV-Files.dsworkflow)
+
+#### Windows-1252 CSV to UTF-8 — Planned
+
+Disabled UI entry; Proposed, unscheduled.
+
+- Inputs: TBD
+- Procedure: TBD
+- Outputs and governance: TBD
+- Limits: TBD. Visible but disabled in CSV Utilities; no conversion or executable workflow command.
+- Worked example: TBD — no runnable command in Build 64
 
 #### Personal Suitcase certification — Supported
 
@@ -2936,4 +2946,4 @@ Governed GUI metadata and report; Introduced: 63.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r43 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r44 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.

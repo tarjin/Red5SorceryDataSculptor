@@ -27,11 +27,11 @@ test("all relative and internal help links resolve; human guide reachable from A
  for(const [,href] of html.matchAll(/\shref="([^"]+)"/g)){if(href.startsWith("#"))assert(anchors.has(href.slice(1)),href);else if(href.startsWith("data:text/plain;charset=utf-8;base64,")){assert.doesNotThrow(()=>require("./workflow-core.js").parse(Buffer.from(href.split(",")[1],"base64").toString("utf8")))}else if(href==="https://red5sorcerydatasculptor.com/labs/"){assert.match(html,/href="https:\/\/red5sorcerydatasculptor\.com\/labs\/" target="_blank" rel="noopener noreferrer"/)}else{assert(!/^[a-z]+:/i.test(href),href);assert(fs.existsSync(path.resolve(docs,href)),href)}}
  assert.match(fs.readFileSync(path.join(base,"ai/index.html"),"utf8"),/href="\.\.\/docs\/"/);
  const ai=JSON.parse(fs.readFileSync(path.join(base,"ai/documentation-manifest.json"),"utf8"));
- assert.equal(ai.revision,"2026-12-23 r43");assert.equal(manifest.language_revision,ai.revision);
+ assert.equal(ai.revision,"2026-12-23 r44");assert.equal(manifest.language_revision,ai.revision);
  for(const [name,key] of [["DS-WORKFLOW-LANGUAGE-REFERENCE.md","source_sha256"],["ai/index.html","page_sha256"],["ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf","pdf_sha256"]]){
   assert.equal(sha(path.join(base,name)),ai[key]);assert.equal(manifest.language_sha256[key],ai[key]);
  }
- assert.match(html,/AI language reference r43/);assert.match(md,/Language reference r43/);
+ assert.match(html,/AI language reference r44/);assert.match(md,/Language reference r44/);
 });
 test("search and status filtering, reset, and cross-link navigation work together",()=>{
  const handlers={},els={};
@@ -41,7 +41,7 @@ test("search and status filtering, reset, and cross-link navigation work togethe
  const doc={querySelector(sel){return els[sel.slice(1)]},querySelectorAll(sel){return sel===".entry"?es:sel===".topic-group"?groups:[]},getElementById(id){return es.find(x=>x.id===id)}};
  const location={hash:""};
  const code=html.match(/<script>([\s\S]*?)<\/script>/)[1];vm.runInNewContext(code,{document:doc,location,addEventListener:(e,fn)=>handlers[e]=fn,decodeURIComponent});
- assert.match(els.results.textContent,/117 entries/);
+ assert.match(els.results.textContent,/118 entries/);
  els.q.value="duplicate rows";handlers.qinput();assert(es.some(e=>!e.hidden&&e.id==="task-duplicates-remove"));assert(es.find(e=>e.id==="task-inspect-rows").hidden);
  els.status.value="Supported";handlers.statuschange();assert(es.find(e=>e.id==="task-duplicates-remove").hidden);
  location.hash="#feature-dedup";handlers.hashchange();const target=es.find(e=>e.id==="feature-dedup");assert.equal(target.hidden,false);assert.equal(target.detail.open,true);assert.equal(els.q.value,"");assert.equal(els.status.value,"");
@@ -137,7 +137,7 @@ test("documentation examples preserve hard resource limits and date provenance r
  await assert.rejects(()=>runCalc(calcExamples["date-days"],["9999.12.25.00.00.00.000"],{date:true}),/Row 0:/);
 });
 test("d40 usability contracts stay consistent across guide, workflow filenames, source and dictionary",()=>{
- assert.match(manifest.revision,/d42$/);
+ assert.match(manifest.revision,/d43$/);
  assert.equal((md.match(/Before every governed task:/g)||[]).length,1);
  assert.equal((html.match(/Before every governed task:/g)||[]).length,1);
  assert(!md.includes("Choose and certify the Suitcase and select or create a Master Work Order"));
@@ -170,7 +170,7 @@ test("published ZIP contains the exact 63 runnable examples and PDF preserves fi
  const python="import zipfile,json,sys\nr=json.load(open(sys.argv[1],encoding='utf8'))\nwith zipfile.ZipFile(sys.argv[2]) as z:\n e={s['filename']:s['workflow'].encode() for v in r.values() for s in v['steps'] if 'workflow' in s}; assert set(z.namelist())==set(e)|{'README.txt'}; assert z.testzip() is None; assert all(z.read(n)==b for n,b in e.items())";
  cp.execFileSync("python3",["-c",python,path.join(docs,"how-to-recipes.json"),path.join(docs,"HOW-TO-EXAMPLES.zip")]);
  const pages=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"}).split("\f");
- const text=pages.join("\n");assert.match(text,/Before every governed task:/);assert.match(text,/Build 65 LABS \| d42/);
+ const text=pages.join("\n");assert.match(text,/Before every governed task:/);assert.match(text,/Build 65 LABS \| d43/);
  for(const marker of ["[space][space]NS[space][space][space]","A[space][space][space]B","IF IS_MISSING(v)","IF IS_MISSING(name)","RETURN COL(\"Old\");","Proposed, unscheduled","Replacement may be empty"])assert(text.includes(marker),marker);
  for(const r of Object.values(recipes))r.steps.forEach((s,i)=>{if(s.workflow){const hits=pages.filter(p=>p.includes(s.filename));assert.equal(hits.length,1,s.filename);assert(hits[0].includes("DS-STEPS for step "+Number(s.filename.match(/-step-(\d+)\.dsworkflow$/)[1]))&&hits[0].includes("BEGIN")&&hits[0].includes("END;"),s.filename)}});
  assert.equal(expected.length,63);
@@ -193,7 +193,7 @@ test("d40 tutorial revisions: explicit trimmed conversion, visible short input, 
  assert.match(a,/Choose one procedure; they are independent alternatives/);
  assert.match(a,/Procedure A: Existing Store/);assert.match(a,/Procedure B: New Store/);
  const pdf=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"});
- for(const x of ["Procedure A: Existing Store","Procedure B: New Store","NB → NB","2026.12.26.00.00.00.000","Before every governed task","Language reference r43"])assert(pdf.includes(x),x);
+ for(const x of ["Procedure A: Existing Store","Procedure B: New Store","NB → NB","2026.12.26.00.00.00.000","Before every governed task","Language reference r44"])assert(pdf.includes(x),x);
 });
 
 test("three knowledge retention walkthroughs are searchable GUI-only guidance in all human guides",()=>{
@@ -209,7 +209,7 @@ test("three knowledge retention walkthroughs are searchable GUI-only guidance in
   const title=tasks.find(t=>t.id===id).task; const humanArticle=title+md.split("#### "+title)[1].split("\n#### ")[0];
   for(const phrase of phrases)for(const contents of [article,humanArticle,pdf])assert(contents.toLowerCase().includes(phrase.toLowerCase()),id+": "+phrase);
  }
- assert.equal(manifest.feature_count,42);assert.equal(manifest.task_count,75);assert.equal(manifest.workflow_examples,63);
+ assert.equal(manifest.feature_count,43);assert.equal(manifest.task_count,75);assert.equal(manifest.workflow_examples,63);
 });
 
 test("institutional archive discovery rationale is in searchable human guides without a new executable command",()=>{
@@ -229,13 +229,13 @@ test("human evidence review distinguishes reproducibility from methodological co
 test("human guide explains the complementary purpose and scope of all three languages",()=>{
  const pdf=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"}).replace(/\s+/g," ");
  for(const phrase of ["DS-CALC preserves analytical reasoning","DS-WORKFLOW preserves analytical methodology","DS-STEPS makes each analytical operation reviewable","A proposed program is not execution evidence","Build 64 runs one executable Work Order at a time","AI should explain the purpose, assumptions and checks before generating code"])for(const raw of [html,md,pdf])assert(raw.toLowerCase().includes(phrase.toLowerCase()),phrase);
- assert.equal(manifest.feature_count,42);assert.equal(manifest.task_count,75);assert.equal(manifest.workflow_examples,63);
+ assert.equal(manifest.feature_count,43);assert.equal(manifest.task_count,75);assert.equal(manifest.workflow_examples,63);
 });
 
 test("user guide, task catalog and PDF contain only maintained use cases",()=>{
  const pdf=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"});
  for(const raw of [html,md,pdf,read("features.tsv"),read("how-to.tsv"),read("how-to-recipes.json")])assert.doesNotMatch(raw,/manuscript|prepare-manuscript|share the research story, not the source data/i);
- assert.equal(manifest.feature_count,42);assert.equal(manifest.task_count,75);assert.equal(manifest.workflow_examples,63);
+ assert.equal(manifest.feature_count,43);assert.equal(manifest.task_count,75);assert.equal(manifest.workflow_examples,63);
 });
 test("d40 Data Story guided directory history and current annotation scope included in all human guides",()=>{
  const pdf=cp.execFileSync("pdftotext",["-layout",path.join(docs,"USER-DOCUMENTATION.pdf"),"-"],{encoding:"utf8"});

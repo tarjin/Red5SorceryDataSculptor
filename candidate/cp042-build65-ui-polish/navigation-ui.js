@@ -9,7 +9,15 @@ function ds46Install(){
   const context=$("cp040Context");
   if(context)column.append(context);
   for(const consolePanel of Array.from(shell.querySelectorAll(":scope > details.console")))column.append(consolePanel);
-  column.append(workspace,$("ds30-workflow"),$("ds42-file-utilities"),$("ds43-combine-utility"));
+  const workflow=$("ds30-workflow"),split=$("ds42-file-utilities"),combine=$("ds43-combine-utility");
+  // Preserve the actual utility forms and their listeners, but only expose the selected utility.
+  const utilityView="DS65 CSV Utility";
+  split.querySelector("h2").textContent="Split CSV Files";split.querySelector("h3").remove();
+  const oldCombineHeading=combine.querySelector("h3"),combineHeading=document.createElement("h2");
+  combineHeading.textContent=oldCombineHeading.textContent;oldCombineHeading.replaceWith(combineHeading);
+  const utilityPanels=new Map([[split.id,split],[combine.id,combine]]);
+  for(const panel of utilityPanels.values()){panel.hidden=true;panel.classList.add("ds65-csv-panel");panel.setAttribute("role","region");panel.setAttribute("aria-label",panel.querySelector("h2").textContent);}
+  column.append(workspace,workflow,split,combine);
   sidebar.setAttribute("aria-label","Data Sculptor navigation");
   const style=document.createElement("style");style.id="ds46-style";
   style.textContent=`
@@ -18,6 +26,19 @@ function ds46Install(){
     #ds46-nav-scroll{overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;min-height:0;flex:1;padding-right:2px}
     #ds46-main-column{min-width:0;display:flex;flex-direction:column;gap:12px}
     #ds46-main-column>.workspace{min-height:440px}
+    #ds46-main-column > [hidden]{display:none!important}
+    .ds65-csv-panel{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--panel,#17131f);overflow-wrap:anywhere}
+    .ds65-csv-panel h2{margin:0 0 12px}
+    .ds65-csv-panel input,.ds65-csv-panel textarea{max-width:100%}
+    #ds65-csv-nav{margin:2px 0}
+    #ds65-csv-nav > summary{list-style:none;cursor:pointer;padding:8px 10px;border-radius:6px;color:var(--text);font-weight:600;font-size:13px}
+    #ds65-csv-nav > summary::-webkit-details-marker{display:none}
+    #ds65-csv-nav > summary::after{content:'›';float:right;color:var(--purple)}
+    #ds65-csv-nav[open] > summary::after{content:'⌄'}
+    #ds65-csv-nav > summary:hover{background:var(--raised)}
+    #ds65-csv-nav > summary:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+    #ds65-csv-nav .nav{display:block;width:calc(100% - 12px);margin-left:12px;text-align:left;white-space:normal;font-size:12px}
+    #ds65-csv-nav .nav[aria-current=true]{background:#38244f;border-color:#8258b7;color:#fff}
     #ds46-main-column>details,#ds46-main-column>section{margin:0!important;min-width:0;scroll-margin-top:14px}
     #ds46-main-column>section input[type=file]{min-width:0}
     #ds46-context{flex:none;padding:6px 8px 10px;margin:0 0 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
@@ -57,7 +78,7 @@ function ds46Install(){
   const available=new Map();
   for(const f of fx)if(f.status==="Available"&&!available.has(f.id))available.set(f.id,f);
   const groups=[
-    ["Data management",["select","@preview","@split","@combine"]],
+    ["Data management",["select","@preview"]],
     ["Transformations",["normalizedatetime","trimwhitespace","replacevalues","replacetext","changelettercase","mergecolumns","splitcolumns","expandvector","calculatedcolumn"]],
     ["Filtering & output",["filtermask","combinemasks","filtertext","buildcsv"]],
     ["Analytics",["frequency","describe","@grouped"]]
@@ -69,12 +90,21 @@ function ds46Install(){
   const buttons=new Map();
   function sectionLink(label,id){
     const b=document.createElement("button");b.type="button";b.className="ds46-feature ds46-shortcut";b.textContent=label;b.dataset.ds46Shortcut=id;
-    b.onclick=()=>{if(lock())return;shortcut=id;paint();const target=$(id);target.scrollIntoView({block:"start",behavior:"instant"});target.setAttribute("tabindex","-1");target.focus({preventScroll:true});};
+    b.onclick=()=>{if(lock())return;if(utilityPanels.has(id)){openUtility(id);return;}if(view===utilityView){view="Suitcases";render();}shortcut=id;paint();const target=$(id);target.scrollIntoView({block:"start",behavior:"instant"});target.setAttribute("tabindex","-1");target.focus({preventScroll:true});};
     return b;
   }
   const workflowLink=sectionLink("DS-WORKFLOW","ds30-workflow");
   workflowLink.classList.remove("ds46-feature");workflowLink.classList.add("nav");
-  sidebar.querySelector('[data-view="Suitcases"]').after(workflowLink);
+  const suitcaseLink=sidebar.querySelector('[data-view="Suitcases"]');
+  suitcaseLink.after(workflowLink);
+  const utilityNav=document.createElement("details");utilityNav.id="ds65-csv-nav";
+  const utilitySummary=document.createElement("summary");utilitySummary.textContent="CSV Utilities";utilityNav.append(utilitySummary);
+  for(const [label,id] of [["Split CSV Files",split.id],["Combine CSV Files",combine.id]]){
+    const button=sectionLink(label,id);button.classList.remove("ds46-feature");button.classList.add("nav");button.setAttribute("aria-controls",id);utilityNav.append(button);
+  }
+  const encoding=document.createElement("button");encoding.type="button";encoding.className="nav";encoding.id="ds65-encoding-nav";
+  encoding.textContent="Windows-1252 CSV to UTF-8";encoding.disabled=true;utilityNav.append(encoding);
+  suitcaseLink.after(utilityNav);
   for(const [label,ids] of groups){
     const d=document.createElement("details");d.open=true;
     const summary=document.createElement("summary");summary.textContent=label;d.append(summary);
@@ -84,9 +114,7 @@ function ds46Install(){
         b=$("ds34Nav");if(!b)throw Error("Build 46 Preview navigation missing");
         b.classList.add("ds46-feature");b.textContent="Preview Data";
         b.onclick=()=>{if(lock())return;shortcut=null;chosen=null;navigate("Preview Data");showWorkspace();};
-      }else if(id==="@split")b=sectionLink("Split CSV Files","ds42-file-utilities");
-      else if(id==="@combine")b=sectionLink("Combine CSV Files","ds43-combine-utility");
-      else{
+      }else{
         const f=available.get(id==="@grouped"?"describe":id);
         if(!f)throw Error("Build 46 missing executable feature: "+id);
         b=document.createElement("button");b.type="button";b.className="ds46-feature";b.dataset.ds46Feature=id;
@@ -107,8 +135,14 @@ function ds46Install(){
   }
   $("ds46-jump-orders").onclick=()=>jumpTo(existingTree);
   $("ds46-jump-features").onclick=()=>jumpTo(catalogue);
-  // The main page retains the existing workflow and file utility panels. Shortcuts
-  // bring them directly into view, without resetting file selections or scripts.
+  // Show utility editors in the main workspace only after explicit sidebar selection
+  // or an imported utility workflow. Their actual DOM nodes and form state are retained.
+  function openUtility(id){
+    if(!utilityPanels.has(id))throw Error("Unknown CSV utility");
+    chosen=null;shortcut=id;view=utilityView;utilityNav.open=true;render();
+    const target=utilityPanels.get(id);target.scrollIntoView({block:"start",behavior:"instant"});
+    const title=target.querySelector("h2");title.setAttribute("tabindex","-1");title.focus({preventScroll:true});
+  }
   function showWorkspace(){
     const rect=workspace.getBoundingClientRect(),small=window.matchMedia("(max-width:720px)").matches;
     if(small||rect.top<0||rect.top>window.innerHeight*.75){workspace.scrollIntoView({block:"start",behavior:"instant"});if(small)window.scrollBy(0,-sidebar.getBoundingClientRect().height-8);}
@@ -120,6 +154,10 @@ function ds46Install(){
     $("ds46-suitcase").textContent=suitcase?.name||"No Suitcase selected";
     $("ds46-master").textContent=currentMaster()?"Master Work Order: "+currentMaster().name:"No Master Work Order selected";
     if(view!=="DS46 Feature")chosen=null;
+    const utilityActive=view===utilityView&&utilityPanels.has(shortcut);
+    if(!utilityActive&&utilityPanels.has(shortcut))shortcut=null;
+    workspace.hidden=utilityActive;workflow.hidden=utilityActive;
+    for(const [id,panel] of utilityPanels)panel.hidden=!(utilityActive&&shortcut===id);
     const r=view==="Transformations"&&transformView==="editor"?lookup(selection):null;
     for(const [id,b] of buttons){
       const selected=!shortcut&&(chosen===id||!!(r?.kind==="procedure"&&(id==="@grouped"?r.node.fxId==="describe"&&!!r.node.ds41?.grouping?.columns?.length:r.node.fxId===id&&!(id==="describe"&&r.node.ds41?.grouping?.columns?.length))));
@@ -141,6 +179,7 @@ function ds46Install(){
   chooseNode=function(...args){shortcut=null;const v=originalChoose(...args);return v;};
   const originalRenderContent=renderContent;
   renderContent=function(...args){
+    if(view===utilityView)return; // persistent editor is rendered separately; never destroy its form
     if(view!=="DS46 Feature"||!chosen)return originalRenderContent(...args);
     const f=available.get(chosen==="@grouped"?"describe":chosen);
     if(!f)throw Error("Unknown Build 46 feature");
@@ -169,8 +208,8 @@ function ds46Install(){
   render=function(...args){const result=originalRender(...args);paint();return result;};
   // A utility workflow imported in DS-WORKFLOW routes to its existing panel.
   const originalSplitLoad=ds42Load,originalCombineLoad=ds43Load;
-  ds42Load=function(...args){const result=originalSplitLoad(...args);shortcut="ds42-file-utilities";paint();$("ds42-file-utilities").scrollIntoView({block:"start",behavior:"instant"});return result;};
-  ds43Load=function(...args){const result=originalCombineLoad(...args);shortcut="ds43-combine-utility";paint();$("ds43-combine-utility").scrollIntoView({block:"start",behavior:"instant"});return result;};
+  ds42Load=function(...args){const result=originalSplitLoad(...args);openUtility(split.id);return result;};
+  ds43Load=function(...args){const result=originalCombineLoad(...args);openUtility(combine.id);return result;};
   paint();
 }
 // Native browser UI only; the legacy Node engine harness uses a minimal mock DOM.
