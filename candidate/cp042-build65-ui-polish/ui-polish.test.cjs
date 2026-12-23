@@ -16,10 +16,12 @@ test("UI patch changes only presentation; required fields and workspace labels",
 });
 test("launcher pins changed modules and engine base remains inherited",()=>{
  const launch=read("index.html");new vm.Script(launch.slice(launch.indexOf("<script>")+8,launch.lastIndexOf("</script>")));
- for(const n of ["patch-generated.js","governance-ui.js","datastory-core.js"]){
+ for(const n of ["patch-generated.js","governance-ui.js","datastory-core.js","navigation-ui.js"]){
   const h=crypto.createHash("sha256").update(read(n)).digest("hex");
   assert.ok(launch.includes('["'+n+'","'+h+'"]'),n);
  }
+ assert.ok(launch.includes('assetUrl.searchParams.set("sha256",expected)'));
+ assert.ok(launch.includes('fetch(assetUrl,{cache:"no-store"})'));
  assert.ok(launch.includes("938734c2216c93de73c46a45c4d199c92af4188114be74a36ec6a2ff6d93fc6e"));
 });
 test("actual Chromium computes shared required style and controls remain native and keyboard operable", async t=>{

@@ -628,11 +628,14 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
    ["vector-ui.js","8b70c71b4e50c28d1b90974630ceaec16e7e8659939d901395ece2438839ac79"],
    ["letter-case-ui.js","d0caed5fd545ddeaf415d0ff153daa175875a28985e37b1fa7551cbb423673f9"]
   ].map(async ([name,expected])=>{
-   const r=await fetch(new URL(["governance-core.js","governance-ui.js","patch-generated.js","fingerprint-runtime.js","datastory-core.js","datastory-ui.js","directory-core.js","directory-ui.js","json-import-core.js","parquet-vendor.js","parquet-import-core.js","hierarchy-import-core.js","parquet-hierarchy-core.js","import-runtime.js","shape-ui.js","workflow-core.js","workflow-ui.js","navigation-ui.js","vector-core.js","vector-ui.js","calc-core.js","letter-case-ui.js"].includes(name)?name:"../cp042-build46-work-order-navigation/"+name,location.href),{cache:"no-store"});
-   if(!r.ok)throw Error("Build 30 workflow asset unavailable: "+name);
+   const assetUrl=new URL(["governance-core.js","governance-ui.js","patch-generated.js","fingerprint-runtime.js","datastory-core.js","datastory-ui.js","directory-core.js","directory-ui.js","json-import-core.js","parquet-vendor.js","parquet-import-core.js","hierarchy-import-core.js","parquet-hierarchy-core.js","import-runtime.js","shape-ui.js","workflow-core.js","workflow-ui.js","navigation-ui.js","vector-core.js","vector-ui.js","calc-core.js","letter-case-ui.js"].includes(name)?name:"../cp042-build46-work-order-navigation/"+name,location.href);
+   // Version the cache key with the exact pinned content, not just the build path.
+   assetUrl.searchParams.set("sha256",expected);
+   const r=await fetch(assetUrl,{cache:"no-store"});
+   if(!r.ok)throw Error("Build 65 workflow asset unavailable: "+name);
    const bytes=await r.arrayBuffer();
    const actual=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
-   if(actual!==expected)throw Error("Build 30 workflow asset fingerprint mismatch: "+name);
+   if(actual!==expected)throw Error("Build 65 workflow asset fingerprint mismatch: "+name);
    return new TextDecoder("utf-8",{fatal:true}).decode(bytes);
   }));
   const workflow=cp030WorkflowOuter(decorated,...assets).replaceAll("<title>Data Sculptor · CP042 Build 28","<title>Data Sculptor · CP042 Build 65 UI polish candidate");

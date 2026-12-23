@@ -14,8 +14,13 @@ const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
     ["/app/engine-cp036-base.html",fs.readFileSync(path.join(root,"app/engine-cp036-base.html"))],
   ]);
   const fetch=async(url)=>{
-    const b=assets.get(new URL(url,"http://localhost").pathname);
-    assert(b,"Missing asset "+url);return {ok:true,text:async()=>b.toString("utf8"),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};
+    const requested=new URL(url,"http://localhost");
+    const b=assets.get(requested.pathname);
+    assert(b,"Missing asset "+url);
+    if(requested.pathname.endsWith(".js")){
+      assert.equal(requested.searchParams.get("sha256"),crypto.createHash("sha256").update(b).digest("hex"),"Content-specific cache key: "+requested.pathname);
+    }
+    return {ok:true,text:async()=>b.toString("utf8"),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};
   };
   async function evaluate(html){
     const js=html.slice(html.indexOf("<script>")+8,html.lastIndexOf("</script>"));
