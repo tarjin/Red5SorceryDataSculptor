@@ -52,11 +52,7 @@ test("desktop-first note follows the sovereign tagline in baby blue and leaves t
   const result=await page.locator("#ds65-device-note").evaluate(el=>({text:el.textContent,color:getComputedStyle(el).color,size:parseFloat(getComputedStyle(el).fontSize),prev:el.previousElementSibling.id,taglineSize:parseFloat(getComputedStyle(el.previousElementSibling).fontSize),tagline:el.previousElementSibling.textContent}));
   assert.equal(result.text,"Designed for desktops and laptops.");assert.equal(result.color,"rgb(167, 216, 245)");assert.equal(result.prev,"ds65-privacy-tagline");assert(result.size<result.taglineSize);
   assert.equal(result.tagline,"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
-  const help=page.locator("#ds65-suitcase-help");
-  assert.equal(await help.textContent(),"Suitcases");assert.equal(await help.getAttribute("href"),"./how-it-works/");
-  assert.equal(await help.getAttribute("target"),"_blank");assert.equal(await help.getAttribute("rel"),"noopener noreferrer");
-  assert.match(await help.evaluate(el=>getComputedStyle(el).textDecorationLine),/underline/);
-  assert(await help.isVisible());
+  assert.equal(await page.locator("#ds65-privacy-tagline a").count(),0);
   const canada=await page.locator("#ds65-canada-note").evaluate(el=>({text:el.textContent,color:getComputedStyle(el).color,size:getComputedStyle(el).fontSize,prev:el.previousElementSibling.id,parent:el.parentElement.id}));
   assert.deepEqual(canada,{text:"Proudly developed in Canada.",color:"rgb(240, 149, 149)",size:"11px",prev:"ds65-attribution-note",parent:"ds65-identity-line"});
   const flag=await page.locator("#ds65-canada-note svg").evaluate(el=>({namespace:el.namespaceURI,hidden:el.getAttribute("aria-hidden"),focusable:el.getAttribute("focusable"),viewBox:el.getAttribute("viewBox"),paths:el.querySelectorAll("path").length,ratio:el.getBoundingClientRect().width/el.getBoundingClientRect().height}));
@@ -78,8 +74,7 @@ test("desktop-first header insertion preserves tagline, order and exact baby-blu
  const document={querySelector:s=>s===".shell > header"?header:null,getElementById:id=>children.find(e=>e.id===id),createElement:el,head:{append:e=>styles.push(e)}};
  const install=vm.runInNewContext("("+nav.slice(start,stop)+"  document.head.append(style);\n})",{document});
  install();
- assert.equal(children.length,4);assert.equal(children[1].id,"ds65-privacy-tagline");assert.equal(children[1].children.map(e=>typeof e==="string"?e:e.textContent).join(""),"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
- const help=children[1].children[1];assert.equal(help.tag,"a");assert.equal(help.id,"ds65-suitcase-help");assert.equal(help.href,"./how-it-works/");assert.equal(help.target,"_blank");assert.equal(help.rel,"noopener noreferrer");
+ assert.equal(children.length,4);assert.equal(children[1].id,"ds65-privacy-tagline");assert.equal(children[1].textContent,"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
  assert.equal(children[2].id,"ds65-device-note");assert.equal(children[2].textContent,"Designed for desktops and laptops.");
  assert.equal(children[3].id,"ds65-identity-line");assert.equal(children[3].children.length,3);
  const [credit,space,canada]=children[3].children;assert.equal(credit.id,"ds65-attribution-note");assert.equal(credit.textContent,"Tarjin Rahman & Spock (ChatGPT)");assert.equal(space," ");
@@ -98,4 +93,20 @@ test("Suitcase explanation is a standalone local page with an app return link",(
  assert.match(html,/<h2[^>]*>What is a Suitcase\?<\/h2>/);
  assert.match(html,/href="\.\.\/"/);
  assert.doesNotMatch(html,/<script\b|<iframe\b|<(?:img|link)\b[^>]*(?:src|href)="https?:/i);
+});
+
+test("Suitcases workspace title links to help; Features replaces Glossary without cloning controls",()=>{
+ const nav=read("navigation-ui.js"),start=nav.indexOf("function ds65LinkSuitcasesHeading"),end=nav.indexOf("function ds46Install",start);assert(start>=0&&end>start);
+ function el(tag,text=""){return {tag,textContent:text,children:[],append(...items){this.children.push(...items)},replaceChildren(...items){this.children=items},querySelector(sel){return this.children.find(x=>x.id===sel.slice(1))||null},setAttribute(k,v){this[k]=v}}}
+ const heading=el("h2","Suitcases"),other=el("h2","Getting Started"),glossary=el("button","Glossary"),getting=el("button","Getting Started"),docs=el("a","Documentation"),side=[getting,glossary,docs];
+ glossary.replaceWith=x=>side.splice(side.indexOf(glossary),1,x);
+ const sidebar={querySelector:s=>s==='[data-view="Glossary"]'?glossary:null,querySelectorAll:()=>side};
+ const feature=el("button","Trim Whitespace"),catalogue=el("nav");catalogue.append(feature);
+ const {ds65LinkSuitcasesHeading:link,ds65FeatureExplorer:explore}=vm.runInNewContext(nav.slice(start,end)+";({ds65LinkSuitcasesHeading,ds65FeatureExplorer})",{document:{createElement:el}});
+ link(other,false);assert.equal(other.children.length,0);
+ link(heading,true);const anchor=heading.children[0];assert.equal(anchor.tag,"a");assert.equal(anchor.textContent,"Suitcases");assert.equal(anchor.href,"./how-it-works/");assert.equal(anchor.target,"_blank");assert.equal(anchor.rel,"noopener noreferrer");
+ link(heading,true);assert.equal(heading.children[0],anchor);assert.equal(heading.children.length,1);
+ const details=explore(sidebar,catalogue);assert.deepEqual(side,[getting,details,docs]);assert.equal(details.tag,"details");assert.equal(details.children[0].id,"ds65-features-nav");assert.equal(details.children[0].children[1]," Features");assert.equal(details.children[1],catalogue);assert.equal(details.children[1].children[0],feature);
+ assert.match(nav,/ds65LinkSuitcasesHeading\(\$\("heading"\),view==="Suitcases"\)/);
+ assert.match(nav,/featureExplorer\.open=true;jumpTo\(\$\("ds65-features-nav"\)\)/);
 });

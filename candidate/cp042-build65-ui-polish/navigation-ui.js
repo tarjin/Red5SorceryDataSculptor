@@ -1,4 +1,22 @@
 /* Build 46: navigation only. All Work Order creation and engine guards remain native. */
+// Build 65: expose the help link where the user sees the Suitcases workspace title.
+function ds65LinkSuitcasesHeading(heading,active){
+  if(!heading||!active||heading.textContent!=="Suitcases"||heading.querySelector("#ds65-suitcase-help"))return;
+  const help=document.createElement("a");help.id="ds65-suitcase-help";
+  help.href="./how-it-works/";help.target="_blank";help.rel="noopener noreferrer";
+  help.title="Learn what a Suitcase is and how Data Sculptor works (opens in a new tab)";
+  help.textContent="Suitcases";heading.replaceChildren(help);
+}
+// Reparent the existing catalogue; no duplicate feature controls or change to operations.
+function ds65FeatureExplorer(sidebar,catalogue){
+  const glossary=sidebar.querySelector('[data-view="Glossary"]')||Array.from(sidebar.querySelectorAll("button.nav")).find(b=>b.textContent.trim().endsWith("Glossary"));
+  if(!glossary)throw Error("Build 65 Glossary navigation anchor missing");
+  const explorer=document.createElement("details");explorer.id="ds65-feature-explorer";
+  const summary=document.createElement("summary");summary.className="nav";summary.id="ds65-features-nav";
+  const icon=document.createElement("span");icon.className="sym";icon.setAttribute("aria-hidden","true");icon.textContent="◈";
+  summary.append(icon," Features");explorer.append(summary,catalogue);glossary.replaceWith(explorer);
+  return explorer;
+}
 function ds46Install(){
   const layout=document.querySelector(".layout"),sidebar=layout?.querySelector(".sidebar"),
     workspace=layout?.querySelector(".workspace"),shell=document.querySelector(".shell");
@@ -47,7 +65,17 @@ function ds46Install(){
     #ds46-jumps{display:flex;gap:5px;margin-top:8px}
     #ds46-jumps button{flex:1;padding:5px;font-size:11px;white-space:nowrap}
     #ds46-nav-scroll:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
-    #ds46-catalogue{padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+    #ds65-feature-explorer{min-width:0;margin:0}
+    #ds65-features-nav{list-style:none;cursor:pointer;display:flex;align-items:center;box-sizing:border-box;width:100%;color:var(--text);border:1px solid transparent;border-radius:7px}
+    #ds65-features-nav::-webkit-details-marker{display:none}
+    #ds65-features-nav::after{content:"›";margin-left:auto;color:var(--purple)}
+    #ds65-feature-explorer[open]>#ds65-features-nav::after{content:"⌄"}
+    #ds65-features-nav:hover{background:var(--raised);border-color:var(--line)}
+    #ds65-features-nav:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+    #heading #ds65-suitcase-help{color:inherit;text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:.055em}
+    #heading #ds65-suitcase-help:hover{color:var(--purple)}
+    #heading #ds65-suitcase-help:focus-visible{outline:2px solid var(--purple);outline-offset:3px;border-radius:2px}
+    #ds46-catalogue{padding:4px 0 8px 10px;border-bottom:1px solid var(--line);margin-bottom:5px}
     #ds46-catalogue details{margin:1px 3px 6px}
     #ds46-catalogue summary{cursor:pointer;padding:7px 8px;font-size:12px;font-weight:650;color:var(--purple);border-radius:5px}
     #ds46-catalogue summary:hover{background:var(--raised)}
@@ -71,8 +99,7 @@ function ds46Install(){
   ctx.innerHTML='<div class="eyebrow">Active workspace</div><strong id="ds46-suitcase">No Suitcase selected</strong><span class="small muted" id="ds46-master">No Master Work Order selected</span><div id="ds46-jumps" role="group" aria-label="Jump within navigation"><button id="ds46-jump-orders" type="button">Work Orders</button><button id="ds46-jump-features" type="button">Features</button></div>';
   sidebar.prepend(ctx);
   const existingTree=$("tree"),catalogue=document.createElement("nav");catalogue.id="ds46-catalogue";catalogue.setAttribute("aria-label","Feature catalogue");
-  catalogue.innerHTML='<div class="sidehead eyebrow">Feature catalogue</div>';
-  existingTree.after(catalogue);
+  const featureExplorer=ds65FeatureExplorer(sidebar,catalogue);
   // Build 45 registers some proposed duplicates after their implemented counterparts.
   // Offer only executable Work Order entries; use native fx metadata.
   const available=new Map();
@@ -134,7 +161,7 @@ function ds46Install(){
     el.setAttribute("tabindex","-1");el.focus({preventScroll:true});
   }
   $("ds46-jump-orders").onclick=()=>jumpTo(existingTree);
-  $("ds46-jump-features").onclick=()=>jumpTo(catalogue);
+  $("ds46-jump-features").onclick=()=>{featureExplorer.open=true;jumpTo($("ds65-features-nav"));};
   // Show utility editors in the main workspace only after explicit sidebar selection
   // or an imported utility workflow. Their actual DOM nodes and form state are retained.
   function openUtility(id){
@@ -151,6 +178,7 @@ function ds46Install(){
   function currentMaster(){const r=lookup(targetOrder);return r?.kind==="order"?r.order:null;}
   function editBlocked(){return lock()||!!existingTree.inert;}
   function paint(){
+    ds65LinkSuitcasesHeading($("heading"),view==="Suitcases");
     $("ds46-suitcase").textContent=suitcase?.name||"No Suitcase selected";
     $("ds46-master").textContent=currentMaster()?"Master Work Order: "+currentMaster().name:"No Master Work Order selected";
     if(view!=="DS46 Feature")chosen=null;
@@ -223,11 +251,7 @@ function ds64InstallMore(){
   const brandTitle=header.querySelector(".brand h1");
   if(!brandTitle||document.getElementById("ds65-privacy-tagline")||document.getElementById("ds65-device-note")||document.getElementById("ds65-canada-note")||document.getElementById("ds65-attribution-note")||document.getElementById("ds65-identity-line"))throw Error("Build 65 privacy tagline anchor mismatch");
   const tagline=document.createElement("p");tagline.id="ds65-privacy-tagline";
-  const suitcaseHelp=document.createElement("a");suitcaseHelp.id="ds65-suitcase-help";
-  suitcaseHelp.href="./how-it-works/";suitcaseHelp.target="_blank";suitcaseHelp.rel="noopener noreferrer";
-  suitcaseHelp.title="Learn what a Suitcase is and how Data Sculptor works (opens in a new tab)";
-  suitcaseHelp.textContent="Suitcases";
-  tagline.append("Sovereign by design. Your data. Your private ",suitcaseHelp,". Local processing, no cloud uploads.");
+  tagline.textContent="Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.";
   brandTitle.after(tagline);
   const deviceNote=document.createElement("p");deviceNote.id="ds65-device-note";
   deviceNote.textContent="Designed for desktops and laptops.";
@@ -245,9 +269,6 @@ function ds64InstallMore(){
     .shell > header > .brand,.shell > header > .brand > div{min-width:0}
     .shell > header > .brand > .logo{flex-shrink:0}
     #ds65-privacy-tagline{margin:4px 0 0;color:var(--purple);font-size:12px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
-    #ds65-suitcase-help{color:inherit;text-decoration:underline;text-underline-offset:.18em}
-    #ds65-suitcase-help:hover{color:var(--text)}
-    #ds65-suitcase-help:focus-visible{outline:2px solid var(--purple);outline-offset:3px;border-radius:2px}
     #ds65-device-note{margin:3px 0 0;color:#A7D8F5;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
     #ds65-identity-line{margin:3px 0 0;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
     #ds65-attribution-note{display:block;max-width:100%;color:var(--purple)}
