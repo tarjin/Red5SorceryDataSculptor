@@ -18,7 +18,7 @@ const hash=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
 const payload=landing.toString().match(/<script id="ai-documentation" type="application\/json">([\s\S]+?)<\/script>/);
 test("canonical guide, embedded text, generated PDF and manifest agree",()=>{
   assert.equal(manifest.source,"DATA-SCULPTOR-HANDBOOK.md");
-  assert.equal(manifest.revision,"2026-12-24 h01-candidate");
+  assert.equal(manifest.revision,"2026-12-24 h02-candidate");
   assert.equal(hash(source),manifest.source_sha256);
   assert.equal(hash(landing),manifest.page_sha256);
   assert.equal(hash(pdf),manifest.pdf_sha256);
@@ -92,8 +92,8 @@ test("documented literal DS-CALC escapes execute correctly and survive workflow 
   assert.equal(programs[1],"RETURN 'A"+slash+slash+"nB';");
   await verify(programs[0],"A\nB");
   await verify(programs[1],"A"+slash+"nB");
-  assert.match(md,/Handbook revision: 2026-12-24 h01-candidate/);
-  assert.match(html.toString(),/Handbook revision: 2026-12-24 h01-candidate/);
+  assert.match(md,/Handbook revision: 2026-12-24 h02-candidate/);
+  assert.match(html.toString(),/Handbook revision: 2026-12-24 h02-candidate/);
 });
 
 test("worked three-layer example matches canonical serialization and executes after import",async()=>{
@@ -256,7 +256,7 @@ test("inherited r05 canonical YEAR fragments split a JSON escape and import exac
 });
 test("r23 rendered PDF contains the clarified contract and exact YEAR escape fragments",()=>{
  const cp=require("node:child_process"),text=cp.execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
- for(const x of ["2026-12-24 h01-candidate","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
+ for(const x of ["2026-12-24 h02-candidate","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
 });
 
 test("Build 64 published guides and download links match the implemented evidence contract",()=>{

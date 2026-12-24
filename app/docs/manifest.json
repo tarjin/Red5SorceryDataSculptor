@@ -1,22 +1,22 @@
 {
   "title": "The Data Sculptor Handbook",
-  "revision": "2026-12-24 h01",
+  "revision": "2026-12-24 h02",
   "source": "DATA-SCULPTOR-HANDBOOK.md",
   "feature_count": 44,
   "task_count": 75,
   "workflow_examples": 63,
-  "language_revision": "2026-12-24 h01",
+  "language_revision": "2026-12-24 h02",
   "language_sha256": {
-    "source_sha256": "81618339c6d4ce25445448ac72d9a854331f39a4bdb0358cc26db8b4d7f75258",
-    "page_sha256": "8318933488e1ab3a63366d571181a3034407d1a2839df436ccaaf0f671fa6557",
-    "pdf_sha256": "848d6cd97801dc0dbc92e7175d851f15ec1d3ab762c37b9b8d04f5bca0d41977"
+    "source_sha256": "ecce92afb0ad12579267ffbe889ca4359b653dc7c9f474f437d4f5fd4a26fa25",
+    "page_sha256": "bd9d289ed6400cd29c32a74bdecfa6c8b41f865cda02307f7c4188c41b3a9cc1",
+    "pdf_sha256": "d1f200429f9212dc7571e5e97edfea26b20a3da12a0d0ee810929055fc2e9a47"
   },
   "sha256": {
-    "DATA-SCULPTOR-HANDBOOK.md": "81618339c6d4ce25445448ac72d9a854331f39a4bdb0358cc26db8b4d7f75258",
-    "DATA-SCULPTOR-HANDBOOK.pdf": "848d6cd97801dc0dbc92e7175d851f15ec1d3ab762c37b9b8d04f5bca0d41977",
-    "USER-DOCUMENTATION.md": "81618339c6d4ce25445448ac72d9a854331f39a4bdb0358cc26db8b4d7f75258",
-    "USER-DOCUMENTATION.pdf": "848d6cd97801dc0dbc92e7175d851f15ec1d3ab762c37b9b8d04f5bca0d41977",
-    "index.html": "79ef02613d1c263e0dd0aebbd9a04c6434565c50ab1cbc767e28b2c30c344cae",
+    "DATA-SCULPTOR-HANDBOOK.md": "ecce92afb0ad12579267ffbe889ca4359b653dc7c9f474f437d4f5fd4a26fa25",
+    "DATA-SCULPTOR-HANDBOOK.pdf": "d1f200429f9212dc7571e5e97edfea26b20a3da12a0d0ee810929055fc2e9a47",
+    "USER-DOCUMENTATION.md": "ecce92afb0ad12579267ffbe889ca4359b653dc7c9f474f437d4f5fd4a26fa25",
+    "USER-DOCUMENTATION.pdf": "d1f200429f9212dc7571e5e97edfea26b20a3da12a0d0ee810929055fc2e9a47",
+    "index.html": "738b33417894ee94543f9e47d12d246592d34adc234b0d97e926b46e761c2e96",
     "page.template.html": "765636b189189230fec3a898682e806cae74082ef0d459b94a0a57747f313fae",
     "features.tsv": "08ec5c8d3cfdce20f34bdec8b730e08a532544e82681a8521f4b8216dd7b3d2f",
     "how-to.tsv": "c7e29771c8ec6e7a0d0874583aa2b1fd0c3be3c9627d8de658039891edb9ef1d",

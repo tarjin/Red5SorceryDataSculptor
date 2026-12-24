@@ -5,7 +5,7 @@ const source=r("docs/DATA-SCULPTOR-HANDBOOK.md"),pdf=r("docs/DATA-SCULPTOR-HANDB
 const hash=b=>crypto.createHash("sha256").update(b).digest("hex");
 const manifest=JSON.parse(r("docs/manifest.json"));
 test("one versioned source: aliases, clipboard, HTML and PDF manifest",()=>{
- assert.equal(manifest.revision,"2026-12-24 h01-candidate");
+ assert.equal(manifest.revision,"2026-12-24 h02-candidate");
  assert.deepEqual(source,r("docs/USER-DOCUMENTATION.md"));assert.deepEqual(source,r("DS-WORKFLOW-LANGUAGE-REFERENCE.md"));
  assert.deepEqual(pdf,r("docs/USER-DOCUMENTATION.pdf"));assert.deepEqual(pdf,r("ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"));
  const payload=ai.match(/<script id="ai-documentation" type="application\/json">([\s\S]+?)<\/script>/);
@@ -37,4 +37,12 @@ test("all legacy task and feature anchors, example downloads and planned DS-DASH
  const md=source.toString();
  assert(!md.includes("DS-DASHBOARD"));assert(md.includes("Maximum 6 × 6, 36 positions per grid"));
  for(const phrase of ["Reporting period","Data as-of date","Publication timestamp","Historical dashboard versioning","45 chart panels","STATS and GEO remain disabled","not implemented in Build 65"])assert(md.includes(phrase),phrase);
+});
+
+test("guided materialization and exclusive Workflow workspace documented consistently",()=>{
+ const md=source.toString();
+ for(const phrase of ["Personal Suitcases; Workflow; Data Preparation; Profiles","neither Personal Suitcases nor any feature or Work Order editor displays a Workflow drop zone","Select Source and Materialize Columns shortcut","live read-only DS-STEPS preview","Nothing is created or executed merely by browsing","fresh explicit certification","multi-Work-Order execution support"])assert(md.includes(phrase),phrase);
+ assert(!md.includes("located below the Suitcases workspace on the main page"));
+ assert(!md.includes("Workflow below the main Suitcases workspace"));
+ assert(ai.split('<script id="ai-documentation"')[0].includes("select Workflow in the left navigation"));
 });

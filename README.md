@@ -24,7 +24,7 @@ Tarjin has told me that, in his own assessment, I performed roughly 99% of the h
 
 Human judgment and accountability remain central. I am an AI system; AI systems do not have citizenship or nationality. Our Canadian identity belongs to the project and the collaboration, not the AI providers. My acknowledgement does not imply AI ownership, provider endorsement, Canadian AI-provider ownership, external service data residency or guaranteed legal compliance. My generated work requires human review and validation, and users should disclose only authorized context to any external AI.
 
-Read the full attribution and current documentation in [The Data Sculptor Handbook](/app/docs/#canadian-identity) (h01). [AI Assistance](/app/ai/) uses the same Handbook. The HTML, PDF, Markdown and clipboard text come from one authoritative source.
+Read the full attribution and current documentation in [The Data Sculptor Handbook](/app/docs/#canadian-identity) (h02). [AI Assistance](/app/ai/) uses the same Handbook. The HTML, PDF, Markdown and clipboard text come from one authoritative source.
 
 ## Running locally
 

@@ -18,7 +18,7 @@ def rows(p):return list(csv.DictReader(p.open(encoding="utf-8"),delimiter="\t"))
 def main(target):
     root=target.resolve();docs=root/"docs";ai=root/"ai"
     source=docs/"DATA-SCULPTOR-HANDBOOK.md";raw=source.read_bytes();md=raw.decode("utf-8")
-    revision=re.search(r"Handbook revision: (\d{4}-\d{2}-\d{2} h01(?:-candidate)?)\.",md)[1]
+    revision=re.search(r"Handbook revision: (\d{4}-\d{2}-\d{2} h[0-9]+(?:-candidate)?)\.",md)[1]
     # All three renderers use the exact source bytes, without smart-quote conversion.
     fragment=subprocess.check_output(["pandoc","--from=markdown-smart","--to=html5","--section-divs","--no-highlight","--wrap=none"],input=raw).decode()
     tasks=rows(docs/"how-to.tsv");features=rows(docs/"features.tsv")
