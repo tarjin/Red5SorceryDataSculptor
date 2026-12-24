@@ -245,7 +245,7 @@ function ds46Install(){
     if(view!=="DS46 Feature")chosen=null;
     const utilityActive=view===utilityView&&utilityPanels.has(shortcut);
     if(!utilityActive&&utilityPanels.has(shortcut))shortcut=null;
-    workspace.hidden=utilityActive;workflow.hidden=utilityActive;
+    workspace.hidden=utilityActive;workflow.hidden=view!=="Suitcases";
     for(const [id,panel] of utilityPanels)panel.hidden=!(utilityActive&&shortcut===id);
     const r=view==="Transformations"&&transformView==="editor"?lookup(selection):null;
     for(const [id,b] of buttons){
