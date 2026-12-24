@@ -1,8 +1,14 @@
 # Data Sculptor user documentation
 
-Build 65 DS Web production | Human documentation 2026-12-24 d44p | Language reference r45p
+Build 65 DS Web production | Human documentation 2026-12-24 d44p2 | Language reference r45p2
 
 Production Build 65. Released 2026-12-24 from the Build 65 candidate. Automated startup composition, runtime fingerprint verification and focused UI checks passed; live candidate startup was confirmed with the SIMD structural parser. Full native Windows/Edge/N100 and DS-Portable acceptance remain separate. Build 64 is archived; Build 28 remains the frozen DS Data Games benchmark. The formal research programme completed 4,800 trials across 20 eligible engine–hardware pairings; standings remain provisional pending final review. Supported = available in Build 65; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
+
+## Canadian identity and human-led AI collaboration
+
+Data Sculptor is proudly designed and developed in Canada, from Red5Sorcery’s Halifax, Nova Scotia base. Its human-led Canadian collaboration embraces dignity, integrity, rigor, professional judgment and accountability. Data sovereignty, accessible desktop-first design, local processing and private Suitcases express those principles in the product.
+
+AI assistance is openly acknowledged in development. ChatGPT (OpenAI), affectionately called Spock in the project, and other AI tools support research, design and engineering under the founder’s direction. AI systems do not have citizenship or nationality: the Canadian identity belongs to the project and the collaboration, not the AI providers. Human judgment and accountability remain central. Canadian development does not imply Canadian AI-provider ownership, external service data residency or guaranteed legal compliance; disclose only authorized context to any external AI.
 
 ## Cloak Files — external, private utility
 
@@ -2958,4 +2964,4 @@ Governed GUI metadata and report; Introduced: 63.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r45p language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r45p2 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.

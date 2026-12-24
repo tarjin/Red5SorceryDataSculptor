@@ -1,11 +1,11 @@
 {
   "candidate": "Build 65",
-  "revision": "2026-12-24 d44p",
-  "language_revision": "2026-12-24 r45p",
+  "revision": "2026-12-24 d44p2",
+  "language_revision": "2026-12-24 r45p2",
   "language_sha256": {
-    "source_sha256": "e904bc7d6522fecec71cfff0e6f3a21ab7afced769d73e41a508fcd792e6b49e",
-    "page_sha256": "69631078efd2e07f48c094dbbdcc68c6bef1834383f25f62f9aba3b1f8e729ea",
-    "pdf_sha256": "ad8bd911c144a5f946f428a0d375794556276096e612868457112d73ae8377a5"
+    "source_sha256": "97a55a1a933fb072fe066640169e279eed777df28fbec92f5470668c24b49420",
+    "page_sha256": "fc60c7490291bd9580a031df0af87f90a3fadf617c0eae2caad4a6689a59b8f1",
+    "pdf_sha256": "615acfca5355461850325740045aa66e6f0c24e06b02cfab0efe1979c07ce73c"
   },
   "feature_count": 43,
   "task_count": 75,
@@ -13,12 +13,12 @@
   "sha256": {
     "features.tsv": "0bbaaeafb6f4d75e05396c5de6b10506e4440124485f361917d37228ca1e61c2",
     "how-to.tsv": "21e6cde8146bf8f7a0b7f8dd7e75319af00433eff186a58d21daabfc227b152b",
-    "page.template.html": "cdc8a48a8de16fb3569639783dc74c273479d0b62ac8220d6954d9bbe944dd9b",
-    "index.html": "6963bf913b00dd1ab8f0dd6c4672e4b4d6289ebdf3c0f871232b1cb497753422",
-    "USER-DOCUMENTATION.md": "71a246d36bc1b26add1195a4df73abf1321043fd4f7f95d2a6f7762fb615077a",
-    "USER-DOCUMENTATION.pdf": "513deae9410e286784d3bdac60652327e00b928734f2e97d06fc3b3a54dd0159",
+    "page.template.html": "4ee636021489c7b2ade369acbdab3576d775e66f89ead0cc305c0e2187eeb86a",
+    "index.html": "7c0b86f34786800b043b51cb335d3907174a155f0bf8862a2ab41f08f8d203db",
+    "USER-DOCUMENTATION.md": "61a19c2d6bbc5efa4ce675687fd70597498b9b1d3d78b7671cf7fa616c91f4f4",
+    "USER-DOCUMENTATION.pdf": "22ca601083a1613cde09b906605c6375b55d6e3bdf2e8c1cf9a540e7c668f6bb",
     "how-to-recipes.json": "1a46dd6121002f68ed7b97de6a3f32b0cb2c47332bcd49dc0aabd028bc81977d",
     "HOW-TO-EXAMPLES.zip": "6673b47483e7656ffb80c9e6298c4ac9450e3dbb33e715560b330745d13a1319"
   },
-  "publication": "DS Web production; publication identity and release provenance from promoted r45a/d44a candidate"
+  "publication": "DS Web production; release provenance, Canadian identity and human-led AI collaboration; operational contract unchanged"
 }

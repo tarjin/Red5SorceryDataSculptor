@@ -2,7 +2,13 @@
 
 **Red5Sorcery Data Sculptor | CP042 Build 65 DS Web production**
 
-Documentation revision: 2026-12-24 r45p (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Released 2026-12-24 from the Build 65 candidate. Automated startup composition, runtime fingerprint verification and focused UI checks passed; live candidate startup was confirmed with the SIMD structural parser. Full native Windows/Edge/N100 and DS-Portable acceptance remain separate. Build 64 is archived; Build 28 remains the frozen DS Data Games benchmark. The formal research programme completed 4,800 trials across 20 eligible engine–hardware pairings; standings remain provisional pending final review.
+Documentation revision: 2026-12-24 r45p2 (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Released 2026-12-24 from the Build 65 candidate. Automated startup composition, runtime fingerprint verification and focused UI checks passed; live candidate startup was confirmed with the SIMD structural parser. Full native Windows/Edge/N100 and DS-Portable acceptance remain separate. Build 64 is archived; Build 28 remains the frozen DS Data Games benchmark. The formal research programme completed 4,800 trials across 20 eligible engine–hardware pairings; standings remain provisional pending final review.
+
+## Canadian identity and human-led AI collaboration
+
+Data Sculptor is proudly designed and developed in Canada, from Red5Sorcery’s Halifax, Nova Scotia base. Its human-led Canadian collaboration embraces dignity, integrity, rigor, professional judgment and accountability. Data sovereignty, accessible desktop-first design, local processing and private Suitcases express those principles in the product.
+
+AI assistance is openly acknowledged in development. ChatGPT (OpenAI), affectionately called Spock in the project, and other AI tools support research, design and engineering under the founder’s direction. AI systems do not have citizenship or nationality: the Canadian identity belongs to the project and the collaboration, not the AI providers. Human judgment and accountability remain central. Canadian development does not imply Canadian AI-provider ownership, external service data residency or guaranteed legal compliance; disclose only authorized context to any external AI.
 
 ## Cloak Files — external, private utility
 

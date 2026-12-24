@@ -2,7 +2,13 @@
 
 **Red5Sorcery Data Sculptor | CP042 Build 65 UI polish LABS candidate**
 
-Documentation revision: 2026-12-23 r45a (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Applies to the isolated Build 65 development candidate, not production Build 64. Build 28 is the frozen research benchmark.
+Documentation revision: 2026-12-24 r45b (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Applies to the isolated Build 65 development snapshot, not the production route at /app/. Build 65 was promoted on 24 December 2026. Build 28 is the frozen research benchmark.
+
+## Canadian identity and human-led AI collaboration
+
+Data Sculptor is proudly designed and developed in Canada, from Red5Sorcery’s Halifax, Nova Scotia base. Its human-led Canadian collaboration embraces dignity, integrity, rigor, professional judgment and accountability. Data sovereignty, accessible desktop-first design, local processing and private Suitcases express those principles in the product.
+
+AI assistance is openly acknowledged in development. ChatGPT (OpenAI), affectionately called Spock in the project, and other AI tools support research, design and engineering under the founder’s direction. AI systems do not have citizenship or nationality: the Canadian identity belongs to the project and the collaboration, not the AI providers. Human judgment and accountability remain central. Canadian development does not imply Canadian AI-provider ownership, external service data residency or guaranteed legal compliance; disclose only authorized context to any external AI.
 
 ## Cloak Files — external, private utility
 
@@ -12,7 +18,7 @@ Privacy boundary: Cloak Files has no DS-STEPS or DS-WORKFLOW syntax, generated p
 
 ## Build 65 — UI polish and terminology
 
-Build 65 UI polish: The workspace tree uses Work Orders, not Procedures. Purpose of this Suitcase and Certifier ID are required, share the purple required-field treatment and have explicit required labels; Project ID and supporting ZIP remain optional. Buttons and fields, including file choosers, radio buttons and checkboxes, inherit the DS theme with visible keyboard focus and disabled states. Native file and date picker dialogs remain operating-system controlled. This is presentation and terminology only: certificate validation, Work Order identifiers, supported DS-WORKFLOW and DS-STEPS syntax, analytical engines, permissions and retained artifact formats remain unchanged. Build 64 remains production; Build 28 is the frozen DS Data Games benchmark build. This isolated candidate requires qualification before production promotion. The left workspace panel now contains a collapsed CSV Utilities group. Select Split CSV Files or Combine CSV Files to open only that utility in the main workspace; neither editor appears on the default screen. Form selections are retained while navigating, and imported standalone utility workflows open the matching editor without execution. Windows-1252 CSV to UTF-8 is listed but disabled; no conversion or executable workflow command is available.
+Build 65 UI polish: The workspace tree uses Work Orders, not Procedures. Purpose of this Suitcase and Certifier ID are required, share the purple required-field treatment and have explicit required labels; Project ID and supporting ZIP remain optional. Buttons and fields, including file choosers, radio buttons and checkboxes, inherit the DS theme with visible keyboard focus and disabled states. Native file and date picker dialogs remain operating-system controlled. This is presentation and terminology only: certificate validation, Work Order identifiers, supported DS-WORKFLOW and DS-STEPS syntax, analytical engines, permissions and retained artifact formats remain unchanged. Build 65 was promoted to production on 24 December 2026; this isolated development snapshot remains available separately. Build 28 stays the frozen DS Data Games benchmark. The left workspace panel now contains a collapsed CSV Utilities group. Select Split CSV Files or Combine CSV Files to open only that utility in the main workspace; neither editor appears on the default screen. Form selections are retained while navigating, and imported standalone utility workflows open the matching editor without execution. Windows-1252 CSV to UTF-8 is listed but disabled; no conversion or executable workflow command is available.
 
 All Build 64 capabilities described below are inherited unchanged. Historical references to earlier production checkpoints remain historical.
 
