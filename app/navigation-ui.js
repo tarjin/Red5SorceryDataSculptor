@@ -307,7 +307,7 @@ function ds64InstallMore(){
     #ds65-device-note{margin:3px 0 0;color:#A7D8F5;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
     #ds65-identity-line{margin:3px 0 0;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
     #ds65-attribution-note{display:block;max-width:100%;color:var(--purple)}
-    #ds65-canada-note{display:block;max-width:100%;margin-top:3px;color:#F09595}
+    #ds65-canada-note{display:block;max-width:100%;margin-top:3px;color:var(--purple)}
     .ds65-canada-flag{display:inline-block;width:1.8em;height:.9em;vertical-align:-.08em;margin-right:.4em;flex:none}
     #ds64-more{position:relative;flex:none}
     #ds64-more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:7px;padding:8px 13px;font-weight:600;white-space:nowrap}
