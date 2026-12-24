@@ -2,13 +2,21 @@
 
 **Red5Sorcery Data Sculptor | CP042 Build 65 UI polish LABS candidate**
 
-Documentation revision: 2026-12-24 r45b (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Applies to the isolated Build 65 development snapshot, not the production route at /app/. Build 65 was promoted on 24 December 2026. Build 28 is the frozen research benchmark.
+Documentation revision: 2026-12-24 r45c (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Applies to the isolated Build 65 development snapshot, not the production route at /app/. Build 65 was promoted on 24 December 2026. Build 28 is the frozen research benchmark.
 
 ## Canadian identity and human-led AI collaboration
 
 Data Sculptor is proudly designed and developed in Canada, from Red5Sorcery’s Halifax, Nova Scotia base. Its human-led Canadian collaboration embraces dignity, integrity, rigor, professional judgment and accountability. Data sovereignty, accessible desktop-first design, local processing and private Suitcases express those principles in the product.
 
 AI assistance is openly acknowledged in development. ChatGPT (OpenAI), affectionately called Spock in the project, and other AI tools support research, design and engineering under the founder’s direction. AI systems do not have citizenship or nationality: the Canadian identity belongs to the project and the collaboration, not the AI providers. Human judgment and accountability remain central. Canadian development does not imply Canadian AI-provider ownership, external service data residency or guaranteed legal compliance; disclose only authorized context to any external AI.
+
+## DS-DASHBOARD — planned standalone HTML snapshots with full provenance
+
+DS-DASHBOARD is a planned dashboard layout and publication mode built on the shared DS-REPORT assembly model. Arrange approved DS-TABLE tables and KPIs, DS-CHART SVG figures and human-approved narrative in an original declarative layout with GUI parity and accessible reading order. Publish one self-contained standalone HTML snapshot, with embedded local assets, readable offline without Data Sculptor or a dashboard server. Show the analytical as-of period separately from UTC generation time. No live connection, automatic refresh or viewer subscription. Any future local interactions must operate only on explicitly approved published aggregates, without exposing suppressed cells, hidden source rows or unsafe differencing. No remote assets, external data fetches or untrusted executable content.
+
+Full provenance: retain exact layout/specification and approved narrative hashes, input/source and upstream result/table/chart identities and SHA-256 fingerprints, dataset as-of period, Work Order and execution IDs, DS-WORKFLOW and DS-STEPS evidence, schema/build/engine/renderer/template versions, generation UTC, disclosure rules and decisions, warnings, dependency graph, Receipt and Certificate references, and actual final HTML SHA-256 in the authorized Suitcase and DS-DATASTORY. Record the final HTML hash in a separate Receipt or evidence manifest, not inside the file it hashes. Include a disclosure-approved provenance panel in the shared HTML; retain full underlying evidence privately, excluding unapproved identifiers, paths, sensitive metadata and source records from the shared snapshot. Provenance supports review and reproduction with retained authorized inputs and compatible software; it does not prove correctness or compliance by itself.
+
+Regeneration requires explicit review and an authorized Work Order; validate exact inputs, reject missing, stale or unauthorized dependencies, preserve previous snapshots and publish a collision-safe successor with linked evidence. Qualification follows the UX-first, data preparation, disclosure controls, DS-TABLE, DS-CHART and shared DS-REPORT work. Test offline rendering, accessibility, safe HTML/SVG/text, disclosure controls, failure/cancellation cleanup, resource bounds and evidence/hash integrity. DS-DASHBOARD is planned and unscheduled, not implemented in Build 65. No executable DS-WORKFLOW or DS-STEPS syntax, example program, release date or feature availability may be inferred; do not invent runnable commands.
 
 ## Cloak Files — external, private utility
 

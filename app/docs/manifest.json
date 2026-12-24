@@ -1,24 +1,24 @@
 {
   "candidate": "Build 65",
-  "revision": "2026-12-24 d44p2",
-  "language_revision": "2026-12-24 r45p2",
+  "revision": "2026-12-24 d44p3",
+  "language_revision": "2026-12-24 r45p3",
   "language_sha256": {
-    "source_sha256": "97a55a1a933fb072fe066640169e279eed777df28fbec92f5470668c24b49420",
-    "page_sha256": "fc60c7490291bd9580a031df0af87f90a3fadf617c0eae2caad4a6689a59b8f1",
-    "pdf_sha256": "615acfca5355461850325740045aa66e6f0c24e06b02cfab0efe1979c07ce73c"
+    "source_sha256": "0f729aff7b993e493fdc860b4e8074ffc71a33e92d1c2218d0e242e7fd0f9768",
+    "page_sha256": "d19fa46f9257504b1f136ed381d6db895c63fc040e4c00f266a59266bf2799ca",
+    "pdf_sha256": "9e656a7bc8b82002898ce762bb347c04fe2bac48fa265800eb7c943fde765673"
   },
-  "feature_count": 43,
+  "feature_count": 44,
   "task_count": 75,
   "workflow_examples": 63,
   "sha256": {
-    "features.tsv": "0bbaaeafb6f4d75e05396c5de6b10506e4440124485f361917d37228ca1e61c2",
+    "features.tsv": "e83af27dedd4c0bd3bbbf5e5c0e918dd50294232729116a26e77c77443c0fcb2",
     "how-to.tsv": "21e6cde8146bf8f7a0b7f8dd7e75319af00433eff186a58d21daabfc227b152b",
-    "page.template.html": "4ee636021489c7b2ade369acbdab3576d775e66f89ead0cc305c0e2187eeb86a",
-    "index.html": "7c0b86f34786800b043b51cb335d3907174a155f0bf8862a2ab41f08f8d203db",
-    "USER-DOCUMENTATION.md": "61a19c2d6bbc5efa4ce675687fd70597498b9b1d3d78b7671cf7fa616c91f4f4",
-    "USER-DOCUMENTATION.pdf": "22ca601083a1613cde09b906605c6375b55d6e3bdf2e8c1cf9a540e7c668f6bb",
+    "page.template.html": "64fd88799e31a8316b47f2dd7eaa4611f22c2a101505c8e5da50a1b308db160a",
+    "index.html": "36ec1088d904019e59aca829578a688db974267059e168e62512dff75c842865",
+    "USER-DOCUMENTATION.md": "4cd902f192296adfe92134548e1892deaa622d9d0ba9c3f39f9288b4bd7fd91a",
+    "USER-DOCUMENTATION.pdf": "76144ebc0fc9bee8a09eed66a104a97d5b42555b008ef60441ad8805944a6964",
     "how-to-recipes.json": "1a46dd6121002f68ed7b97de6a3f32b0cb2c47332bcd49dc0aabd028bc81977d",
     "HOW-TO-EXAMPLES.zip": "6673b47483e7656ffb80c9e6298c4ac9450e3dbb33e715560b330745d13a1319"
   },
-  "publication": "DS Web production; release provenance, Canadian identity and human-led AI collaboration; operational contract unchanged"
+  "publication": "DS Web production; planned DS-DASHBOARD snapshot publication and provenance; operational contract unchanged"
 }

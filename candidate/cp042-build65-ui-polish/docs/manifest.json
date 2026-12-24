@@ -1,22 +1,22 @@
 {
   "candidate": "Build 65",
-  "revision": "2026-12-24 d44b",
-  "language_revision": "2026-12-24 r45b",
+  "revision": "2026-12-24 d44c",
+  "language_revision": "2026-12-24 r45c",
   "language_sha256": {
-    "source_sha256": "2c6cd136d2cd50dff6227d4227562b4be72ef3c33b22711d74a7399046181d88",
-    "page_sha256": "da32a3b975319e64ebe4b450f359f091213ea0eb5dcf9ba081d18568ba6adc62",
-    "pdf_sha256": "333964eb5b45634d813da2d3dbfd7e58c474810684a5fc56d72a81d5c907b98a"
+    "source_sha256": "8cd42025a0f2a7aee01470375cea15fe4c96b6a371bab4d3d4dd81ba21588885",
+    "page_sha256": "4fe6e3d046641dd5f39bda5c13cef980093237cd79c99c1d6e48a4c373f78db5",
+    "pdf_sha256": "daaf2331f9923798582dbf20926e46f876fa14fa936716e74581aaed11d9015c"
   },
-  "feature_count": 43,
+  "feature_count": 44,
   "task_count": 75,
   "workflow_examples": 63,
   "sha256": {
-    "features.tsv": "0bbaaeafb6f4d75e05396c5de6b10506e4440124485f361917d37228ca1e61c2",
+    "features.tsv": "e83af27dedd4c0bd3bbbf5e5c0e918dd50294232729116a26e77c77443c0fcb2",
     "how-to.tsv": "21e6cde8146bf8f7a0b7f8dd7e75319af00433eff186a58d21daabfc227b152b",
-    "page.template.html": "6d14b4bf47cd2def60c6383e30e00a39e76733cbd06c33f8fb97f81676f597f5",
-    "index.html": "043870ecfff79831db7fcad36506de581af46fc660918bd1ca3d848737cbd768",
-    "USER-DOCUMENTATION.md": "eaeadaec81d6834fe1b98a20f74a8da3e0c4ce3a3ec8fc43a33d9ca0ba998120",
-    "USER-DOCUMENTATION.pdf": "9ee5513339b089ac4ecb6477547f57259b9108ee27a87ddc351be18a01f784f0",
+    "page.template.html": "29bbe98e435ba510748fc0582ea51929bb92c5f934a5d7b56ae429615d13b495",
+    "index.html": "597fe97e5387432290b3efc594a4e3334ccd9d05c773c6aed45b92db838c1fe5",
+    "USER-DOCUMENTATION.md": "6b6d0e30adf63d1145ee892f0907811a5f198f12b640609823869b04289456d3",
+    "USER-DOCUMENTATION.pdf": "a793d069a6627599702cb36f1144b67097ed7510ed723d4a9b9b278a7cdcae52",
     "how-to-recipes.json": "1a46dd6121002f68ed7b97de6a3f32b0cb2c47332bcd49dc0aabd028bc81977d",
     "HOW-TO-EXAMPLES.zip": "6673b47483e7656ffb80c9e6298c4ac9450e3dbb33e715560b330745d13a1319"
   }
