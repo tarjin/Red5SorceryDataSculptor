@@ -1,0 +1,89 @@
+name: Build 66 assembly and browser acceptance
+on:
+  push:
+    branches: ['feature/build66-rust-1.101.0']
+    paths: ['release66-staging/**', '.github/workflows/build66-acceptance.yml']
+permissions:
+  contents: write
+concurrency:
+  group: build66-release-qualification
+  cancel-in-progress: false
+jobs:
+  accept:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble sealed production candidate from qualified Rust artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results
+          test "$(git branch --show-current)" = "feature/build66-rust-1.101.0"
+          git diff --quiet 5f27dfdf3a389fe66ed19dd27eecb3769b122224 -- app candidate index.html README.md
+          python3 release66-staging/assemble.py | tee qa-results/assembly.log
+          (cd app && sha256sum -c SHA256SUMS.txt) | tee qa-results/asset-integrity.log
+          git diff --exit-code -- candidate
+          node release66-staging/verify-production.cjs | tee qa-results/composition.log
+          python3 release66-staging/prepare-tests.py
+      - name: Install real Chromium browser and native canvas fixture dependency
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/ds66-node" --no-save playwright@1.66.0 @napi-rs/canvas
+          "$RUNNER_TEMP/ds66-node/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/ds66-node/node_modules" >> "$GITHUB_ENV"
+          echo "CHROMIUM=$(NODE_PATH="$RUNNER_TEMP/ds66-node/node_modules" node -e 'console.log(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
+      - name: Run production composition and real-disk analytical regression fixtures
+        run: |
+          set -euo pipefail
+          export DS_BASELINE_ROOT="$PWD"
+          node candidate/.build66-qa/engine-smoke.cjs 2>&1 | tee qa-results/engine-smoke.log
+          node candidate/.build66-qa/metadata-smoke.cjs 2>&1 | tee qa-results/metadata-smoke.log
+      - name: Run real-browser production suite and offline Frequency verification
+        run: |
+          set -euo pipefail
+          export DS_BASELINE_ROOT="$PWD"
+          "$CHROMIUM" --version | tee qa-results/browser-version.log
+          for test in browser-smoke import-browser-smoke json-import-browser-smoke parquet-import-browser-smoke hierarchy-import-browser-smoke; do
+            node "candidate/.build66-qa/$test.cjs" 2>&1 | tee "qa-results/$test.log"
+          done
+          node release66-staging/frequency-browser.cjs 2>&1 | tee qa-results/frequency-browser.log
+      - name: Seal acceptance record and commit only to isolated feature branch
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = "feature/build66-rust-1.101.0"
+          git diff --exit-code -- candidate
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,subprocess
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          app=pathlib.Path("app"); q=pathlib.Path("qa-results")
+          logs={p.name:sha(p) for p in sorted(q.glob("*.log"))}
+          receipt={"status":"PASS","build":66,"rust":"1.101.0","source_preflight_run":51670699457,"acceptance_run":os.environ["GITHUB_RUN_ID"],"acceptance_input_commit":os.environ["GITHUB_SHA"],"node":subprocess.check_output(["node","--version"],text=True).strip(),"browser":(q/"browser-version.log").read_text().strip(),"scope":"Linux Chromium, simulated File System Access; real-disk analytical regression and offline browser/report checks; native Windows permission and formal speed benchmark are separate.","logs_sha256":logs}
+          p=app/"build66/acceptance.json";p.write_text(json.dumps(receipt,indent=2)+"\n")
+          with (app/"SHA256SUMS.txt").open("a") as f:f.write(sha(p)+"  build66/acceptance.json\n")
+          PY
+          (cd app && sha256sum -c SHA256SUMS.txt)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add app/index.html app/SHA256SUMS.txt app/README.md app/build66 README.md index.html
+          git rm release66-staging/payload-*.part
+          git diff --cached --stat
+          git commit -m "CP042 Build 66: qualified Rust 1.101.0 runtime and browser acceptance"
+          git push origin HEAD:refs/heads/feature/build66-rust-1.101.0
+          git rev-parse HEAD | tee qa-results/qualified-commit.txt
+      - name: Retain qualification receipts and exact candidate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build66-browser-acceptance-evidence
+          path: |
+            qa-results/
+            app/build66/
+            app/index.html
+            app/SHA256SUMS.txt
+          if-no-files-found: warn
+          retention-days: 14
