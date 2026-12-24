@@ -19,6 +19,7 @@ def main(target):
     root=target.resolve();docs=root/"docs";ai=root/"ai"
     source=docs/"DATA-SCULPTOR-HANDBOOK.md";raw=source.read_bytes();md=raw.decode("utf-8")
     revision=re.search(r"Handbook revision: (\d{4}-\d{2}-\d{2} h[0-9]+(?:-candidate)?)\.",md)[1]
+    build=re.search(r"CP042 Build (\d+)\b",md)[1]
     # All three renderers use the exact source bytes, without smart-quote conversion.
     fragment=subprocess.check_output(["pandoc","--from=markdown-smart","--to=html5","--section-divs","--no-highlight","--wrap=none"],input=raw).decode()
     tasks=rows(docs/"how-to.tsv");features=rows(docs/"features.tsv")
@@ -72,7 +73,7 @@ def main(target):
         c.saveState();c.setFont("DS",8.5);c.setFillColor(renderer.MUTED)
         c.drawString(50,letter[1]-31,"The Data Sculptor Handbook");c.drawRightString(letter[0]-50,letter[1]-31,revision)
         c.setStrokeColor(renderer.LINE);c.line(50,letter[1]-38,letter[0]-50,letter[1]-38);c.line(50,38,letter[0]-50,38)
-        c.drawString(50,25,"Red5Sorcery Data Sculptor | Build 65");c.drawRightString(letter[0]-50,25,str(c.getPageNumber()));c.restoreState()
+        c.drawString(50,25,f"Red5Sorcery Data Sculptor | Build {build}");c.drawRightString(letter[0]-50,25,str(c.getPageNumber()));c.restoreState()
     story=[];first=True;section_no=0
     nodes=ast["blocks"];i=0
     while i<len(nodes):
