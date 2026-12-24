@@ -137,17 +137,25 @@ test("Workspace reorganization moves real module controls, preserves all Work Or
    querySelector(selector){for(const n of this.children){if(typeof n==="string")continue;if(n.selector===selector||"#"+n.id===selector||n.tag===selector)return n;const deep=n.querySelector(selector);if(deep)return deep;}return null}
  }
  const el=(tag,id,selector)=>{const n=new Element(tag,id);n.selector=selector;return n;};
- const root=el("div","ds46-nav-scroll"),heading=el("div","workspaces-title"),getting=el("button","getting",'[data-view="Getting Started"]'),personal=el("button","personal",'[data-view="Suitcases"]'),prep=el("details","ds65-feature-explorer"),prepNav=el("nav","ds46-catalogue"),management=el("details","ds65-management-group"),manageSummary=el("summary"),select=el("button","select"),preview=el("button","preview"),transform=el("details","transform"),filter=el("details","filter"),analysis=el("details","ds65-analysis-explorer"),analysisNav=el("nav","ds65-analysis-catalogue"),frequency=el("button","frequency"),describe=el("button","describe"),grouped=el("button","grouped"),resources=el("nav","ds56-resources"),convert=el("button","ds60-convert-nav"),formats=el("div","ds60-convert-formats"),tsv=el("button","tsv"),headers=el("button","headers",'[data-view="DS-HEADERS"]'),fingerprint=el("button","fingerprint",'[data-view="DS-FINGERPRINT"]'),csv=el("details","ds65-csv-nav"),split=el("button","split"),combine=el("button","combine"),workflow=el("button","workflow",'[data-ds46-shortcut="ds30-workflow"]'),workOrdersTitle=el("div","workorders-title"),tree=el("div","tree"),directory=el("button","directory",'[data-view="Directory"]'),story=el("button","story",'[data-view="DS-DATASTORY"]');
+ const root=el("div","ds46-nav-scroll"),heading=el("div","workspaces-title"),getting=el("button","getting",'[data-view="Getting Started"]'),personal=el("button","personal",'[data-view="Suitcases"]'),prep=el("details","ds65-feature-explorer"),prepNav=el("nav","ds46-catalogue"),management=el("details","ds65-management-group"),manageSummary=el("summary"),select=el("button","select"),preview=el("button","preview"),transform=el("details","transform"),filter=el("details","filter"),analysis=el("details","ds65-analysis-explorer"),analysisNav=el("nav","ds65-analysis-catalogue"),frequency=el("button","frequency"),describe=el("button","describe"),grouped=el("button","grouped"),resources=el("nav","ds56-resources"),convert=el("button","ds60-convert-nav"),formats=el("div","ds60-convert-formats"),tsv=el("button","tsv"),headers=el("button","headers",'[data-view="DS-HEADERS"]'),fingerprint=el("button","fingerprint",'[data-view="DS-FINGERPRINT"]'),csv=el("details","ds65-csv-nav"),split=el("button","split"),combine=el("button","combine"),workOrdersTitle=el("div","workorders-title"),tree=el("div","tree"),directory=el("button","directory",'[data-view="Directory"]'),story=el("button","story",'[data-view="DS-DATASTORY"]');
  prep.append(prepNav);management.append(manageSummary,select,preview);prepNav.append(management,transform,filter);analysis.append(analysisNav);analysisNav.append(frequency,describe,grouped);csv.append(split,combine);formats.append(tsv);
- root.append(heading,getting,prep,analysis,resources,personal,convert,formats,headers,fingerprint,story,csv,workflow,workOrdersTitle,tree,directory);
+ root.append(heading,getting,prep,analysis,resources,personal,convert,formats,headers,fingerprint,story,csv,workOrdersTitle,tree,directory);
  const doc={createElement:tag=>el(tag),getElementById:id=>id===root.id?root:null};
  const finalize=vm.runInNewContext(nav.slice(start,end)+";ds65FinalizeNav",{document:doc});
  finalize();
- assert.deepEqual(root.children.filter(x=>x.className!=="ds65-nav-separator"),[heading,getting,personal,prep,analysis,workflow,directory,story,resources,workOrdersTitle,tree]);
+ assert.deepEqual(root.children.filter(x=>x.className!=="ds65-nav-separator"),[heading,getting,personal,prep,analysis,directory,story,resources,workOrdersTitle,tree]);
  assert.equal(root.children.filter(x=>x.className==="ds65-nav-separator").length,3);
  assert.equal(prepNav.children[0].id,"ds65-import-group");assert.deepEqual(prepNav.children[0].children,[convert,formats]);assert.equal(convert.textContent,"Import & Conversion");assert.equal(formats.children[0],tsv);
  assert.deepEqual(prepNav.children.slice(1),[csv,management,transform,filter]);assert.deepEqual(csv.children,[split,combine]);assert.deepEqual(management.children,[manageSummary,headers,fingerprint,select,preview]);assert.deepEqual(analysisNav.children,[frequency,describe,grouped]);assert.equal(tree.parent,root);
  assert.match(nav,/analysisIds=\["frequency","describe","@grouped"\]/);
  assert.match(read("index.html"),/ds65FinalizeNav\(\)/);
  assert.doesNotMatch(nav,/#ds65-csv-nav[^\n]*::after/);
+});
+
+test("Workflow panel remains in the main workspace without a redundant navigation shortcut",()=>{
+ const nav=read("navigation-ui.js");
+ assert.doesNotMatch(nav,/sectionLink\("DS-WORKFLOW"/);
+ assert.match(nav,/const workflow=\$\("ds30-workflow"\)/);
+ assert.match(nav,/column.append\(workspace,workflow,split,combine\)/);
+ assert.match(nav,/workflow.hidden=utilityActive/);
 });

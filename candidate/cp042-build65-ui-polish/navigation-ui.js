@@ -36,7 +36,7 @@ function ds65FinalizeNav(){
   const catalogue=find("#ds46-catalogue"),management=find("#ds65-management-group");
   const convert=find("#ds60-convert-nav"),formats=find("#ds60-convert-formats"),csv=find("#ds65-csv-nav");
   const headers=find('[data-view="DS-HEADERS"]'),fingerprint=find('[data-view="DS-FINGERPRINT"]');
-  const workflow=find('[data-ds46-shortcut="ds30-workflow"]'),directory=find('[data-view="Directory"]'),story=find('[data-view="DS-DATASTORY"]'),resources=find("#ds56-resources");
+  const directory=find('[data-view="Directory"]'),story=find('[data-view="DS-DATASTORY"]'),resources=find("#ds56-resources");
   const imports=document.createElement("div");imports.id="ds65-import-group";
   convert.textContent="Import & Conversion";imports.append(convert,formats);
   catalogue.prepend(imports,csv);
@@ -44,7 +44,7 @@ function ds65FinalizeNav(){
   for(const node of [headers,fingerprint])node.classList.add("ds46-feature");
   management.querySelector("summary").after(headers,fingerprint);
   const separator=()=>{const el=document.createElement("div");el.className="ds65-nav-separator";el.setAttribute("aria-hidden","true");return el;};
-  getting.after(personal,separator(),prep,analysis,separator(),workflow,directory,story,separator(),resources);
+  getting.after(personal,separator(),prep,analysis,separator(),directory,story,separator(),resources);
   // Existing Work Order tree and its native title/controls are not moved or recreated.
 }
 function ds46Install(){
@@ -155,10 +155,7 @@ function ds46Install(){
     b.onclick=()=>{if(lock())return;if(utilityPanels.has(id)){openUtility(id);return;}if(view===utilityView){view="Suitcases";render();}shortcut=id;paint();const target=$(id);target.scrollIntoView({block:"start",behavior:"instant"});target.setAttribute("tabindex","-1");target.focus({preventScroll:true});};
     return b;
   }
-  const workflowLink=sectionLink("DS-WORKFLOW","ds30-workflow");
-  workflowLink.classList.remove("ds46-feature");workflowLink.classList.add("nav");
   const suitcaseLink=sidebar.querySelector('[data-view="Suitcases"]');
-  suitcaseLink.after(workflowLink);
   const utilityNav=document.createElement("details");utilityNav.id="ds65-csv-nav";
   const utilitySummary=document.createElement("summary");utilitySummary.textContent="CSV Utilities";utilityNav.append(utilitySummary);
   for(const [label,id] of [["Split CSV Files",split.id],["Combine CSV Files",combine.id]]){
