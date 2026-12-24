@@ -17,6 +17,36 @@ function ds65FeatureExplorer(sidebar,catalogue){
   summary.append(icon," Data Preparation");explorer.append(summary,catalogue);glossary.replaceWith(explorer);
   return explorer;
 }
+// Build 65: independently expandable analysis module with direct feature entries.
+function ds65AnalysisExplorer(featureExplorer,catalogue){
+  const explorer=document.createElement("details");explorer.id="ds65-analysis-explorer";
+  const summary=document.createElement("summary");summary.className="nav";summary.id="ds65-analysis-nav";
+  const icon=document.createElement("span");icon.className="sym";icon.setAttribute("aria-hidden","true");icon.textContent="▥";
+  summary.append(icon," Data Analysis");explorer.append(summary,catalogue);featureExplorer.after(explorer);
+  return explorer;
+}
+// Run after the inherited UI extensions have registered their real controls.
+function ds65FinalizeNav(){
+  const root=document.getElementById("ds46-nav-scroll");
+  if(!root)return; // Engine-only DOM harness: there is no browser navigation to assemble.
+  const find=selector=>{const el=root.querySelector(selector);if(!el)throw Error("Build 65 navigation anchor missing: "+selector);return el;};
+  const getting=root.querySelector('[data-view="Getting Started"]')||Array.from(root.querySelectorAll("button.nav")).find(b=>b.textContent.trim().endsWith("Getting Started"));
+  if(!getting)throw Error("Build 65 Getting Started anchor missing");
+  const personal=find('[data-view="Suitcases"]'),prep=find("#ds65-feature-explorer"),analysis=find("#ds65-analysis-explorer");
+  const catalogue=find("#ds46-catalogue"),management=find("#ds65-management-group");
+  const convert=find("#ds60-convert-nav"),formats=find("#ds60-convert-formats"),csv=find("#ds65-csv-nav");
+  const headers=find('[data-view="DS-HEADERS"]'),fingerprint=find('[data-view="DS-FINGERPRINT"]');
+  const workflow=find('[data-ds46-shortcut="ds30-workflow"]'),directory=find('[data-view="Directory"]'),story=find('[data-view="DS-DATASTORY"]'),resources=find("#ds56-resources");
+  const imports=document.createElement("div");imports.id="ds65-import-group";
+  convert.textContent="Import & Conversion";imports.append(convert,formats);
+  catalogue.prepend(imports,csv);
+  // Retain existing header and file-fingerprint capabilities in Data Management.
+  for(const node of [headers,fingerprint])node.classList.add("ds46-feature");
+  management.querySelector("summary").after(headers,fingerprint);
+  const separator=()=>{const el=document.createElement("div");el.className="ds65-nav-separator";el.setAttribute("aria-hidden","true");return el;};
+  getting.after(personal,separator(),prep,analysis,separator(),workflow,directory,story,separator(),resources);
+  // Existing Work Order tree and its native title/controls are not moved or recreated.
+}
 function ds46Install(){
   const layout=document.querySelector(".layout"),sidebar=layout?.querySelector(".sidebar"),
     workspace=layout?.querySelector(".workspace"),shell=document.querySelector(".shell");
@@ -51,8 +81,6 @@ function ds46Install(){
     #ds65-csv-nav{margin:2px 0}
     #ds65-csv-nav > summary{list-style:none;cursor:pointer;padding:8px 10px;border-radius:6px;color:var(--text);font-weight:600;font-size:13px}
     #ds65-csv-nav > summary::-webkit-details-marker{display:none}
-    #ds65-csv-nav > summary::after{content:'›';float:right;color:var(--purple)}
-    #ds65-csv-nav[open] > summary::after{content:'⌄'}
     #ds65-csv-nav > summary:hover{background:var(--raised)}
     #ds65-csv-nav > summary:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
     #ds65-csv-nav .nav{display:block;width:calc(100% - 12px);margin-left:12px;text-align:left;white-space:normal;font-size:12px}
@@ -65,24 +93,31 @@ function ds46Install(){
     #ds46-jumps{display:flex;gap:5px;margin-top:8px}
     #ds46-jumps button{flex:1;padding:5px;font-size:11px;white-space:nowrap}
     #ds46-nav-scroll:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
-    #ds65-feature-explorer{min-width:0;margin:0}
-    #ds65-features-nav{list-style:none;cursor:pointer;display:flex;align-items:center;box-sizing:border-box;width:100%;color:var(--text);border:1px solid transparent;border-radius:7px}
-    #ds65-features-nav::-webkit-details-marker{display:none}
-    #ds65-features-nav:hover{background:var(--raised);border-color:var(--line)}
-    #ds65-features-nav:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+    #ds65-feature-explorer,#ds65-analysis-explorer{min-width:0;margin:0}
+    .ds65-nav-separator{height:1px;background:var(--line);margin:6px 6px}
+    #ds65-import-group{margin:1px 3px 6px}
+    #ds46-catalogue #ds60-convert-nav{cursor:pointer;padding:7px 8px;font-size:12px;font-weight:650;color:var(--purple);border-radius:5px;text-align:left;width:100%;border:1px solid transparent}
+    #ds46-catalogue #ds60-convert-nav:hover{background:var(--raised)}
+    #ds46-catalogue #ds60-convert-nav:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+    #ds46-catalogue #ds60-convert-formats:not([hidden]){padding-left:12px}
+    #ds46-catalogue #ds65-csv-nav>summary{padding:7px 8px;font-size:12px;font-weight:650;color:var(--purple)}
+    :is(#ds65-features-nav,#ds65-analysis-nav){list-style:none;cursor:pointer;display:flex;align-items:center;box-sizing:border-box;width:100%;color:var(--text);border:1px solid transparent;border-radius:7px}
+    :is(#ds65-features-nav,#ds65-analysis-nav)::-webkit-details-marker{display:none}
+    :is(#ds65-features-nav,#ds65-analysis-nav):hover{background:var(--raised);border-color:var(--line)}
+    :is(#ds65-features-nav,#ds65-analysis-nav):focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
     #heading #ds65-suitcase-help{color:inherit;text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:.055em}
     #heading #ds65-suitcase-help:hover{color:var(--purple)}
     #heading #ds65-suitcase-help:focus-visible{outline:2px solid var(--purple);outline-offset:3px;border-radius:2px}
-    #ds46-catalogue{padding:4px 0 8px 10px;border-bottom:1px solid var(--line);margin-bottom:5px}
+    #ds46-catalogue,#ds65-analysis-catalogue{padding:4px 0 8px 10px;margin-bottom:2px}
     #ds46-catalogue details{margin:1px 3px 6px}
     #ds46-catalogue summary{cursor:pointer;padding:7px 8px;font-size:12px;font-weight:650;color:var(--purple);border-radius:5px}
     #ds46-catalogue summary:hover{background:var(--raised)}
     #ds46-catalogue summary:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
-    #ds46-catalogue .ds46-feature{display:block;text-align:left;width:calc(100% - 10px);margin:2px 0 2px 10px;padding:7px 8px;line-height:1.35;font-size:13px;border:1px solid transparent;background:transparent;overflow-wrap:anywhere}
-    #ds46-catalogue .ds46-feature:hover:not(:disabled){background:var(--raised);border-color:var(--line)}
-    #ds46-catalogue .ds46-feature[aria-current=true],.ds46-shortcut[aria-current=true]{background:#38244f;border-color:#8258b7;color:#fff}
-    #ds46-catalogue .ds46-feature[disabled]{opacity:.55}
-    #ds46-catalogue .ds46-feature[data-view]{display:flex}
+    :is(#ds46-catalogue,#ds65-analysis-catalogue) .ds46-feature{display:block;text-align:left;width:calc(100% - 10px);margin:2px 0 2px 10px;padding:7px 8px;line-height:1.35;font-size:13px;border:1px solid transparent;background:transparent;overflow-wrap:anywhere}
+    :is(#ds46-catalogue,#ds65-analysis-catalogue) .ds46-feature:hover:not(:disabled){background:var(--raised);border-color:var(--line)}
+    :is(#ds46-catalogue,#ds65-analysis-catalogue) .ds46-feature[aria-current=true],.ds46-shortcut[aria-current=true]{background:#38244f;border-color:#8258b7;color:#fff}
+    :is(#ds46-catalogue,#ds65-analysis-catalogue) .ds46-feature[disabled]{opacity:.55}
+    :is(#ds46-catalogue,#ds65-analysis-catalogue) .ds46-feature[data-view]{display:flex}
     #ds46-feature-card .field{max-width:460px;margin:12px 0}
     #ds46-feature-card .actions{justify-content:flex-start}
     #ds46-feature-card h3{margin-top:0}
@@ -98,17 +133,19 @@ function ds46Install(){
   sidebar.prepend(ctx);
   const existingTree=$("tree"),catalogue=document.createElement("nav");catalogue.id="ds46-catalogue";catalogue.setAttribute("aria-label","Data Preparation features");
   const featureExplorer=ds65FeatureExplorer(sidebar,catalogue);
+  const analysisCatalogue=document.createElement("nav");analysisCatalogue.id="ds65-analysis-catalogue";analysisCatalogue.setAttribute("aria-label","Data Analysis features");
+  const analysisExplorer=ds65AnalysisExplorer(featureExplorer,analysisCatalogue);
   // Build 45 registers some proposed duplicates after their implemented counterparts.
   // Offer only executable Work Order entries; use native fx metadata.
   const available=new Map();
   for(const f of fx)if(f.status==="Available"&&!available.has(f.id))available.set(f.id,f);
   const groups=[
-    ["Data management",["select","@preview"]],
+    ["Data Management",["select","@preview"]],
     ["Transformations",["normalizedatetime","trimwhitespace","replacevalues","replacetext","changelettercase","mergecolumns","splitcolumns","expandvector","calculatedcolumn"]],
-    ["Filtering & output",["filtermask","combinemasks","filtertext","buildcsv"]],
-    ["Analytics",["frequency","describe","@grouped"]]
+    ["Filtering & Output",["filtermask","combinemasks","filtertext","buildcsv"]]
   ];
-  const represented=new Set(groups.flatMap(g=>g[1]));
+  const analysisIds=["frequency","describe","@grouped"];
+  const represented=new Set([...groups.flatMap(g=>g[1]),...analysisIds]);
   const other=Array.from(available.keys()).filter(id=>!represented.has(id));
   if(other.length)groups.push(["Other available features",other]);
   let chosen=null,shortcut=null;
@@ -130,9 +167,12 @@ function ds46Install(){
   const encoding=document.createElement("button");encoding.type="button";encoding.className="nav";encoding.id="ds65-encoding-nav";
   encoding.textContent="Windows-1252 CSV to UTF-8";encoding.disabled=true;utilityNav.append(encoding);
   suitcaseLink.after(utilityNav);
-  for(const [label,ids] of groups){
-    const d=document.createElement("details");d.open=true;
-    const summary=document.createElement("summary");summary.textContent=label;d.append(summary);
+  for(const [label,ids] of [...groups,["Data Analysis",analysisIds]]){
+    const isAnalysis=label==="Data Analysis",d=isAnalysis?analysisCatalogue:document.createElement("details");
+    if(!isAnalysis){
+      if(label==="Data Management")d.id="ds65-management-group";
+      const summary=document.createElement("summary");summary.textContent=label;d.append(summary);
+    }
     for(const id of ids){
       let b;
       if(id==="@preview"){
@@ -149,9 +189,9 @@ function ds46Install(){
       }
       d.append(b);
     }
-    catalogue.append(d);
+    if(!isAnalysis)catalogue.append(d);
   }
-  const navScroll=document.createElement("div");navScroll.id="ds46-nav-scroll";navScroll.setAttribute("role","region");navScroll.setAttribute("aria-label","Work Orders and Data Preparation");
+  const navScroll=document.createElement("div");navScroll.id="ds46-nav-scroll";navScroll.setAttribute("role","region");navScroll.setAttribute("aria-label","Work Orders, Data Preparation and Data Analysis");
   for(const child of Array.from(sidebar.children))if(child!==ctx)navScroll.append(child);
   sidebar.append(navScroll);
   function jumpTo(el){
@@ -164,7 +204,7 @@ function ds46Install(){
   // or an imported utility workflow. Their actual DOM nodes and form state are retained.
   function openUtility(id){
     if(!utilityPanels.has(id))throw Error("Unknown CSV utility");
-    chosen=null;shortcut=id;view=utilityView;utilityNav.open=true;render();
+    chosen=null;shortcut=id;view=utilityView;featureExplorer.open=true;utilityNav.open=true;render();
     const target=utilityPanels.get(id);target.scrollIntoView({block:"start",behavior:"instant"});
     const title=target.querySelector("h2");title.setAttribute("tabindex","-1");title.focus({preventScroll:true});
   }
@@ -211,7 +251,7 @@ function ds46Install(){
     if(!f)throw Error("Unknown Build 46 feature");
     const label=chosen==="@grouped"?"Grouped Describe Column":f.name;
     document.querySelector(".workhead").hidden=false;
-    $("crumb").textContent="Data Preparation / "+label;$("heading").textContent=label;$("viewstatus").textContent="Available";
+    $("crumb").textContent=(analysisIds.includes(chosen)?"Data Analysis / ":"Data Preparation / ")+label;$("heading").textContent=label;$("viewstatus").textContent="Available";
     const master=currentMaster(),grouped=chosen==="@grouped";
     const description=grouped?"Calculate descriptive statistics for categories using the Group By controls in Describe Column.":f.desc;
     const body=!suitcase?'<p class="small muted">Choose and certify a Suitcase before creating a Work Order.</p><button id="ds46-choose" class="primary">Choose Suitcase</button>':
