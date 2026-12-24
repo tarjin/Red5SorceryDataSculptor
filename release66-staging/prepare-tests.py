@@ -42,6 +42,38 @@ for name in ['browser-smoke.cjs','import-browser-smoke.cjs','json-import-browser
     if name=='browser-smoke.cjs':
         assert s.count('/64-candidate/')==1
         s=s.replace('/64-candidate/','/66-production/')
+        # Hold the synthetic read at an actual pending await rather than race
+        # an arbitrary wall-clock delay against browser scheduling.
+        old='const files=new Map(),slowReads=new Map();let writes=0;'
+        assert s.count(old)==1
+        s=s.replace(old,'const files=new Map(),slowReads=new Map(),heldReads=new Map();let writes=0;')
+        old='const delay=slowReads.get(h.name);if(delay){const slice=f.slice.bind(f);f.slice=(...args)=>{const b=slice(...args),read=b.arrayBuffer.bind(b);b.arrayBuffer=async()=>{await new Promise(r=>setTimeout(r,delay));return read()};return b}}return f'
+        assert s.count(old)==1
+        s=s.replace(old,'const slice=f.slice.bind(f);f.slice=(...args)=>{const b=slice(...args),read=b.arrayBuffer.bind(b);b.arrayBuffer=async()=>{const hold=heldReads.get(h.name);if(hold){hold.started=true;await hold.promise;}const delay=slowReads.get(h.name);if(delay)await new Promise(r=>setTimeout(r,delay));const result=await read();if(hold)hold.finished=true;return result;};return b};return f')
+        old='window.qaDelayRead=(name,ms)=>slowReads.set(name,ms);'
+        assert s.count(old)==1
+        s=s.replace(old,old+"""window.qaHoldRead=name=>{let release;const promise=new Promise(r=>{release=r});heldReads.set(name,{promise,release,started:false,finished:false})};
+   window.qaReadStarted=name=>heldReads.get(name)?.started===true;
+   window.qaReleaseRead=name=>{const hold=heldReads.get(name);if(!hold?.started)throw Error("Read was not pending");hold.release()};
+   window.qaReadFinished=name=>heldReads.get(name)?.finished===true;""")
+        old='await page.evaluate(()=>qaDelayRead("A,é.bin",800));'
+        assert s.count(old)==1
+        s=s.replace(old,'await page.evaluate(()=>qaHoldRead("A,é.bin"));')
+        old='await fp.getByRole("button",{name:"Generate fingerprints"}).click();await fp.getByRole("button",{name:"Cancel",exact:true}).click();'
+        assert s.count(old)==1
+        s=s.replace(old,"""await fp.getByRole("button",{name:"Generate fingerprints"}).click();
+  await page.waitForFunction(()=>qaReadStarted("A,é.bin"),{},{timeout:10000});
+  await fp.getByRole("button",{name:"Cancel",exact:true}).click();
+  await page.evaluate(()=>qaReleaseRead("A,é.bin"));""")
+        old='''await fp.getByRole("button",{name:"Generate fingerprints"}).click();await page.locator('[data-view="DS-HEADERS"]').click();'''
+        assert s.count(old)==1
+        s=s.replace(old,"""await page.evaluate(()=>qaHoldRead("A,é.bin"));
+  await fp.getByRole("button",{name:"Generate fingerprints"}).click();
+  await page.waitForFunction(()=>qaReadStarted("A,é.bin"),{},{timeout:10000});
+  await page.locator('[data-view="DS-HEADERS"]').click();
+  await page.evaluate(()=>qaReleaseRead("A,é.bin"));
+  await page.waitForFunction(()=>qaReadFinished("A,é.bin"),{},{timeout:10000});""")
+
     for h,v in hashes.items():s=s.replace(h,v)
     p.write_text(s)
 for name in ['engine-smoke.cjs','metadata-smoke.cjs']:
