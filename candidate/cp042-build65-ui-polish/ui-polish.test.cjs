@@ -52,6 +52,11 @@ test("desktop-first note follows the sovereign tagline in baby blue and leaves t
   const result=await page.locator("#ds65-device-note").evaluate(el=>({text:el.textContent,color:getComputedStyle(el).color,size:parseFloat(getComputedStyle(el).fontSize),prev:el.previousElementSibling.id,taglineSize:parseFloat(getComputedStyle(el.previousElementSibling).fontSize),tagline:el.previousElementSibling.textContent}));
   assert.equal(result.text,"Designed for desktops and laptops.");assert.equal(result.color,"rgb(167, 216, 245)");assert.equal(result.prev,"ds65-privacy-tagline");assert(result.size<result.taglineSize);
   assert.equal(result.tagline,"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
+  const help=page.locator("#ds65-suitcase-help");
+  assert.equal(await help.textContent(),"Suitcases");assert.equal(await help.getAttribute("href"),"./how-it-works/");
+  assert.equal(await help.getAttribute("target"),"_blank");assert.equal(await help.getAttribute("rel"),"noopener noreferrer");
+  assert.match(await help.evaluate(el=>getComputedStyle(el).textDecorationLine),/underline/);
+  assert(await help.isVisible());
   const canada=await page.locator("#ds65-canada-note").evaluate(el=>({text:el.textContent,color:getComputedStyle(el).color,size:getComputedStyle(el).fontSize,prev:el.previousElementSibling.id,parent:el.parentElement.id}));
   assert.deepEqual(canada,{text:"Proudly developed in Canada.",color:"rgb(240, 149, 149)",size:"11px",prev:"ds65-attribution-note",parent:"ds65-identity-line"});
   const flag=await page.locator("#ds65-canada-note svg").evaluate(el=>({namespace:el.namespaceURI,hidden:el.getAttribute("aria-hidden"),focusable:el.getAttribute("focusable"),viewBox:el.getAttribute("viewBox"),paths:el.querySelectorAll("path").length,ratio:el.getBoundingClientRect().width/el.getBoundingClientRect().height}));
@@ -73,7 +78,8 @@ test("desktop-first header insertion preserves tagline, order and exact baby-blu
  const document={querySelector:s=>s===".shell > header"?header:null,getElementById:id=>children.find(e=>e.id===id),createElement:el,head:{append:e=>styles.push(e)}};
  const install=vm.runInNewContext("("+nav.slice(start,stop)+"  document.head.append(style);\n})",{document});
  install();
- assert.equal(children.length,4);assert.equal(children[1].id,"ds65-privacy-tagline");assert.equal(children[1].textContent,"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
+ assert.equal(children.length,4);assert.equal(children[1].id,"ds65-privacy-tagline");assert.equal(children[1].children.map(e=>typeof e==="string"?e:e.textContent).join(""),"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
+ const help=children[1].children[1];assert.equal(help.tag,"a");assert.equal(help.id,"ds65-suitcase-help");assert.equal(help.href,"./how-it-works/");assert.equal(help.target,"_blank");assert.equal(help.rel,"noopener noreferrer");
  assert.equal(children[2].id,"ds65-device-note");assert.equal(children[2].textContent,"Designed for desktops and laptops.");
  assert.equal(children[3].id,"ds65-identity-line");assert.equal(children[3].children.length,3);
  const [credit,space,canada]=children[3].children;assert.equal(credit.id,"ds65-attribution-note");assert.equal(credit.textContent,"Tarjin Rahman & Spock (ChatGPT)");assert.equal(space," ");
@@ -83,4 +89,13 @@ test("desktop-first header insertion preserves tagline, order and exact baby-blu
  assert.match(styles[0].textContent,/#ds65-canada-note\{display:block;max-width:100%;margin-top:3px;color:#F09595\}/);
  assert.match(styles[0].textContent,/#ds65-device-note\{margin:3px 0 0;color:#A7D8F5;font-size:11px;/);
  assert.throws(install,/privacy tagline anchor mismatch/);
+});
+
+test("Suitcase explanation is a standalone local page with an app return link",()=>{
+ const html=read("how-it-works/index.html");
+ assert.match(html,/<title>How Data Sculptor Works/);
+ assert.match(html,/<h1>How Data Sculptor Works<\/h1>/);
+ assert.match(html,/<h2[^>]*>What is a Suitcase\?<\/h2>/);
+ assert.match(html,/href="\.\.\/"/);
+ assert.doesNotMatch(html,/<script\b|<iframe\b|<(?:img|link)\b[^>]*(?:src|href)="https?:/i);
 });

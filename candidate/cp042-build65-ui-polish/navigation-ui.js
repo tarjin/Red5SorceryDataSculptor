@@ -223,7 +223,11 @@ function ds64InstallMore(){
   const brandTitle=header.querySelector(".brand h1");
   if(!brandTitle||document.getElementById("ds65-privacy-tagline")||document.getElementById("ds65-device-note")||document.getElementById("ds65-canada-note")||document.getElementById("ds65-attribution-note")||document.getElementById("ds65-identity-line"))throw Error("Build 65 privacy tagline anchor mismatch");
   const tagline=document.createElement("p");tagline.id="ds65-privacy-tagline";
-  tagline.textContent="Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.";
+  const suitcaseHelp=document.createElement("a");suitcaseHelp.id="ds65-suitcase-help";
+  suitcaseHelp.href="./how-it-works/";suitcaseHelp.target="_blank";suitcaseHelp.rel="noopener noreferrer";
+  suitcaseHelp.title="Learn what a Suitcase is and how Data Sculptor works (opens in a new tab)";
+  suitcaseHelp.textContent="Suitcases";
+  tagline.append("Sovereign by design. Your data. Your private ",suitcaseHelp,". Local processing, no cloud uploads.");
   brandTitle.after(tagline);
   const deviceNote=document.createElement("p");deviceNote.id="ds65-device-note";
   deviceNote.textContent="Designed for desktops and laptops.";
@@ -241,6 +245,9 @@ function ds64InstallMore(){
     .shell > header > .brand,.shell > header > .brand > div{min-width:0}
     .shell > header > .brand > .logo{flex-shrink:0}
     #ds65-privacy-tagline{margin:4px 0 0;color:var(--purple);font-size:12px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
+    #ds65-suitcase-help{color:inherit;text-decoration:underline;text-underline-offset:.18em}
+    #ds65-suitcase-help:hover{color:var(--text)}
+    #ds65-suitcase-help:focus-visible{outline:2px solid var(--purple);outline-offset:3px;border-radius:2px}
     #ds65-device-note{margin:3px 0 0;color:#A7D8F5;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
     #ds65-identity-line{margin:3px 0 0;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
     #ds65-attribution-note{display:block;max-width:100%;color:var(--purple)}
