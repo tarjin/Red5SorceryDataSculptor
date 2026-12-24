@@ -87,6 +87,47 @@ function withContext(target,state,offline,fn){
 const style=document.createElement("style");style.textContent=".ds51-table{table-layout:auto!important;min-width:850px}.ds51-table th,.ds51-table td{min-width:105px}.ds51-table td{background:transparent}.ds51-table [hidden]{display:none!important}.ds51-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.ds51-controls input[type=checkbox]{width:auto}.ds51-controls label{white-space:nowrap}.ds51-dialog{max-width:min(560px,90vw);max-height:90vh;overflow:auto;background:var(--panel,#fff);color:var(--text,#222)}.ds51-dialog label{display:block;margin:10px 0}.ds51-dialog textarea,.ds51-dialog input:not([type=color]){display:block;width:100%;box-sizing:border-box}.ds51-dialog textarea{min-height:75px}";
 document.head.append(style);
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
+
+// Directory-only link to the separate Cloak Your Secrets product. No files or metadata are passed.
+const cloakStyle=el("style");
+cloakStyle.textContent=`
+ #ds65-directory-more{position:relative;flex:none;margin:0;padding:0;border:0;background:none;min-width:0}
+ #ds65-directory-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:7px;padding:8px 13px;font-weight:600;white-space:nowrap}
+ #ds65-directory-more>summary::-webkit-details-marker{display:none}
+ #ds65-directory-more>summary:hover,#ds65-directory-more[open]>summary{border-color:var(--purple);background:#30213e}
+ #ds65-directory-more>summary:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+ #ds65-directory-more>summary span{font-size:10px;color:var(--purple)}
+ #ds65-directory-more-panel{position:absolute;right:0;top:calc(100% + 5px);z-index:20;min-width:158px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:9px;box-shadow:0 12px 32px #0008}
+ #ds65-directory-more:not([open]) #ds65-directory-more-panel{display:none}
+ #ds65-directory-more-panel button{width:100%;text-align:left;white-space:nowrap}
+ @media(max-width:720px){#ds65-directory-more-panel{position:static;margin-top:5px}}
+`;
+document.head.append(cloakStyle);
+function installDirectoryMore(exportButton){
+ const more=el("details");more.id="ds65-directory-more";
+ const summary=el("summary","More ");summary.setAttribute("aria-label","More directory actions");
+ const caret=el("span","▼");caret.setAttribute("aria-hidden","true");summary.append(caret);
+ const panel=el("div");panel.id="ds65-directory-more-panel";
+ const cloak=el("button","Cloak Files");cloak.type="button";cloak.id="ds65-cloak-files";panel.append(cloak);more.append(summary,panel);
+ exportButton.after(more);
+ cloak.onclick=()=>{
+  more.open=false;
+  if(document.getElementById("ds65-cloak-dialog"))return;
+  const dialog=el("dialog");dialog.id="ds65-cloak-dialog";dialog.className="ds64-dialog";dialog.setAttribute("aria-labelledby","ds65-cloak-heading");
+  const title=el("div");title.className="ds64-title";
+  const heading=el("h2","Cloak Files");heading.id="ds65-cloak-heading";
+  const close=el("button","Close");close.type="button";close.autofocus=true;close.onclick=()=>dialog.close();title.append(heading,close);
+  const description=el("p","Conceal sensitive files using advanced steganography. Local processing, no cloud uploads.");
+  const link=el("a","Open CloakYourSecrets.com ↗");link.className="ds64-link";link.href="https://cloakyoursecrets.com/";link.target="_blank";link.rel="noopener noreferrer";
+  const note=el("p","No files are transferred from Data Sculptor.");note.className="small";
+  dialog.append(title,description,link,note);
+  dialog.addEventListener("close",()=>{dialog.remove();if(summary.isConnected)summary.focus({preventScroll:true});},{once:true});
+  document.body.append(dialog);dialog.showModal();
+ };
+ more.addEventListener("keydown",e=>{if(e.key==="Escape"&&more.open){e.preventDefault();more.open=false;summary.focus();}});
+ more.addEventListener("focusout",e=>{if(e.relatedTarget&&!more.contains(e.relatedTarget))more.open=false;});
+}
+
 function edit(target,f,state){
  if(!available())return;
  const dialog=el("dialog");dialog.className="ds51-dialog";dialog.append(el("h3","Metadata — "+f.name));const form=el("form");form.method="dialog";dialog.append(form);const fields={},m=C.get(state.map,f);
@@ -275,7 +316,7 @@ scanSuitcase=async function(target){
 const oldDirectory=renderDirectory;
 renderDirectory=function(){
  oldDirectory();$("heading").textContent="DS-DIRECTORY";const target=suitcase;if(!target)return;
- const s=stateFor(target),search=$("dirSearch"),exportButton=$("exportDirectory");search.placeholder="Filter by alias, filename, Store, class or metadata";exportButton.textContent="Publish SDIR snapshot";exportButton.disabled=!available()||!!target.scanError||!target.scannedUtc;exportButton.onclick=()=>publish(target,s);
+ const s=stateFor(target),search=$("dirSearch"),exportButton=$("exportDirectory");search.placeholder="Filter by alias, filename, Store, class or metadata";exportButton.textContent="Publish SDIR snapshot";exportButton.disabled=!available()||!!target.scanError||!target.scannedUtc;exportButton.onclick=()=>publish(target,s);installDirectoryMore(exportButton);
  const controls=el("div");controls.className="ds51-controls";controls.innerHTML=offlineControls(s);
  for(const c of controls.querySelectorAll("[data-ds51-toggle]")){c.disabled=!available();c.onchange=()=>{if(c.checked)s.visible.add(c.dataset.ds51Toggle);else s.visible.delete(c.dataset.ds51Toggle);s.dirty=true;s.status="Column visibility changed — publish to retain.";renderDirectoryRows();paintStatus(s)}}
  const sort=el("select");sort.setAttribute("aria-label","Sort directory metadata");const none=el("option","Original order");none.value="";sort.append(none);for(const [k,l] of C.columns){const o=el("option","Sort by "+l);o.value=k;sort.append(o)}sort.value=s.sort;sort.onchange=()=>{s.sort=sort.value;renderDirectoryRows()};controls.append(sort);
