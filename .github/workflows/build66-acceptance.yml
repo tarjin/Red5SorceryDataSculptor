@@ -60,11 +60,25 @@ jobs:
           set -euo pipefail
           export DS_BASELINE_ROOT="$PWD"
           "$CHROMIUM" --version | tee qa-results/browser-version.log
+          (cd "$RUNNER_TEMP/ds65-control" && DS66_BASELINE=1 node "$GITHUB_WORKSPACE/release66-staging/frequency-browser.cjs") 2>&1 | tee qa-results/baseline-browser.log
           failed=0
-          for test in browser-smoke import-browser-smoke json-import-browser-smoke parquet-import-browser-smoke hierarchy-import-browser-smoke; do
-            if ! node "candidate/.build66-qa/$test.cjs" 2>&1 | tee "qa-results/$test.log"; then failed=1; fi
+          # Isolated browser contexts and loopback ports; batches bound memory.
+          pids=()
+          names=()
+          for test in browser-smoke import-browser-smoke json-import-browser-smoke parquet-import-browser-smoke hierarchy-import-browser-smoke frequency-browser; do
+            if [ "$test" = frequency-browser ]; then script="release66-staging/$test.cjs"; else script="candidate/.build66-qa/$test.cjs"; fi
+            (timeout 240s node "$script" > "qa-results/$test.log" 2>&1) &
+            pids+=("$!")
+            names+=("$test")
+            if [ "${#pids[@]}" -eq 3 ] || [ "$test" = frequency-browser ]; then
+              for i in "${!pids[@]}"; do
+                if ! wait "${pids[$i]}"; then failed=1; fi
+                echo "=== ${names[$i]} ==="
+                cat "qa-results/${names[$i]}.log"
+              done
+              pids=(); names=()
+            fi
           done
-          if ! node release66-staging/frequency-browser.cjs 2>&1 | tee qa-results/frequency-browser.log; then failed=1; fi
           exit "$failed"
       - name: Seal acceptance record and commit only to isolated feature branch
         run: |

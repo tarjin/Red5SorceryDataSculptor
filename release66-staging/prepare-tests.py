@@ -17,6 +17,28 @@ for name in ['browser-smoke.cjs','import-browser-smoke.cjs','json-import-browser
     p=qa/name;s=p.read_text()
     s,n=re.subn(r'(await page\.goto\("http://127\.0\.0\.1:"\+server\.address\(\)\.port\+)"[^"]+"\);',r'\1"/app/");',s)
     assert n==1,(name,n)
+    # Build 65 deliberately introduced collapsed Data Preparation and Profiles
+    # disclosures. Open the real controls as a user does; do not force styles,
+    # hidden state, or test locators to bypass visibility.
+    startup='  await cat.waitFor({timeout:30000});assert.equal(await cat.locator("details").count(),4);'
+    assert s.count(startup)==1
+    s=s.replace(startup,'''  await page.locator("#ds65-features-nav").waitFor({timeout:30000});
+  assert.equal(await cat.isVisible(),false,"Data Preparation should start collapsed");
+  await page.locator("#ds65-features-nav").click();await cat.waitFor();
+  await page.locator("#ds65-analysis-nav").click();await page.locator("#ds65-analysis-catalogue").waitFor();
+  for(const label of ["Data Management","Transformations","Filtering & Output"]){
+    const detail=cat.locator("details").filter({has:page.locator("summary",{hasText:label})});
+    assert.equal(await detail.count(),1,label);
+    if(await detail.getAttribute("open")===null)await detail.locator(":scope > summary").click();
+  }
+  assert.equal(await cat.locator("#ds65-csv-nav").count(),1);''')
+    old="const feature=id=>cat.locator('[data-ds46-feature=\"'+id+'\"]');"
+    new="const feature=id=>page.locator('[data-ds46-feature=\"'+id+'\"]');"
+    assert s.count(old)==1
+    s=s.replace(old,new)
+    s=s.replace('assert.equal(await nav.innerText(),"Convert to CSV")','assert.equal(await nav.innerText(),"Import & Conversion")')
+    s=s.replace('const groups=cat.locator("details");','const transformGroup=cat.locator("details").filter({has:page.locator("summary",{hasText:"Transformations"})});')
+    s=s.replace('groups.nth(1)','transformGroup')
     if name=='browser-smoke.cjs':
         assert s.count('/64-candidate/')==1
         s=s.replace('/64-candidate/','/66-production/')

@@ -15,7 +15,10 @@ const root=process.cwd(),sha=b=>crypto.createHash("sha256").update(b).digest("he
   const context=await browser.newContext(),page=await context.newPage(),errors=[],network=[];
   page.on("pageerror",e=>errors.push(e.message));const url="http://127.0.0.1:"+server.address().port;
   page.on("request",r=>network.push(r.url()));
-  await page.goto(url+"/app/");await page.locator("#ds46-catalogue").waitFor({timeout:60000});
+  await page.goto(url+"/app/");await page.locator("#ds65-features-nav").waitFor({timeout:30000});
+  assert.equal(await page.locator("#ds46-catalogue").isVisible(),false);
+  await page.locator("#ds65-features-nav").click();await page.locator("#ds46-catalogue").waitFor({timeout:10000});
+  if(process.env.DS66_BASELINE==="1"){assert.match(await page.locator("#ds-build-label").innerText(),/Build 65/);assert.deepEqual(errors,[]);console.log("PASS: frozen Build 65 browser control starts with collapsed Data Preparation, opens on explicit user click");return;}
   assert.match(await page.title(),/Build 66/);assert.match(await page.locator("#ds-build-label").innerText(),/Build 66/);
   assert(network.some(u=>u.includes("/app/build66/frequency-core.js?sha256=")));
   const expectedHashes=JSON.parse(fs.readFileSync("app/build66/migration-manifest.json")).mapping;
