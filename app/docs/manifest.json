@@ -1,24 +1,24 @@
 {
   "candidate": "Build 65",
-  "revision": "2026-12-24 d44p6",
-  "language_revision": "2026-12-24 r45p9",
+  "revision": "2026-12-24 d44p7",
+  "language_revision": "2026-12-24 r45p10",
   "language_sha256": {
-    "source_sha256": "903f091febafddc98390eb96b8c7aef7835a8a7fabfdf359a8bc22cbeec365f3",
-    "page_sha256": "d993d1da9f4766238eb19ec0675b0b91c4ed617d235f00d209f2bc520e4c732f",
-    "pdf_sha256": "e4d9269f38836a0ce52f9e80862e02d66469ab85c37ec82d15efdb1699a55a2d"
+    "source_sha256": "3dda8b1749d0b9753e33de2542a5b9a2689dce5aa5057a84594b87b3f0fa0f66",
+    "page_sha256": "eb4f46a8cab507a786c38eae6e51d90cb8aa7b42fd17f6581eefb6656c27a2ef",
+    "pdf_sha256": "0b4da08742a8ba5f9985dd62d336370ef10b43961f5386936dce81204ae7cb85"
   },
   "feature_count": 44,
   "task_count": 75,
   "workflow_examples": 63,
   "sha256": {
-    "features.tsv": "2cc35b4986611129fbcc18eac42d9de6afa0468aff4d215e85f4a3ed385ea0c8",
-    "how-to.tsv": "21e6cde8146bf8f7a0b7f8dd7e75319af00433eff186a58d21daabfc227b152b",
-    "page.template.html": "d2bf8e78158f7046cb445e82c03ad2f8f7d11c19cdd4a4842dc7415b0d67c6bd",
-    "index.html": "10afa4394155462ea2b582bf75ac3d93351b7d4dd471911546ed8c49a3bd8300",
-    "USER-DOCUMENTATION.md": "77a8cc0f4e313b31352d136143bd05097a47fd74fb563a8e0c9693590682753f",
-    "USER-DOCUMENTATION.pdf": "2311417f83e3a44ddc23419eeee6c45376d16866157836fccf78217f15bdbfd7",
-    "how-to-recipes.json": "1a46dd6121002f68ed7b97de6a3f32b0cb2c47332bcd49dc0aabd028bc81977d",
+    "features.tsv": "41a605a0b63e1736443d0b5f267c3859589a2ec9af53065d1f932dfd8b8ce478",
+    "how-to.tsv": "c7e29771c8ec6e7a0d0874583aa2b1fd0c3be3c9627d8de658039891edb9ef1d",
+    "page.template.html": "422dc0a22747ba30876b695f983b80598526e17613b5abcc3e62c53faaa6a6cc",
+    "index.html": "0beeacbecdd35c22c992e480fed276cbeeff0c502a6916c9c7d81e68b3e962dc",
+    "USER-DOCUMENTATION.md": "9e72b1a49a2134d48489881ba224c14fc231218d324fff597f0011c28bdf5170",
+    "USER-DOCUMENTATION.pdf": "925f7325ee59365e21175fcfe20e12c957bcdbd701766f3ac7ed039c52022ade",
+    "how-to-recipes.json": "fc09559ff0a9b62de5a32b7e988d33cadf5b77f728d03d19aefb74be71f1def7",
     "HOW-TO-EXAMPLES.zip": "6673b47483e7656ffb80c9e6298c4ac9450e3dbb33e715560b330745d13a1319"
   },
-  "publication": "DS Web production; planned DS-DASHBOARD snapshot layout, headline KPIs, footnotes and provenance; operational contract unchanged; expanded human-led AI engineering attribution; documentation-only revision"
+  "publication": "DS Web production; planned DS-DASHBOARD snapshot layout, headline KPIs, footnotes and provenance; operational contract unchanged; expanded human-led AI engineering attribution; documentation-only revision; 24 December navigation and visual identity, aligned How-To instructions and AI guidance"
 }

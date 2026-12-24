@@ -1163,7 +1163,7 @@
   "stack": {
     "steps": [
       {
-        "text": "Open CSV Utilities in the left workspace panel and choose Combine CSV Files; no certified Suitcase is required."
+        "text": "Open Data Preparation → CSV Utilities and choose Combine CSV Files; no certified Suitcase is required."
       },
       {
         "text": "Select Part1.csv and Part2.csv with matching exact headers; arrange in that order and choose a destination folder."
@@ -1184,7 +1184,7 @@
   "split-large": {
     "steps": [
       {
-        "text": "Open CSV Utilities in the left workspace panel and choose Split CSV Files; select Example.csv and a destination folder."
+        "text": "Open Data Preparation → CSV Utilities and choose Split CSV Files; select Example.csv and a destination folder."
       },
       {
         "text": "Set maximum rows 1000, prefix part, number width 4, manifest enabled."
@@ -1406,7 +1406,7 @@
   "fingerprint-files": {
     "steps": [
       {
-        "text": "Choose and certify the active Personal Suitcase, open DS-FINGERPRINT and click Refresh files."
+        "text": "Choose and certify the active Personal Suitcase, open Data Preparation → Data Management → DS-FINGERPRINT and click Refresh files."
       },
       {
         "text": "Select the exact desired root files, or Select all. Clear selection returns to no files selected."
@@ -1424,7 +1424,7 @@
   "generate-datastory": {
     "steps": [
       {
-        "text": "Certify the Personal Suitcase and open DS-DATASTORY. Inspect retained evidence."
+        "text": "Certify the Personal Suitcase and open Data Story (DS-DATASTORY). Inspect retained evidence."
       },
       {
         "text": "DS-DATASTORY has its own independent 30,000-file inventory limit, not a storage restriction on the Suitcase itself. SDIR publication independently has a 30,000-root-file and 64 MiB HTML cap. History and report metadata budgets are separate; a report limit does not mean an archive is invalid or source data is lost."
@@ -1526,7 +1526,7 @@
   "annotate-directory": {
     "steps": [
       {
-        "text": "Certify the Personal Suitcase and open DS-DIRECTORY. Review the existing grouped inventory; Add metadata or Edit metadata for a file."
+        "text": "Certify the Personal Suitcase and open Directory (DS-DIRECTORY). Review the existing grouped inventory; Add metadata or Edit metadata for a file."
       },
       {
         "text": "Enter Description 1, Description 2, optional Highlight Colour and Text Colour (HEX, RGB or visual picker), and comma-separated Tags. Save metadata draft. Clear any optional field as needed."
@@ -1559,7 +1559,7 @@
   "import-tsv": {
     "steps": [
       {
-        "text": "Place a UTF-8 .tsv file inside your authorized Personal Suitcase and certify. Open Convert to CSV in the left workspace."
+        "text": "Place a UTF-8 .tsv file inside your authorized Personal Suitcase and certify. Expand Data Preparation → Import & Conversion."
       },
       {
         "text": "TSV, JSON / JSON Lines and Parquet (flat projection and automatic hierarchy) are available; Only active formats are shown. FITS and DICOM are deferred. Select the TSV file, a new CSV filename, quoted or literal-tab dialect, and first-record or generated headers."
@@ -1577,7 +1577,7 @@
   "import-json": {
     "steps": [
       {
-        "text": "Place a UTF-8 .json, .jsonl or .ndjson in an authorized Personal Suitcase and certify. Open Convert to CSV, then Open JSON / JSON Lines."
+        "text": "Place a UTF-8 .json, .jsonl or .ndjson in an authorized Personal Suitcase and certify. Expand Data Preparation → Import & Conversion, then open JSON / JSON Lines."
       },
       {
         "text": "Choose the source, new CSV filename, format and record selection. JSON selects an array of objects or one object at an explicit JSON Pointer; JSON Lines requires one root object per physical line."
@@ -1595,7 +1595,7 @@
   "import-parquet": {
     "steps": [
       {
-        "text": "Place a .parquet file inside the authorized Personal Suitcase and certify. Open Convert to CSV, then Open Parquet."
+        "text": "Place a .parquet file inside the authorized Personal Suitcase and certify. Expand Data Preparation → Import & Conversion, then open Parquet."
       },
       {
         "text": "Choose the local source and new CSV filename. Inspect schema to show rows, row groups, source column names, physical/logical types, codecs and supported status; no full validation yet."
@@ -1613,7 +1613,7 @@
   "import-hierarchy": {
     "steps": [
       {
-        "text": "Certify the authorized Personal Suitcase. Open Convert to CSV and select Automatic hierarchy for JSON / JSON Lines or Parquet. Choose the source and a new hierarchy CSV name."
+        "text": "Certify the authorized Personal Suitcase. Expand Data Preparation → Import & Conversion, open JSON / JSON Lines or Parquet, and select Automatic hierarchy. Choose the source and a new hierarchy CSV name."
       },
       {
         "text": "JSON document mode retains one complete root; JSON Lines retains one root per physical nonblank line. No manual field mapping. For Parquet inspect schema and select supported top-level fields; canonical LIST, STRUCT and MAP are supported with qualified leaves."

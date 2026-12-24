@@ -1,6 +1,6 @@
 # Data Sculptor user documentation
 
-Build 65 DS Web production | Human documentation 2026-12-24 d44p6 | Language reference r45p9
+Build 65 DS Web production | Human documentation 2026-12-24 d44p7 | Language reference r45p10
 
 Production Build 65. Released 2026-12-24 from the Build 65 candidate. Automated startup composition, runtime fingerprint verification and focused UI checks passed; live candidate startup was confirmed with the SIMD structural parser. Full native Windows/Edge/N100 and DS-Portable acceptance remain separate. Build 64 is archived; Build 28 remains the frozen DS Data Games benchmark. The formal research programme completed 4,800 trials across 20 eligible engine–hardware pairings; standings remain provisional pending final review. Supported = available in Build 65; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
@@ -40,15 +40,25 @@ Cloak Files is a GUI-only action in DS-DIRECTORY → More. It opens a concise pu
 
 Privacy boundary: Cloak Files has no DS-STEPS or DS-WORKFLOW syntax, generated program, Work Order, Receipt, Certificate entry, Data Story event, execution or performance console record, directory annotation, cloaking-related telemetry or persistent activity log. Do not record the dialog opening, link click or cloaking outcome in DS. The user chooses files independently in the external product. This does not remove auditability from governed analytical transformations; planned DS-SCRUB and statistical disclosure controls remain governed and auditable. Separate browser, operating-system and external-product behavior is outside the DS logging commitment.
 
-> **Before every governed task:** Choose and certify the Personal Suitcase with your required 8–150 character self-declared Certifier ID. For an executable Work Order, select or create a Master Work Order. Browse the Feature catalogue, explicitly Add Work Order, select the actual Store and aliases, review settings and Run. Confirm each output and Receipt before a dependent Work Order.
+> **Before every governed task:** Choose and certify the Personal Suitcase with your required 8–150 character self-declared Certifier ID. For an executable Work Order, select or create a Master Work Order. Browse Data Preparation or Profiles, explicitly Add Work Order, select the actual Store and aliases, review settings and Run. Confirm each output and Receipt before a dependent Work Order.
 
 DS-HEADERS inspection is read-only; dictionary and inventory publication retain local metadata and Receipts but have no executable DS-STEPS. Preview and DS-FINGERPRINT are read-only; standalone CSV utilities require explicit local authorization. DS-FINGERPRINT exports a two-column Filename,SHA-256 CSV and is GUI-only. Examples use illustrative names and are parser/serializer qualified, not proof of execution. Explicitly review missing and row-error policies; counted errors are distinct from missing values. Resource and provenance failures still refuse. For offline use, download the [complete example bundle](HOW-TO-EXAMPLES.zip); find the exact filename printed at each step. [space] denotes one literal space.
 
 **Receive or revisit a Personal Suitcase:** Begin with the offline Data Story and authorized retained evidence, before running anything. See the Governance How-To entries for institutional knowledge transfer, regulated evidence review and personal knowledge retention after a year.
 
+## Build 65 — workspace navigation and visual identity (24 December 2026)
+
+Start in Personal Suitcases. The underlined Suitcases heading in the main workspace opens the standalone How Data Sculptor works explanation in a separate tab, before selecting a local folder. The header’s ordinary Suitcases text is not a link. The header reads Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads. Below it are the desktop/laptop guidance, Tarjin Rahman & Spock (ChatGPT) credit on its own line, and the final Canadian flag with purple Proudly developed in Canada text. The flag retains its red and white colours.
+
+The persistent Active Workspace area shows the selected Suitcase and Master Work Order, and has Work Orders and Data Preparation shortcuts. The Workspaces list is ordered: Personal Suitcases; Data Preparation; Profiles; STATS; GEO; Directory; Data Story; Documentation; AI Assistance; R&D & Benchmarks. Subtle separators group the destinations. The existing Master Work Orders tree remains below. Getting Started and Glossary are no longer separate left-navigation items; consult Documentation for onboarding and definitions. Data Preparation and Profiles each use one disclosure chevron and start collapsed. Browse capabilities before creating a Work Order; certification and authorization are still required to execute governed work.
+
+Data Preparation contains Import & Conversion (TSV, JSON / JSON Lines, Parquet), CSV Utilities (Split CSV Files, Combine CSV Files, disabled Windows-1252 CSV to UTF-8), Data Management (DS-HEADERS, DS-FINGERPRINT, Select Source and Materialize Columns, Preview Data), Transformations (Normalize Date/Time, Trim Whitespace, Replace Values, Replace Text, Change Letter Case, Merge Columns, Split Columns, Expand Vector into Columns, Create Calculated Column), and Filtering & Output (Create Filter Mask, Combine Filter Masks, Filter as Text, Build CSV). There is no duplicate CSV Utilities group. Profiles contains the existing Frequency Distributions, Describe Column and Grouped Describe Column; it does not include inferential statistics. STATS and GEO are visible but disabled, with no coming-soon label, executable commands or available module functionality.
+
+Directory and Data Story are the user-facing names for DS-DIRECTORY and DS-DATASTORY. Workflow is the user-facing title for DS-WORKFLOW and is located below the Suitcases workspace on the main page, not in the sidebar. Select Personal Suitcases to return there. Open Workflow or drop a .dsworkflow file; AI Assistance, View Workflow and Export Workflow remain available as appropriate. Importing a workflow does not execute it. Author anywhere. Execute locally. Keep DS-WORKFLOW, DS-DIRECTORY, DS-DATASTORY and all existing technical names, file extensions, command identifiers, Receipts, certificates, validation and engine contracts unchanged. The Design principle is clear, task-oriented language in the GUI and precise technical language in the references. No new analytics or changes to the frozen Build 28 benchmark are implied.
+
 ## Build 65 UI polish
 
-Build 65 UI polish: The workspace tree uses Work Orders, not Procedures. Purpose of this Suitcase and Certifier ID are required, share the purple required-field treatment and have explicit required labels; Project ID and supporting ZIP remain optional. Buttons and fields, including file choosers, radio buttons and checkboxes, inherit the DS theme with visible keyboard focus and disabled states. Native file and date picker dialogs remain operating-system controlled. This is presentation and terminology only: certificate validation, Work Order identifiers, supported DS-WORKFLOW and DS-STEPS syntax, analytical engines, permissions and retained artifact formats remain unchanged. Build 65 is the current production release; Build 28 remains the frozen DS Data Games benchmark. The header identifies Data Sculptor as sovereign by design, designed for desktops and laptops, and proudly developed in Canada. Desktop Chrome or Edge is recommended for local folder access. Mobile devices are not officially supported. The header is informational, not a device gate or security guarantee. The left workspace panel now contains a collapsed CSV Utilities group. Select Split CSV Files or Combine CSV Files to open only that utility in the main workspace; neither editor appears on the default screen. Form selections are retained while navigating, and imported standalone utility workflows open the matching editor without execution. Windows-1252 CSV to UTF-8 is listed but disabled; no conversion or executable workflow command is available.
+Build 65 UI polish: The workspace tree uses Work Orders, not Procedures. Purpose of this Suitcase and Certifier ID are required, share the purple required-field treatment and have explicit required labels; Project ID and supporting ZIP remain optional. Buttons and fields, including file choosers, radio buttons and checkboxes, inherit the DS theme with visible keyboard focus and disabled states. Native file and date picker dialogs remain operating-system controlled. This is presentation and terminology only: certificate validation, Work Order identifiers, supported DS-WORKFLOW and DS-STEPS syntax, analytical engines, permissions and retained artifact formats remain unchanged. Build 65 is the current production release; Build 28 remains the frozen DS Data Games benchmark. The header identifies Data Sculptor as sovereign by design, designed for desktops and laptops, and proudly developed in Canada. Desktop Chrome or Edge is recommended for local folder access. Mobile devices are not officially supported. The header is informational, not a device gate or security guarantee. Data Preparation contains a collapsed CSV Utilities group. Select Split CSV Files or Combine CSV Files to open only that utility in the main workspace; neither editor appears on the default screen. Form selections are retained while navigating, and imported standalone utility workflows open the matching editor without execution. Windows-1252 CSV to UTF-8 is listed but disabled; no conversion or executable workflow command is available.
 
 **Development priority:**
 
@@ -1988,7 +1998,7 @@ Features: Sequential DS-CALC. Power Query: Index + self-merge/List.Accumulate. R
 
 **GUI instructions**
 
-**1.** Open CSV Utilities in the left workspace panel and choose Combine CSV Files; no certified Suitcase is required.
+**1.** Open Data Preparation → CSV Utilities and choose Combine CSV Files; no certified Suitcase is required.
 
 **2.** Select Part1.csv and Part2.csv with matching exact headers; arrange in that order and choose a destination folder.
 
@@ -2016,7 +2026,7 @@ Features: Combine CSV Files. Power Query: Append Queries. R / tidyverse: bind_ro
 
 **GUI instructions**
 
-**1.** Open CSV Utilities in the left workspace panel and choose Split CSV Files; select Example.csv and a destination folder.
+**1.** Open Data Preparation → CSV Utilities and choose Split CSV Files; select Example.csv and a destination folder.
 
 **2.** Set maximum rows 1000, prefix part, number width 4, manifest enabled.
 
@@ -2273,7 +2283,7 @@ Features: Certificate-linked Receipt evidence, Personal Suitcase certification. 
 
 **GUI instructions**
 
-**1.** Choose and certify the active Personal Suitcase, open DS-FINGERPRINT and click Refresh files.
+**1.** Choose and certify the active Personal Suitcase, open Data Preparation → Data Management → DS-FINGERPRINT and click Refresh files.
 
 **2.** Select the exact desired root files, or Select all. Clear selection returns to no files selected.
 
@@ -2293,7 +2303,7 @@ Features: DS-FINGERPRINT. Power Query: Not equivalent. R / tidyverse: digest fil
 
 **GUI instructions**
 
-**1.** Certify the Personal Suitcase and open DS-DATASTORY. Inspect retained evidence.
+**1.** Certify the Personal Suitcase and open Data Story (DS-DATASTORY). Inspect retained evidence.
 
 **2.** DS-DATASTORY has its own independent 30,000-file inventory limit, not a storage restriction on the Suitcase itself. SDIR publication independently has a 30,000-root-file and 64 MiB HTML cap. History and report metadata budgets are separate; a report limit does not mean an archive is invalid or source data is lost.
 
@@ -2393,7 +2403,7 @@ Features: DS-DATASTORY, Personal Suitcase certification, Certificate-linked Rece
 
 **GUI instructions**
 
-**1.** Certify the Personal Suitcase and open DS-DIRECTORY. Review the existing grouped inventory; Add metadata or Edit metadata for a file.
+**1.** Certify the Personal Suitcase and open Directory (DS-DIRECTORY). Review the existing grouped inventory; Add metadata or Edit metadata for a file.
 
 **2.** Enter Description 1, Description 2, optional Highlight Colour and Text Colour (HEX, RGB or visual picker), and comma-separated Tags. Save metadata draft. Clear any optional field as needed.
 
@@ -2425,7 +2435,7 @@ Features: DS-DIRECTORY. Power Query: Not equivalent. R / tidyverse: Not equivale
 
 **GUI instructions**
 
-**1.** Place a UTF-8 .tsv file inside your authorized Personal Suitcase and certify. Open Convert to CSV in the left workspace.
+**1.** Place a UTF-8 .tsv file inside your authorized Personal Suitcase and certify. Expand Data Preparation → Import & Conversion.
 
 **2.** TSV, JSON / JSON Lines and Parquet (flat projection and automatic hierarchy) are available; Only active formats are shown. FITS and DICOM are deferred. Select the TSV file, a new CSV filename, quoted or literal-tab dialect, and first-record or generated headers.
 
@@ -2445,7 +2455,7 @@ Features: DS-IMPORT — TSV to CSV. Power Query: Get Data from Text/CSV. R / tid
 
 **GUI instructions**
 
-**1.** Place a UTF-8 .json, .jsonl or .ndjson in an authorized Personal Suitcase and certify. Open Convert to CSV, then Open JSON / JSON Lines.
+**1.** Place a UTF-8 .json, .jsonl or .ndjson in an authorized Personal Suitcase and certify. Expand Data Preparation → Import & Conversion, then open JSON / JSON Lines.
 
 **2.** Choose the source, new CSV filename, format and record selection. JSON selects an array of objects or one object at an explicit JSON Pointer; JSON Lines requires one root object per physical line.
 
@@ -2465,7 +2475,7 @@ Features: DS-IMPORT — JSON and JSON Lines to CSV. Power Query: Power Query JSO
 
 **GUI instructions**
 
-**1.** Place a .parquet file inside the authorized Personal Suitcase and certify. Open Convert to CSV, then Open Parquet.
+**1.** Place a .parquet file inside the authorized Personal Suitcase and certify. Expand Data Preparation → Import & Conversion, then open Parquet.
 
 **2.** Choose the local source and new CSV filename. Inspect schema to show rows, row groups, source column names, physical/logical types, codecs and supported status; no full validation yet.
 
@@ -2485,7 +2495,7 @@ Features: DS-IMPORT — Parquet to selected-column CSV. Power Query: Power Query
 
 **GUI instructions**
 
-**1.** Certify the authorized Personal Suitcase. Open Convert to CSV and select Automatic hierarchy for JSON / JSON Lines or Parquet. Choose the source and a new hierarchy CSV name.
+**1.** Certify the authorized Personal Suitcase. Expand Data Preparation → Import & Conversion, open JSON / JSON Lines or Parquet, and select Automatic hierarchy. Choose the source and a new hierarchy CSV name.
 
 **2.** JSON document mode retains one complete root; JSON Lines retains one root per physical nonblank line. No manual field mapping. For Parquet inspect schema and select supported top-level fields; canonical LIST, STRUCT and MAP are supported with qualified leaves.
 
@@ -2569,7 +2579,7 @@ Read-only workspace; Introduced: 34.
 Standalone utility; Introduced: 42.
 
 - Inputs: Local CSV and explicitly authorized destination folder.
-- Procedure: Open CSV Utilities in the left workspace panel; set maximum data rows per part, prefix, numbering width and optional manifest; Run.
+- Procedure: Open Data Preparation → CSV Utilities; set maximum data rows per part, prefix, numbering width and optional manifest; Run.
 - Outputs and governance: Header-bearing chunks, optional manifest and standalone Receipt.
 - Limits: No overwrite; maximum 10,000 parts; strict CSV validation; no Suitcase required.
 - Worked example: [Split-Crime-CSV.dsworkflow](../Split-Crime-CSV.dsworkflow)
@@ -2579,7 +2589,7 @@ Standalone utility; Introduced: 42.
 Standalone utility; Introduced: 43.
 
 - Inputs: Local CSVs with exact matching headers; destination folder and filename; optional split manifest.
-- Procedure: Open CSV Utilities in the left workspace panel; select files, verify or adjust order, optionally select manifest, and Run.
+- Procedure: Open Data Preparation → CSV Utilities; select files, verify or adjust order, optionally select manifest, and Run.
 - Outputs and governance: Combined CSV, standalone Receipt and verified output fingerprint.
 - Limits: Strict header compatibility; no schema union or join; no overwrite; no Suitcase required.
 - Worked example: [Combine-CSV-Files.dsworkflow](../Combine-CSV-Files.dsworkflow)
@@ -2629,7 +2639,7 @@ GUI metadata operation; Introduced: 47.
 Governed GUI conversion; Introduced: 57.
 
 - Inputs: Authorized local .tsv and verified Personal Suitcase; unique output name.
-- Procedure: Open Convert to CSV, choose TSV, source, header/dialect, inspect sample and Convert to CSV.
+- Procedure: Expand Data Preparation → Import & Conversion, choose TSV, source, header/dialect, inspect sample and Convert to CSV.
 - Outputs and governance: New ordinary UTF-8 CSV and linked Receipt containing source/output SHA-256 and conversion settings.
 - Limits: GUI-only; UTF-8 optional BOM, strict widths, no coercion or overwrite, 32,768 columns; 1 Mi UTF-16 field and 4 Mi code-point record bound. Windows/N100 and Portable qualification pending. FITS and DICOM are deferred.
 - Worked example: [Convert TSV into governed CSV](index.html#task-import-tsv) — governed TSV-to-CSV conversion
@@ -2998,4 +3008,4 @@ Governed GUI metadata and report; Introduced: 63.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r45p9 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r45p10 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
