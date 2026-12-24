@@ -1,6 +1,6 @@
 # Data Sculptor user documentation
 
-Build 65 LABS candidate | Human documentation 2026-12-24 d44d | Language reference r45d
+Build 65 LABS candidate | Human documentation 2026-12-24 d44e | Language reference r45h
 
 Development snapshot, distinct from the production route. Supported = available in Build 65; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
@@ -8,7 +8,13 @@ Development snapshot, distinct from the production route. Supported = available 
 
 Data Sculptor is proudly designed and developed in Canada, from Red5Sorcery’s Halifax, Nova Scotia base. Its human-led Canadian collaboration embraces dignity, integrity, rigor, professional judgment and accountability. Data sovereignty, accessible desktop-first design, local processing and private Suitcases express those principles in the product.
 
-AI assistance is openly acknowledged in development. ChatGPT (OpenAI), affectionately called Spock in the project, and other AI tools support research, design and engineering under the founder’s direction. AI systems do not have citizenship or nationality: the Canadian identity belongs to the project and the collaboration, not the AI providers. Human judgment and accountability remain central. Canadian development does not imply Canadian AI-provider ownership, external service data residency or guaranteed legal compliance; disclose only authorized context to any external AI.
+Data Sculptor explicitly credits Tarjin Rahman & Spock (ChatGPT). This is a human-led, AI-built collaboration, not simply a product that received occasional AI advice. Tarjin Rahman, the founder and product architect, brought the vision, domain knowledge, research questions, product judgment and release decisions. Much of the development began with him asking questions: What should the software do? How can it work better? What evidence would establish that it works? Those questions directed iterative design, implementation, testing and refinement.
+
+Spock, the project name for ChatGPT (OpenAI), has been the principal AI engineering collaborator and builder. It translated questions and requirements into architectural proposals, implementation plans, substantial working source code, test cases and research tooling. Its contribution has included developing and refining the browser-native Rust/WebAssembly and JavaScript implementation, streaming CSV processing and selective column materialization, the workspace interface and Work Order navigation, DS-WORKFLOW and DS-CALC, import and transformation capabilities, Suitcase certification, Receipts and Certificate-linked provenance, DS-DIRECTORY and DS-DATASTORY. It has also helped write automated regression tests, diagnose and repair defects, develop benchmarking scripts and validation procedures, document capabilities, and prepare and maintain releases. Other AI tools have contributed to the project as well.
+
+In the founder’s own assessment, Spock performed roughly 99% of the hands-on implementation work. This is his informal assessment of the collaboration, not an independently measured allocation of code, hours, or legal authorship. The acknowledgement recognizes the substantial engineering labour performed with AI; it does not diminish the human product direction, review, real-machine testing, research decisions and approval of releases that made the work possible.
+
+Human judgment and accountability remain central. AI systems do not have citizenship or nationality: the Canadian identity belongs to the project and the collaboration, not the AI providers. This attribution does not imply AI ownership, provider endorsement, Canadian AI-provider ownership, external service data residency or guaranteed legal compliance. AI-generated work requires review and validation, and users should disclose only authorized context to any external AI.
 
 ## DS-DASHBOARD — planned standalone HTML snapshots with full provenance
 
@@ -2992,4 +2998,4 @@ Governed GUI metadata and report; Introduced: 63.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r45d language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r45h language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.

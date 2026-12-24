@@ -15,7 +15,7 @@ const hash=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
 const payload=html.toString().match(/<script id="ai-documentation" type="application\/json">([\s\S]+?)<\/script>/);
 test("canonical guide, embedded text, generated PDF and manifest agree",()=>{
   assert.equal(manifest.source,"DS-WORKFLOW-LANGUAGE-REFERENCE.md");
-  assert.equal(manifest.revision,"2026-12-24 r45g");
+  assert.equal(manifest.revision,"2026-12-24 r45h");
   assert.equal(hash(source),manifest.source_sha256);
   assert.equal(hash(html),manifest.page_sha256);
   assert.equal(hash(pdf),manifest.pdf_sha256);
@@ -89,8 +89,8 @@ test("documented literal DS-CALC escapes execute correctly and survive workflow 
   assert.equal(programs[1],"RETURN 'A"+slash+slash+"nB';");
   await verify(programs[0],"A\nB");
   await verify(programs[1],"A"+slash+"nB");
-  assert.match(md,/2026-12-24 r45g \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
-  assert.match(html.toString(),/2026-12-24 r45g \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
+  assert.match(md,/2026-12-24 r45h \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
+  assert.match(html.toString(),/2026-12-24 r45h \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
 });
 
 test("worked three-layer example matches canonical serialization and executes after import",async()=>{
@@ -253,7 +253,7 @@ test("inherited r05 canonical YEAR fragments split a JSON escape and import exac
 });
 test("r23 rendered PDF contains the clarified contract and exact YEAR escape fragments",()=>{
  const cp=require("node:child_process"),text=cp.execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
- for(const x of ["2026-12-24 r45g","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
+ for(const x of ["2026-12-24 r45h","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
 });
 
 test("Build 64 published guides and download links match the implemented evidence contract",()=>{
@@ -471,4 +471,8 @@ test("DS-DASH distinguishes all three publication dates and preserves historical
   const doc=raw.replace(/\s+/g," ");
   for (const phrase of ["Reporting period","Data as-of date","Publication timestamp","actual successful HTML generation date and time in UTC","Historical dashboard versioning","predecessor identity/hash and reason for revision","Never silently overwrite or refresh prior snapshots","not implemented in Build 65"]) assert(doc.includes(phrase),phrase);
  }
+});
+
+test("development credit explicitly recognizes principal AI engineering contribution",()=>{
+ for(const raw of [source.toString(),html.toString(),JSON.parse(payload[1])]){const text=raw.replace(/&amp;/g,"&").replace(/\s+/g," ");for(const phrase of ["Tarjin Rahman & Spock (ChatGPT)","principal AI engineering collaborator and builder","substantial working source code","roughly 99% of the hands-on implementation work","not an independently measured allocation","Human judgment and accountability remain central"])assert(text.includes(phrase),phrase);}
 });

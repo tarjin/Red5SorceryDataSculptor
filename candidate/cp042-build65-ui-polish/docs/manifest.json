@@ -1,11 +1,11 @@
 {
   "candidate": "Build 65",
-  "revision": "2026-12-24 d44d",
-  "language_revision": "2026-12-24 r45d",
+  "revision": "2026-12-24 d44e",
+  "language_revision": "2026-12-24 r45h",
   "language_sha256": {
-    "source_sha256": "465899180a16a0cdd139cc6096343e5e665bc9055bab6148895296a9a288677b",
-    "page_sha256": "f5f781a87731c1aed50164f7662d9fc4ba63a1aa82ee4b785259b1242a91990d",
-    "pdf_sha256": "ea452e94623773a8d4b84076426e8e6795a7e40e40d7ddb34454670bc1b16164"
+    "source_sha256": "63d03f751e81efc212043034ed2f4e7793c81ab68581cb1cd8c9c57bcab13a2c",
+    "page_sha256": "a44d53c5132f92a1b3ea9ed3ab2158433e20f3ff542030e5923e3a465195ae9d",
+    "pdf_sha256": "4569f89dcb27b6da5f9b7eb9dc83a7e229f40d643e0fd4889a8b72abd29493ae"
   },
   "feature_count": 44,
   "task_count": 75,
@@ -13,10 +13,10 @@
   "sha256": {
     "features.tsv": "2cc35b4986611129fbcc18eac42d9de6afa0468aff4d215e85f4a3ed385ea0c8",
     "how-to.tsv": "21e6cde8146bf8f7a0b7f8dd7e75319af00433eff186a58d21daabfc227b152b",
-    "page.template.html": "6150a709032c7d3fc6000cfa984dede850ace6ad3f2c510cf44c1dfbe9cb1a35",
-    "index.html": "b666ac62e068ec20402c6bc041821e80ccb41f21c9c6fcd5e64a1de6cb7d400c",
-    "USER-DOCUMENTATION.md": "abb63ecce9352acef7a85814a8dd2fdc5ac606722bc309434ade8c7a3cca6ce0",
-    "USER-DOCUMENTATION.pdf": "667627653efc91055b73cea2ec354bbc12917c8cf9a5b29d4298f6dfd531ab27",
+    "page.template.html": "3aea92cc5783431ec8cdd7ff2a5e3e2d9ca8796d21b1858cb782f6a30e73925f",
+    "index.html": "0958fc93fc748933332525d540a9d96893db71fcaa30bcbae24e2b762b9731d8",
+    "USER-DOCUMENTATION.md": "f1b868203289588d7f48ab60aa0c0fab91533938627cf654b9d041c6d6e61e3f",
+    "USER-DOCUMENTATION.pdf": "a8c875c04a6bab4aa8bdab1e8b9df4675e44909143353af14c1dd8cb9454ca0c",
     "how-to-recipes.json": "1a46dd6121002f68ed7b97de6a3f32b0cb2c47332bcd49dc0aabd028bc81977d",
     "HOW-TO-EXAMPLES.zip": "6673b47483e7656ffb80c9e6298c4ac9450e3dbb33e715560b330745d13a1319"
   }
