@@ -174,3 +174,11 @@ test("Directory and Data Story use plain user-facing labels while retaining nati
  assert.match(story,/navigate\("DS-DATASTORY"\)/);assert.match(story,/\[DS-DATASTORY\]/);
  for(const n of ["directory-ui.js","datastory-ui.js"]){const hash=crypto.createHash("sha256").update(read(n)).digest("hex");assert.ok(launch.includes('["'+n+'","'+hash+'"]'))}
 });
+
+test("Main workflow panel uses the user-facing Workflow label and preserves the technical panel ID",()=>{
+ const ui=read("workflow-ui.js"),launch=read("index.html");
+ assert.match(ui,/panel.id = "ds30-workflow"/);assert.match(ui,/panel.setAttribute\("aria-label","Workflow"\)/);
+ assert.match(ui,/<h2 style="margin:0;font-size:19px">Workflow<\/h2>/);
+ assert.match(ui,/DS-WORKFLOW parser/);
+ const hash=crypto.createHash("sha256").update(ui).digest("hex");assert.ok(launch.includes('["workflow-ui.js","'+hash+'"]'));
+});

@@ -214,11 +214,11 @@ function ds30InstallConsolePresentation(){
 function ds30Install() {
   const panel = document.createElement("section");
   panel.id = "ds30-workflow";
-  panel.setAttribute("aria-label","DS-WORKFLOW");
+  panel.setAttribute("aria-label","Workflow");
   panel.style.cssText="border:1px solid #544764;border-radius:10px;margin:12px 18px;padding:14px;background:var(--panel,#17131f);";
   panel.innerHTML=`
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <h2 style="margin:0;font-size:19px">DS-WORKFLOW</h2>
+      <h2 style="margin:0;font-size:19px">Workflow</h2>
       <a id="ds30-ai-assistance" href="ai/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;color:#a7f3df;background:#163b38;border:1px solid #49ad9e;border-radius:7px;padding:8px 13px;text-decoration:none;font-weight:600"><span aria-hidden="true" style="color:#75e6cc">✦</span> AI Assistance</a>
       <div role="group" aria-label="Workflow file actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <button type="button" id="ds30-open" class="primary">Open Workflow</button>
