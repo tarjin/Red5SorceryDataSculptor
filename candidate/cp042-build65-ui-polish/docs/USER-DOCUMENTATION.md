@@ -1,8 +1,14 @@
 # Data Sculptor user documentation
 
-Build 65 LABS candidate | Human documentation 2026-12-23 d44 | Language reference r45
+Build 65 LABS candidate | Human documentation 2026-12-23 d44a | Language reference r45a
 
 Not production Build 64. Supported = available in Build 65; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
+
+## Cloak Files — external, private utility
+
+Cloak Files is a GUI-only action in DS-DIRECTORY → More. It opens a concise purple-themed description of advanced steganography (concealment, not encryption) and, only when the user selects the external link, opens the separate CloakYourSecrets.com product in a new tab. It is available for any file or output, not just CSV. Data Sculptor does not cloak files or automatically pass filenames, paths, contents, Suitcase identifiers, metadata or selected artifacts to the external product.
+
+Privacy boundary: Cloak Files has no DS-STEPS or DS-WORKFLOW syntax, generated program, Work Order, Receipt, Certificate entry, Data Story event, execution or performance console record, directory annotation, cloaking-related telemetry or persistent activity log. Do not record the dialog opening, link click or cloaking outcome in DS. The user chooses files independently in the external product. This does not remove auditability from governed analytical transformations; planned DS-SCRUB and statistical disclosure controls remain governed and auditable. Separate browser, operating-system and external-product behavior is outside the DS logging commitment.
 
 > **Before every governed task:** Choose and certify the Personal Suitcase with your required 8–150 character self-declared Certifier ID. For an executable Work Order, select or create a Master Work Order. Browse the Feature catalogue, explicitly Add Work Order, select the actual Store and aliases, review settings and Run. Confirm each output and Receipt before a dependent Work Order.
 
@@ -2952,4 +2958,4 @@ Governed GUI metadata and report; Introduced: 63.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r45 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r45a language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.

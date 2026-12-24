@@ -2,7 +2,13 @@
 
 **Red5Sorcery Data Sculptor | CP042 Build 65 UI polish LABS candidate**
 
-Documentation revision: 2026-12-23 r45 (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Applies to the isolated Build 65 development candidate, not production Build 64. Build 28 is the frozen research benchmark.
+Documentation revision: 2026-12-23 r45a (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Applies to the isolated Build 65 development candidate, not production Build 64. Build 28 is the frozen research benchmark.
+
+## Cloak Files — external, private utility
+
+Cloak Files is a GUI-only action in DS-DIRECTORY → More. It opens a concise purple-themed description of advanced steganography (concealment, not encryption) and, only when the user selects the external link, opens the separate CloakYourSecrets.com product in a new tab. It is available for any file or output, not just CSV. Data Sculptor does not cloak files or automatically pass filenames, paths, contents, Suitcase identifiers, metadata or selected artifacts to the external product.
+
+Privacy boundary: Cloak Files has no DS-STEPS or DS-WORKFLOW syntax, generated program, Work Order, Receipt, Certificate entry, Data Story event, execution or performance console record, directory annotation, cloaking-related telemetry or persistent activity log. Do not record the dialog opening, link click or cloaking outcome in DS. The user chooses files independently in the external product. This does not remove auditability from governed analytical transformations; planned DS-SCRUB and statistical disclosure controls remain governed and auditable. Separate browser, operating-system and external-product behavior is outside the DS logging commitment.
 
 ## Build 65 — UI polish and terminology
 

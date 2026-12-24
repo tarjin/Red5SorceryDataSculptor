@@ -1,11 +1,11 @@
 {
   "candidate": "Build 64",
-  "revision": "2026-12-23 d40p1",
-  "language_revision": "2026-12-23 r41p1",
+  "revision": "2026-12-23 d40p2",
+  "language_revision": "2026-12-23 r41p2",
   "language_sha256": {
-    "source_sha256": "1858fa825110a11b630160278222b53979d1a26a0efd2d82a96e23aa1b155b34",
-    "page_sha256": "d059e4eff0ef621251e91d861647190c46e2111c6ea47c51b59ad12c1be2c9c4",
-    "pdf_sha256": "afd1f4ba3709e0a76169cf3c30cb9db4b26b28e395e3a0f944f8b074f425c8d1"
+    "source_sha256": "03cdc8740706b57cb1051d9d620bc9d6468e8adef5489057601dc2dca292fcf2",
+    "page_sha256": "57e0c805daa122d050aec3eea4dd71775961595ae7391fe28b2c456836602dae",
+    "pdf_sha256": "f1e4d323dfa6b91df767689824d3ee9356eec6ebaee29d59a16876dfcf053e50"
   },
   "feature_count": 42,
   "task_count": 75,
@@ -13,12 +13,12 @@
   "sha256": {
     "features.tsv": "4e4163112bad75c8604f85170304a0b6ec34fc3045016a54069c11c1024810eb",
     "how-to.tsv": "aaa634d8dac8680629e23286e1fc042b6ed0415330010991380a5aafbe5a667e",
-    "page.template.html": "c97a7fc14f835f10ade6f50477d79e8bb81fa4adb663dc8f67df580038c604b2",
-    "index.html": "d5edbae148414c4b9edae3568317f19005c2c87f8e8eb9d12924e4b59abeb827",
-    "USER-DOCUMENTATION.md": "9815da0e4c9f5b66ef252a7c4053cf666c2ad306075f960f3308a2d191c5deb1",
-    "USER-DOCUMENTATION.pdf": "0bc6e7b14669bef4e15df259e0e33bfec6ef6decdb8ce7d3b45cab53d8e457b7",
+    "page.template.html": "6f2cbd9a6d46c6f55583e853e5b4cb1e9fc62d27e5e37b9b0632d1b1b4cd5313",
+    "index.html": "2eef3323a78ee746a825184e040a9f9e60108a7074d7af9b9ad302ed08c16d69",
+    "USER-DOCUMENTATION.md": "458fb0f3da35e922e0cef637388e03b90dd52c18e0ca41d1c90a72b3a9ab092f",
+    "USER-DOCUMENTATION.pdf": "d792dc5a12d04017b15bda054a5f8ae3d2fd0451b9e4eac47c06931d3697e7ed",
     "how-to-recipes.json": "6ea29443ece8d808650f384ffd301ef2036eeee2a8e48ccc127ff677c46c69c0",
     "HOW-TO-EXAMPLES.zip": "ccb45757e5f47adc21cb03f285164d421a435bba88f7e39811497e691e91a6b8"
   },
-  "publication": "DS Web production; release and research provenance only; frozen candidate r41/d40 unchanged"
+  "publication": "DS Web production; release and research provenance plus GUI-only Cloak Files privacy boundary; frozen candidate r41/d40 unchanged"
 }
