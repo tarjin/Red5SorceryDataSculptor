@@ -44,7 +44,7 @@ function ds65FinalizeNav(){
   for(const node of [headers,fingerprint])node.classList.add("ds46-feature");
   management.querySelector("summary").after(headers,fingerprint);
   const separator=()=>{const el=document.createElement("div");el.className="ds65-nav-separator";el.setAttribute("aria-hidden","true");return el;};
-  getting.after(personal,separator(),prep,analysis,separator(),directory,story,separator(),resources);
+  getting.replaceWith(personal,separator(),prep,analysis,separator(),directory,story,separator(),resources);
   // Existing Work Order tree and its native title/controls are not moved or recreated.
 }
 function ds46Install(){

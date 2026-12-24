@@ -134,6 +134,7 @@ test("Workspace reorganization moves real module controls, preserves all Work Or
    append(...nodes){this.insert(this.children.length,...nodes)}
    prepend(...nodes){this.insert(0,...nodes)}
    after(...nodes){this.parent.insert(this.parent.children.indexOf(this)+1,...nodes)}
+   replaceWith(...nodes){const parent=this.parent,index=parent.children.indexOf(this);this.detach();parent.insert(index,...nodes)}
    querySelector(selector){for(const n of this.children){if(typeof n==="string")continue;if(n.selector===selector||"#"+n.id===selector||n.tag===selector)return n;const deep=n.querySelector(selector);if(deep)return deep;}return null}
  }
  const el=(tag,id,selector)=>{const n=new Element(tag,id);n.selector=selector;return n;};
@@ -143,8 +144,9 @@ test("Workspace reorganization moves real module controls, preserves all Work Or
  const doc={createElement:tag=>el(tag),getElementById:id=>id===root.id?root:null};
  const finalize=vm.runInNewContext(nav.slice(start,end)+";ds65FinalizeNav",{document:doc});
  finalize();
- assert.deepEqual(root.children.filter(x=>x.className!=="ds65-nav-separator"),[heading,getting,personal,prep,analysis,directory,story,resources,workOrdersTitle,tree]);
+ assert.deepEqual(root.children.filter(x=>x.className!=="ds65-nav-separator"),[heading,personal,prep,analysis,directory,story,resources,workOrdersTitle,tree]);
  assert.equal(root.children.filter(x=>x.className==="ds65-nav-separator").length,3);
+ assert.equal(getting.parent,null);assert.equal(personal.parent,root);
  assert.equal(prepNav.children[0].id,"ds65-import-group");assert.deepEqual(prepNav.children[0].children,[convert,formats]);assert.equal(convert.textContent,"Import & Conversion");assert.equal(formats.children[0],tsv);
  assert.deepEqual(prepNav.children.slice(1),[csv,management,transform,filter]);assert.deepEqual(csv.children,[split,combine]);assert.deepEqual(management.children,[manageSummary,headers,fingerprint,select,preview]);assert.deepEqual(analysisNav.children,[frequency,describe,grouped]);assert.equal(tree.parent,root);
  assert.match(nav,/analysisIds=\["frequency","describe","@grouped"\]/);
