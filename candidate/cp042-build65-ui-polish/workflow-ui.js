@@ -336,10 +336,10 @@ function ds30Install() {
   let loaded=null,busy=false,reading=false,choosing=false,certRequest=null,approval=null,validation=null,executionResult=null,executionStage="",serial=0,importError="",pendingFilename="";
   const el=id=>document.getElementById(id);
   const report=msg=>{el("ds30-status").textContent=msg;};
-  // The full Workflow panel now lives only on Personal Suitcases. Navigate
-  // there for an explicitly requested workflow preview or full-run outcome.
-  function focusWorkflowHome(id){
-    if(view!=="Suitcases"){view="Suitcases";selection=null;render();}
+  // Workflow is a dedicated workspace. Navigate there for an explicitly
+  // requested preview or full-run outcome, without changing draft contents.
+  function focusWorkflowWorkspace(id){
+    if(view!=="Workflow"){view="Workflow";selection=null;render();}
     el(id)?.scrollIntoView?.({block:"center",behavior:"smooth"});
   }
   // Called only from the existing materializer; never author from a later draft.
@@ -677,11 +677,11 @@ function ds30Install() {
   const manualAvailable=()=>!busy&&!reading&&!lock()&&manualResult?.target===suitcase&&!!manualResult?.text;
   el("ds30-manual-view").onclick=()=>{
     if(!manualAvailable())return;
-    const fromEditor=view!=="Suitcases",box=el("ds30-manual-preview-box");
+    const fromEditor=view!=="Workflow",box=el("ds30-manual-preview-box");
     box.hidden=fromEditor?false:!box.hidden;
     if(!box.hidden){
       ds30PaintPreview(el("ds30-manual-preview"),manualResult.text);
-      if(fromEditor)focusWorkflowHome("ds30-manual-result");else box.scrollIntoView?.({block:"nearest"});
+      if(fromEditor)focusWorkflowWorkspace("ds30-manual-result");else box.scrollIntoView?.({block:"nearest"});
     }
   };
   el("ds30-manual-export").onclick=()=>{
@@ -725,7 +725,7 @@ function ds30Install() {
     // fresh-certification and dependency guard, using the real editable draft.
     if(materialize&&activeBinding()?.masters.includes(r.order)&&loaded.model.jobs.length===1)materialize.onclick=()=>el("ds30-run").onclick();
     const viewButton=el("ds30-editor-view"),exportButton=el("ds30-editor-export");
-    if(viewButton)viewButton.onclick=()=>{if(!manualAvailable()||manualResult.node!==r.node)return;el("ds30-manual-preview-box").hidden=false;ds30PaintPreview(el("ds30-manual-preview"),manualResult.text);focusWorkflowHome("ds30-manual-result");};
+    if(viewButton)viewButton.onclick=()=>{if(!manualAvailable()||manualResult.node!==r.node)return;el("ds30-manual-preview-box").hidden=false;ds30PaintPreview(el("ds30-manual-preview"),manualResult.text);focusWorkflowWorkspace("ds30-manual-result");};
     if(exportButton)exportButton.onclick=()=>{if(manualAvailable()&&manualResult.node===r.node)el("ds30-manual-export").onclick();};
     const refresh=()=>{const out=el("ds30-steps");if(!out)return;try{ds30PaintPreview(out,ds30.stepText(subFrom(r)));}catch(e){ds30PaintPreview(out,"DS-STEPS not ready: "+e.message,true);}refreshCurrentPreview();};
     refresh();
@@ -887,19 +887,19 @@ function ds30Install() {
       if(validation!==check||approval!==ticket)return;
       check.phase="failed";check.inputs=null;report("Workflow stopped: "+e.message);
     }finally{
-      if(validation===check&&approval===ticket){update();if(check.phase!=="ready")focusWorkflowHome("ds30-run");}
+      if(validation===check&&approval===ticket){update();if(check.phase!=="ready")focusWorkflowWorkspace("ds30-run");}
     }
   }
   async function run() {
     if(busy||reading||!loaded||lock())return;
     let r=null,model,text;
     const target=suitcase;
-    if(!canExecute()||loaded.model.jobs.length!==1){report("A newly certified Suitcase, verified required files, and exactly one supported Work Order are required.");focusWorkflowHome("ds30-status");return;}
+    if(!canExecute()||loaded.model.jobs.length!==1){report("A newly certified Suitcase, verified required files, and exactly one supported Work Order are required.");focusWorkflowWorkspace("ds30-status");return;}
     try{
       const group=bindingOrders();text=exportWorkspace(group,false);model=ds30.parse(text);
       if(model.jobs.length!==1)throw Error("Execute Workflow requires exactly one supported Work Order. Execute individual Work Orders in the Workspace or close the workflow.");
       r=lookup(group[0].workOrders[0].id);
-    }catch(e){report("Workflow stopped: "+e.message);focusWorkflowHome("ds30-status");return;}
+    }catch(e){report("Workflow stopped: "+e.message);focusWorkflowWorkspace("ds30-status");return;}
     const j=model.jobs[0],executionApproval=approval,verifiedInputs=validation.inputs;
     clearGuidance();executionResult=null;executionStage="Checking required files…";busy=true;update();
     try{
@@ -1006,16 +1006,16 @@ function ds30Install() {
       executionResult={workflow:loaded,target,suitcase:target.name,source:j.source,store:executed?.store??j.store,rows:p.ds30CommittedRows,columns:p.chosen.length,receipt:p.ds30ReceiptFilename,summary:s.summary,text:executed?.text??text};
       report("Workflow completed · "+s.summary);
     }catch(e){report("Workflow stopped: "+e.message);}
-    finally{if(r)ds30WorkflowRefs.delete(r);busy=false;executionStage="";update();focusWorkflowHome(executionResult?"ds30-result":"ds30-status");}
+    finally{if(r)ds30WorkflowRefs.delete(r);busy=false;executionStage="";update();focusWorkflowWorkspace(executionResult?"ds30-result":"ds30-status");}
   }
   el("ds30-result-directory").onclick=()=>{if(!executionResult||executionResult.target!==suitcase||busy||lock())return;view="Directory";selection=null;render();el("heading")?.scrollIntoView?.({block:"start",behavior:"smooth"});};
   el("ds30-run").onclick=()=>{
     if(busy||reading||choosing||!loaded||lock())return;
     if(loaded.model.jobs.length!==1)return run();
-    if(!approved()){focusWorkflowHome("ds30-run");return guideSuitcase();}
+    if(!approved()){focusWorkflowWorkspace("ds30-run");return guideSuitcase();}
     if(validation?.phase==="checking")return;
     if(validation?.phase==="failed"){
-      focusWorkflowHome("ds30-run");validation={approval,phase:"checking",inputs:null};report("Checking required Suitcase files…");update();return validateApproval(validation);
+      focusWorkflowWorkspace("ds30-run");validation={approval,phase:"checking",inputs:null};report("Checking required Suitcase files…");update();return validateApproval(validation);
     }
     if(canExecute())return run();
   };

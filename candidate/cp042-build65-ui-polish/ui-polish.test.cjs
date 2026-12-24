@@ -141,14 +141,14 @@ test("Workspace reorganization moves real module controls, preserves all Work Or
    querySelector(selector){for(const n of this.children){if(typeof n==="string")continue;if(n.selector===selector||"#"+n.id===selector||n.tag===selector)return n;const deep=n.querySelector(selector);if(deep)return deep;}return null}
  }
  const el=(tag,id,selector)=>{const n=new Element(tag,id);n.selector=selector;return n;};
- const root=el("div","ds46-nav-scroll"),heading=el("div","workspaces-title"),getting=el("button","getting",'[data-view="Getting Started"]'),personal=el("button","personal",'[data-view="Suitcases"]'),prep=el("details","ds65-feature-explorer"),prepNav=el("nav","ds46-catalogue"),management=el("details","ds65-management-group"),manageSummary=el("summary"),select=el("button","select"),preview=el("button","preview"),transform=el("details","transform"),filter=el("details","filter"),analysis=el("details","ds65-analysis-explorer"),analysisNav=el("nav","ds65-analysis-catalogue"),frequency=el("button","frequency"),describe=el("button","describe"),grouped=el("button","grouped"),resources=el("nav","ds56-resources"),convert=el("button","ds60-convert-nav"),formats=el("div","ds60-convert-formats"),tsv=el("button","tsv"),headers=el("button","headers",'[data-view="DS-HEADERS"]'),fingerprint=el("button","fingerprint",'[data-view="DS-FINGERPRINT"]'),csv=el("details","ds65-csv-nav"),split=el("button","split"),combine=el("button","combine"),workOrdersTitle=el("div","workorders-title"),tree=el("div","tree"),directory=el("button","directory",'[data-view="Directory"]'),story=el("button","story",'[data-view="DS-DATASTORY"]');
+ const root=el("div","ds46-nav-scroll"),heading=el("div","workspaces-title"),getting=el("button","getting",'[data-view="Getting Started"]'),personal=el("button","personal",'[data-view="Suitcases"]'),workflowNav=el("button","ds65-workflow-nav"),prep=el("details","ds65-feature-explorer"),prepNav=el("nav","ds46-catalogue"),management=el("details","ds65-management-group"),manageSummary=el("summary"),select=el("button","select"),preview=el("button","preview"),transform=el("details","transform"),filter=el("details","filter"),analysis=el("details","ds65-analysis-explorer"),analysisNav=el("nav","ds65-analysis-catalogue"),frequency=el("button","frequency"),describe=el("button","describe"),grouped=el("button","grouped"),resources=el("nav","ds56-resources"),convert=el("button","ds60-convert-nav"),formats=el("div","ds60-convert-formats"),tsv=el("button","tsv"),headers=el("button","headers",'[data-view="DS-HEADERS"]'),fingerprint=el("button","fingerprint",'[data-view="DS-FINGERPRINT"]'),csv=el("details","ds65-csv-nav"),split=el("button","split"),combine=el("button","combine"),workOrdersTitle=el("div","workorders-title"),tree=el("div","tree"),directory=el("button","directory",'[data-view="Directory"]'),story=el("button","story",'[data-view="DS-DATASTORY"]');
  prep.append(prepNav);management.append(manageSummary,select,preview);prepNav.append(management,transform,filter);analysis.append(analysisNav);analysisNav.append(frequency,describe,grouped);csv.append(split,combine);formats.append(tsv);
- root.append(heading,getting,prep,analysis,resources,personal,convert,formats,headers,fingerprint,story,csv,workOrdersTitle,tree,directory);
+ root.append(heading,getting,prep,analysis,resources,personal,workflowNav,convert,formats,headers,fingerprint,story,csv,workOrdersTitle,tree,directory);
  const doc={createElement:tag=>el(tag),getElementById:id=>id===root.id?root:null};
  const finalize=vm.runInNewContext(nav.slice(start,end)+";ds65FinalizeNav",{document:doc});
  finalize();
  const stats=root.querySelector("#ds65-stats-nav"),geo=root.querySelector("#ds65-geo-nav");
- assert.deepEqual(root.children.filter(x=>x.className!=="ds65-nav-separator"),[heading,personal,prep,analysis,stats,geo,directory,story,resources,workOrdersTitle,tree]);
+ assert.deepEqual(root.children.filter(x=>x.className!=="ds65-nav-separator"),[heading,personal,workflowNav,prep,analysis,stats,geo,directory,story,resources,workOrdersTitle,tree]);
  for(const [button,label] of [[stats,"STATS"],[geo,"GEO"]]){assert.equal(button.tag,"button");assert.equal(button.disabled,true);assert.equal(button.type,"button");assert.equal(button.children[1]," "+label);assert.equal(button.onclick,undefined);assert.equal(button.href,undefined);assert.equal(button.children[0]["aria-hidden"],"true");}
  assert.match(nav,/summary.append\(icon," Profiles"\)/);
  assert.equal(root.children.filter(x=>x.className==="ds65-nav-separator").length,3);
@@ -160,12 +160,12 @@ test("Workspace reorganization moves real module controls, preserves all Work Or
  assert.doesNotMatch(nav,/#ds65-csv-nav[^\n]*::after/);
 });
 
-test("Workflow panel is visible only on the Personal Suitcases workspace",()=>{
+test("Workflow panel is visible only in its dedicated workspace",()=>{
  const nav=read("navigation-ui.js");
  assert.doesNotMatch(nav,/sectionLink\("DS-WORKFLOW"/);
  assert.match(nav,/const workflow=\$\("ds30-workflow"\)/);
  assert.match(nav,/column.append\(workspace,workflow,split,combine\)/);
- assert.match(nav,/workflow.hidden=view!=="Suitcases"/);
+ assert.match(nav,/workflow.hidden=view!=="Workflow"/);
 });
 
 test("Directory and Data Story use plain user-facing labels while retaining native identifiers",()=>{
@@ -282,28 +282,28 @@ test("materialize editor places live read-only DS-STEPS before the native execut
  p.chosen=[];bind(r);assert.match(rendered,/DS-STEPS not ready/);assert.equal(execution,0);assert.equal(native,5);
 });
 
-test("Workflow panel visibility is exclusive to Personal Suitcases, without replacing controls",()=>{
- const nav=read("navigation-ui.js"),anchor='workspace.hidden=utilityActive;workflow.hidden=view!=="Suitcases";';
+test("Workflow panel visibility is exclusive to Workflow, without replacing controls",()=>{
+ const nav=read("navigation-ui.js"),anchor='workspace.hidden=utilityActive||view==="Workflow";workflow.hidden=view!=="Workflow";';
  assert.ok(nav.includes(anchor));
  const paint=vm.runInNewContext("(function(view,utilityActive,workspace,workflow){"+anchor+"})");
  const workspace={},workflow={state:"retained workflow",controls:["open","view","export","run"]};
- for(const view of ["Suitcases","DS46 Feature","Transformations","Preview Data","Directory","DS-DATASTORY","DS-HEADERS","DS65 CSV Utility","Help"]){
+ for(const view of ["Suitcases","Workflow","DS46 Feature","Transformations","Preview Data","Directory","DS-DATASTORY","DS-HEADERS","DS65 CSV Utility","Help"]){
    const utility=view==="DS65 CSV Utility";paint(view,utility,workspace,workflow);
-   assert.equal(workflow.hidden,view!=="Suitcases",view);assert.equal(workspace.hidden,utility);
+   assert.equal(workflow.hidden,view!=="Workflow",view);assert.equal(workspace.hidden,utility||view==="Workflow");
    assert.equal(workflow.state,"retained workflow");assert.equal(workflow.controls.length,4);
  }
- paint("Suitcases",false,workspace,workflow);assert.equal(workflow.hidden,false);
+ paint("Suitcases",false,workspace,workflow);assert.equal(workflow.hidden,true);assert.equal(workspace.hidden,false);paint("Workflow",false,workspace,workflow);assert.equal(workflow.hidden,false);assert.equal(workspace.hidden,true);
 });
-test("explicit workflow preview and imported run outcomes navigate to the retained home panel",()=>{
- const workflow=read("workflow-ui.js"),a=workflow.indexOf("  function focusWorkflowHome("),b=workflow.indexOf("  // Called only",a);
+test("explicit workflow preview and imported run outcomes navigate to the dedicated Workflow workspace",()=>{
+ const workflow=read("workflow-ui.js"),a=workflow.indexOf("  function focusWorkflowWorkspace("),b=workflow.indexOf("  // Called only",a);
  assert(a>=0&&b>a);
  const scrolls=[],renders=[];
  const ctx={view:"Transformations",selection:"work-order",render:()=>renders.push("render"),el:id=>({scrollIntoView:()=>scrolls.push(id)})};
  const focus=vm.runInNewContext("("+workflow.slice(a,b)+")",ctx);
- focus("ds30-manual-result");assert.equal(ctx.view,"Suitcases");assert.equal(ctx.selection,null);assert.equal(renders.length,1);assert.deepEqual(scrolls,["ds30-manual-result"]);
+ focus("ds30-manual-result");assert.equal(ctx.view,"Workflow");assert.equal(ctx.selection,null);assert.equal(renders.length,1);assert.deepEqual(scrolls,["ds30-manual-result"]);
  focus("ds30-result");assert.equal(renders.length,1);assert.deepEqual(scrolls,["ds30-manual-result","ds30-result"]);
- assert.match(workflow,/if\(viewButton\)viewButton.onclick=\(\)=>\{if\(!manualAvailable\(\)\|\|manualResult.node!==r.node\)return;[\s\S]*?focusWorkflowHome\("ds30-manual-result"\)/);
- assert.match(workflow,/update\(\);focusWorkflowHome\(executionResult\?"ds30-result":"ds30-status"\)/);
+ assert.match(workflow,/if\(viewButton\)viewButton.onclick=\(\)=>\{if\(!manualAvailable\(\)\|\|manualResult.node!==r.node\)return;[\s\S]*?focusWorkflowWorkspace\("ds30-manual-result"\)/);
+ assert.match(workflow,/update\(\);focusWorkflowWorkspace\(executionResult\?"ds30-result":"ds30-status"\)/);
  assert.match(workflow,/if\(canExecute\(\)\)return run\(\)/);
  assert.match(workflow,/const refresh=\(\)=>\{const out=el\("ds30-steps"\)/);
 });
@@ -311,7 +311,7 @@ test("shared executed-workflow viewer works from all native editor types, even i
  const workflow=read("workflow-ui.js"),a=workflow.indexOf('  el("ds30-manual-view").onclick=()=>{'),b=workflow.indexOf('  el("ds30-manual-export").onclick=',a);
  assert(a>=0&&b>a);
  const events=[],button={},box={hidden:false,scrollIntoView:()=>events.push("local scroll")},preview={};
- const ctx={view:"Transformations",manualAvailable:()=>true,manualResult:{text:"executed snapshot"},el:id=>({"ds30-manual-view":button,"ds30-manual-preview-box":box,"ds30-manual-preview":preview}[id]),ds30PaintPreview:(_,txt)=>events.push(txt),focusWorkflowHome:id=>{events.push(id);ctx.view="Suitcases";}};
+ const ctx={view:"Transformations",manualAvailable:()=>true,manualResult:{text:"executed snapshot"},el:id=>({"ds30-manual-view":button,"ds30-manual-preview-box":box,"ds30-manual-preview":preview}[id]),ds30PaintPreview:(_,txt)=>events.push(txt),focusWorkflowWorkspace:id=>{events.push(id);ctx.view="Workflow";}};
  vm.runInNewContext(workflow.slice(a,b),ctx);
  button.onclick();assert.equal(box.hidden,false);assert.deepEqual(events,["executed snapshot","ds30-manual-result"]);
  button.onclick();assert.equal(box.hidden,true);assert.equal(events.length,2);

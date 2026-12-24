@@ -49,7 +49,7 @@ function ds65FinalizeNav(){
   const find=selector=>{const el=root.querySelector(selector);if(!el)throw Error("Build 65 navigation anchor missing: "+selector);return el;};
   const getting=root.querySelector('[data-view="Getting Started"]')||Array.from(root.querySelectorAll("button.nav")).find(b=>b.textContent.trim().endsWith("Getting Started"));
   if(!getting)throw Error("Build 65 Getting Started anchor missing");
-  const personal=find('[data-view="Suitcases"]'),prep=find("#ds65-feature-explorer"),analysis=find("#ds65-analysis-explorer");
+  const personal=find('[data-view="Suitcases"]'),workflowNav=find("#ds65-workflow-nav"),prep=find("#ds65-feature-explorer"),analysis=find("#ds65-analysis-explorer");
   const catalogue=find("#ds46-catalogue"),management=find("#ds65-management-group");
   const convert=find("#ds60-convert-nav"),formats=find("#ds60-convert-formats"),csv=find("#ds65-csv-nav");
   const headers=find('[data-view="DS-HEADERS"]'),fingerprint=find('[data-view="DS-FINGERPRINT"]');
@@ -67,7 +67,7 @@ function ds65FinalizeNav(){
     button.append(icon," "+label);return button;
   };
   const stats=futureModule("STATS","ds65-stats-nav","∑"),geo=futureModule("GEO","ds65-geo-nav","◎");
-  getting.replaceWith(personal,separator(),prep,analysis,stats,geo,separator(),directory,story,separator(),resources);
+  getting.replaceWith(personal,workflowNav,separator(),prep,analysis,stats,geo,separator(),directory,story,separator(),resources);
   // Existing Work Order tree and its native title/controls are not moved or recreated.
 }
 function ds46Install(){
@@ -118,6 +118,8 @@ function ds46Install(){
     #ds46-nav-scroll:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
     #ds65-feature-explorer,#ds65-analysis-explorer{min-width:0;margin:0}
     .ds65-nav-separator{height:1px;background:var(--line);margin:6px 6px}
+    #ds65-workflow-nav[aria-current=true]{background:#38244f;border-color:#8258b7;color:#fff}
+    #ds30-workflow h2:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
     .ds65-future-module:disabled{opacity:.65;color:var(--muted);background:transparent;border-color:transparent;cursor:not-allowed}
     #ds65-import-group{margin:1px 3px 6px}
     #ds46-catalogue #ds60-convert-nav{cursor:pointer;padding:7px 8px;font-size:12px;font-weight:650;color:var(--purple);border-radius:5px;text-align:left;width:100%;border:1px solid transparent}
@@ -182,6 +184,15 @@ function ds46Install(){
     return b;
   }
   const suitcaseLink=sidebar.querySelector('[data-view="Suitcases"]');
+  const workflowNav=document.createElement("button");workflowNav.id="ds65-workflow-nav";workflowNav.type="button";workflowNav.className="nav";
+  const workflowIcon=document.createElement("span");workflowIcon.className="sym";workflowIcon.setAttribute("aria-hidden","true");workflowIcon.textContent="↳";
+  workflowNav.append(workflowIcon," Workflow");workflowNav.setAttribute("aria-controls",workflow.id);
+  workflowNav.onclick=()=>{
+    if(lock())return;
+    chosen=null;shortcut=null;view="Workflow";selection=null;render();
+    workflow.scrollIntoView({block:"start",behavior:"instant"});
+    const title=workflow.querySelector("h2");title.setAttribute("tabindex","-1");title.focus({preventScroll:true});
+  };
   const utilityNav=document.createElement("details");utilityNav.id="ds65-csv-nav";
   const utilitySummary=document.createElement("summary");utilitySummary.textContent="CSV Utilities";utilityNav.append(utilitySummary);
   for(const [label,id] of [["Split CSV Files",split.id],["Combine CSV Files",combine.id]]){
@@ -189,7 +200,7 @@ function ds46Install(){
   }
   const encoding=document.createElement("button");encoding.type="button";encoding.className="nav";encoding.id="ds65-encoding-nav";
   encoding.textContent="Windows-1252 CSV to UTF-8";encoding.disabled=true;utilityNav.append(encoding);
-  suitcaseLink.after(utilityNav);
+  suitcaseLink.after(workflowNav,utilityNav);
   for(const [label,ids] of [...groups,["Profiles",analysisIds]]){
     const isAnalysis=label==="Profiles",d=isAnalysis?analysisCatalogue:document.createElement("details");
     if(!isAnalysis){
@@ -245,7 +256,8 @@ function ds46Install(){
     if(view!=="DS46 Feature")chosen=null;
     const utilityActive=view===utilityView&&utilityPanels.has(shortcut);
     if(!utilityActive&&utilityPanels.has(shortcut))shortcut=null;
-    workspace.hidden=utilityActive;workflow.hidden=view!=="Suitcases";
+    workspace.hidden=utilityActive||view==="Workflow";workflow.hidden=view!=="Workflow";
+    workflowNav.setAttribute("aria-current",String(view==="Workflow"));workflowNav.disabled=lock();
     for(const [id,panel] of utilityPanels)panel.hidden=!(utilityActive&&shortcut===id);
     const r=view==="Transformations"&&transformView==="editor"?lookup(selection):null;
     for(const [id,b] of buttons){
@@ -283,7 +295,7 @@ function ds46Install(){
   chooseNode=function(...args){shortcut=null;const v=originalChoose(...args);return v;};
   const originalRenderContent=renderContent;
   renderContent=function(...args){
-    if(view===utilityView)return; // persistent editor is rendered separately; never destroy its form
+    if(view===utilityView||view==="Workflow")return; // persistent panels are rendered separately; never destroy their forms
     if(view!=="DS46 Feature"||!chosen)return originalRenderContent(...args);
     const f=available.get(chosen==="@grouped"?"describe":chosen);
     if(!f)throw Error("Unknown Build 46 feature");
