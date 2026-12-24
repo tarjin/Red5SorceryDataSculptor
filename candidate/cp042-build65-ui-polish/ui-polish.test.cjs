@@ -121,7 +121,7 @@ test("Data Preparation labels agree across workspace and shortcut",()=>{
  const nav=read("navigation-ui.js");
  assert.match(nav,/id="ds46-jump-features" type="button">Data Preparation<\/button>/);
  assert.match(nav,/summary.append\(icon," Data Preparation"\)/);
- assert.match(nav,/analysisIds.includes\(chosen\)\?"Data Analysis \/ ":"Data Preparation \/ "/);
+ assert.match(nav,/analysisIds.includes\(chosen\)\?"Profiles \/ ":"Data Preparation \/ "/);
 });
 
 test("Workspace reorganization moves real module controls, preserves all Work Orders and separates analytics",()=>{
@@ -144,7 +144,10 @@ test("Workspace reorganization moves real module controls, preserves all Work Or
  const doc={createElement:tag=>el(tag),getElementById:id=>id===root.id?root:null};
  const finalize=vm.runInNewContext(nav.slice(start,end)+";ds65FinalizeNav",{document:doc});
  finalize();
- assert.deepEqual(root.children.filter(x=>x.className!=="ds65-nav-separator"),[heading,personal,prep,analysis,directory,story,resources,workOrdersTitle,tree]);
+ const stats=root.querySelector("#ds65-stats-nav"),geo=root.querySelector("#ds65-geo-nav");
+ assert.deepEqual(root.children.filter(x=>x.className!=="ds65-nav-separator"),[heading,personal,prep,analysis,stats,geo,directory,story,resources,workOrdersTitle,tree]);
+ for(const [button,label] of [[stats,"STATS"],[geo,"GEO"]]){assert.equal(button.tag,"button");assert.equal(button.disabled,true);assert.equal(button.type,"button");assert.equal(button.children[1]," "+label);assert.equal(button.onclick,undefined);assert.equal(button.href,undefined);assert.equal(button.children[0]["aria-hidden"],"true");}
+ assert.match(nav,/summary.append\(icon," Profiles"\)/);
  assert.equal(root.children.filter(x=>x.className==="ds65-nav-separator").length,3);
  assert.equal(getting.parent,null);assert.equal(personal.parent,root);
  assert.equal(prepNav.children[0].id,"ds65-import-group");assert.deepEqual(prepNav.children[0].children,[convert,formats]);assert.equal(convert.textContent,"Import & Conversion");assert.equal(formats.children[0],tsv);

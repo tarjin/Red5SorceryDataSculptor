@@ -22,7 +22,7 @@ function ds65AnalysisExplorer(featureExplorer,catalogue){
   const explorer=document.createElement("details");explorer.id="ds65-analysis-explorer";
   const summary=document.createElement("summary");summary.className="nav";summary.id="ds65-analysis-nav";
   const icon=document.createElement("span");icon.className="sym";icon.setAttribute("aria-hidden","true");icon.textContent="▥";
-  summary.append(icon," Data Analysis");explorer.append(summary,catalogue);featureExplorer.after(explorer);
+  summary.append(icon," Profiles");explorer.append(summary,catalogue);featureExplorer.after(explorer);
   return explorer;
 }
 // Run after the inherited UI extensions have registered their real controls.
@@ -44,7 +44,13 @@ function ds65FinalizeNav(){
   for(const node of [headers,fingerprint])node.classList.add("ds46-feature");
   management.querySelector("summary").after(headers,fingerprint);
   const separator=()=>{const el=document.createElement("div");el.className="ds65-nav-separator";el.setAttribute("aria-hidden","true");return el;};
-  getting.replaceWith(personal,separator(),prep,analysis,separator(),directory,story,separator(),resources);
+  const futureModule=(label,id,symbol)=>{
+    const button=document.createElement("button");button.className="nav ds65-future-module";button.type="button";button.id=id;button.disabled=true;
+    const icon=document.createElement("span");icon.className="sym";icon.setAttribute("aria-hidden","true");icon.textContent=symbol;
+    button.append(icon," "+label);return button;
+  };
+  const stats=futureModule("STATS","ds65-stats-nav","∑"),geo=futureModule("GEO","ds65-geo-nav","◎");
+  getting.replaceWith(personal,separator(),prep,analysis,stats,geo,separator(),directory,story,separator(),resources);
   // Existing Work Order tree and its native title/controls are not moved or recreated.
 }
 function ds46Install(){
@@ -95,6 +101,7 @@ function ds46Install(){
     #ds46-nav-scroll:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
     #ds65-feature-explorer,#ds65-analysis-explorer{min-width:0;margin:0}
     .ds65-nav-separator{height:1px;background:var(--line);margin:6px 6px}
+    .ds65-future-module:disabled{opacity:.65;color:var(--muted);background:transparent;border-color:transparent;cursor:not-allowed}
     #ds65-import-group{margin:1px 3px 6px}
     #ds46-catalogue #ds60-convert-nav{cursor:pointer;padding:7px 8px;font-size:12px;font-weight:650;color:var(--purple);border-radius:5px;text-align:left;width:100%;border:1px solid transparent}
     #ds46-catalogue #ds60-convert-nav:hover{background:var(--raised)}
@@ -133,7 +140,7 @@ function ds46Install(){
   sidebar.prepend(ctx);
   const existingTree=$("tree"),catalogue=document.createElement("nav");catalogue.id="ds46-catalogue";catalogue.setAttribute("aria-label","Data Preparation features");
   const featureExplorer=ds65FeatureExplorer(sidebar,catalogue);
-  const analysisCatalogue=document.createElement("nav");analysisCatalogue.id="ds65-analysis-catalogue";analysisCatalogue.setAttribute("aria-label","Data Analysis features");
+  const analysisCatalogue=document.createElement("nav");analysisCatalogue.id="ds65-analysis-catalogue";analysisCatalogue.setAttribute("aria-label","Profiles features");
   const analysisExplorer=ds65AnalysisExplorer(featureExplorer,analysisCatalogue);
   // Build 45 registers some proposed duplicates after their implemented counterparts.
   // Offer only executable Work Order entries; use native fx metadata.
@@ -164,8 +171,8 @@ function ds46Install(){
   const encoding=document.createElement("button");encoding.type="button";encoding.className="nav";encoding.id="ds65-encoding-nav";
   encoding.textContent="Windows-1252 CSV to UTF-8";encoding.disabled=true;utilityNav.append(encoding);
   suitcaseLink.after(utilityNav);
-  for(const [label,ids] of [...groups,["Data Analysis",analysisIds]]){
-    const isAnalysis=label==="Data Analysis",d=isAnalysis?analysisCatalogue:document.createElement("details");
+  for(const [label,ids] of [...groups,["Profiles",analysisIds]]){
+    const isAnalysis=label==="Profiles",d=isAnalysis?analysisCatalogue:document.createElement("details");
     if(!isAnalysis){
       if(label==="Data Management")d.id="ds65-management-group";
       const summary=document.createElement("summary");summary.textContent=label;d.append(summary);
@@ -188,7 +195,7 @@ function ds46Install(){
     }
     if(!isAnalysis)catalogue.append(d);
   }
-  const navScroll=document.createElement("div");navScroll.id="ds46-nav-scroll";navScroll.setAttribute("role","region");navScroll.setAttribute("aria-label","Work Orders, Data Preparation and Data Analysis");
+  const navScroll=document.createElement("div");navScroll.id="ds46-nav-scroll";navScroll.setAttribute("role","region");navScroll.setAttribute("aria-label","Work Orders, Data Preparation and Profiles");
   for(const child of Array.from(sidebar.children))if(child!==ctx)navScroll.append(child);
   sidebar.append(navScroll);
   function jumpTo(el){
@@ -248,7 +255,7 @@ function ds46Install(){
     if(!f)throw Error("Unknown Build 46 feature");
     const label=chosen==="@grouped"?"Grouped Describe Column":f.name;
     document.querySelector(".workhead").hidden=false;
-    $("crumb").textContent=(analysisIds.includes(chosen)?"Data Analysis / ":"Data Preparation / ")+label;$("heading").textContent=label;$("viewstatus").textContent="Available";
+    $("crumb").textContent=(analysisIds.includes(chosen)?"Profiles / ":"Data Preparation / ")+label;$("heading").textContent=label;$("viewstatus").textContent="Available";
     const master=currentMaster(),grouped=chosen==="@grouped";
     const description=grouped?"Calculate descriptive statistics for categories using the Group By controls in Describe Column.":f.desc;
     const body=!suitcase?'<p class="small muted">Choose and certify a Suitcase before creating a Work Order.</p><button id="ds46-choose" class="primary">Choose Suitcase</button>':
