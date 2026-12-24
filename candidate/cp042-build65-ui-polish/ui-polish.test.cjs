@@ -95,7 +95,7 @@ test("Suitcase explanation is a standalone local page with an app return link",(
  assert.doesNotMatch(html,/<script\b|<iframe\b|<(?:img|link)\b[^>]*(?:src|href)="https?:/i);
 });
 
-test("Suitcases workspace title links to help; Features replaces Glossary without cloning controls",()=>{
+test("Suitcases workspace title links to help; Data Preparation replaces Glossary without cloning controls",()=>{
  const nav=read("navigation-ui.js"),start=nav.indexOf("function ds65LinkSuitcasesHeading"),end=nav.indexOf("function ds46Install",start);assert(start>=0&&end>start);
  function el(tag,text=""){return {tag,textContent:text,children:[],append(...items){this.children.push(...items)},replaceChildren(...items){this.children=items},querySelector(sel){return this.children.find(x=>x.id===sel.slice(1))||null},setAttribute(k,v){this[k]=v}}}
  const heading=el("h2","Suitcases"),other=el("h2","Getting Started"),glossary=el("button","Glossary"),getting=el("button","Getting Started"),docs=el("a","Documentation"),side=[getting,glossary,docs];
@@ -106,13 +106,20 @@ test("Suitcases workspace title links to help; Features replaces Glossary withou
  link(other,false);assert.equal(other.children.length,0);
  link(heading,true);const anchor=heading.children[0];assert.equal(anchor.tag,"a");assert.equal(anchor.textContent,"Suitcases");assert.equal(anchor.href,"./how-it-works/");assert.equal(anchor.target,"_blank");assert.equal(anchor.rel,"noopener noreferrer");
  link(heading,true);assert.equal(heading.children[0],anchor);assert.equal(heading.children.length,1);
- const details=explore(sidebar,catalogue);assert.deepEqual(side,[getting,details,docs]);assert.equal(details.tag,"details");assert.equal(details.children[0].id,"ds65-features-nav");assert.equal(details.children[0].children[1]," Features");assert.equal(details.children[1],catalogue);assert.equal(details.children[1].children[0],feature);
+ const details=explore(sidebar,catalogue);assert.deepEqual(side,[getting,details,docs]);assert.equal(details.tag,"details");assert.equal(details.children[0].id,"ds65-features-nav");assert.equal(details.children[0].children[1]," Data Preparation");assert.equal(details.children[1],catalogue);assert.equal(details.children[1].children[0],feature);
  assert.match(nav,/ds65LinkSuitcasesHeading\(\$\("heading"\),view==="Suitcases"\)/);
  assert.match(nav,/featureExplorer\.open=true;jumpTo\(\$\("ds65-features-nav"\)\)/);
 });
 
-test("Features disclosure uses the shared left chevron, without a second trailing indicator",()=>{
+test("Data Preparation disclosure uses the shared left chevron, without a second trailing indicator",()=>{
  const nav=read("navigation-ui.js");
  assert.doesNotMatch(nav,/#ds65-features-nav::after/);
  assert.match(nav,/summary\.className="nav";summary\.id="ds65-features-nav"/);
+});
+
+test("Data Preparation labels agree across workspace and shortcut",()=>{
+ const nav=read("navigation-ui.js");
+ assert.match(nav,/id="ds46-jump-features" type="button">Data Preparation<\/button>/);
+ assert.match(nav,/summary.append\(icon," Data Preparation"\)/);
+ assert.match(nav,/textContent="Data Preparation \/ "\+label/);
 });

@@ -14,7 +14,7 @@ function ds65FeatureExplorer(sidebar,catalogue){
   const explorer=document.createElement("details");explorer.id="ds65-feature-explorer";
   const summary=document.createElement("summary");summary.className="nav";summary.id="ds65-features-nav";
   const icon=document.createElement("span");icon.className="sym";icon.setAttribute("aria-hidden","true");icon.textContent="◈";
-  summary.append(icon," Features");explorer.append(summary,catalogue);glossary.replaceWith(explorer);
+  summary.append(icon," Data Preparation");explorer.append(summary,catalogue);glossary.replaceWith(explorer);
   return explorer;
 }
 function ds46Install(){
@@ -94,9 +94,9 @@ function ds46Install(){
   `;
   document.head.append(style);
   const ctx=document.createElement("div");ctx.id="ds46-context";
-  ctx.innerHTML='<div class="eyebrow">Active workspace</div><strong id="ds46-suitcase">No Suitcase selected</strong><span class="small muted" id="ds46-master">No Master Work Order selected</span><div id="ds46-jumps" role="group" aria-label="Jump within navigation"><button id="ds46-jump-orders" type="button">Work Orders</button><button id="ds46-jump-features" type="button">Features</button></div>';
+  ctx.innerHTML='<div class="eyebrow">Active workspace</div><strong id="ds46-suitcase">No Suitcase selected</strong><span class="small muted" id="ds46-master">No Master Work Order selected</span><div id="ds46-jumps" role="group" aria-label="Jump within navigation"><button id="ds46-jump-orders" type="button">Work Orders</button><button id="ds46-jump-features" type="button">Data Preparation</button></div>';
   sidebar.prepend(ctx);
-  const existingTree=$("tree"),catalogue=document.createElement("nav");catalogue.id="ds46-catalogue";catalogue.setAttribute("aria-label","Feature catalogue");
+  const existingTree=$("tree"),catalogue=document.createElement("nav");catalogue.id="ds46-catalogue";catalogue.setAttribute("aria-label","Data Preparation features");
   const featureExplorer=ds65FeatureExplorer(sidebar,catalogue);
   // Build 45 registers some proposed duplicates after their implemented counterparts.
   // Offer only executable Work Order entries; use native fx metadata.
@@ -151,7 +151,7 @@ function ds46Install(){
     }
     catalogue.append(d);
   }
-  const navScroll=document.createElement("div");navScroll.id="ds46-nav-scroll";navScroll.setAttribute("role","region");navScroll.setAttribute("aria-label","Work Orders and features");
+  const navScroll=document.createElement("div");navScroll.id="ds46-nav-scroll";navScroll.setAttribute("role","region");navScroll.setAttribute("aria-label","Work Orders and Data Preparation");
   for(const child of Array.from(sidebar.children))if(child!==ctx)navScroll.append(child);
   sidebar.append(navScroll);
   function jumpTo(el){
@@ -211,7 +211,7 @@ function ds46Install(){
     if(!f)throw Error("Unknown Build 46 feature");
     const label=chosen==="@grouped"?"Grouped Describe Column":f.name;
     document.querySelector(".workhead").hidden=false;
-    $("crumb").textContent="Feature catalogue / "+label;$("heading").textContent=label;$("viewstatus").textContent="Available";
+    $("crumb").textContent="Data Preparation / "+label;$("heading").textContent=label;$("viewstatus").textContent="Available";
     const master=currentMaster(),grouped=chosen==="@grouped";
     const description=grouped?"Calculate descriptive statistics for categories using the Group By controls in Describe Column.":f.desc;
     const body=!suitcase?'<p class="small muted">Choose and certify a Suitcase before creating a Work Order.</p><button id="ds46-choose" class="primary">Choose Suitcase</button>':
