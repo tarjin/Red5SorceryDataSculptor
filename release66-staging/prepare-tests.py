@@ -33,9 +33,9 @@ for name in ['browser-smoke.cjs','import-browser-smoke.cjs','json-import-browser
   }
   assert.equal(await cat.locator("#ds65-csv-nav").count(),1);''')
     old="const feature=id=>cat.locator('[data-ds46-feature=\"'+id+'\"]');"
-    new="const feature=id=>page.locator('[data-ds46-feature=\"'+id+'\"]');"
+    new_locator="const feature=id=>page.locator('[data-ds46-feature=\"'+id+'\"]');"
     assert s.count(old)==1
-    s=s.replace(old,new)
+    s=s.replace(old,new_locator)
     s=s.replace('assert.equal(await nav.innerText(),"Convert to CSV")','assert.equal(await nav.innerText(),"Import & Conversion")')
     s=s.replace('const groups=cat.locator("details");','const transformGroup=cat.locator("details").filter({has:page.locator("summary",{hasText:"Transformations"})});')
     s=s.replace('groups.nth(1)','transformGroup')
