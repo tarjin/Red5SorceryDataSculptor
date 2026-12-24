@@ -110,3 +110,9 @@ test("Suitcases workspace title links to help; Features replaces Glossary withou
  assert.match(nav,/ds65LinkSuitcasesHeading\(\$\("heading"\),view==="Suitcases"\)/);
  assert.match(nav,/featureExplorer\.open=true;jumpTo\(\$\("ds65-features-nav"\)\)/);
 });
+
+test("Features disclosure uses the shared left chevron, without a second trailing indicator",()=>{
+ const nav=read("navigation-ui.js");
+ assert.doesNotMatch(nav,/#ds65-features-nav::after/);
+ assert.match(nav,/summary\.className="nav";summary\.id="ds65-features-nav"/);
+});

@@ -68,8 +68,6 @@ function ds46Install(){
     #ds65-feature-explorer{min-width:0;margin:0}
     #ds65-features-nav{list-style:none;cursor:pointer;display:flex;align-items:center;box-sizing:border-box;width:100%;color:var(--text);border:1px solid transparent;border-radius:7px}
     #ds65-features-nav::-webkit-details-marker{display:none}
-    #ds65-features-nav::after{content:"›";margin-left:auto;color:var(--purple)}
-    #ds65-feature-explorer[open]>#ds65-features-nav::after{content:"⌄"}
     #ds65-features-nav:hover{background:var(--raised);border-color:var(--line)}
     #ds65-features-nav:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
     #heading #ds65-suitcase-help{color:inherit;text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:.055em}
