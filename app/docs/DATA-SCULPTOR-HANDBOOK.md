@@ -2,7 +2,7 @@
 
 **Red5Sorcery Data Sculptor | CP042 Build 66 DS Web production**
 
-Handbook revision: 2026-12-24 h04. One authoritative guide for people and AI.
+Handbook revision: 2026-12-24 h05. One authoritative guide for people and AI.
 
 ## Getting started {#start}
 
@@ -11,6 +11,18 @@ Data Sculptor is a private, local-first data workbench. A Personal Suitcase is a
 [How Data Sculptor works](https://red5sorcerydatasculptor.com/app/how-it-works/) · [Open Data Sculptor](https://red5sorcerydatasculptor.com/app/)
 
 Production Build 66. Released 2026-12-24, superseding archived Build 65 while retaining its workspace design and supported workflow contracts. Build 66 migrates 22 Rust/WASM payloads to Rust 1.101.0; one inherited C helper is unchanged (23 production payloads total). The Frequency Distributions discrepancy was resolved before promotion: 10/10 regression checks passed and independent one-million-row results matched byte for byte (SHA-256). All six browser acceptance suites passed on Linux Chrome for Testing 160.0.8195.19 using simulated File System Access; real-disk engine acceptance produced 34 certificate-linked Receipts. See [Build 66 browser acceptance](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/51676078568) and [production deployment](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/51677610806). Full native Windows/Edge/N100 and DS-Portable acceptance remain separate. No measured speed improvement is claimed. Build 28 remains the frozen DS Data Games and whitepaper benchmark; Build 28B/28C toolchain evaluation is a separate research exercise. The formal research programme completed 4,800 trials across 20 eligible engine–hardware pairings; rankings and evidence are available in LABS. Supported = available in Build 66; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
+
+### Sovereignty by Design {#sovereignty-by-design}
+
+Sovereignty by Design is a foundational principle alongside Privacy by Design and Governance by Design. Privacy protects the user's custody of data; governance preserves reviewable analytical evidence; sovereignty supports operational control and long-term institutional continuity. Your data. Your private Suitcases. Your hardware. Your workflows. Your decisions.
+
+DS Web is a hosted distribution channel, but its supported analytical computation runs locally in the browser, without a mandatory research-data upload, hosted analytical database or AI model. Users control their authorized Personal Suitcases, Work Orders, Receipts, Certificates, fingerprints and retained outputs. A hosted application still depends on its distribution origin, platform and browser; local computation is not a promise that a fresh DS Web launch will work without connectivity.
+
+DS-Portable is the planned Windows-only retained installation, not available or offline-qualified today. It is designed to permit supported local work after acquisition and setup without contacting the Red5Sorcery website, a remote activation/licence service, mandatory cloud computation or an AI model. The approved commercial direction remains C$100 CAD per installation on the honour system, a perpetual licence, no subscription and free updates for life. Optional online links, voluntary AI assistance, remote data acquisition and minimal connected usage counting must not become prerequisites for qualified local operation.
+
+Qualification before release: test a fresh offline launch and restart using the retained version-pinned package and compatible supported Windows/browser environment, with internet and the vendor origin blocked. Exercise representative authorized Suitcase operations, GUI and supported workflow execution, certification, linked Receipts/Certificates, retained exports and fingerprint verification. Bundle required assets and matching documentation locally; record manifest hashes, compatible environment, observed network attempts and limitations. Future modules must separately qualify local and offline operation. Planned standalone publications should remain locally readable without an installation, AI or remote assets. This is a requirement, not a reported test result.
+
+This approach supports software and data sovereignty, not guaranteed compliance, absolute security, air-gap certification, ownership of the software source or redistribution rights, or indefinite platform compatibility. Endpoint security, permission management, backups, appropriate methods and independent review remain the user's responsibility. For strategic context, see [InfoQ's 2026 Software Architecture and Design Trends Report](https://www.infoq.com/articles/architecture-trends-2026/) (24 December 2026).
 
 ### Build 66 — inherited Build 65 workspace navigation and visual identity (24 December 2026) {#build65-navigation}
 
@@ -3926,6 +3938,9 @@ Use your preferred AI assistant. Copy or download the Handbook, then share only 
 [Open AI Assistance](https://red5sorcerydatasculptor.com/app/ai/)
 
 ### AI authoring contract
+
+Sovereignty by Design applies when working with AI: author anywhere, execute locally. AI is voluntary, not an execution, hosting, licence or certification requirement. Share only the minimum authorized logical schema, aliases, methods or evidence excerpts necessary; never require private source data, credentials or an entire Suitcase just to propose a workflow. External AI services have their own data handling terms and are not part of DS's local execution boundary. Use only commands supported by the target build, distinguish proposal from observed execution, and require explicit human review, file authorization and certification before governed execution. For retained research, encourage version-matched documentation, compatible software, authorized artifacts and evidence verification. Do not imply that planned DS-Portable functionality has shipped or passed offline acceptance.
+
 
 Apply Explain the method before generating it above. Explain what the calculation or Work Order is meant to accomplish, why its approach matches the confirmed analytical purpose, what assumptions and policies matter, and how a human can independently check it. Prefer understandable, documented steps over opaque code. Do not silently choose a consequential rule.
 
