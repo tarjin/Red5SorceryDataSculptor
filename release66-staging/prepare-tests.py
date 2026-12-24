@@ -42,6 +42,10 @@ for name in ['browser-smoke.cjs','import-browser-smoke.cjs','json-import-browser
     if name=='browser-smoke.cjs':
         assert s.count('/64-candidate/')==1
         s=s.replace('/64-candidate/','/66-production/')
+        # Build 65's unchanged directory-ui.js explicitly sets heading to Directory.
+        old='assert.equal(await heading.innerText(),"DS-DIRECTORY")'
+        assert s.count(old)==1
+        s=s.replace(old,'assert.equal(await heading.innerText(),"Directory")')
         # Hold the synthetic read at an actual pending await rather than race
         # an arbitrary wall-clock delay against browser scheduling.
         old='const files=new Map(),slowReads=new Map();let writes=0;'
