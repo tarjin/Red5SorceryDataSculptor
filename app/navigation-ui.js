@@ -7,6 +7,23 @@ function ds65LinkSuitcasesHeading(heading,active){
   help.title="Learn what a Suitcase is and how Data Sculptor works (opens in a new tab)";
   help.textContent="Suitcases";heading.replaceChildren(help);
 }
+// Build 65: the certified Suitcases workspace leads into the existing source-selection feature.
+function ds65PaintMaterializeShortcut(status,active,certified,busy,selectFeature,openFeature){
+  if(!status||!selectFeature)return;
+  let button=document.getElementById("ds65-materialize-shortcut");
+  if(!button){
+    button=document.createElement("button");button.id="ds65-materialize-shortcut";
+    button.type="button";button.className="primary";
+    button.textContent=selectFeature.textContent;
+    status.before(button);
+  }
+  const ready=active&&certified;
+  button.hidden=!ready;
+  button.disabled=!ready||busy||selectFeature.disabled;
+  button.onclick=()=>{if(!button.hidden&&!button.disabled)openFeature();};
+  // Retain meaningful error or progress states and statuses in other workspaces.
+  status.hidden=ready&&status.textContent.trim()==="Certified · UTF-8 validation available";
+}
 // Reparent the existing catalogue; no duplicate feature controls or change to operations.
 function ds65FeatureExplorer(sidebar,catalogue){
   const glossary=sidebar.querySelector('[data-view="Glossary"]')||Array.from(sidebar.querySelectorAll("button.nav")).find(b=>b.textContent.trim().endsWith("Glossary"));
@@ -112,6 +129,8 @@ function ds46Install(){
     :is(#ds65-features-nav,#ds65-analysis-nav)::-webkit-details-marker{display:none}
     :is(#ds65-features-nav,#ds65-analysis-nav):hover{background:var(--raised);border-color:var(--line)}
     :is(#ds65-features-nav,#ds65-analysis-nav):focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+    #ds65-materialize-shortcut[hidden],#viewstatus[hidden]{display:none!important}
+    #ds65-materialize-shortcut{white-space:normal;max-width:100%;overflow-wrap:anywhere}
     #heading #ds65-suitcase-help{color:inherit;text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:.055em}
     #heading #ds65-suitcase-help:hover{color:var(--purple)}
     #heading #ds65-suitcase-help:focus-visible{outline:2px solid var(--purple);outline-offset:3px;border-radius:2px}
@@ -155,7 +174,7 @@ function ds46Install(){
   const represented=new Set([...groups.flatMap(g=>g[1]),...analysisIds]);
   const other=Array.from(available.keys()).filter(id=>!represented.has(id));
   if(other.length)groups.push(["Other available features",other]);
-  let chosen=null,shortcut=null;
+  let chosen=null,shortcut=null,pendingSelectMaster=null;
   const buttons=new Map();
   function sectionLink(label,id){
     const b=document.createElement("button");b.type="button";b.className="ds46-feature ds46-shortcut";b.textContent=label;b.dataset.ds46Shortcut=id;
@@ -233,6 +252,11 @@ function ds46Install(){
       const selected=!shortcut&&(chosen===id||!!(r?.kind==="procedure"&&(id==="@grouped"?r.node.fxId==="describe"&&!!r.node.ds41?.grouping?.columns?.length:r.node.fxId===id&&!(id==="describe"&&r.node.ds41?.grouping?.columns?.length))));
       b.setAttribute("aria-current",String(selected));b.disabled=lock();
     }
+    ds65PaintMaterializeShortcut($("viewstatus"),view==="Suitcases",!!suitcase,lock(),buttons.get("select"),()=>{
+      if(lock()||!suitcase||view!=="Suitcases")return;
+      featureExplorer.open=true;$("ds65-management-group").open=true;
+      buttons.get("select").click();
+    });
     const add=$("ds46-add"),dest=$("ds46-destination");if(add&&dest)add.disabled=editBlocked()||!dest.value;
     if($("ds46-new"))$("ds46-new").disabled=editBlocked();
     for(const b of sidebar.querySelectorAll("[data-ds46-shortcut]")){
@@ -243,7 +267,17 @@ function ds46Install(){
   // imports, certificate and result scrolling remain intact.
   for(const b of sidebar.querySelectorAll("[data-view]"))b.addEventListener("click",()=>{shortcut=null;paint();showWorkspace();});
   existingTree.addEventListener("click",e=>{if(e.target.closest("[data-select],[data-add]")&&!lock()){shortcut=null;paint();showWorkspace();}});
-  $("nameForm").addEventListener("submit",()=>{if(view==="Transformations"&&!lock())showWorkspace();});
+  $("nameForm").addEventListener("submit",()=>{
+    // Native naming/creation runs first. Invalid input or cancellation creates no Work Order.
+    if(pendingSelectMaster&&pendingSelectMaster.suitcase===suitcase&&!lock()){
+      const fresh=orders.filter(o=>!pendingSelectMaster.ids.has(o.id));
+      if(fresh.length===1){
+        pendingSelectMaster=null;targetOrder=fresh[0].id;buttons.get("select").click();return;
+      }
+    }
+    if(view==="Transformations"&&!lock())showWorkspace();
+  });
+  $("nameDialog").addEventListener("close",()=>{pendingSelectMaster=null;});
   const navObserver=new MutationObserver(()=>paint());navObserver.observe(existingTree,{attributes:true,attributeFilter:["inert"]});
   const originalChoose=chooseNode;
   chooseNode=function(...args){shortcut=null;const v=originalChoose(...args);return v;};
@@ -261,12 +295,19 @@ function ds46Install(){
     const body=!suitcase?'<p class="small muted">Choose and certify a Suitcase before creating a Work Order.</p><button id="ds46-choose" class="primary">Choose Suitcase</button>':
       !orders.length?'<p class="small muted">Create a Master Work Order to organize your operations.</p><button id="ds46-new" class="primary">New Master Work Order</button>':
       '<label class="field"><span>Add to Master Work Order</span><select id="ds46-destination">'+
-      '<option value="">Choose Master Work Order…</option>'+orders.map(o=>'<option value="'+esc(o.id)+'" '+(master?.id===o.id||!master&&orders.length===1?'selected':'')+'>'+esc(o.name)+'</option>').join("")+'</select></label><button id="ds46-add" type="button" class="primary">+ Add Work Order</button>';
-    $("content").innerHTML='<section class="section" id="ds46-feature-card"><div class="sectionbody"><p>'+esc(description)+'</p>'+
+      '<option value="">Choose Master Work Order…</option>'+orders.map(o=>'<option value="'+esc(o.id)+'" '+(master?.id===o.id||!master&&orders.length===1?'selected':'')+'>'+esc(o.name)+'</option>').join("")+'</select></label><button id="ds46-add" type="button" class="primary">+ Add Work Order</button>'+(chosen==="select"?' <button id="ds46-new" type="button">New Master Work Order</button>':'');
+    const sourceNotice=chosen==="select"&&suitcase&&!suitcase.scanError&&Array.isArray(suitcase.files)&&!suitcase.files.some(f=>eligibleSource(f.name))?
+      '<p class="small muted">No source CSV files are currently available. Add a CSV to the Suitcase or use Import &amp; Conversion before materializing.</p>':"";
+    $("content").innerHTML='<section class="section" id="ds46-feature-card"><div class="sectionbody"><p>'+esc(description)+'</p>'+sourceNotice+
       (grouped?'<p class="small muted">The same governed Describe Column editor supports both grouped and ungrouped statistics; choose one or more grouping columns there.</p>':'')+body+
       '<p class="small muted">Browsing does not create a draft or execute an operation.</p></div></section>';
     if($("ds46-choose"))$("ds46-choose").onclick=()=>{if(!lock())$("chooseSuitcase").click();};
-    if($("ds46-new")){$("ds46-new").disabled=editBlocked();$("ds46-new").onclick=()=>{if(!editBlocked())$("newOrder")?.click();};}
+    if($("ds46-new")){$("ds46-new").disabled=editBlocked();$("ds46-new").onclick=()=>{
+      if(editBlocked())return;
+      const nativeNew=$("newOrder");if(!nativeNew)return;
+      if(chosen==="select")pendingSelectMaster={suitcase,ids:new Set(orders.map(o=>o.id))};
+      nativeNew.click();
+    };}
     if($("ds46-add")){
       const dest=$("ds46-destination"),add=$("ds46-add");
       const sync=()=>{add.disabled=editBlocked()||!dest.value;};dest.onchange=sync;sync();

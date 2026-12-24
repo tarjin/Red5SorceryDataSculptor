@@ -704,6 +704,13 @@ function ds30Install() {
   bindSelect=function(r){
     bindOriginal(r);
     const materialize=el("cp042-materialize");
+    // Review the generated steps in the same editor, immediately before the native
+    // execution controls. Move the existing read-only node; never duplicate it.
+    if(materialize&&typeof HTMLElement==="function"&&materialize instanceof HTMLElement){
+      const steps=el("ds30-steps")?.closest(".wo-section");
+      const actions=materialize.closest(".actions")||materialize.parentElement;
+      if(steps&&actions?.parentElement&&!actions.contains(steps)&&!steps.contains(actions))actions.before(steps);
+    }
     // Single imported Work Order: both execution buttons go through the same
     // fresh-certification and dependency guard, using the real editable draft.
     if(materialize&&activeBinding()?.masters.includes(r.order)&&loaded.model.jobs.length===1)materialize.onclick=()=>el("ds30-run").onclick();
@@ -712,7 +719,9 @@ function ds30Install() {
     if(exportButton)exportButton.onclick=()=>{if(manualAvailable()&&manualResult.node===r.node)el("ds30-manual-export").onclick();};
     const refresh=()=>{const out=el("ds30-steps");if(!out)return;try{ds30PaintPreview(out,ds30.stepText(subFrom(r)));}catch(e){ds30PaintPreview(out,"DS-STEPS not ready: "+e.message,true);}refreshCurrentPreview();};
     refresh();
-    for(const node of document.querySelectorAll("[data-cp042-store],[data-cp042-alias],textarea:not([readonly])"))node.addEventListener("input",refresh);
+    for(const node of document.querySelectorAll("[data-cp042-store],[data-cp042-alias],textarea:not([readonly])")){
+      node.addEventListener("input",refresh);node.addEventListener("change",refresh);
+    }
   };
   function paintPurposeRequirement(){
     const field=el("cp040Purpose");

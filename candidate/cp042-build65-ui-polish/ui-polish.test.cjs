@@ -221,3 +221,63 @@ test("certification row uses equal label metrics, top alignment and a neutral op
  assert.match(html,/id="ds50Project" aria-describedby="ds50ProjectHelp" type="text"/);
  assert.doesNotMatch(html,/id="ds50Project"[^>]*\srequired[\s>]/);
 });
+
+test("certified Suitcases workspace replaces only the redundant badge; the shortcut delegates to the existing feature",()=>{
+ const nav=read("navigation-ui.js"),start=nav.indexOf("function ds65PaintMaterializeShortcut"),end=nav.indexOf("// Reparent",start);
+ assert(start>=0&&end>start);
+ const nodes=[],status={textContent:"Ready to choose",before(b){nodes.push(b)}},feature={textContent:"Select Source and Materialize Columns",disabled:false};
+ const document={getElementById:id=>nodes.find(b=>b.id===id),createElement:tag=>({tag})};
+ const paint=vm.runInNewContext("("+nav.slice(start,end)+")",{document});
+ let clicks=0;const choose=()=>clicks++;
+ paint(status,true,false,false,feature,choose);
+ const b=nodes[0];assert.equal(b.hidden,true);assert.equal(b.disabled,true);assert.equal(status.hidden,false);b.onclick();assert.equal(clicks,0);
+ status.textContent="Certified · UTF-8 validation available";
+ paint(status,true,true,false,feature,choose);
+ assert.equal(b.hidden,false);assert.equal(b.disabled,false);assert.equal(status.hidden,true);assert.equal(b.className,"primary");assert.equal(b.textContent,feature.textContent);
+ b.onclick();assert.equal(clicks,1);
+ paint(status,true,true,true,feature,choose);assert.equal(b.disabled,true);b.onclick();assert.equal(clicks,1);
+ feature.disabled=true;paint(status,true,true,false,feature,choose);assert.equal(b.disabled,true);b.onclick();assert.equal(clicks,1);
+ feature.disabled=false;status.textContent="Directory scan failed";paint(status,true,true,false,feature,choose);assert.equal(status.hidden,false);
+ status.textContent="Available";paint(status,false,true,false,feature,choose);assert.equal(b.hidden,true);assert.equal(status.hidden,false);b.onclick();assert.equal(clicks,1);
+ status.textContent="Ready to choose";paint(status,true,false,false,feature,choose);assert.equal(b.hidden,true);assert.equal(status.hidden,false);assert.equal(nodes.length,1);
+ assert.match(nav,/if\(lock\(\)\|\|!suitcase\|\|view!=="Suitcases"\)return;\s*featureExplorer\.open=true;\$\("ds65-management-group"\)\.open=true;\s*buttons\.get\("select"\)\.click\(\);/);
+ assert.match(nav,/#ds65-materialize-shortcut\[hidden\],#viewstatus\[hidden\]\{display:none!important\}/);
+});
+
+test("creating a Master Work Order from source selection resumes setup only after successful native creation",()=>{
+ const nav=read("navigation-ui.js"),start=nav.indexOf('  $("nameForm").addEventListener("submit",()=>{'),end=nav.indexOf("  const navObserver=",start);
+ assert(start>=0&&end>start);
+ const form={},dialog={},suitcase={},orders=[],buttons=new Map(),events=[];
+ form.addEventListener=(name,fn)=>form[name]=fn;dialog.addEventListener=(name,fn)=>dialog[name]=fn;
+ buttons.set("select",{click:()=>events.push("select")});
+ const run=vm.runInNewContext("(function(){let pendingSelectMaster=null,targetOrder=null;"+nav.slice(start,end)+";return {start:()=>pendingSelectMaster={suitcase,ids:new Set(orders.map(o=>o.id))},target:()=>targetOrder};})()",{
+   $:id=>id==="nameForm"?form:dialog,suitcase,orders,buttons,lock:()=>false,view:"Transformations",showWorkspace:()=>events.push("show")
+ });
+ run.start();form.submit();assert.deepEqual(events,["show"]);assert.equal(run.target(),null);
+ orders.push({id:"m1"});form.submit();assert.deepEqual(events,["show","select"]);assert.equal(run.target(),"m1");
+ run.start();dialog.close();orders.push({id:"m2"});form.submit();assert.deepEqual(events,["show","select","show"]);assert.equal(run.target(),"m1");
+ assert.match(nav,/targetOrder=destination\.order\.id;view="Transformations";transformView="library";addProcedure\(f\.id\);showWorkspace\(\);/);
+ assert.match(nav,/No source CSV files are currently available/);
+});
+
+test("materialize editor places live read-only DS-STEPS before the native execution row and refreshes the exact draft",()=>{
+ const workflow=read("workflow-ui.js"),core=require("./workflow-core.js");
+ const subStart=workflow.indexOf("  function subFrom("),subEnd=workflow.indexOf("  function exportWorkspace(",subStart);
+ const bStart=workflow.indexOf("  bindSelect=function(r){",workflow.indexOf("// Per-transformation DS-STEPS")),bEnd=workflow.indexOf("  function paintPurposeRequirement",bStart);
+ assert(subStart>=0&&subEnd>subStart&&bStart>=0&&bEnd>bStart);
+ class HTMLElement{constructor(){this.listeners={};this.parentElement={};}closest(s){return s===".actions"?actions:steps;}contains(){return false;}before(n){this.beforeNode=n;}addEventListener(ev,fn){this.listeners[ev]=fn;}}
+ const materialize=new HTMLElement(),out=new HTMLElement(),steps=new HTMLElement(),actions=new HTMLElement(),store=new HTMLElement(),alias=new HTMLElement();
+ const state={items:[]},r={node:{name:"Materialize",fxId:"select",enabled:true,notes:""},order:{}};
+ const p={name:"example.csv",ok:true,headers:["ID","Value"],chosen:[],alias:"Analysis",edits:{}};
+ let rendered="",native=0,execution=0;materialize.onclick=()=>execution++;
+ const initial=materialize.onclick;
+ const context={HTMLElement,el:id=>({"cp042-materialize":materialize,"ds30-steps":out}[id]),bindOriginal:()=>native++,activeBinding:()=>null,ds30:core,state:()=>state,draftFor:()=>{},aliasDefault:(p,i)=>p.headers[i],ds30PaintPreview:(_,text)=>rendered=text,refreshCurrentPreview:()=>{},document:{querySelectorAll:()=>[store,alias]}};
+ const bind=vm.runInNewContext("(function(){let bindSelect;"+workflow.slice(subStart,subEnd)+workflow.slice(bStart,bEnd)+";return bindSelect;})()",context);
+ bind(r);assert.match(rendered,/DS-STEPS not ready: Choose one enabled source/);assert.equal(actions.beforeNode,steps);assert.equal(materialize.onclick,initial);assert.equal(execution,0);
+ state.items=[p];bind(r);assert.match(rendered,/Inspect the source and select columns/);
+ p.chosen=[1];bind(r);assert.match(rendered,/SOURCE 'example\.csv'/);assert.match(rendered,/COLUMN 1 AS 'ID'/);assert.match(rendered,/MATERIALIZE/);
+ p.edits[0]="Identifier";alias.listeners.input();assert.match(rendered,/COLUMN 1 AS 'Identifier'/);
+ p.alias="Updated";store.listeners.change();assert.match(rendered,/STORE AS 'Updated'/);
+ p.chosen=[1,2];bind(r);assert.match(rendered,/COLUMN 2 AS 'Value'/);
+ p.chosen=[];bind(r);assert.match(rendered,/DS-STEPS not ready/);assert.equal(execution,0);assert.equal(native,5);
+});
