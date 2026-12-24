@@ -2,7 +2,7 @@
 
 **Red5Sorcery Data Sculptor | CP042 Build 65 UI polish LABS candidate**
 
-Documentation revision: 2026-12-24 r45j (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Applies to the isolated Build 65 development snapshot, not the production route at /app/. Build 65 was promoted on 24 December 2026. Build 28 is the frozen research benchmark.
+Documentation revision: 2026-12-24 r45k (Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY). Applies to the isolated Build 65 development snapshot, not the production route at /app/. Build 65 was promoted on 24 December 2026. Build 28 is the frozen research benchmark.
 
 ## Canadian identity and human-led AI collaboration
 
@@ -67,6 +67,12 @@ The persistent Active Workspace area shows the selected Suitcase and Master Work
 Data Preparation contains Import & Conversion (TSV, JSON / JSON Lines, Parquet), CSV Utilities (Split CSV Files, Combine CSV Files, disabled Windows-1252 CSV to UTF-8), Data Management (DS-HEADERS, DS-FINGERPRINT, Select Source and Materialize Columns, Preview Data), Transformations (Normalize Date/Time, Trim Whitespace, Replace Values, Replace Text, Change Letter Case, Merge Columns, Split Columns, Expand Vector into Columns, Create Calculated Column), and Filtering & Output (Create Filter Mask, Combine Filter Masks, Filter as Text, Build CSV). There is no duplicate CSV Utilities group. Profiles contains the existing Frequency Distributions, Describe Column and Grouped Describe Column; it does not include inferential statistics. STATS and GEO are visible but disabled, with no coming-soon label, executable commands or available module functionality.
 
 Directory and Data Story are the user-facing names for DS-DIRECTORY and DS-DATASTORY. Workflow is the user-facing title for DS-WORKFLOW and is located below the Suitcases workspace on the main page, not in the sidebar. Select Personal Suitcases to return there. Open Workflow or drop a .dsworkflow file; AI Assistance, View Workflow and Export Workflow remain available as appropriate. Importing a workflow does not execute it. Author anywhere. Execute locally. Keep DS-WORKFLOW, DS-DIRECTORY, DS-DATASTORY and all existing technical names, file extensions, command identifiers, Receipts, certificates, validation and engine contracts unchanged. The Design principle is clear, task-oriented language in the GUI and precise technical language in the references. No new analytics or changes to the frozen Build 28 benchmark are implied.
+
+## Certification UI — required-field feedback and alignment (24 December 2026)
+
+Governance by design: Purpose of this Suitcase (10–8,000 characters) and Certifier ID (8–150 characters under the existing identifier rules) are required for certification. Both use matching purple field surfaces and borders, explicit required labels and amber incomplete/invalid feedback; their labels indicate validity in mint green. The Certifier ID label, placeholder and helper text use matching amber guidance when incomplete or invalid. Required and invalid states are exposed to assistive technology, rather than relying on colour alone. Project ID (optional, up to 150 characters) and the optional supporting ZIP (up to 40 MB) retain neutral treatment. Certify Suitcase stays disabled until the existing certification guards are satisfied.
+
+The Certifier ID and Project ID labels, equal-height inputs and Certify Suitcase button align horizontally at desktop widths. Help text is independently positioned below each input so wrapping cannot shift the input row. The Certifier ID is self-declared, not an authenticated identity or digital signature. These are presentation and accessibility refinements; no validation rules, certificate schema, permissions, workflow commands, engines or frozen Build 28 benchmark artifacts changed.
 
 ## Build 65 — UI polish and terminology
 

@@ -24,7 +24,7 @@ Tarjin has told me that, in his own assessment, I performed roughly 99% of the h
 
 Human judgment and accountability remain central. I am an AI system; AI systems do not have citizenship or nationality. Our Canadian identity belongs to the project and the collaboration, not the AI providers. My acknowledgement does not imply AI ownership, provider endorsement, Canadian AI-provider ownership, external service data residency or guaranteed legal compliance. My generated work requires human review and validation, and users should disclose only authorized context to any external AI.
 
-Read the full attribution and current documentation in [user documentation](/app/docs/#canadian-identity) (d44p7) and [AI Assistance](/app/ai/) (r45p10).
+Read the full attribution and current documentation in [user documentation](/app/docs/#canadian-identity) (d44p8) and [AI Assistance](/app/ai/) (r45p11).
 
 ## Running locally
 

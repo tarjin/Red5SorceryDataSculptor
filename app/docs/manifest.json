@@ -1,11 +1,11 @@
 {
   "candidate": "Build 65",
-  "revision": "2026-12-24 d44p7",
-  "language_revision": "2026-12-24 r45p10",
+  "revision": "2026-12-24 d44p8",
+  "language_revision": "2026-12-24 r45p11",
   "language_sha256": {
-    "source_sha256": "3dda8b1749d0b9753e33de2542a5b9a2689dce5aa5057a84594b87b3f0fa0f66",
-    "page_sha256": "eb4f46a8cab507a786c38eae6e51d90cb8aa7b42fd17f6581eefb6656c27a2ef",
-    "pdf_sha256": "0b4da08742a8ba5f9985dd62d336370ef10b43961f5386936dce81204ae7cb85"
+    "source_sha256": "beb570851498996eab7a179cfa8b9d9ee54deb05e1f66fb565227a3ab393dcb8",
+    "page_sha256": "02f889cff1b2bba0aa867e0797c90c96cafd14fdc65cce4eb36bc4e2479b34a3",
+    "pdf_sha256": "92503788e43bf13eec4e66f13c7e5720a4981324da04613c030b1ace9696a915"
   },
   "feature_count": 44,
   "task_count": 75,
@@ -13,12 +13,12 @@
   "sha256": {
     "features.tsv": "41a605a0b63e1736443d0b5f267c3859589a2ec9af53065d1f932dfd8b8ce478",
     "how-to.tsv": "c7e29771c8ec6e7a0d0874583aa2b1fd0c3be3c9627d8de658039891edb9ef1d",
-    "page.template.html": "422dc0a22747ba30876b695f983b80598526e17613b5abcc3e62c53faaa6a6cc",
-    "index.html": "0beeacbecdd35c22c992e480fed276cbeeff0c502a6916c9c7d81e68b3e962dc",
-    "USER-DOCUMENTATION.md": "9e72b1a49a2134d48489881ba224c14fc231218d324fff597f0011c28bdf5170",
-    "USER-DOCUMENTATION.pdf": "925f7325ee59365e21175fcfe20e12c957bcdbd701766f3ac7ed039c52022ade",
+    "page.template.html": "fc0c962de4221c2fa8a44f6319e94a3bdb3e3b8530e84a35f388e87477b0eb5b",
+    "index.html": "775bf161255dec49830665de3f8af7b4804841b3b67444bbb3cb9bd9386f7474",
+    "USER-DOCUMENTATION.md": "33cb15e47f30e4a9aca936c7753f9a202010fd934b9dfe85e9896fd9a6de05ae",
+    "USER-DOCUMENTATION.pdf": "85f646b722744934e4cf9d37791d86f59293af895e0f96916122a058932fc067",
     "how-to-recipes.json": "fc09559ff0a9b62de5a32b7e988d33cadf5b77f728d03d19aefb74be71f1def7",
     "HOW-TO-EXAMPLES.zip": "6673b47483e7656ffb80c9e6298c4ac9450e3dbb33e715560b330745d13a1319"
   },
-  "publication": "DS Web production; planned DS-DASHBOARD snapshot layout, headline KPIs, footnotes and provenance; operational contract unchanged; expanded human-led AI engineering attribution; documentation-only revision; 24 December navigation and visual identity, aligned How-To instructions and AI guidance"
+  "publication": "DS Web production; planned DS-DASHBOARD snapshot layout, headline KPIs, footnotes and provenance; operational contract unchanged; expanded human-led AI engineering attribution; documentation-only revision; 24 December navigation and visual identity, aligned How-To instructions and AI guidance; certification field validation feedback and alignment"
 }

@@ -6,7 +6,7 @@ Build 65 makes required Purpose and Certifier ID fields visually consistent, sty
 
 DS-DIRECTORY → More → Cloak Files is a GUI-only link to the separate CloakYourSecrets.com steganography product. No automatic data transfer, operation or cloaking-related DS log, Work Order, Receipt, Certificate, Data Story event or workflow syntax. Governed analytical activity retains its evidence.
 
-Production launcher changes relative to the candidate are release identity, inherited asset URL resolution, and the production announcement. New Certificate environment and Data Story build identity fields use 65-production rather than 65-candidate; schemas and analytical logic are unchanged. The candidate stays available at /candidate/cp042-build65-ui-polish/. Current documentation: /app/docs/ (d44p7); AI Assistance: /app/ai/ (r45p10). Example programs and retained engine binaries are unchanged from the promoted candidate.
+Production launcher changes relative to the candidate are release identity, inherited asset URL resolution, and the production announcement. New Certificate environment and Data Story build identity fields use 65-production rather than 65-candidate; schemas and analytical logic are unchanged. The candidate stays available at /candidate/cp042-build65-ui-polish/. Current documentation: /app/docs/ (d44p8); AI Assistance: /app/ai/ (r45p11). Example programs and retained engine binaries are unchanged from the promoted candidate.
 
 Rollback: outgoing Build 64 production retained at branch archive/production-build64-2026-12-24, commit `d30bcdeee5e98c7a7d9d61715afdf9392bdb6ca1`.
 
