@@ -164,3 +164,13 @@ test("Workflow panel remains in the main workspace without a redundant navigatio
  assert.match(nav,/column.append\(workspace,workflow,split,combine\)/);
  assert.match(nav,/workflow.hidden=utilityActive/);
 });
+
+test("Directory and Data Story use plain user-facing labels while retaining native identifiers",()=>{
+ const directory=read("directory-ui.js"),story=read("datastory-ui.js"),launch=read("index.html");
+ assert.match(directory,/querySelector\('\[data-view="Directory"\]'\)/);
+ assert.match(directory,/nav\.textContent="Directory"/);assert.match(directory,/\$\("heading"\)\.textContent="Directory"/);
+ assert.match(story,/nav\.dataset\.view="DS-DATASTORY";nav\.textContent="Data Story"/);
+ assert.match(story,/textContent="Personal Suitcase \/ Data Story";\$\("heading"\)\.textContent="Data Story"/);
+ assert.match(story,/navigate\("DS-DATASTORY"\)/);assert.match(story,/\[DS-DATASTORY\]/);
+ for(const n of ["directory-ui.js","datastory-ui.js"]){const hash=crypto.createHash("sha256").update(read(n)).digest("hex");assert.ok(launch.includes('["'+n+'","'+hash+'"]'))}
+});

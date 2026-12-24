@@ -7,7 +7,7 @@ cp037PhysicalClass=c=>c==="SDIR"||c==="DIR"?c:physical(c);
 cp026Classes.push(["SDIR","SDIR — Suitcase Directory snapshots"],["DIR","DIR — Historical Directory artifacts"]);
 if(typeof HTMLElement!=="function"||!(document.querySelector(".layout") instanceof HTMLElement))return;
 const E=C.escape,nav=document.querySelector('[data-view="Directory"]');
-if(nav)nav.textContent="DS-DIRECTORY";
+if(nav)nav.textContent="Directory";
 const drafts=new WeakMap(),stateFor=t=>{if(!drafts.has(t))drafts.set(t,{map:new Map(),visible:new Set(C.columns.map(([k])=>k)),sort:"",descending:false,prior:null,dirty:false,status:"",autoPending:false});return drafts.get(t)};
 const available=()=>suitcase&&!certBusy&&!activeMat&&!activeUtf8&&!cp031SavingProcedure&&!cp040Dirty(cp040Context);
 const name=(cls,ext)=>"__DS__"+cls+"__"+new Date().toISOString().replace(/[-:.]/g,"")+"__"+newUuidV4()+"."+ext;
@@ -315,7 +315,7 @@ scanSuitcase=async function(target){
 };
 const oldDirectory=renderDirectory;
 renderDirectory=function(){
- oldDirectory();$("heading").textContent="DS-DIRECTORY";const target=suitcase;if(!target)return;
+ oldDirectory();$("heading").textContent="Directory";const target=suitcase;if(!target)return;
  const s=stateFor(target),search=$("dirSearch"),exportButton=$("exportDirectory");search.placeholder="Filter by alias, filename, Store, class or metadata";exportButton.textContent="Publish SDIR snapshot";exportButton.disabled=!available()||!!target.scanError||!target.scannedUtc;exportButton.onclick=()=>publish(target,s);installDirectoryMore(exportButton);
  const controls=el("div");controls.className="ds51-controls";controls.innerHTML=offlineControls(s);
  for(const c of controls.querySelectorAll("[data-ds51-toggle]")){c.disabled=!available();c.onchange=()=>{if(c.checked)s.visible.add(c.dataset.ds51Toggle);else s.visible.delete(c.dataset.ds51Toggle);s.dirty=true;s.status="Column visibility changed — publish to retain.";renderDirectoryRows();paintStatus(s)}}

@@ -8,7 +8,7 @@ cp037PhysicalClass=c=>c==="DSTR"?c:physical(c);
 if(!cp026Classes.some(x=>x[0]==="DSTR"))cp026Classes.push(["DSTR","DSTR — Data Story reports"]);
 if(typeof HTMLElement!=="function"||!(document.querySelector(".layout") instanceof HTMLElement))return;
 const anchor=document.querySelector('[data-view="DS-FINGERPRINT"]');if(!anchor)throw Error("Build 49 navigation anchor absent");
-const nav=document.createElement("button");nav.className="nav";nav.type="button";nav.dataset.view="DS-DATASTORY";nav.textContent="DS-DATASTORY";nav.onclick=()=>navigate("DS-DATASTORY");anchor.insertAdjacentElement("afterend",nav);
+const nav=document.createElement("button");nav.className="nav";nav.type="button";nav.dataset.view="DS-DATASTORY";nav.textContent="Data Story";nav.onclick=()=>navigate("DS-DATASTORY");anchor.insertAdjacentElement("afterend",nav);
 const id=n=>{const x=cp026Identity(n),d=D.identity(n);return x&&d&&x.ms===d.ms?d:null};
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
 const can=()=>!!suitcase&&!cp040Dirty(cp040Context)&&!certBusy&&!activeMat&&!activeUtf8&&!cp031SavingProcedure;
@@ -33,7 +33,7 @@ renderContent=function(...args){
  // The inherited renderer has no DS-DATASTORY case. Enter a known inert view
  // for its teardown (including DS-FINGERPRINT cancellation), then mount our panel.
  const previousView=view;try{view="Getting Started";priorRender(...args)}finally{view=previousView}
- document.querySelector(".workhead").hidden=false;$("crumb").textContent="Personal Suitcase / DS-DATASTORY";$("heading").textContent="DS-DATASTORY";$("viewstatus").textContent="Retained evidence report";
+ document.querySelector(".workhead").hidden=false;$("crumb").textContent="Personal Suitcase / Data Story";$("heading").textContent="Data Story";$("viewstatus").textContent="Retained evidence report";
  const root=$("content");root.replaceChildren();const section=el("div");section.className="section";const panel=el("div");panel.className="sectionbody";panel.id="ds49-panel";section.append(panel);root.append(section);
  if(!can()){panel.append(el("p","Choose and certify your Personal Suitcase before generating a Data Story."));const b=el("button","Choose Suitcase");b.onclick=()=>$("chooseSuitcase").click();panel.append(b);return}
  const s=state={target:suitcase,panel,controller:null,run:false,prepared:null,snapshot:null,cat:null,active:null,commit:false};
