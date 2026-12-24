@@ -182,15 +182,19 @@ function ds64InstallMore(){
   if(!actions||document.getElementById("ds64-more"))throw Error("Build 64 More menu anchor mismatch");
   // Build 64: concise product promise; no data handling or telemetry changes.
   const brandTitle=header.querySelector(".brand h1");
-  if(!brandTitle||document.getElementById("ds64-privacy-tagline"))throw Error("Build 64 privacy tagline anchor mismatch");
+  if(!brandTitle||document.getElementById("ds64-privacy-tagline")||document.getElementById("ds64-device-note"))throw Error("Build 64 privacy tagline anchor mismatch");
   const tagline=document.createElement("p");tagline.id="ds64-privacy-tagline";
   tagline.textContent="Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.";
   brandTitle.after(tagline);
+  const deviceNote=document.createElement("p");deviceNote.id="ds64-device-note";
+  deviceNote.textContent="Designed for desktops and laptops.";
+  tagline.after(deviceNote);
   const style=document.createElement("style");
   style.textContent=`
     .shell > header > .brand,.shell > header > .brand > div{min-width:0}
     .shell > header > .brand > .logo{flex-shrink:0}
     #ds64-privacy-tagline{margin:4px 0 0;color:var(--purple);font-size:12px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
+    #ds64-device-note{margin:3px 0 0;color:#A7D8F5;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
     #ds64-more{position:relative;flex:none}
     #ds64-more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:7px;padding:8px 13px;font-weight:600;white-space:nowrap}
     #ds64-more summary::-webkit-details-marker{display:none}

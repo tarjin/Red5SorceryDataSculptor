@@ -38,3 +38,35 @@ test("actual Chromium computes shared required style and controls remain native 
   await page.setViewportSize({width:375,height:812});assert.equal(await page.locator("#ds47Certifier").isVisible(),true);
  }finally{await browser.close();}
 });
+test("desktop-first note follows the sovereign tagline in baby blue and leaves the More menu intact", async t=>{
+ const {chromium}=require("playwright");
+ const executablePath=process.env.DS_CHROMIUM||chromium.executablePath();
+ if(!fs.existsSync(executablePath)){t.skip("Chromium executable not installed");return;}
+ const nav=read("navigation-ui.js"),start=nav.indexOf("function ds64InstallMore(){"),end=nav.indexOf("if(typeof HTMLElement",start);
+ assert(start>=0&&end>start);
+ const browser=await chromium.launch({executablePath,headless:true,args:["--no-sandbox"]});
+ try {
+  const page=await browser.newPage({viewport:{width:1024,height:768}});
+  await page.setContent('<style>:root{--purple:#c4a0ff;--text:#eee8f4;--panel:#141019;--raised:#1b1524;--line:#352942;--bg:#0b0910}body{background:var(--bg)}.brand{display:flex;gap:10px}.shell>header{display:flex;flex-wrap:wrap;justify-content:space-between}</style><main class="shell"><header><div class="brand"><div class="logo"></div><div><h1>Data Sculptor</h1></div></div><div class="actions"></div></header></main>');
+  await page.addScriptTag({content:nav.slice(start,end)+"\nds64InstallMore();"});
+  const result=await page.locator("#ds65-device-note").evaluate(el=>({text:el.textContent,color:getComputedStyle(el).color,size:parseFloat(getComputedStyle(el).fontSize),prev:el.previousElementSibling.id,taglineSize:parseFloat(getComputedStyle(el.previousElementSibling).fontSize),tagline:el.previousElementSibling.textContent}));
+  assert.equal(result.text,"Designed for desktops and laptops.");assert.equal(result.color,"rgb(167, 216, 245)");assert.equal(result.prev,"ds65-privacy-tagline");assert(result.size<result.taglineSize);
+  assert.equal(result.tagline,"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
+  assert.equal(await page.locator("#ds65-device-note").count(),1);assert(await page.locator("#ds64-more-summary").isVisible());
+  await page.setViewportSize({width:375,height:812});assert(await page.locator("#ds65-device-note").isVisible());
+ } finally {await browser.close();}
+});
+test("desktop-first header insertion preserves tagline, order and exact baby-blue styling",()=>{
+ const nav=read("navigation-ui.js"),start=nav.indexOf("function ds64InstallMore(){"),stop=nav.indexOf("  document.head.append(style);",start);
+ assert(start>=0&&stop>start);
+ const children=[],styles=[],el=tag=>({tag,id:"",textContent:"",after(newEl){children.splice(children.indexOf(this)+1,0,newEl);}});
+ const title=el("h1");title.textContent="Data Sculptor";children.push(title);
+ const header={querySelector:s=>s===".brand h1"?title:s===".actions"?{}:null};
+ const document={querySelector:s=>s===".shell > header"?header:null,getElementById:id=>children.find(e=>e.id===id),createElement:el,head:{append:e=>styles.push(e)}};
+ const install=vm.runInNewContext("("+nav.slice(start,stop)+"  document.head.append(style);\n})",{document});
+ install();
+ assert.equal(children.length,3);assert.equal(children[1].id,"ds65-privacy-tagline");assert.equal(children[1].textContent,"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
+ assert.equal(children[2].id,"ds65-device-note");assert.equal(children[2].textContent,"Designed for desktops and laptops.");
+ assert.match(styles[0].textContent,/#ds65-device-note\{margin:3px 0 0;color:#A7D8F5;font-size:11px;/);
+ assert.throws(install,/privacy tagline anchor mismatch/);
+});
