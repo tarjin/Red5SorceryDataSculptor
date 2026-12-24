@@ -2,7 +2,7 @@
 
 **Red5Sorcery Data Sculptor | CP042 Build 66 DS Web production**
 
-Handbook revision: 2026-12-24 h05. One authoritative guide for people and AI.
+Handbook revision: 2026-12-24 h06. One authoritative guide for people and AI.
 
 ## Getting started {#start}
 
@@ -23,6 +23,18 @@ DS-Portable is the planned Windows-only retained installation, not available or 
 Qualification before release: test a fresh offline launch and restart using the retained version-pinned package and compatible supported Windows/browser environment, with internet and the vendor origin blocked. Exercise representative authorized Suitcase operations, GUI and supported workflow execution, certification, linked Receipts/Certificates, retained exports and fingerprint verification. Bundle required assets and matching documentation locally; record manifest hashes, compatible environment, observed network attempts and limitations. Future modules must separately qualify local and offline operation. Planned standalone publications should remain locally readable without an installation, AI or remote assets. This is a requirement, not a reported test result.
 
 This approach supports software and data sovereignty, not guaranteed compliance, absolute security, air-gap certification, ownership of the software source or redistribution rights, or indefinite platform compatibility. Endpoint security, permission management, backups, appropriate methods and independent review remain the user's responsibility. For strategic context, see [InfoQ's 2026 Software Architecture and Design Trends Report](https://www.infoq.com/articles/architecture-trends-2026/) (24 December 2026).
+
+### Workflow language-first, AI-independent architecture {#workflow-language-first}
+
+**AI-assisted. Human-directed. Locally executed. Sovereign by Design.** DS-WORKFLOW is the primary versioned, declarative contract for supported analytical operations. Its portable .dsworkflow artifact and documented DS-STEPS/DS-CALC syntax can be authored by a person, the DS GUI or a preferred external AI assistant. A live AI connection, model credentials, Model Context Protocol (MCP) server or hosted execution service is not required for supported local work. A workflow preserves reviewable analytical intent independently of the author's conversation or model provider; it is not proof of execution or correctness.
+
+The human defines the purpose and appropriate method, reviews the proposed instructions, exact inputs and aliases, resolves dependencies, explicitly authorizes execution and verifies outputs. The supported GUI and workflow routes converge on the same operation semantics, validation and deterministic local execution; required permissions, certification and applicable Certificate-linked Receipts, actual parameters and fingerprints remain in the authorized Suitcase. Not every interactive or read-only GUI action has an executable command. Importing a workflow never executes it.
+
+Prioritize the versioned language, matching human/AI references, examples and GUI usability over AI integrations. Extend the language as qualified capabilities mature across data cleaning, joins, DS-STATS, DS-TABLE, DS-CHART, DS-REPORT, DS-DASH and DS-GEO. For each applicable new operation, design the syntax, schema, prerequisites, exact parameters, input/output types, limits, failure semantics, review and authorization contract together with GUI behavior. Qualify GUI/workflow parity, independent reference outputs, invalid inputs, refusals, cancellation and governed evidence. Maintain version-matched documentation and compatibility; DS-Portable offline qualification remains separate.
+
+MCP is a deferred, optional interoperability adapter, not a foundational dependency, replacement for DS-WORKFLOW or committed delivery milestone. Reconsider it only for a concrete authorized integration or automation use case that justifies separate qualification. Any future adapter must use the same validated operation contract and preserve local data custody, user authority and governance. No MCP implementation, infrastructure or delivery schedule is implied.
+
+Build 66 supports one executable Work Order per imported workflow (with the documented dependency and standalone utility rules); multi-Work-Order orchestration and the planned modules are not currently executable. This architecture decision introduces no command, runtime or file-format change. Build 28 remains the frozen research benchmark.
 
 ### Build 66 — inherited Build 65 workspace navigation and visual identity (24 December 2026) {#build65-navigation}
 
@@ -3938,6 +3950,8 @@ Use your preferred AI assistant. Copy or download the Handbook, then share only 
 [Open AI Assistance](https://red5sorcerydatasculptor.com/app/ai/)
 
 ### AI authoring contract
+
+Follow the [workflow language-first architecture](#workflow-language-first): the AI proposes version-appropriate, human-readable instructions from the Handbook; it need not connect to DS through MCP or any live API. Never require an AI provider, credentials, remote execution, unattended operation or a new protocol to perform supported local work. The user reviews and explicitly runs the supported Work Order in DS; use actual retained evidence for verification. If more than one operation is needed, propose an ordered plan and separate executable Work Orders within this build's limits. Never present a proposed pipeline or a planned capability as a completed execution.
 
 Sovereignty by Design applies when working with AI: author anywhere, execute locally. AI is voluntary, not an execution, hosting, licence or certification requirement. Share only the minimum authorized logical schema, aliases, methods or evidence excerpts necessary; never require private source data, credentials or an entire Suitcase just to propose a workflow. External AI services have their own data handling terms and are not part of DS's local execution boundary. Use only commands supported by the target build, distinguish proposal from observed execution, and require explicit human review, file authorization and certification before governed execution. For retained research, encourage version-matched documentation, compatible software, authorized artifacts and evidence verification. Do not imply that planned DS-Portable functionality has shipped or passed offline acceptance.
 
