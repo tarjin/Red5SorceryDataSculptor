@@ -58,7 +58,7 @@ test("desktop-first note follows the sovereign tagline in baby blue and leaves t
   assert.equal(flag.namespace,"http://www.w3.org/2000/svg");assert.equal(flag.hidden,"true");assert.equal(flag.focusable,"false");assert.equal(flag.viewBox,"0 0 9600 4800");assert.equal(flag.paths,2);assert.ok(Math.abs(flag.ratio-2)<.02);
   const credit=await page.locator("#ds65-attribution-note").evaluate(el=>({text:el.textContent,color:getComputedStyle(el).color,size:getComputedStyle(el).fontSize,next:el.nextElementSibling.id,parent:el.parentElement.id,prevLine:el.parentElement.previousElementSibling.id}));
   assert.deepEqual(credit,{text:"Tarjin Rahman & Spock (ChatGPT)",color:"rgb(196, 160, 255)",size:"11px",next:"ds65-canada-note",parent:"ds65-identity-line",prevLine:"ds65-device-note"});
-  const sameLine=await page.locator("#ds65-identity-line").evaluate(el=>{const [a,b]=[...el.children].map(x=>x.getBoundingClientRect());return Math.abs(a.top-b.top)<2&&a.right<=b.left;});assert.equal(sameLine,true);
+  const separateLines=await page.locator("#ds65-identity-line").evaluate(el=>{const [a,b]=[...el.children].map(x=>x.getBoundingClientRect());return b.top>=a.bottom&&Math.abs(a.left-b.left)<2;});assert.equal(separateLines,true);
   assert.equal(await page.locator("#ds65-attribution-note").count(),1);
   assert.equal(await page.locator("#ds65-device-note").count(),1);assert(await page.locator("#ds64-more-summary").isVisible());
   await page.setViewportSize({width:375,height:812});assert(await page.locator("#ds65-device-note").isVisible());assert(await page.locator("#ds65-attribution-note").isVisible());
@@ -79,8 +79,8 @@ test("desktop-first header insertion preserves tagline, order and exact baby-blu
  const [credit,space,canada]=children[3].children;assert.equal(credit.id,"ds65-attribution-note");assert.equal(credit.textContent,"Tarjin Rahman & Spock (ChatGPT)");assert.equal(space," ");
  assert.equal(canada.id,"ds65-canada-note");assert.match(canada.innerHTML,/<svg class="ds65-canada-flag" aria-hidden="true"[\s\S]*<\/svg>Proudly developed in Canada\.$/);
  assert.match(styles[0].textContent,/#ds65-identity-line\{margin:3px 0 0;font-size:11px;/);
- assert.match(styles[0].textContent,/#ds65-attribution-note\{display:inline-block;max-width:100%;color:var\(--purple\);/);
- assert.match(styles[0].textContent,/#ds65-canada-note\{display:inline-block;max-width:100%;color:#F09595\}/);
+ assert.match(styles[0].textContent,/#ds65-attribution-note\{display:block;max-width:100%;color:var\(--purple\)\}/);
+ assert.match(styles[0].textContent,/#ds65-canada-note\{display:block;max-width:100%;margin-top:3px;color:#F09595\}/);
  assert.match(styles[0].textContent,/#ds65-device-note\{margin:3px 0 0;color:#A7D8F5;font-size:11px;/);
  assert.throws(install,/privacy tagline anchor mismatch/);
 });

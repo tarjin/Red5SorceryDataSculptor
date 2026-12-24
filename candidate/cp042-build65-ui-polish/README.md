@@ -155,7 +155,7 @@ Canadian identity header refinement (2026-12-23): A locally embedded red-and-whi
 
 Data Sculptor is proudly designed and developed in Canada, from Red5Sorcery’s Halifax, Nova Scotia base. Its human-led Canadian collaboration embraces dignity, integrity, rigor, professional judgment and accountability. Data sovereignty, accessible desktop-first design, local processing and private Suitcases express those principles in the product.
 
-The Build 65 header credits the human-led collaboration explicitly with “Tarjin Rahman & Spock (ChatGPT)” immediately before the Canadian flag and origin statement, on the same line when space permits. This is an attribution to the founder and his AI assistant, not a change to ownership, analytical behavior or accountability.
+The Build 65 header credits the human-led collaboration explicitly with “Tarjin Rahman & Spock (ChatGPT)” on its own line immediately above the Canadian flag and origin statement, which forms the last header line. This is an attribution to the founder and his AI assistant, not a change to ownership, analytical behavior or accountability.
 
 AI assistance is openly acknowledged in development. ChatGPT (OpenAI), affectionately called Spock in the project, and other AI tools support research, design and engineering under the founder’s direction. AI systems do not have citizenship or nationality: the Canadian identity belongs to the project and the collaboration, not the AI providers. Human judgment and accountability remain central. Canadian development does not imply Canadian AI-provider ownership, external service data residency or guaranteed legal compliance; disclose only authorized context to any external AI.
 
