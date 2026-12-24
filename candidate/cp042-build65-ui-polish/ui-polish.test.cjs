@@ -56,8 +56,11 @@ test("desktop-first note follows the sovereign tagline in baby blue and leaves t
   assert.deepEqual(canada,{text:"Proudly developed in Canada.",color:"rgb(240, 149, 149)",size:"11px",prev:"ds65-device-note"});
   const flag=await page.locator("#ds65-canada-note svg").evaluate(el=>({namespace:el.namespaceURI,hidden:el.getAttribute("aria-hidden"),focusable:el.getAttribute("focusable"),viewBox:el.getAttribute("viewBox"),paths:el.querySelectorAll("path").length,ratio:el.getBoundingClientRect().width/el.getBoundingClientRect().height}));
   assert.equal(flag.namespace,"http://www.w3.org/2000/svg");assert.equal(flag.hidden,"true");assert.equal(flag.focusable,"false");assert.equal(flag.viewBox,"0 0 9600 4800");assert.equal(flag.paths,2);assert.ok(Math.abs(flag.ratio-2)<.02);
+  const credit=await page.locator("#ds65-attribution-note").evaluate(el=>({text:el.textContent,color:getComputedStyle(el).color,size:getComputedStyle(el).fontSize,prev:el.previousElementSibling.id}));
+  assert.deepEqual(credit,{text:"Tarjin Rahman & Spock (ChatGPT)",color:"rgb(196, 160, 255)",size:"11px",prev:"ds65-canada-note"});
+  assert.equal(await page.locator("#ds65-attribution-note").count(),1);
   assert.equal(await page.locator("#ds65-device-note").count(),1);assert(await page.locator("#ds64-more-summary").isVisible());
-  await page.setViewportSize({width:375,height:812});assert(await page.locator("#ds65-device-note").isVisible());
+  await page.setViewportSize({width:375,height:812});assert(await page.locator("#ds65-device-note").isVisible());assert(await page.locator("#ds65-attribution-note").isVisible());
  } finally {await browser.close();}
 });
 test("desktop-first header insertion preserves tagline, order and exact baby-blue styling",()=>{
@@ -69,9 +72,11 @@ test("desktop-first header insertion preserves tagline, order and exact baby-blu
  const document={querySelector:s=>s===".shell > header"?header:null,getElementById:id=>children.find(e=>e.id===id),createElement:el,head:{append:e=>styles.push(e)}};
  const install=vm.runInNewContext("("+nav.slice(start,stop)+"  document.head.append(style);\n})",{document});
  install();
- assert.equal(children.length,4);assert.equal(children[1].id,"ds65-privacy-tagline");assert.equal(children[1].textContent,"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
+ assert.equal(children.length,5);assert.equal(children[1].id,"ds65-privacy-tagline");assert.equal(children[1].textContent,"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
  assert.equal(children[2].id,"ds65-device-note");assert.equal(children[2].textContent,"Designed for desktops and laptops.");
  assert.equal(children[3].id,"ds65-canada-note");assert.match(children[3].innerHTML,/<svg class="ds65-canada-flag" aria-hidden="true"[\s\S]*<\/svg>Proudly developed in Canada\.$/);
+ assert.equal(children[4].id,"ds65-attribution-note");assert.equal(children[4].textContent,"Tarjin Rahman & Spock (ChatGPT)");
+ assert.match(styles[0].textContent,/#ds65-attribution-note\{margin:3px 0 0;color:var\(--purple\);font-size:11px;/);
  assert.match(styles[0].textContent,/#ds65-canada-note\{margin:3px 0 0;color:#F09595;font-size:11px;/);
  assert.match(styles[0].textContent,/#ds65-device-note\{margin:3px 0 0;color:#A7D8F5;font-size:11px;/);
  assert.throws(install,/privacy tagline anchor mismatch/);
