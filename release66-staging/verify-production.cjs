@@ -1,7 +1,8 @@
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict"),crypto=require("node:crypto");
 const root=process.env.DS_BASELINE_ROOT||process.cwd();
 const sha=b=>crypto.createHash("sha256").update(b).digest("hex");
-const manifest=JSON.parse(fs.readFileSync(path.join(root,"app/build66/migration-manifest.json"),"utf8"));
+const baseline=process.env.DS66_BASELINE==="1";
+const manifest=baseline?null:JSON.parse(fs.readFileSync(path.join(root,"app/build66/migration-manifest.json"),"utf8"));
 (async()=>{
  const outer=fs.readFileSync(path.join(root,"app/index.html"),"utf8"),requests=[];
  const status={setAttribute(){},hidden:true};
@@ -24,6 +25,7 @@ const manifest=JSON.parse(fs.readFileSync(path.join(root,"app/build66/migration-
  }
  const composed=await evaluate(outer);
  const inner=await evaluate(composed);
+ if(baseline){assert(inner.includes("CP042 · Build 65")); for(const script of inner.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))new vm.Script(script[1]);if(process.argv[2]==="--emit")fs.writeFileSync(process.argv[3],inner);console.log("PASS: frozen Build 65 production composition (diagnostic control)");return;}
  assert(inner.includes("CP042 · Build 66"));assert(inner.includes("66-production"));
  assert(inner.includes("Rust 1.101.0 toolchain migration"));
  for(const a of ["ds65-privacy-tagline","function ds64InstallMore","function ds62CaseEditor","function ds61VectorCore","function installDS48Fingerprint","function installDS49","function installDS52","function installDS57Import","function ds46Install","function ds35Run","function ds33Transform","Clear All Annotations"])assert(inner.includes(a),a);

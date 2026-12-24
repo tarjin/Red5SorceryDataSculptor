@@ -24,6 +24,13 @@ for name in ['browser-smoke.cjs','import-browser-smoke.cjs','json-import-browser
     p.write_text(s)
 for name in ['engine-smoke.cjs','metadata-smoke.cjs']:
     p=qa/name;s=p.read_text()
+    # The legacy VM shim intentionally has no HTMLElement, so the real browser
+    # navigation module is not installed. Mirror only its Workflow-view render
+    # guard in the test sandbox; never change the production application.
+    if name=="engine-smoke.cjs":
+        anchor=' vm.runInContext(source,c,{filename:"composed-build30.js"});'
+        assert s.count(anchor)==1
+        s=s.replace(anchor,anchor+'\n vm.runInContext(\'if(typeof HTMLElement==="undefined"){const ds66TestRender=renderContent;renderContent=function(...args){if(view==="Workflow")return;return ds66TestRender(...args);}}\',c);')
     # Node-side reference helpers should inspect the same freshly embedded
     # kernel hashes, not the old Build 46 archived host.
     for q in new.glob('*.js'):

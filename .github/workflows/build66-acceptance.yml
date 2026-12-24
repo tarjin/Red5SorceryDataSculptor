@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: '22'
       - name: Assemble sealed production candidate from qualified Rust artifacts
+        id: assemble
         run: |
           set -euo pipefail
           mkdir -p qa-results
@@ -31,6 +32,7 @@ jobs:
           node release66-staging/verify-production.cjs | tee qa-results/composition.log
           python3 release66-staging/prepare-tests.py
       - name: Install real Chromium browser and native canvas fixture dependency
+        id: install
         run: |
           set -euo pipefail
           npm install --prefix "$RUNNER_TEMP/ds66-node" --no-save playwright@1.66.0 @napi-rs/canvas
@@ -41,17 +43,29 @@ jobs:
         run: |
           set -euo pipefail
           export DS_BASELINE_ROOT="$PWD"
+          git worktree add --detach "$RUNNER_TEMP/ds65-control" 5f27dfdf3a389fe66ed19dd27eecb3769b122224
+          cp release66-staging/verify-production.cjs "$RUNNER_TEMP/ds65-control/candidate/cp042-build65-ui-polish/verify-composition.cjs"
+          set +e
+          DS66_BASELINE=1 DS_BASELINE_ROOT="$RUNNER_TEMP/ds65-control" node "$RUNNER_TEMP/ds65-control/candidate/cp042-build65-ui-polish/engine-smoke.cjs" > qa-results/baseline-harness.log 2>&1
+          control_status=$?
+          set -e
+          test "$control_status" -ne 0
+          grep -F "TypeError: Cannot read properties of undefined (reading 'map')" qa-results/baseline-harness.log
+          grep -F "at renderContent" qa-results/baseline-harness.log
           node candidate/.build66-qa/engine-smoke.cjs 2>&1 | tee qa-results/engine-smoke.log
           node candidate/.build66-qa/metadata-smoke.cjs 2>&1 | tee qa-results/metadata-smoke.log
       - name: Run real-browser production suite and offline Frequency verification
+        if: ${{ !cancelled() && steps.assemble.outcome == 'success' && steps.install.outcome == 'success' }}
         run: |
           set -euo pipefail
           export DS_BASELINE_ROOT="$PWD"
           "$CHROMIUM" --version | tee qa-results/browser-version.log
+          failed=0
           for test in browser-smoke import-browser-smoke json-import-browser-smoke parquet-import-browser-smoke hierarchy-import-browser-smoke; do
-            node "candidate/.build66-qa/$test.cjs" 2>&1 | tee "qa-results/$test.log"
+            if ! node "candidate/.build66-qa/$test.cjs" 2>&1 | tee "qa-results/$test.log"; then failed=1; fi
           done
-          node release66-staging/frequency-browser.cjs 2>&1 | tee qa-results/frequency-browser.log
+          if ! node release66-staging/frequency-browser.cjs 2>&1 | tee qa-results/frequency-browser.log; then failed=1; fi
+          exit "$failed"
       - name: Seal acceptance record and commit only to isolated feature branch
         run: |
           set -euo pipefail
