@@ -4,13 +4,13 @@ const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
 const patch=read("patch-generated.js"),start=patch.indexOf(" // Build 65 presentation only."),end=patch.indexOf(" return html;",start);
 assert(start>=0&&end>start);
 const apply=new Function("html",'const exact=(a,b)=>{if(html.split(a).length!==2)throw Error("anchor mismatch: "+a);html=html.replace(a,()=>b)};'+patch.slice(start,end)+" return html;");
-const fixture='<!doctype html><html><head><style>:root{color-scheme:dark;--text:#eee8f4;--line:#352942;--raised:#1b1524;--purple:#c4a0ff}input[type=text]{background:#0d0a13;color:var(--text);border:1px solid var(--line)}</style></head><body><aside><div class="wo-procedures-title eyebrow">Procedures</div></aside><div id="cp040Context"><label class="field"><span>Purpose of this Suitcase · required</span><textarea id="cp040Purpose" maxlength="8000"></textarea><span id="cp041PurposeCount"></span></label><label class="field">Certifier ID (required)<input id="ds47Certifier" type="text" required><small id="ds47Current">8–150 characters</small></label><label class="field">Project ID (optional)<input id="ds50Project" type="text"></label><input id="file" type="file"><input id="radio" type="radio"><input id="check" type="checkbox"><input id="num" type="number"><input id="submit" type="submit"><button id="disabled" disabled>Disabled</button><button id="certify">Certify</button></div></body></html>';
+const fixture='<!doctype html><html><head><style>:root{color-scheme:dark;--text:#eee8f4;--line:#352942;--raised:#1b1524;--purple:#c4a0ff}input[type=text]{background:#0d0a13;color:var(--text);border:1px solid var(--line)}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.actions>label.field{flex:1;min-width:220px}body{font:14px/21px system-ui,sans-serif}*{box-sizing:border-box}</style></head><body><aside><div class="wo-procedures-title eyebrow">Procedures</div></aside><div id="cp040Context"><label class="field"><span>Purpose of this Suitcase · required</span><textarea id="cp040Purpose" maxlength="8000"></textarea><span id="cp041PurposeCount"></span></label><div class="actions"><label class="field">Certifier ID (required)<input id="ds47Certifier" type="text" required><small id="ds47Current">8–150 characters. Use a name, user ID or other identifier meaningful to you or your organization.</small></label><label class="field">Project ID (optional)<input id="ds50Project" type="text"><small id="ds50ProjectHelp">Optional · up to 150 characters.</small></label><button id="cp040Certify" disabled>Certify Suitcase</button></div><input id="file" type="file"><input id="radio" type="radio"><input id="check" type="checkbox"><input id="num" type="number"><input id="submit" type="submit"><button id="disabled" disabled>Disabled</button><button id="certify">Certify</button></div></body></html>';
 test("UI patch changes only presentation; required fields and workspace labels",()=>{
  const html=apply(fixture);
  assert.match(html,/class="wo-procedures-title eyebrow">Work Orders<\/div>/);
  assert.match(html,/id="cp040Purpose" required aria-describedby="cp041PurposeCount"/);
  assert.match(html,/id="ds47Certifier" aria-describedby="ds47Current" type="text" required/);
- assert.match(html,/id="ds50Project" type="text"/);
+ assert.match(html,/<span>Project ID \(optional\)<\/span><input id="ds50Project" aria-describedby="ds50ProjectHelp" type="text"/);
  assert.equal((html.match(/id="ds65-theme"/g)||[]).length,1);
  assert.throws(()=>apply(fixture.replace('id="cp040Purpose"','id="missing"')),/anchor mismatch/);
 });
@@ -33,6 +33,9 @@ test("actual Chromium computes shared required style and controls remain native 
   const page=await browser.newPage({viewport:{width:1024,height:768}});await page.setContent(apply(fixture));
   const style=await page.evaluate(()=>{let e=id=>document.getElementById(id),css=(id,p)=>getComputedStyle(e(id))[p];return {purpose:css("cp040Purpose","backgroundColor"),certifier:css("ds47Certifier","backgroundColor"),project:css("ds50Project","backgroundColor"),purposeBorder:css("cp040Purpose","borderTopColor"),certBorder:css("ds47Certifier","borderTopColor"),number:css("num","backgroundColor"),file:css("file","backgroundColor"),radio:css("radio","accentColor"),fileButton:getComputedStyle(e("file"),"::file-selector-button").backgroundColor,required:[e("cp040Purpose").required,e("ds47Certifier").required,e("ds50Project").required],disabled:e("disabled").disabled}});
   assert.equal(style.purpose,style.certifier);assert.equal(style.purposeBorder,style.certBorder);assert.notEqual(style.purpose,style.project);assert.deepEqual(style.required,[true,true,false]);assert.equal(style.radio,"rgb(196, 160, 255)");assert.equal(style.fileButton,"rgb(27, 21, 36)");assert.equal(style.disabled,true);
+  const alignment=await page.evaluate(()=>{let e=id=>document.getElementById(id),r=id=>e(id).getBoundingClientRect(),label=id=>e(id).parentElement.querySelector("span").getBoundingClientRect();return {cert:r("ds47Certifier").top,project:r("ds50Project").top,button:r("cp040Certify").top,certLabel:label("ds47Certifier").top,projectLabel:label("ds50Project").top}});
+  assert.ok(Math.abs(alignment.cert-alignment.project)<1);assert.ok(Math.abs(alignment.certLabel-alignment.projectLabel)<1);assert.ok(Math.abs(alignment.cert-alignment.button)<1);
+
   await page.locator("#cp040Purpose").focus();await page.keyboard.press("Tab");assert.equal(await page.evaluate(()=>document.activeElement.id),"ds47Certifier");
   await page.keyboard.type("Researcher 001");assert.equal(await page.locator("#ds47Certifier").inputValue(),"Researcher 001");
   await page.setViewportSize({width:375,height:812});assert.equal(await page.locator("#ds47Certifier").isVisible(),true);
@@ -207,4 +210,14 @@ test("Certifier ID attention follows the unchanged native validation and Project
    assert.ok(styles.includes('label.field:has(#ds47Certifier[aria-invalid="'+state+'"]) > #ds47Current'));
  }
  assert.doesNotMatch(styles,/#ds50Project/);
+});
+
+test("certification row uses equal label metrics, top alignment and a neutral optional field",()=>{
+ const html=apply(fixture);
+ assert.match(html,/\.actions:has\(>label\.field>#ds47Certifier\)\{align-items:flex-start;/);
+ assert.match(html,/\{font-size:12px;line-height:var\(--ds65-id-label-height\);font-weight:600;margin:0 0 var\(--ds65-id-label-gap\)\}/);
+ assert.match(html,/#cp040Context label\.field:has\(>#ds50Project\)>span:first-child\{color:var\(--text\)\}/);
+ assert.match(html,/margin-top:calc\(var\(--ds65-id-label-height\) \+ var\(--ds65-id-label-gap\)\);min-height:var\(--ds65-id-control-height\)/);
+ assert.match(html,/id="ds50Project" aria-describedby="ds50ProjectHelp" type="text"/);
+ assert.doesNotMatch(html,/id="ds50Project"[^>]*\srequired[\s>]/);
 });
