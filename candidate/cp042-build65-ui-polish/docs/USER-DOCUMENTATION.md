@@ -1,6 +1,6 @@
 # Data Sculptor user documentation
 
-Build 65 LABS candidate | Human documentation 2026-12-24 d44c | Language reference r45c
+Build 65 LABS candidate | Human documentation 2026-12-24 d44d | Language reference r45d
 
 Development snapshot, distinct from the production route. Supported = available in Build 65; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
@@ -17,6 +17,16 @@ DS-DASHBOARD is a planned dashboard layout and publication mode built on the sha
 Full provenance: retain exact layout/specification and approved narrative hashes, input/source and upstream result/table/chart identities and SHA-256 fingerprints, dataset as-of period, Work Order and execution IDs, DS-WORKFLOW and DS-STEPS evidence, schema/build/engine/renderer/template versions, generation UTC, disclosure rules and decisions, warnings, dependency graph, Receipt and Certificate references, and actual final HTML SHA-256 in the authorized Suitcase and DS-DATASTORY. Record the final HTML hash in a separate Receipt or evidence manifest, not inside the file it hashes. Include a disclosure-approved provenance panel in the shared HTML; retain full underlying evidence privately, excluding unapproved identifiers, paths, sensitive metadata and source records from the shared snapshot. Provenance supports review and reproduction with retained authorized inputs and compatible software; it does not prove correctness or compliance by itself.
 
 Regeneration requires explicit review and an authorized Work Order; validate exact inputs, reject missing, stale or unauthorized dependencies, preserve previous snapshots and publish a collision-safe successor with linked evidence. Qualification follows the UX-first, data preparation, disclosure controls, DS-TABLE, DS-CHART and shared DS-REPORT work. Test offline rendering, accessibility, safe HTML/SVG/text, disclosure controls, failure/cancellation cleanup, resource bounds and evidence/hash integrity. DS-DASHBOARD is planned and unscheduled, not implemented in Build 65. No executable DS-WORKFLOW or DS-STEPS syntax, example program, release date or feature availability may be inferred; do not invent runnable commands.
+
+## DS-DASHBOARD — planned layout, headline KPIs and footnotes
+
+Initial publication layout: full-width dashboard title, optional subtitle, reporting/as-of period and UTC generation time; a separate full-width headline KPI row immediately beneath the title; introductory narrative above the content grid; a configurable panel grid; concluding narrative below the grid; and a full-width footnotes, sources, disclosure notes and approved provenance section below all content. All are assembled into one standalone self-contained HTML snapshot by the shared DS-REPORT renderer.
+
+Choose a validated CSS Grid preset (2 × 2, 2 × 3 or 3 × 3, rows × columns) or another bounded row/column configuration. Assign each approved DS-TABLE table, DS-CHART figure, KPI or narrative panel to an explicit unique row and column. Retain deliberate empty cells and row-major accessible reading order; reject overlapping or invalid positions, insufficient capacity and unbounded grids. Provide a simple GUI configuration and preview, not a freeform dashboard designer. Use responsive accessible reflow, safe wide-table and figure handling and original qualified themes.
+
+Headline KPIs are independently ordered and formatted outside the main grid: label, approved exact numeric result, units, decimal precision, number format, optional reporting/comparison context or approved delta and optional colour/threshold styling with text or symbol alternatives. The row may be omitted if no KPIs are selected. Never invent or silently recalculate a KPI; explicitly mark missing or suppressed values, never substitute zero or expose hidden data. Titles, subtitles, panel captions and chart legend placement (top, bottom, left, right or none where appropriate) are configurable. Human-approved introductory and concluding text use safe plain text or restricted Markdown. Footnotes record methodology, definitions, units, limitations, source references, suppression notes and the approved provenance summary. Keep full private provenance in the Suitcase; the actual final HTML SHA-256 remains in the separate retained Receipt or evidence manifest.
+
+Retain the exact versioned layout, headline KPI settings, titles, legend positions, narrative and footnotes with the underlying artifact hashes, evidence and qualified renderer settings. Qualify GUI/specification round-trip, fixed 2 × 2, 2 × 3 and 3 × 3 examples, layout bounds, long labels, large values, disclosure control, long/wide tables, accessible reading order, offline viewing and successor snapshot publication. This is planned presentation-layer reuse of DS-TABLE, DS-CHART and DS-REPORT after their qualification; no new analytics engine, live service, executable DS-WORKFLOW or DS-STEPS syntax or Build 65 feature implementation.
 
 ## Cloak Files — external, private utility
 
@@ -2935,7 +2945,7 @@ Not available; Proposed, unscheduled.
 - Inputs: TBD
 - Procedure: TBD
 - Outputs and governance: TBD
-- Limits: TBD — shared DS-REPORT assembly, approved DS-TABLE and DS-CHART inputs, standalone offline HTML and full private provenance; no live data or executable commands.
+- Limits: TBD — shared DS-REPORT assembly, approved DS-TABLE and DS-CHART inputs, configurable grids, headline KPIs, titles, legends, narrative and footnotes; standalone offline HTML and full private provenance. No live data or executable commands.
 - Worked example: TBD — no runnable command in Build 64
 
 ### Governance
@@ -2982,4 +2992,4 @@ Governed GUI metadata and report; Introduced: 63.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r45c language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r45d language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
