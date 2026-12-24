@@ -13,3 +13,5 @@ Directory refinement (2026-12-23): DS-DIRECTORY → More → Cloak Files opens a
 Cloak Files documentation boundary: GUI-only external link, never a DS-STEPS/DS-WORKFLOW operation. DS does not record the dialog opening, link click, filenames, file contents or outcome in any Work Order, Receipt, Certificate, Data Story, console, directory annotation, telemetry or persistent activity log. The external product is separate; no automatic data handoff. Governed analytical transformations retain their audit evidence.
 
 Desktop-first header refinement (2026-12-23): the baby-blue fine-print line “Designed for desktops and laptops.” appears directly beneath the sovereign-data tagline. Mobile devices are not officially supported; the note is informational and does not add a device gate or change analytical capabilities.
+
+Canadian identity header refinement (2026-12-23): “🇨🇦 Proudly developed in Canada.” appears in soft Canadian red (#F09595), directly beneath the desktop-first note. Presentation only; no runtime, analytical, telemetry or benchmark changes.

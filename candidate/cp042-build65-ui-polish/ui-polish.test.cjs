@@ -52,6 +52,8 @@ test("desktop-first note follows the sovereign tagline in baby blue and leaves t
   const result=await page.locator("#ds65-device-note").evaluate(el=>({text:el.textContent,color:getComputedStyle(el).color,size:parseFloat(getComputedStyle(el).fontSize),prev:el.previousElementSibling.id,taglineSize:parseFloat(getComputedStyle(el.previousElementSibling).fontSize),tagline:el.previousElementSibling.textContent}));
   assert.equal(result.text,"Designed for desktops and laptops.");assert.equal(result.color,"rgb(167, 216, 245)");assert.equal(result.prev,"ds65-privacy-tagline");assert(result.size<result.taglineSize);
   assert.equal(result.tagline,"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
+  const canada=await page.locator("#ds65-canada-note").evaluate(el=>({text:el.textContent,color:getComputedStyle(el).color,size:getComputedStyle(el).fontSize,prev:el.previousElementSibling.id}));
+  assert.deepEqual(canada,{text:"🇨🇦 Proudly developed in Canada.",color:"rgb(240, 149, 149)",size:"11px",prev:"ds65-device-note"});
   assert.equal(await page.locator("#ds65-device-note").count(),1);assert(await page.locator("#ds64-more-summary").isVisible());
   await page.setViewportSize({width:375,height:812});assert(await page.locator("#ds65-device-note").isVisible());
  } finally {await browser.close();}
@@ -65,8 +67,10 @@ test("desktop-first header insertion preserves tagline, order and exact baby-blu
  const document={querySelector:s=>s===".shell > header"?header:null,getElementById:id=>children.find(e=>e.id===id),createElement:el,head:{append:e=>styles.push(e)}};
  const install=vm.runInNewContext("("+nav.slice(start,stop)+"  document.head.append(style);\n})",{document});
  install();
- assert.equal(children.length,3);assert.equal(children[1].id,"ds65-privacy-tagline");assert.equal(children[1].textContent,"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
+ assert.equal(children.length,4);assert.equal(children[1].id,"ds65-privacy-tagline");assert.equal(children[1].textContent,"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
  assert.equal(children[2].id,"ds65-device-note");assert.equal(children[2].textContent,"Designed for desktops and laptops.");
+ assert.equal(children[3].id,"ds65-canada-note");assert.equal(children[3].textContent,"🇨🇦 Proudly developed in Canada.");
+ assert.match(styles[0].textContent,/#ds65-canada-note\{margin:3px 0 0;color:#F09595;font-size:11px;/);
  assert.match(styles[0].textContent,/#ds65-device-note\{margin:3px 0 0;color:#A7D8F5;font-size:11px;/);
  assert.throws(install,/privacy tagline anchor mismatch/);
 });
