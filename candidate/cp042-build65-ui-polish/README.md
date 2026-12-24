@@ -149,7 +149,7 @@ Cloak Files documentation boundary: GUI-only external link, never a DS-STEPS/DS-
 
 Desktop-first header refinement (2026-12-23): the baby-blue fine-print line “Designed for desktops and laptops.” appears directly beneath the sovereign-data tagline. Mobile devices are not officially supported; the note is informational and does not add a device gate or change analytical capabilities.
 
-Canadian identity header refinement (2026-12-23): “🇨🇦 Proudly developed in Canada.” appears in soft Canadian red (#F09595), directly beneath the desktop-first note. Presentation only; no runtime, analytical, telemetry or benchmark changes.
+Canadian identity header refinement (2026-12-23): A locally embedded red-and-white Canadian flag followed by “Proudly developed in Canada.” appears in soft Canadian red (#F09595) text, directly beneath the desktop-first note. Presentation only; no runtime, analytical, telemetry or benchmark changes.
 
 ## Canadian identity and human-led AI collaboration
 

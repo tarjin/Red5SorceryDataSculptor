@@ -229,7 +229,8 @@ function ds64InstallMore(){
   deviceNote.textContent="Designed for desktops and laptops.";
   tagline.after(deviceNote);
   const canadaNote=document.createElement("p");canadaNote.id="ds65-canada-note";
-  canadaNote.textContent="🇨🇦 Proudly developed in Canada.";
+  // An inline national flag avoids Windows regional-indicator emoji fallback; no network or font dependency.
+  canadaNote.innerHTML='<svg class="ds65-canada-flag" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9600 4800"><path fill="#d52b1e" d="M0 0h2400l99 99h4602l99-99h2400v4800H7200l-99-99H2499l-99 99H0z"/><path fill="#fff" d="M2400 0h4800v4800H2400zm2490 4430l-45-863a95 95 0 01111-98l859 151-116-320a65 65 0 0120-73l941-762-212-99a65 65 0 01-34-79l186-572-542 115a65 65 0 01-73-38l-105-247-423 454a65 65 0 01-111-57l204-1052-327 189a65 65 0 01-91-27l-332-652-332 652a65 65 0 01-91 27l-327-189 204 1052a65 65 0 01-111 57l-423-454-105 247a65 65 0 01-73 38l-542-115 186 572a65 65 0 01-34 79l-212 99 941 762a65 65 0 0120 73l-116 320 859-151a95 95 0 01111 98l-45 863z"/></svg>Proudly developed in Canada.';
   deviceNote.after(canadaNote);
   const style=document.createElement("style");
   style.textContent=`
@@ -238,6 +239,7 @@ function ds64InstallMore(){
     #ds65-privacy-tagline{margin:4px 0 0;color:var(--purple);font-size:12px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
     #ds65-device-note{margin:3px 0 0;color:#A7D8F5;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
     #ds65-canada-note{margin:3px 0 0;color:#F09595;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
+    .ds65-canada-flag{display:inline-block;width:1.8em;height:.9em;vertical-align:-.08em;margin-right:.4em;flex:none}
     #ds64-more{position:relative;flex:none}
     #ds64-more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:7px;padding:8px 13px;font-weight:600;white-space:nowrap}
     #ds64-more summary::-webkit-details-marker{display:none}
