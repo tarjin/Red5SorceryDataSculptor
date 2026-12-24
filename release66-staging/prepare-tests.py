@@ -46,6 +46,10 @@ for name in ['browser-smoke.cjs','import-browser-smoke.cjs','json-import-browser
         old='assert.equal(await heading.innerText(),"DS-DIRECTORY")'
         assert s.count(old)==1
         s=s.replace(old,'assert.equal(await heading.innerText(),"Directory")')
+        # Workflow is a dedicated Build 65 navigation button, not a legacy shortcut.
+        old='''await page.locator('[data-ds46-shortcut="ds30-workflow"]').click();assert.equal(await page.locator("#ds30-workflow").count(),1);'''
+        assert s.count(old)==1
+        s=s.replace(old,'await page.locator("#ds65-workflow-nav").click();assert.equal(await page.locator("#ds30-workflow").count(),1);assert(await page.locator("#ds30-workflow").isVisible());')
         # Hold the synthetic read at an actual pending await rather than race
         # an arbitrary wall-clock delay against browser scheduling.
         old='const files=new Map(),slowReads=new Map();let writes=0;'

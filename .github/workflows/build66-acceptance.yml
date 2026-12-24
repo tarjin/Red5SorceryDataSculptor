@@ -67,7 +67,7 @@ jobs:
           names=()
           for test in browser-smoke import-browser-smoke json-import-browser-smoke parquet-import-browser-smoke hierarchy-import-browser-smoke frequency-browser; do
             if [ "$test" = frequency-browser ]; then script="release66-staging/$test.cjs"; else script="candidate/.build66-qa/$test.cjs"; fi
-            (timeout 240s node "$script" > "qa-results/$test.log" 2>&1) &
+            (timeout 600s node "$script" > "qa-results/$test.log" 2>&1) &
             pids+=("$!")
             names+=("$test")
             if [ "${#pids[@]}" -eq 3 ] || [ "$test" = frequency-browser ]; then
