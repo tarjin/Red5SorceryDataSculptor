@@ -1,24 +1,24 @@
 {
-  "candidate": "Build 64",
-  "revision": "2026-12-23 d40p2",
-  "language_revision": "2026-12-23 r41p2",
+  "candidate": "Build 65",
+  "revision": "2026-12-24 d44p",
+  "language_revision": "2026-12-24 r45p",
   "language_sha256": {
-    "source_sha256": "03cdc8740706b57cb1051d9d620bc9d6468e8adef5489057601dc2dca292fcf2",
-    "page_sha256": "57e0c805daa122d050aec3eea4dd71775961595ae7391fe28b2c456836602dae",
-    "pdf_sha256": "f1e4d323dfa6b91df767689824d3ee9356eec6ebaee29d59a16876dfcf053e50"
+    "source_sha256": "e904bc7d6522fecec71cfff0e6f3a21ab7afced769d73e41a508fcd792e6b49e",
+    "page_sha256": "69631078efd2e07f48c094dbbdcc68c6bef1834383f25f62f9aba3b1f8e729ea",
+    "pdf_sha256": "ad8bd911c144a5f946f428a0d375794556276096e612868457112d73ae8377a5"
   },
-  "feature_count": 42,
+  "feature_count": 43,
   "task_count": 75,
   "workflow_examples": 63,
   "sha256": {
-    "features.tsv": "4e4163112bad75c8604f85170304a0b6ec34fc3045016a54069c11c1024810eb",
-    "how-to.tsv": "aaa634d8dac8680629e23286e1fc042b6ed0415330010991380a5aafbe5a667e",
-    "page.template.html": "6f2cbd9a6d46c6f55583e853e5b4cb1e9fc62d27e5e37b9b0632d1b1b4cd5313",
-    "index.html": "2eef3323a78ee746a825184e040a9f9e60108a7074d7af9b9ad302ed08c16d69",
-    "USER-DOCUMENTATION.md": "458fb0f3da35e922e0cef637388e03b90dd52c18e0ca41d1c90a72b3a9ab092f",
-    "USER-DOCUMENTATION.pdf": "d792dc5a12d04017b15bda054a5f8ae3d2fd0451b9e4eac47c06931d3697e7ed",
-    "how-to-recipes.json": "6ea29443ece8d808650f384ffd301ef2036eeee2a8e48ccc127ff677c46c69c0",
-    "HOW-TO-EXAMPLES.zip": "ccb45757e5f47adc21cb03f285164d421a435bba88f7e39811497e691e91a6b8"
+    "features.tsv": "0bbaaeafb6f4d75e05396c5de6b10506e4440124485f361917d37228ca1e61c2",
+    "how-to.tsv": "21e6cde8146bf8f7a0b7f8dd7e75319af00433eff186a58d21daabfc227b152b",
+    "page.template.html": "cdc8a48a8de16fb3569639783dc74c273479d0b62ac8220d6954d9bbe944dd9b",
+    "index.html": "6963bf913b00dd1ab8f0dd6c4672e4b4d6289ebdf3c0f871232b1cb497753422",
+    "USER-DOCUMENTATION.md": "71a246d36bc1b26add1195a4df73abf1321043fd4f7f95d2a6f7762fb615077a",
+    "USER-DOCUMENTATION.pdf": "513deae9410e286784d3bdac60652327e00b928734f2e97d06fc3b3a54dd0159",
+    "how-to-recipes.json": "1a46dd6121002f68ed7b97de6a3f32b0cb2c47332bcd49dc0aabd028bc81977d",
+    "HOW-TO-EXAMPLES.zip": "6673b47483e7656ffb80c9e6298c4ac9450e3dbb33e715560b330745d13a1319"
   },
-  "publication": "DS Web production; release and research provenance plus GUI-only Cloak Files privacy boundary; frozen candidate r41/d40 unchanged"
+  "publication": "DS Web production; publication identity and release provenance from promoted r45a/d44a candidate"
 }

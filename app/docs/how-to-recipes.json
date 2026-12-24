@@ -1163,7 +1163,7 @@
   "stack": {
     "steps": [
       {
-        "text": "Open standalone Combine CSV Files; no certified Suitcase is required."
+        "text": "Open CSV Utilities in the left workspace panel and choose Combine CSV Files; no certified Suitcase is required."
       },
       {
         "text": "Select Part1.csv and Part2.csv with matching exact headers; arrange in that order and choose a destination folder."
@@ -1184,7 +1184,7 @@
   "split-large": {
     "steps": [
       {
-        "text": "Open standalone Split CSV Files; select Example.csv and a destination folder."
+        "text": "Open CSV Utilities in the left workspace panel and choose Split CSV Files; select Example.csv and a destination folder."
       },
       {
         "text": "Set maximum rows 1000, prefix part, number width 4, manifest enabled."

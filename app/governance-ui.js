@@ -14,7 +14,7 @@ async function observe(id,project=""){
  let hints={};try{hints=await navigator.userAgentData?.getHighEntropyValues(["architecture","bitness"])||{}}catch{}
  const engines=[["CP022",CP022_WASM_SHA256],["CP025",CP025_WASM_SHA256],["CP031",CP031_WASM_SHA256],["CP032",CP032_WASM_SHA256],["DS-FINGERPRINT","79018d9f950f7aaf64035a333b80e4252f98ec06064971bd4bfdec0493495b3c"]].map(([variant,sha256])=>({variant,sha256,meaning:"embedded kernel identity, not proof of use"}));
  const simd=WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,22,1,20,0,253,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11]));
- return D.certificateFields(id,D.environment(navigator,{architecture:hints.architecture,bitness:hints.bitness,simd,threads:typeof SharedArrayBuffer==="function"&&globalThis.crossOriginIsolated===true,engines},"64-candidate"),project);
+ return D.certificateFields(id,D.environment(navigator,{architecture:hints.architecture,bitness:hints.bitness,simd,threads:typeof SharedArrayBuffer==="function"&&globalThis.crossOriginIsolated===true,engines},"65-production"),project);
 }
 function markup(fields){
  const f=D.certificateFields(fields.certifierId,fields.environment,fields.projectId);

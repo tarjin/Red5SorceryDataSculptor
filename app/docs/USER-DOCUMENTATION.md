@@ -1,8 +1,8 @@
 # Data Sculptor user documentation
 
-Build 64 DS Web production | Human documentation 2026-12-23 d40p2 | Language reference r41p2
+Build 65 DS Web production | Human documentation 2026-12-24 d44p | Language reference r45p
 
-Production release 2026-12-23: CP042 Build 64 is live. Build 28 is the separate frozen scientific benchmark baseline used in the concluded DS Data Games and forthcoming comparative whitepaper. The formal programme completed 4,800 trials across 20 eligible engine–hardware pairings; rankings remain provisional pending final review. Automated Build 64 engine, composition and Chromium qualification passed; native Windows/Edge/N100 and DS-Portable acceptance remain separate. DS-Portable remains Coming Soon. This production documentation revision adds the Cloak Files privacy boundary and clarifies release and research provenance; executable language content derives from frozen candidate r41/d40. [Championship rankings](https://red5sorcerydatasculptor.com/labs/#pooled-provisional-standings). [Frozen Build 28 research baseline](https://github.com/tarjin/Red5SorceryDataSculptor/tree/research/baseline/cp042-build28) (commit `542154fc367830ce293876cd7f4b1edd6596ca94`); [frozen executable](https://red5sorcerydatasculptor.com/candidate/cp042-build28/). The archived former production launcher is distinct from the experimental baseline. Supported = available in Build 64; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
+Production Build 65. Released 2026-12-24 from the Build 65 candidate. Automated startup composition, runtime fingerprint verification and focused UI checks passed; live candidate startup was confirmed with the SIMD structural parser. Full native Windows/Edge/N100 and DS-Portable acceptance remain separate. Build 64 is archived; Build 28 remains the frozen DS Data Games benchmark. The formal research programme completed 4,800 trials across 20 eligible engine–hardware pairings; standings remain provisional pending final review. Supported = available in Build 65; Partial = limited/workaround; Planned = not available; Not supported = no current support or commitment. TBD marks unfinished documentation or undecided features. Familiar equivalents are orientation, not compatibility claims.
 
 ## Cloak Files — external, private utility
 
@@ -16,6 +16,10 @@ DS-HEADERS inspection is read-only; dictionary and inventory publication retain 
 
 **Receive or revisit a Personal Suitcase:** Begin with the offline Data Story and authorized retained evidence, before running anything. See the Governance How-To entries for institutional knowledge transfer, regulated evidence review and personal knowledge retention after a year.
 
+## Build 65 UI polish
+
+Build 65 UI polish: The workspace tree uses Work Orders, not Procedures. Purpose of this Suitcase and Certifier ID are required, share the purple required-field treatment and have explicit required labels; Project ID and supporting ZIP remain optional. Buttons and fields, including file choosers, radio buttons and checkboxes, inherit the DS theme with visible keyboard focus and disabled states. Native file and date picker dialogs remain operating-system controlled. This is presentation and terminology only: certificate validation, Work Order identifiers, supported DS-WORKFLOW and DS-STEPS syntax, analytical engines, permissions and retained artifact formats remain unchanged. Build 65 is the current production release; Build 28 remains the frozen DS Data Games benchmark. The header identifies Data Sculptor as sovereign by design, designed for desktops and laptops, and proudly developed in Canada. Desktop Chrome or Edge is recommended for local folder access. Mobile devices are not officially supported. The header is informational, not a device gate or security guarantee. The left workspace panel now contains a collapsed CSV Utilities group. Select Split CSV Files or Combine CSV Files to open only that utility in the main workspace; neither editor appears on the default screen. Form selections are retained while navigating, and imported standalone utility workflows open the matching editor without execution. Windows-1252 CSV to UTF-8 is listed but disabled; no conversion or executable workflow command is available.
+
 **Development priority:**
 
 Performance is no longer the primary development priority. Speed enables practical work on ordinary hardware. Data Sculptor focuses on correctness, professional judgment, governance, reproducible methodology, usable workflows, knowledge retention and transfer, and local privacy. Performance remains a guardrail against material regressions; do not sacrifice evidence or correctness for speed. AI should favor supported, reviewable methods and distinguish proposed work from actual execution and verification. This documentation change introduces no new runtime capability.
@@ -24,7 +28,7 @@ The practical performance tradeoff is measured in seconds. On the pooled N100 he
 
 ## R&D & Benchmarks
 
-R&D & Benchmarks is available in the workspace left navigation, below Documentation and AI Assistance, and in this guide. Open LABS in a separate tab to consult benchmark methods, commodity-hardware Speed, Effort and Greed results, provisional standings, retained evidence and publications as available. Explicitly user-initiated; requires connectivity for LABS. No Suitcase data, Work Orders, Certificates or Receipts are transmitted by the link. Research on Build 28 is not qualification of Build 64. It is not an executable command or analytical operation; local work is unaffected if the page is unavailable. [Open LABS research (new tab)](https://red5sorcerydatasculptor.com/labs/).
+R&D & Benchmarks is available in the workspace left navigation, below Documentation and AI Assistance, and in this guide. Open LABS in a separate tab to consult benchmark methods, commodity-hardware Speed, Effort and Greed results, provisional standings, retained evidence and publications as available. Explicitly user-initiated; requires connectivity for LABS. No Suitcase data, Work Orders, Certificates or Receipts are transmitted by the link. Research on Build 28 is not qualification of Build 65. It is not an executable command or analytical operation; local work is unaffected if the page is unavailable. [Open LABS research (new tab)](https://red5sorcerydatasculptor.com/labs/).
 
 **Why the three languages matter:** Show the analytical workings, not merely the answer.
 
@@ -34,7 +38,7 @@ R&D & Benchmarks is available in the workspace left navigation, below Documentat
 
 **DS-STEPS makes each analytical operation reviewable.** Individual Work Order statements and matching GUI instructions support step-by-step authoring, learning and review.
 
-A proposed program is not execution evidence. Build 64 runs one executable Work Order at a time; multi-Work-Order plans can be represented but cannot execute as a sequence. Retained snapshots, Receipts and Certificates distinguish the intended method from what ran. AI should explain the purpose, assumptions and checks before generating code; human judgment and authorization remain essential.
+A proposed program is not execution evidence. Build 65 runs one executable Work Order at a time; multi-Work-Order plans can be represented but cannot execute as a sequence. Retained snapshots, Receipts and Certificates distinguish the intended method from what ran. AI should explain the purpose, assumptions and checks before generating code; human judgment and authorization remain essential.
 
 ## Governance by design: the path of least resistance
 
@@ -44,7 +48,13 @@ Preserve deliberate friction where it protects consent, scope, safety and profes
 
 ## More: voluntary support and DS-Portable coming soon
 
-In the workspace header, choose More. Donate via PayPal opens a purple-and-black support dialog, following the CloakYourSecrets.com pattern. Contributions are voluntary and separate from access or licensing; the external PayPal.Me link identifies the shared `@SymphonyCSVStudio` account. PayPal handles payment details on its own site. DS-Portable — Coming Soon is a selectable menu option that opens a description of the planned Windows-only offline edition. DS-Portable is not yet available and requests are not yet open. The Contact Tarjin on LinkedIn — Coming Soon button is disabled, with no active LinkedIn link; no message is sent by Data Sculptor. Do not include confidential information or research data when requests eventually open. No download, transaction ID, payment attestation, entitlement, or donation requirement exists in this candidate. DS Web is free for everyone, including commercial users, with all released modules available without time or session limits, subscriptions, unlock codes or paid feature gates. Certification is a governance requirement, not a licence meter. DS-Portable is a separate optional planned Windows edition for anyone: a C$100 CAD per installation perpetual licence for the standalone web application, on the honour system. Each separately deployed installation requires one licence, including commercial and enterprise deployments. Reinstalling on the same computer or transferring to a replacement computer incurs no additional licence fee, provided the original installation is retired when transferred. The licence includes free updates for life, including major upgrades and all released modules: the latest qualified full-featured edition. Paid access buys offline resilience after acquisition and setup, retention of licensed releases and version-matched documentation, not exclusive analytical capabilities. Vendor independence and institutional continuity: retain the complete qualified installation package, local launcher, analytical engine, modules, integrity manifest and version-matched help alongside Personal Suitcases and Data Stories. A retained qualified release is designed to remain usable on a compatible local environment even if the public website becomes unavailable or Red5Sorcery ceases operations; no vendor-hosted assets, licence server or mandatory network service is required for qualified offline workflows. This preserves reproducibility, research handover and operational resilience. It does not guarantee future operating-system or browser compatibility, ongoing service, support or production of new releases after discontinuation. All published qualified updates remain included under the perpetual licence. Institutional self-hosting is a separate future deployment option to investigate and independently qualify; internal hosting and distribution rights remain to be defined, not included or promised by the per-installation licence. Personal technical support, training and consulting are separate from lifetime software updates. Release, delivery, compatibility and detailed distribution terms remain subject to qualification. DS Web remains proprietary; free use does not grant source-code or redistribution rights. Planned DS-Portable usage reporting: a random persistent installation UUID and build version accompany only the existing Cloudflare app_loaded and suitcase_validated events when connected, subject to existing privacy controls. The UUID measures observed adoption, not licence compliance; it is not proof of a person, customer, purchase or licensed installation. No research data, certification identifiers, payment details, or module usage are included. No licence check, offline reporting queue or retrospective reporting; offline work is unaffected. DS Web does not use this planned installation UUID. This is a design commitment, not a deployed Portable capability. More is GUI-only; neither action is an analytical operation, executable command, Work Order, Receipt or new usage event. No research data are sent; external sites require connectivity and open in a new tab only on explicit selection. Local analytical work remains unaffected.
+In the workspace header, choose More. Donate via PayPal opens a purple-and-black support dialog, following the CloakYourSecrets.com pattern. Contributions are voluntary and separate from access or licensing; the external PayPal.Me link identifies the shared `@SymphonyCSVStudio` account. PayPal handles payment details on its own site. DS-Portable — Coming Soon is a selectable menu option that opens a description of the planned Windows-only offline edition. DS-Portable is not yet available. The concise dialog summarizes the Windows offline edition, C$100 CAD per installation, perpetual licence, honour-system licensing and free updates for life. Contact Tarjin Rahman opens his personal LinkedIn profile in a new tab for general inquiries; no message is sent by Data Sculptor. No purchase or download is available. Do not include confidential information or research data in inquiries. No download, transaction ID, payment attestation, entitlement, or donation requirement exists in this release. DS Web is free for everyone, including commercial users, with all released modules available without time or session limits, subscriptions, unlock codes or paid feature gates. Certification is a governance requirement, not a licence meter. DS-Portable is a separate optional planned Windows edition for anyone: a C$100 CAD per installation perpetual licence for the standalone web application, on the honour system. Each separately deployed installation requires one licence, including commercial and enterprise deployments. Reinstalling on the same computer or transferring to a replacement computer incurs no additional licence fee, provided the original installation is retired when transferred. The licence includes free updates for life, including major upgrades and all released modules: the latest qualified full-featured edition. Paid access buys offline resilience after acquisition and setup, retention of licensed releases and version-matched documentation, not exclusive analytical capabilities. Vendor independence and institutional continuity: retain the complete qualified installation package, local launcher, analytical engine, modules, integrity manifest and version-matched help alongside Personal Suitcases and Data Stories. A retained qualified release is designed to remain usable on a compatible local environment even if the public website becomes unavailable or Red5Sorcery ceases operations; no vendor-hosted assets, licence server or mandatory network service is required for qualified offline workflows. This preserves reproducibility, research handover and operational resilience. It does not guarantee future operating-system or browser compatibility, ongoing service, support or production of new releases after discontinuation. All published qualified updates remain included under the perpetual licence. Institutional self-hosting is a separate future deployment option to investigate and independently qualify; internal hosting and distribution rights remain to be defined, not included or promised by the per-installation licence. Personal technical support, training and consulting are separate from lifetime software updates. Release, delivery, compatibility and detailed distribution terms remain subject to qualification. DS Web remains proprietary; free use does not grant source-code or redistribution rights. Planned DS-Portable usage reporting: a random persistent installation UUID and build version accompany only the existing Cloudflare app_loaded and suitcase_validated events when connected, subject to existing privacy controls. The UUID measures observed adoption, not licence compliance; it is not proof of a person, customer, purchase or licensed installation. No research data, certification identifiers, payment details, or module usage are included. No licence check, offline reporting queue or retrospective reporting; offline work is unaffected. DS Web does not use this planned installation UUID. This is a design commitment, not a deployed Portable capability. More is GUI-only; neither action is an analytical operation, executable command, Work Order, Receipt or new usage event. No research data are sent; external sites require connectivity and open in a new tab only on explicit selection. Local analytical work remains unaffected.
+
+## Direct customer relationship and data sovereignty
+
+Data is intellectual capital. Data Sculptor's local-first architecture supports data sovereignty: customers retain custody and practical control of their data, analytical workflows and retained evidence. DS Web performs analysis in the browser without mandatory dataset upload, hosted analytical storage or AI processing. The planned DS-Portable edition extends this with a retained, qualified, version-matched Windows installation for offline operation and institutional continuity. Share the analytical method and only authorized reproducibility evidence; keep confidential records and proprietary research local. AI Assistance can work from authorized schema, methods, synthetic examples and selected metadata without receiving raw source data. Local processing reduces unnecessary external data transfers and third-party custody, but does not guarantee cybersecurity, legal compliance or future compatibility. Institutions remain responsible for access controls, endpoint security, secure storage, patching, backups, retention and professional judgment.
+
+The Build 65 More menu's Contact Tarjin Rahman link establishes a direct customer relationship through his personal LinkedIn profile. It is a voluntary, founder-led channel for licence inquiries and discussion of institutional needs, not a checkout or automated message. DS-Portable remains unavailable for purchase or download until release readiness and offline qualification. The approved planned offer is C$100 CAD per installation, perpetual honour-system licence and free updates for life, without subscription. No research data or confidential information should be sent through LinkedIn or an AI assistant. No new analytics, account gate, sales automation, licence server or ongoing LinkedIn dependency is authorized. Retained qualified installations and research artifacts should remain independent of the vendor's hosted service and the acquisition channel.
 
 ## How-To Guide
 
@@ -1948,7 +1958,7 @@ Features: Sequential DS-CALC. Power Query: Index + self-merge/List.Accumulate. R
 
 **GUI instructions**
 
-**1.** Open standalone Combine CSV Files; no certified Suitcase is required.
+**1.** Open CSV Utilities in the left workspace panel and choose Combine CSV Files; no certified Suitcase is required.
 
 **2.** Select Part1.csv and Part2.csv with matching exact headers; arrange in that order and choose a destination folder.
 
@@ -1976,7 +1986,7 @@ Features: Combine CSV Files. Power Query: Append Queries. R / tidyverse: bind_ro
 
 **GUI instructions**
 
-**1.** Open standalone Split CSV Files; select Example.csv and a destination folder.
+**1.** Open CSV Utilities in the left workspace panel and choose Split CSV Files; select Example.csv and a destination folder.
 
 **2.** Set maximum rows 1000, prefix part, number width 4, manifest enabled.
 
@@ -2283,7 +2293,7 @@ Features: DS-DATASTORY. Power Query: Not equivalent. R / tidyverse: Not equivale
 
 **2.** Transfer only authorized evidence under approved confidentiality, access and retention procedures. Preserve the original historical archive and attribution; use an authorized personal working copy for any new work.
 
-**3.** Institutional Suitcase archives and searchable catalogues: use consistent approved Certifier IDs and optional Project IDs. Each unique Certificate ID and certification UTC can support metadata-only discovery by an independently maintained local catalogue, with one entry per Certificate and an authorized archive locator. A Suitcase can have multiple Certificates; a project may span Suitcases. Preserve exact identifiers and blank or legacy projects, and do not infer attribution. Build 64 filters within one Suitcase. Cross-Suitcase search is a prospective use case, not a Build 56 feature. No source data needs to be shared with AI. A catalogue is discovery metadata, not access control or proof of archive integrity.
+**3.** Institutional Suitcase archives and searchable catalogues: use consistent approved Certifier IDs and optional Project IDs. Each unique Certificate ID and certification UTC can support metadata-only discovery by an independently maintained local catalogue, with one entry per Certificate and an authorized archive locator. A Suitcase can have multiple Certificates; a project may span Suitcases. Preserve exact identifiers and blank or legacy projects, and do not infer attribution. Build 65 filters within one Suitcase. Cross-Suitcase search is a prospective use case, not a Build 56 feature. No source data needs to be shared with AI. A catalogue is discovery metadata, not access control or proof of archive integrity.
 
 **4.** Recipient: open the standalone Data Story offline, without running DS. Inspect the stated scope, purpose, historical and current snapshots, data dictionary, retained lineage, actual executed Work Order snapshots and results. Link conclusions to the retained Certificates and Receipts.
 
@@ -2529,7 +2539,7 @@ Read-only workspace; Introduced: 34.
 Standalone utility; Introduced: 42.
 
 - Inputs: Local CSV and explicitly authorized destination folder.
-- Procedure: Set maximum data rows per part, prefix, numbering width and optional manifest; Run.
+- Procedure: Open CSV Utilities in the left workspace panel; set maximum data rows per part, prefix, numbering width and optional manifest; Run.
 - Outputs and governance: Header-bearing chunks, optional manifest and standalone Receipt.
 - Limits: No overwrite; maximum 10,000 parts; strict CSV validation; no Suitcase required.
 - Worked example: [Split-Crime-CSV.dsworkflow](../Split-Crime-CSV.dsworkflow)
@@ -2539,10 +2549,20 @@ Standalone utility; Introduced: 42.
 Standalone utility; Introduced: 43.
 
 - Inputs: Local CSVs with exact matching headers; destination folder and filename; optional split manifest.
-- Procedure: Select files, verify or adjust order, optionally select manifest, and Run.
+- Procedure: Open CSV Utilities in the left workspace panel; select files, verify or adjust order, optionally select manifest, and Run.
 - Outputs and governance: Combined CSV, standalone Receipt and verified output fingerprint.
 - Limits: Strict header compatibility; no schema union or join; no overwrite; no Suitcase required.
 - Worked example: [Combine-CSV-Files.dsworkflow](../Combine-CSV-Files.dsworkflow)
+
+#### Windows-1252 CSV to UTF-8 — Planned
+
+Disabled UI entry; Proposed, unscheduled.
+
+- Inputs: TBD
+- Procedure: TBD
+- Outputs and governance: TBD
+- Limits: TBD. Visible but disabled in CSV Utilities; no conversion or executable workflow command.
+- Worked example: TBD — no runnable command in Build 65
 
 #### Personal Suitcase certification — Supported
 
@@ -2792,7 +2812,7 @@ Not available; Proposed, unscheduled.
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — investigate stable governed row-order vectors; not a committed design.
-- Worked example: TBD — no runnable command in Build 64
+- Worked example: TBD — no runnable command in Build 65
 
 #### Remove Duplicate Rows — Planned
 
@@ -2802,7 +2822,7 @@ Not available; Proposed, unscheduled.
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — investigate reusable governed keep masks and deterministic survivor rules.
-- Worked example: TBD — no runnable command in Build 64
+- Worked example: TBD — no runnable command in Build 65
 
 #### Vector Joins — Planned
 
@@ -2812,7 +2832,7 @@ Not available; Proposed, unscheduled.
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — key matching, join cardinality and output identities.
-- Worked example: TBD — no runnable command in Build 64
+- Worked example: TBD — no runnable command in Build 65
 
 #### Fill Down / Fill Up — Planned
 
@@ -2822,7 +2842,7 @@ Not available; Proposed, unscheduled.
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — traversal, blank and grouping policies.
-- Worked example: TBD — no runnable command in Build 64
+- Worked example: TBD — no runnable command in Build 65
 
 #### Group-wise DS-CALC — Planned
 
@@ -2832,7 +2852,7 @@ Not available; Proposed, unscheduled.
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — group context and custom aggregations.
-- Worked example: TBD — no runnable command in Build 64
+- Worked example: TBD — no runnable command in Build 65
 
 #### Sequential DS-CALC — Planned
 
@@ -2842,7 +2862,7 @@ Not available; Proposed, unscheduled.
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — deterministic row order and sequence context.
-- Worked example: TBD — no runnable command in Build 64
+- Worked example: TBD — no runnable command in Build 65
 
 #### Pivot — Planned
 
@@ -2852,7 +2872,7 @@ Not available; Proposed, unscheduled.
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — aggregation, collision and width policies.
-- Worked example: TBD — no runnable command in Build 64
+- Worked example: TBD — no runnable command in Build 65
 
 #### Unpivot — Planned
 
@@ -2862,7 +2882,7 @@ Not available; Proposed, unscheduled.
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — row identity and output layout.
-- Worked example: TBD — no runnable command in Build 64
+- Worked example: TBD — no runnable command in Build 65
 
 #### Pattern-based text transformations — Planned
 
@@ -2872,7 +2892,7 @@ Not available; Proposed, unscheduled.
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — bounded pattern syntax and character classes.
-- Worked example: TBD — no runnable command in Build 64
+- Worked example: TBD — no runnable command in Build 65
 
 #### Rename an existing column — Planned
 
@@ -2882,7 +2902,7 @@ Not available; Proposed, unscheduled.
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — a new governed alias is not an in-place rename.
-- Worked example: TBD — no runnable command in Build 64
+- Worked example: TBD — no runnable command in Build 65
 
 #### Additional text, numeric and date helpers — Planned
 
@@ -2892,7 +2912,7 @@ Not available; Proposed, unscheduled.
 - Procedure: TBD
 - Outputs and governance: TBD
 - Limits: TBD — interior space normalization, locale-specific case behavior, formatted numbers, months/years and week numbering.
-- Worked example: TBD — no runnable command in Build 64
+- Worked example: TBD — no runnable command in Build 65
 
 ### Governance
 
@@ -2938,4 +2958,4 @@ Governed GUI metadata and report; Introduced: 63.
 
 ## AI language reference
 
-See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r41p2 language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.
+See [AI Assistance](../ai/), the [canonical Markdown](../DS-WORKFLOW-LANGUAGE-REFERENCE.md), and the [language-reference PDF](../ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf). This guide aligns with the r45p language contract; existing executable language behavior is unchanged; DS-FINGERPRINT is a GUI-only utility. Planned capabilities are unscheduled; no future release is committed.

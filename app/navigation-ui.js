@@ -9,7 +9,15 @@ function ds46Install(){
   const context=$("cp040Context");
   if(context)column.append(context);
   for(const consolePanel of Array.from(shell.querySelectorAll(":scope > details.console")))column.append(consolePanel);
-  column.append(workspace,$("ds30-workflow"),$("ds42-file-utilities"),$("ds43-combine-utility"));
+  const workflow=$("ds30-workflow"),split=$("ds42-file-utilities"),combine=$("ds43-combine-utility");
+  // Preserve the actual utility forms and their listeners, but only expose the selected utility.
+  const utilityView="DS65 CSV Utility";
+  split.querySelector("h2").textContent="Split CSV Files";split.querySelector("h3").remove();
+  const oldCombineHeading=combine.querySelector("h3"),combineHeading=document.createElement("h2");
+  combineHeading.textContent=oldCombineHeading.textContent;oldCombineHeading.replaceWith(combineHeading);
+  const utilityPanels=new Map([[split.id,split],[combine.id,combine]]);
+  for(const panel of utilityPanels.values()){panel.hidden=true;panel.classList.add("ds65-csv-panel");panel.setAttribute("role","region");panel.setAttribute("aria-label",panel.querySelector("h2").textContent);}
+  column.append(workspace,workflow,split,combine);
   sidebar.setAttribute("aria-label","Data Sculptor navigation");
   const style=document.createElement("style");style.id="ds46-style";
   style.textContent=`
@@ -18,6 +26,19 @@ function ds46Install(){
     #ds46-nav-scroll{overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;min-height:0;flex:1;padding-right:2px}
     #ds46-main-column{min-width:0;display:flex;flex-direction:column;gap:12px}
     #ds46-main-column>.workspace{min-height:440px}
+    #ds46-main-column > [hidden]{display:none!important}
+    .ds65-csv-panel{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--panel,#17131f);overflow-wrap:anywhere}
+    .ds65-csv-panel h2{margin:0 0 12px}
+    .ds65-csv-panel input,.ds65-csv-panel textarea{max-width:100%}
+    #ds65-csv-nav{margin:2px 0}
+    #ds65-csv-nav > summary{list-style:none;cursor:pointer;padding:8px 10px;border-radius:6px;color:var(--text);font-weight:600;font-size:13px}
+    #ds65-csv-nav > summary::-webkit-details-marker{display:none}
+    #ds65-csv-nav > summary::after{content:'›';float:right;color:var(--purple)}
+    #ds65-csv-nav[open] > summary::after{content:'⌄'}
+    #ds65-csv-nav > summary:hover{background:var(--raised)}
+    #ds65-csv-nav > summary:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+    #ds65-csv-nav .nav{display:block;width:calc(100% - 12px);margin-left:12px;text-align:left;white-space:normal;font-size:12px}
+    #ds65-csv-nav .nav[aria-current=true]{background:#38244f;border-color:#8258b7;color:#fff}
     #ds46-main-column>details,#ds46-main-column>section{margin:0!important;min-width:0;scroll-margin-top:14px}
     #ds46-main-column>section input[type=file]{min-width:0}
     #ds46-context{flex:none;padding:6px 8px 10px;margin:0 0 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
@@ -57,7 +78,7 @@ function ds46Install(){
   const available=new Map();
   for(const f of fx)if(f.status==="Available"&&!available.has(f.id))available.set(f.id,f);
   const groups=[
-    ["Data management",["select","@preview","@split","@combine"]],
+    ["Data management",["select","@preview"]],
     ["Transformations",["normalizedatetime","trimwhitespace","replacevalues","replacetext","changelettercase","mergecolumns","splitcolumns","expandvector","calculatedcolumn"]],
     ["Filtering & output",["filtermask","combinemasks","filtertext","buildcsv"]],
     ["Analytics",["frequency","describe","@grouped"]]
@@ -69,12 +90,21 @@ function ds46Install(){
   const buttons=new Map();
   function sectionLink(label,id){
     const b=document.createElement("button");b.type="button";b.className="ds46-feature ds46-shortcut";b.textContent=label;b.dataset.ds46Shortcut=id;
-    b.onclick=()=>{if(lock())return;shortcut=id;paint();const target=$(id);target.scrollIntoView({block:"start",behavior:"instant"});target.setAttribute("tabindex","-1");target.focus({preventScroll:true});};
+    b.onclick=()=>{if(lock())return;if(utilityPanels.has(id)){openUtility(id);return;}if(view===utilityView){view="Suitcases";render();}shortcut=id;paint();const target=$(id);target.scrollIntoView({block:"start",behavior:"instant"});target.setAttribute("tabindex","-1");target.focus({preventScroll:true});};
     return b;
   }
   const workflowLink=sectionLink("DS-WORKFLOW","ds30-workflow");
   workflowLink.classList.remove("ds46-feature");workflowLink.classList.add("nav");
-  sidebar.querySelector('[data-view="Suitcases"]').after(workflowLink);
+  const suitcaseLink=sidebar.querySelector('[data-view="Suitcases"]');
+  suitcaseLink.after(workflowLink);
+  const utilityNav=document.createElement("details");utilityNav.id="ds65-csv-nav";
+  const utilitySummary=document.createElement("summary");utilitySummary.textContent="CSV Utilities";utilityNav.append(utilitySummary);
+  for(const [label,id] of [["Split CSV Files",split.id],["Combine CSV Files",combine.id]]){
+    const button=sectionLink(label,id);button.classList.remove("ds46-feature");button.classList.add("nav");button.setAttribute("aria-controls",id);utilityNav.append(button);
+  }
+  const encoding=document.createElement("button");encoding.type="button";encoding.className="nav";encoding.id="ds65-encoding-nav";
+  encoding.textContent="Windows-1252 CSV to UTF-8";encoding.disabled=true;utilityNav.append(encoding);
+  suitcaseLink.after(utilityNav);
   for(const [label,ids] of groups){
     const d=document.createElement("details");d.open=true;
     const summary=document.createElement("summary");summary.textContent=label;d.append(summary);
@@ -84,9 +114,7 @@ function ds46Install(){
         b=$("ds34Nav");if(!b)throw Error("Build 46 Preview navigation missing");
         b.classList.add("ds46-feature");b.textContent="Preview Data";
         b.onclick=()=>{if(lock())return;shortcut=null;chosen=null;navigate("Preview Data");showWorkspace();};
-      }else if(id==="@split")b=sectionLink("Split CSV Files","ds42-file-utilities");
-      else if(id==="@combine")b=sectionLink("Combine CSV Files","ds43-combine-utility");
-      else{
+      }else{
         const f=available.get(id==="@grouped"?"describe":id);
         if(!f)throw Error("Build 46 missing executable feature: "+id);
         b=document.createElement("button");b.type="button";b.className="ds46-feature";b.dataset.ds46Feature=id;
@@ -107,8 +135,14 @@ function ds46Install(){
   }
   $("ds46-jump-orders").onclick=()=>jumpTo(existingTree);
   $("ds46-jump-features").onclick=()=>jumpTo(catalogue);
-  // The main page retains the existing workflow and file utility panels. Shortcuts
-  // bring them directly into view, without resetting file selections or scripts.
+  // Show utility editors in the main workspace only after explicit sidebar selection
+  // or an imported utility workflow. Their actual DOM nodes and form state are retained.
+  function openUtility(id){
+    if(!utilityPanels.has(id))throw Error("Unknown CSV utility");
+    chosen=null;shortcut=id;view=utilityView;utilityNav.open=true;render();
+    const target=utilityPanels.get(id);target.scrollIntoView({block:"start",behavior:"instant"});
+    const title=target.querySelector("h2");title.setAttribute("tabindex","-1");title.focus({preventScroll:true});
+  }
   function showWorkspace(){
     const rect=workspace.getBoundingClientRect(),small=window.matchMedia("(max-width:720px)").matches;
     if(small||rect.top<0||rect.top>window.innerHeight*.75){workspace.scrollIntoView({block:"start",behavior:"instant"});if(small)window.scrollBy(0,-sidebar.getBoundingClientRect().height-8);}
@@ -120,6 +154,10 @@ function ds46Install(){
     $("ds46-suitcase").textContent=suitcase?.name||"No Suitcase selected";
     $("ds46-master").textContent=currentMaster()?"Master Work Order: "+currentMaster().name:"No Master Work Order selected";
     if(view!=="DS46 Feature")chosen=null;
+    const utilityActive=view===utilityView&&utilityPanels.has(shortcut);
+    if(!utilityActive&&utilityPanels.has(shortcut))shortcut=null;
+    workspace.hidden=utilityActive;workflow.hidden=utilityActive;
+    for(const [id,panel] of utilityPanels)panel.hidden=!(utilityActive&&shortcut===id);
     const r=view==="Transformations"&&transformView==="editor"?lookup(selection):null;
     for(const [id,b] of buttons){
       const selected=!shortcut&&(chosen===id||!!(r?.kind==="procedure"&&(id==="@grouped"?r.node.fxId==="describe"&&!!r.node.ds41?.grouping?.columns?.length:r.node.fxId===id&&!(id==="describe"&&r.node.ds41?.grouping?.columns?.length))));
@@ -141,6 +179,7 @@ function ds46Install(){
   chooseNode=function(...args){shortcut=null;const v=originalChoose(...args);return v;};
   const originalRenderContent=renderContent;
   renderContent=function(...args){
+    if(view===utilityView)return; // persistent editor is rendered separately; never destroy its form
     if(view!=="DS46 Feature"||!chosen)return originalRenderContent(...args);
     const f=available.get(chosen==="@grouped"?"describe":chosen);
     if(!f)throw Error("Unknown Build 46 feature");
@@ -169,8 +208,8 @@ function ds46Install(){
   render=function(...args){const result=originalRender(...args);paint();return result;};
   // A utility workflow imported in DS-WORKFLOW routes to its existing panel.
   const originalSplitLoad=ds42Load,originalCombineLoad=ds43Load;
-  ds42Load=function(...args){const result=originalSplitLoad(...args);shortcut="ds42-file-utilities";paint();$("ds42-file-utilities").scrollIntoView({block:"start",behavior:"instant"});return result;};
-  ds43Load=function(...args){const result=originalCombineLoad(...args);shortcut="ds43-combine-utility";paint();$("ds43-combine-utility").scrollIntoView({block:"start",behavior:"instant"});return result;};
+  ds42Load=function(...args){const result=originalSplitLoad(...args);openUtility(split.id);return result;};
+  ds43Load=function(...args){const result=originalCombineLoad(...args);openUtility(combine.id);return result;};
   paint();
 }
 // Native browser UI only; the legacy Node engine harness uses a minimal mock DOM.
@@ -180,25 +219,25 @@ if(typeof HTMLElement==="function"&&document.querySelector(".layout") instanceof
 function ds64InstallMore(){
   const header=document.querySelector(".shell > header"),actions=header?.querySelector(".actions");
   if(!actions||document.getElementById("ds64-more"))throw Error("Build 64 More menu anchor mismatch");
-  // Build 64: concise product promise; no data handling or telemetry changes.
+  // Build 65: concise product promise; no data handling or telemetry changes.
   const brandTitle=header.querySelector(".brand h1");
-  if(!brandTitle||document.getElementById("ds64-privacy-tagline")||document.getElementById("ds64-device-note")||document.getElementById("ds64-canada-note"))throw Error("Build 64 privacy tagline anchor mismatch");
-  const tagline=document.createElement("p");tagline.id="ds64-privacy-tagline";
+  if(!brandTitle||document.getElementById("ds65-privacy-tagline")||document.getElementById("ds65-device-note")||document.getElementById("ds65-canada-note"))throw Error("Build 65 privacy tagline anchor mismatch");
+  const tagline=document.createElement("p");tagline.id="ds65-privacy-tagline";
   tagline.textContent="Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.";
   brandTitle.after(tagline);
-  const deviceNote=document.createElement("p");deviceNote.id="ds64-device-note";
+  const deviceNote=document.createElement("p");deviceNote.id="ds65-device-note";
   deviceNote.textContent="Designed for desktops and laptops.";
   tagline.after(deviceNote);
-  const canadaNote=document.createElement("p");canadaNote.id="ds64-canada-note";
+  const canadaNote=document.createElement("p");canadaNote.id="ds65-canada-note";
   canadaNote.textContent="🇨🇦 Proudly developed in Canada.";
   deviceNote.after(canadaNote);
   const style=document.createElement("style");
   style.textContent=`
     .shell > header > .brand,.shell > header > .brand > div{min-width:0}
     .shell > header > .brand > .logo{flex-shrink:0}
-    #ds64-privacy-tagline{margin:4px 0 0;color:var(--purple);font-size:12px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
-    #ds64-device-note{margin:3px 0 0;color:#A7D8F5;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
-    #ds64-canada-note{margin:3px 0 0;color:#F09595;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
+    #ds65-privacy-tagline{margin:4px 0 0;color:var(--purple);font-size:12px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
+    #ds65-device-note{margin:3px 0 0;color:#A7D8F5;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
+    #ds65-canada-note{margin:3px 0 0;color:#F09595;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
     #ds64-more{position:relative;flex:none}
     #ds64-more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:7px;padding:8px 13px;font-weight:600;white-space:nowrap}
     #ds64-more summary::-webkit-details-marker{display:none}
@@ -217,7 +256,6 @@ function ds64InstallMore(){
     .ds64-dialog a{color:var(--purple)}
     .ds64-dialog a.ds64-link{display:inline-block;text-decoration:none;padding:10px 16px;background:var(--purple);color:var(--bg);font-weight:700;border:1px solid var(--purple);border-radius:7px;margin:1px 0 5px}
     .ds64-dialog a.ds64-link:hover{background:var(--text);border-color:var(--text)}
-    .ds64-dialog .ds64-unavailable{display:inline-block;padding:10px 16px;border-radius:7px;margin:1px 0 5px;font-weight:700;border:1px solid var(--line);background:var(--raised);color:var(--muted);cursor:not-allowed;opacity:1}
     .ds64-dialog .small{font-size:12px;overflow-wrap:anywhere}
     @media(max-width:720px){.shell > header > .actions{width:100%}#ds64-more{margin-left:auto}#ds64-menu{min-width:200px;max-width:calc(100vw - 32px)}.ds64-dialog{padding:17px}}
   `;
@@ -241,16 +279,11 @@ function ds64InstallMore(){
     '<a class="ds64-link" href="https://paypal.me/SymphonyCSVStudio" target="_blank" rel="noopener noreferrer">Donate via PayPal ↗</a>'+
     '<p class="small">PayPal handles payments on its own website. Data Sculptor does not receive your payment details.</p>');
   const portable=modal("ds64-portable","DS-Portable — Coming Soon",
-    '<p><strong>Not yet available.</strong> DS-Portable is our planned standalone Windows web application, designed to run offline after acquisition and setup. DS Web remains free for everyone, including commercial users, with all released modules and no session limits or paid feature gates.</p>'+
+    '<p>Data Sculptor for Windows. Work offline with your own copy, independent of the hosted service.</p>'+
     '<p style="font-size:20px;color:var(--purple);margin:14px 0"><strong style="color:var(--purple)">C$100 CAD</strong> <span style="font-size:13px;color:var(--muted)">per installation · Perpetual licence</span></p>'+
-    '<p><strong>Honour-system licensing.</strong> One licence for each separately deployed installation, including enterprise installations. Reinstall on the same computer or transfer to a replacement computer at no additional cost, provided the original installation is retired when transferred.</p>'+
-    '<p>One purchase, no subscription. <strong>Free updates for life.</strong> Every future full-featured DS-Portable release, including major upgrades, is included at no additional cost. Always receive the latest qualified full-featured edition, with feature parity across DS Web and DS-Portable.</p>'+
-    '<p><strong>Vendor independence and institutional continuity.</strong> Your research should outlive your software vendor. Retain the complete qualified package, earlier licensed releases, local launcher, engine, modules, integrity manifest and version-matched help alongside Personal Suitcases and Data Stories. The retained release is designed to keep working on a compatible local environment even if the public website becomes unavailable or Red5Sorcery ceases operations, without vendor-hosted assets or activation servers.</p>'+
-    '<p><strong>Institutional self-hosting:</strong> a separate future deployment option to investigate and qualify; internal hosting and distribution rights remain to be defined. Future compatibility and availability of new releases after discontinuation are not guaranteed. Personal technical support, training and consulting are separate from lifetime software updates.</p>'+
-    '<p class="small"><strong>Planned privacy-preserving usage reporting:</strong> a random installation UUID and build version accompany only existing Cloudflare app-loaded and Suitcase-validated usage events when connected. No research data, certification IDs, payment details or module-level usage is sent. The UUID measures observed adoption, not licence compliance. No activation server, licence check, offline reporting queue or retrospective reporting. This reporting is not yet implemented for Portable.</p>'+
-    '<p>DS-Portable is separate from optional PayPal donations. Release availability, compatibility and distribution terms remain subject to qualification. No package is available and requests are not yet open.</p>'+
-    '<button type="button" class="ds64-unavailable" id="ds64-portable-contact" disabled>Contact Tarjin on LinkedIn — Coming Soon</button>'+
-    '<p class="small">The LinkedIn request button will be enabled when DS-Portable is ready. No message is sent by Data Sculptor.</p>');
+    '<p><strong>Free updates for life.</strong> Honour-system licensing. No subscription.</p>'+
+    '<p>Not yet available. For inquiries:</p>'+
+    '<a class="ds64-link" id="ds64-portable-contact" href="https://www.linkedin.com/in/red5sorcery/" target="_blank" rel="noopener noreferrer">Contact Tarjin Rahman</a>');
   const open=el=>{more.open=false;el.showModal();};
   more.querySelector("#ds64-donate-open").onclick=()=>open(donate);
   more.querySelector("#ds64-portable-open").onclick=()=>open(portable);

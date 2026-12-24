@@ -10,13 +10,13 @@ Current supported workflow: select a local Suitcase, prepare selected CSV column
 
 LABS is not a stable production release or independent certification. Some visible procedures are design previews. Keep backups and independently verify important results. Future capabilities and licensing terms will be announced as development proceeds.
 
-## Current public app release — CP042 Build 64 (2026-12-23)
+## Current public app release — CP042 Build 65 (2026-12-24)
 
-Production at [Data Sculptor](/app/) is Build 64, promoted from the qualified development candidate with AI Assistance r41p and user guide d40p (production-only release identity revisions of candidate r41/d40). Automated engine/composition/documentation and Linux Chromium qualification passed; native Windows/Edge/N100 and DS-Portable acceptance remain separate. DS-Portable remains Coming Soon. The prior Build 28 remains available as the frozen [research baseline](/candidate/cp042-build28/) for the whitepaper and DS Data Games; the outgoing production wrapper is separately [archived](/archive/cp042-build28/). See [release provenance](app/README.md).
+Production at [Data Sculptor](/app/) is Build 65, promoted from the Build 65 UI polish candidate with AI Assistance r45p and user guide d44p (production publication editions of candidate r45a/d44a). Automated startup composition, runtime fingerprint and focused UI checks passed; live candidate startup was confirmed. Native Windows/Edge/N100 and DS-Portable acceptance remain separate. DS-Portable remains Coming Soon. Build 64 is retained on archive/production-build64-2026-12-24. Build 28 remains the frozen [research baseline](/candidate/cp042-build28/) for the whitepaper and DS Data Games; its outgoing production wrapper is separately [archived](/archive/cp042-build28/). See [release provenance](app/README.md).
 
 ## Running locally
 
-Serve the website root with a local HTTP server (localhost) or HTTPS, then open `/app/` in a compatible desktop browser. The launcher verifies SHA-256 fingerprints for its frozen inherited engine and Build 64 modules before composing the app (on the CP036 base). Direct `file://` launch is not supported. No analytical cloud service is required.
+Serve the website root with a local HTTP server (localhost) or HTTPS, then open `/app/` in a compatible desktop browser. The launcher verifies SHA-256 fingerprints for its frozen inherited engine and Build 65 modules before composing the app (on the CP036 base). Direct `file://` launch is not supported. No analytical cloud service is required.
 
 ## Publishing
 
