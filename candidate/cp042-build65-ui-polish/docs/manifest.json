@@ -1,22 +1,22 @@
 {
   "title": "The Data Sculptor Handbook",
-  "revision": "2026-12-24 h02-candidate",
+  "revision": "2026-12-24 h03-candidate",
   "source": "DATA-SCULPTOR-HANDBOOK.md",
   "feature_count": 44,
   "task_count": 75,
   "workflow_examples": 63,
-  "language_revision": "2026-12-24 h02-candidate",
+  "language_revision": "2026-12-24 h03-candidate",
   "language_sha256": {
-    "source_sha256": "f76261b912ff7d61aaaab6ea01161def545c936633fa1b35f941d6eda7e53aff",
-    "page_sha256": "0cfd1563bc4ac130f0619e2ec1722dc2abc55c094abd0b5372370937b2e2befd",
-    "pdf_sha256": "75a6a79f7cc6229b43e587444a3c5e2c9f705634f0ef479452f18cc5610d9c79"
+    "source_sha256": "47fef855a3497fe6808062acc92cef5a8e661572331765df45a7d134654fb987",
+    "page_sha256": "76663eca3bfdbdc9a8dc69eebd4e209c2b81b03aa01fed5a23549c605f84a297",
+    "pdf_sha256": "3ea6f30269e0bf18d896944c80403b44646e0b9d3395029aa04a1b585f3f5f78"
   },
   "sha256": {
-    "DATA-SCULPTOR-HANDBOOK.md": "f76261b912ff7d61aaaab6ea01161def545c936633fa1b35f941d6eda7e53aff",
-    "DATA-SCULPTOR-HANDBOOK.pdf": "75a6a79f7cc6229b43e587444a3c5e2c9f705634f0ef479452f18cc5610d9c79",
-    "USER-DOCUMENTATION.md": "f76261b912ff7d61aaaab6ea01161def545c936633fa1b35f941d6eda7e53aff",
-    "USER-DOCUMENTATION.pdf": "75a6a79f7cc6229b43e587444a3c5e2c9f705634f0ef479452f18cc5610d9c79",
-    "index.html": "be60e099def11562ba6cf1758ac0662cc7cdf8d2c5651e00de50873106b01779",
+    "DATA-SCULPTOR-HANDBOOK.md": "47fef855a3497fe6808062acc92cef5a8e661572331765df45a7d134654fb987",
+    "DATA-SCULPTOR-HANDBOOK.pdf": "3ea6f30269e0bf18d896944c80403b44646e0b9d3395029aa04a1b585f3f5f78",
+    "USER-DOCUMENTATION.md": "47fef855a3497fe6808062acc92cef5a8e661572331765df45a7d134654fb987",
+    "USER-DOCUMENTATION.pdf": "3ea6f30269e0bf18d896944c80403b44646e0b9d3395029aa04a1b585f3f5f78",
+    "index.html": "8f8e7cf0e2c743c8f4d5d1a0f9eaca6e43da55e62d7298ffa56caf0ccc6f0b86",
     "page.template.html": "765636b189189230fec3a898682e806cae74082ef0d459b94a0a57747f313fae",
     "features.tsv": "08ec5c8d3cfdce20f34bdec8b730e08a532544e82681a8521f4b8216dd7b3d2f",
     "how-to.tsv": "c7e29771c8ec6e7a0d0874583aa2b1fd0c3be3c9627d8de658039891edb9ef1d",

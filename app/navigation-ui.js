@@ -349,15 +349,16 @@ function ds64InstallMore(){
   tagline.textContent="Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.";
   brandTitle.after(tagline);
   const deviceNote=document.createElement("p");deviceNote.id="ds65-device-note";
-  deviceNote.textContent="Designed for desktops and laptops.";
+  deviceNote.textContent="Designed for desktops and laptops. ";
   tagline.after(deviceNote);
   const identityLine=document.createElement("p");identityLine.id="ds65-identity-line";
   const canadaNote=document.createElement("span");canadaNote.id="ds65-canada-note";
   // An inline national flag avoids Windows regional-indicator emoji fallback; no network or font dependency.
   canadaNote.innerHTML='<svg class="ds65-canada-flag" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9600 4800"><path fill="#d52b1e" d="M0 0h2400l99 99h4602l99-99h2400v4800H7200l-99-99H2499l-99 99H0z"/><path fill="#fff" d="M2400 0h4800v4800H2400zm2490 4430l-45-863a95 95 0 01111-98l859 151-116-320a65 65 0 0120-73l941-762-212-99a65 65 0 01-34-79l186-572-542 115a65 65 0 01-73-38l-105-247-423 454a65 65 0 01-111-57l204-1052-327 189a65 65 0 01-91-27l-332-652-332 652a65 65 0 01-91 27l-327-189 204 1052a65 65 0 01-111 57l-423-454-105 247a65 65 0 01-73 38l-542-115 186 572a65 65 0 01-34 79l-212 99 941 762a65 65 0 0120 73l-116 320 859-151a95 95 0 01111 98l-45 863z"/></svg>Proudly developed in Canada.';
   const attributionNote=document.createElement("span");attributionNote.id="ds65-attribution-note";
-  attributionNote.textContent="Tarjin Rahman & Spock (ChatGPT)";
-  identityLine.append(attributionNote," ",canadaNote);
+  attributionNote.textContent="Developed by Tarjin Rahman & Spock (ChatGPT)";
+  deviceNote.append(attributionNote);
+  identityLine.append(canadaNote);
   deviceNote.after(identityLine);
   const style=document.createElement("style");
   style.textContent=`
@@ -366,8 +367,8 @@ function ds64InstallMore(){
     #ds65-privacy-tagline{margin:4px 0 0;color:var(--purple);font-size:12px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
     #ds65-device-note{margin:3px 0 0;color:#A7D8F5;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
     #ds65-identity-line{margin:3px 0 0;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
-    #ds65-attribution-note{display:block;max-width:100%;color:var(--purple)}
-    #ds65-canada-note{display:block;max-width:100%;margin-top:3px;color:var(--purple)}
+    #ds65-attribution-note{display:inline;color:var(--purple)}
+    #ds65-canada-note{display:block;max-width:100%;color:var(--purple)}
     .ds65-canada-flag{display:inline-block;width:1.8em;height:.9em;vertical-align:-.08em;margin-right:.4em;flex:none}
     #ds64-more{position:relative;flex:none}
     #ds64-more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:7px;padding:8px 13px;font-weight:600;white-space:nowrap}

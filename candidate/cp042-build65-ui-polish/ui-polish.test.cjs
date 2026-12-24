@@ -53,19 +53,20 @@ test("desktop-first note follows the sovereign tagline in baby blue and leaves t
   await page.setContent('<style>:root{--purple:#c4a0ff;--text:#eee8f4;--panel:#141019;--raised:#1b1524;--line:#352942;--bg:#0b0910}body{background:var(--bg)}.brand{display:flex;gap:10px}.shell>header{display:flex;flex-wrap:wrap;justify-content:space-between}</style><main class="shell"><header><div class="brand"><div class="logo"></div><div><h1>Data Sculptor</h1></div></div><div class="actions"></div></header></main>');
   await page.addScriptTag({content:nav.slice(start,end)+"\nds64InstallMore();"});
   const result=await page.locator("#ds65-device-note").evaluate(el=>({text:el.textContent,color:getComputedStyle(el).color,size:parseFloat(getComputedStyle(el).fontSize),prev:el.previousElementSibling.id,taglineSize:parseFloat(getComputedStyle(el.previousElementSibling).fontSize),tagline:el.previousElementSibling.textContent}));
-  assert.equal(result.text,"Designed for desktops and laptops.");assert.equal(result.color,"rgb(167, 216, 245)");assert.equal(result.prev,"ds65-privacy-tagline");assert(result.size<result.taglineSize);
+  assert.equal(result.text,"Designed for desktops and laptops. Developed by Tarjin Rahman & Spock (ChatGPT)");assert.equal(result.color,"rgb(167, 216, 245)");assert.equal(result.prev,"ds65-privacy-tagline");assert(result.size<result.taglineSize);
   assert.equal(result.tagline,"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
   assert.equal(await page.locator("#ds65-privacy-tagline a").count(),0);
-  const canada=await page.locator("#ds65-canada-note").evaluate(el=>({text:el.textContent,color:getComputedStyle(el).color,size:getComputedStyle(el).fontSize,prev:el.previousElementSibling.id,parent:el.parentElement.id}));
-  assert.deepEqual(canada,{text:"Proudly developed in Canada.",color:"rgb(196, 160, 255)",size:"11px",prev:"ds65-attribution-note",parent:"ds65-identity-line"});
+  const canada=await page.locator("#ds65-canada-note").evaluate(el=>({text:el.textContent,color:getComputedStyle(el).color,size:getComputedStyle(el).fontSize,previousLine:el.parentElement.previousElementSibling.id,parent:el.parentElement.id}));
+  assert.deepEqual(canada,{text:"Proudly developed in Canada.",color:"rgb(196, 160, 255)",size:"11px",previousLine:"ds65-device-note",parent:"ds65-identity-line"});
   const flag=await page.locator("#ds65-canada-note svg").evaluate(el=>({namespace:el.namespaceURI,hidden:el.getAttribute("aria-hidden"),focusable:el.getAttribute("focusable"),viewBox:el.getAttribute("viewBox"),paths:el.querySelectorAll("path").length,ratio:el.getBoundingClientRect().width/el.getBoundingClientRect().height}));
   assert.equal(flag.namespace,"http://www.w3.org/2000/svg");assert.equal(flag.hidden,"true");assert.equal(flag.focusable,"false");assert.equal(flag.viewBox,"0 0 9600 4800");assert.equal(flag.paths,2);assert.ok(Math.abs(flag.ratio-2)<.02);
-  const credit=await page.locator("#ds65-attribution-note").evaluate(el=>({text:el.textContent,color:getComputedStyle(el).color,size:getComputedStyle(el).fontSize,next:el.nextElementSibling.id,parent:el.parentElement.id,prevLine:el.parentElement.previousElementSibling.id}));
-  assert.deepEqual(credit,{text:"Tarjin Rahman & Spock (ChatGPT)",color:"rgb(196, 160, 255)",size:"11px",next:"ds65-canada-note",parent:"ds65-identity-line",prevLine:"ds65-device-note"});
-  const separateLines=await page.locator("#ds65-identity-line").evaluate(el=>{const [a,b]=[...el.children].map(x=>x.getBoundingClientRect());return b.top>=a.bottom&&Math.abs(a.left-b.left)<2;});assert.equal(separateLines,true);
+  const credit=await page.locator("#ds65-attribution-note").evaluate(el=>({text:el.textContent,color:getComputedStyle(el).color,size:getComputedStyle(el).fontSize,display:getComputedStyle(el).display,parent:el.parentElement.id,prevLine:el.parentElement.previousElementSibling.id}));
+  assert.deepEqual(credit,{text:"Developed by Tarjin Rahman & Spock (ChatGPT)",color:"rgb(196, 160, 255)",size:"11px",display:"inline",parent:"ds65-device-note",prevLine:"ds65-privacy-tagline"});
+  const desktopLayout=await page.locator("#ds65-device-note").evaluate(el=>{const range=document.createRange();range.selectNode(el.firstChild);const guidance=range.getBoundingClientRect(),credit=el.querySelector("#ds65-attribution-note").getBoundingClientRect(),canada=document.getElementById("ds65-canada-note").getBoundingClientRect(),row=el.getBoundingClientRect();return {sameLine:Math.abs(guidance.top-credit.top)<1,creditAfter:credit.left>=guidance.right-.5,canadaBelow:canada.top>=row.bottom&&Math.abs(canada.left-row.left)<2};}); assert.deepEqual(desktopLayout,{sameLine:true,creditAfter:true,canadaBelow:true});
   assert.equal(await page.locator("#ds65-attribution-note").count(),1);
   assert.equal(await page.locator("#ds65-device-note").count(),1);assert(await page.locator("#ds64-more-summary").isVisible());
   await page.setViewportSize({width:375,height:812});assert(await page.locator("#ds65-device-note").isVisible());assert(await page.locator("#ds65-attribution-note").isVisible());
+  const narrow=await page.locator("#ds65-device-note").evaluate(el=>{const r=el.getBoundingClientRect(),credit=el.querySelector("#ds65-attribution-note"),canada=document.getElementById("ds65-canada-note").getBoundingClientRect();return {wrap:[...credit.getClientRects()].length>1||credit.getBoundingClientRect().top>r.top,below:canada.top>=r.bottom,within:[...credit.getClientRects()].every(b=>b.left>=r.left-1&&b.right<=r.right+1)};});assert.deepEqual(narrow,{wrap:true,below:true,within:true});
  } finally {await browser.close();}
 });
 test("desktop-first header insertion preserves tagline, order and exact baby-blue styling",()=>{
@@ -78,13 +79,13 @@ test("desktop-first header insertion preserves tagline, order and exact baby-blu
  const install=vm.runInNewContext("("+nav.slice(start,stop)+"  document.head.append(style);\n})",{document});
  install();
  assert.equal(children.length,4);assert.equal(children[1].id,"ds65-privacy-tagline");assert.equal(children[1].textContent,"Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.");
- assert.equal(children[2].id,"ds65-device-note");assert.equal(children[2].textContent,"Designed for desktops and laptops.");
- assert.equal(children[3].id,"ds65-identity-line");assert.equal(children[3].children.length,3);
- const [credit,space,canada]=children[3].children;assert.equal(credit.id,"ds65-attribution-note");assert.equal(credit.textContent,"Tarjin Rahman & Spock (ChatGPT)");assert.equal(space," ");
+ assert.equal(children[2].id,"ds65-device-note");assert.equal(children[2].textContent,"Designed for desktops and laptops. ");
+ assert.equal(children[3].id,"ds65-identity-line");assert.equal(children[3].children.length,1);
+ const [credit]=children[2].children,[canada]=children[3].children;assert.equal(credit.id,"ds65-attribution-note");assert.equal(credit.textContent,"Developed by Tarjin Rahman & Spock (ChatGPT)");
  assert.equal(canada.id,"ds65-canada-note");assert.match(canada.innerHTML,/<svg class="ds65-canada-flag" aria-hidden="true"[\s\S]*<\/svg>Proudly developed in Canada\.$/);
  assert.match(styles[0].textContent,/#ds65-identity-line\{margin:3px 0 0;font-size:11px;/);
- assert.match(styles[0].textContent,/#ds65-attribution-note\{display:block;max-width:100%;color:var\(--purple\)\}/);
- assert.match(styles[0].textContent,/#ds65-canada-note\{display:block;max-width:100%;margin-top:3px;color:var\(--purple\)\}/);
+ assert.match(styles[0].textContent,/#ds65-attribution-note\{display:inline;color:var\(--purple\)\}/);
+ assert.match(styles[0].textContent,/#ds65-canada-note\{display:block;max-width:100%;color:var\(--purple\)\}/);
  assert.match(styles[0].textContent,/#ds65-device-note\{margin:3px 0 0;color:#A7D8F5;font-size:11px;/);
  assert.throws(install,/privacy tagline anchor mismatch/);
 });

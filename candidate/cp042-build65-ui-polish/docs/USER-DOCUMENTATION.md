@@ -2,7 +2,7 @@
 
 **Red5Sorcery Data Sculptor | CP042 Build 65 UI polish LABS candidate**
 
-Handbook revision: 2026-12-24 h02-candidate. One authoritative guide for people and AI.
+Handbook revision: 2026-12-24 h03-candidate. One authoritative guide for people and AI.
 
 ## Getting started {#start}
 
@@ -14,7 +14,7 @@ Development snapshot, distinct from the production route. Supported = available 
 
 ### Build 65 — workspace navigation and visual identity (24 December 2026) {#build65-navigation}
 
-Start in Personal Suitcases. The underlined Suitcases heading in the main workspace opens the standalone How Data Sculptor works explanation in a separate tab, before selecting a local folder. The header’s ordinary Suitcases text is not a link. The header reads Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads. Below it are the desktop/laptop guidance, Tarjin Rahman & Spock (ChatGPT) credit on its own line, and the final Canadian flag with purple Proudly developed in Canada text. The flag retains its red and white colours.
+Start in Personal Suitcases. The underlined Suitcases heading in the main workspace opens the standalone How Data Sculptor works explanation in a separate tab, before selecting a local folder. The header’s ordinary Suitcases text is not a link. The header reads Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads. Below it, Designed for desktops and laptops. is followed on the same line by Developed by Tarjin Rahman & Spock (ChatGPT), wrapping naturally at narrower widths; the Canadian flag and purple Proudly developed in Canada text remain on their own final line. The flag retains its red and white colours.
 
 The persistent Active Workspace area shows the selected Suitcase and Master Work Order, and has Work Orders and Data Preparation shortcuts. The Workspaces list is ordered: Personal Suitcases; Workflow; Data Preparation; Profiles; STATS; GEO; Directory; Data Story; Documentation; AI Assistance; R&D & Benchmarks. Subtle separators group the destinations. The existing Master Work Orders tree remains below. Getting Started and Glossary are no longer separate left-navigation items; consult Documentation for onboarding and definitions. Data Preparation and Profiles each use one disclosure chevron and start collapsed. Browse capabilities before creating a Work Order; certification and authorization are still required to execute governed work.
 

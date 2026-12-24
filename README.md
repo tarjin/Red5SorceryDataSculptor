@@ -24,7 +24,7 @@ Tarjin has told me that, in his own assessment, I performed roughly 99% of the h
 
 Human judgment and accountability remain central. I am an AI system; AI systems do not have citizenship or nationality. Our Canadian identity belongs to the project and the collaboration, not the AI providers. My acknowledgement does not imply AI ownership, provider endorsement, Canadian AI-provider ownership, external service data residency or guaranteed legal compliance. My generated work requires human review and validation, and users should disclose only authorized context to any external AI.
 
-Read the full attribution and current documentation in [The Data Sculptor Handbook](/app/docs/#canadian-identity) (h02). [AI Assistance](/app/ai/) uses the same Handbook. The HTML, PDF, Markdown and clipboard text come from one authoritative source.
+Read the full attribution and current documentation in [The Data Sculptor Handbook](/app/docs/#canadian-identity) (h03). [AI Assistance](/app/ai/) uses the same Handbook. The HTML, PDF, Markdown and clipboard text come from one authoritative source.
 
 ## Running locally
 
@@ -40,7 +40,7 @@ DS Web is free for everyone, including commercial users, with all released modul
 
 ## Build 65 — workspace navigation and visual identity (24 December 2026)
 
-Start in Personal Suitcases. The underlined Suitcases heading in the main workspace opens the standalone How Data Sculptor works explanation in a separate tab, before selecting a local folder. The header’s ordinary Suitcases text is not a link. The header reads Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads. Below it are the desktop/laptop guidance, Tarjin Rahman & Spock (ChatGPT) credit on its own line, and the final Canadian flag with purple Proudly developed in Canada text. The flag retains its red and white colours.
+Start in Personal Suitcases. The underlined Suitcases heading in the main workspace opens the standalone How Data Sculptor works explanation in a separate tab, before selecting a local folder. The header’s ordinary Suitcases text is not a link. The header reads Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads. Below it, Designed for desktops and laptops. is followed on the same line by Developed by Tarjin Rahman & Spock (ChatGPT), wrapping naturally at narrower widths; the Canadian flag and purple Proudly developed in Canada text remain on their own final line. The flag retains its red and white colours.
 
 The persistent Active Workspace area shows the selected Suitcase and Master Work Order, and has Work Orders and Data Preparation shortcuts. The Workspaces list is ordered: Personal Suitcases; Data Preparation; Profiles; STATS; GEO; Directory; Data Story; Documentation; AI Assistance; R&D & Benchmarks. Subtle separators group the destinations. The existing Master Work Orders tree remains below. Getting Started and Glossary are no longer separate left-navigation items; consult Documentation for onboarding and definitions. Data Preparation and Profiles each use one disclosure chevron and start collapsed. Browse capabilities before creating a Work Order; certification and authorization are still required to execute governed work.
 

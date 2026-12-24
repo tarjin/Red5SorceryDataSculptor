@@ -5,7 +5,7 @@ const source=r("docs/DATA-SCULPTOR-HANDBOOK.md"),pdf=r("docs/DATA-SCULPTOR-HANDB
 const hash=b=>crypto.createHash("sha256").update(b).digest("hex");
 const manifest=JSON.parse(r("docs/manifest.json"));
 test("one versioned source: aliases, clipboard, HTML and PDF manifest",()=>{
- assert.equal(manifest.revision,"2026-12-24 h02-candidate");
+ assert.equal(manifest.revision,"2026-12-24 h03-candidate");
  assert.deepEqual(source,r("docs/USER-DOCUMENTATION.md"));assert.deepEqual(source,r("DS-WORKFLOW-LANGUAGE-REFERENCE.md"));
  assert.deepEqual(pdf,r("docs/USER-DOCUMENTATION.pdf"));assert.deepEqual(pdf,r("ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"));
  const payload=ai.match(/<script id="ai-documentation" type="application\/json">([\s\S]+?)<\/script>/);
@@ -45,4 +45,11 @@ test("guided materialization and exclusive Workflow workspace documented consist
  assert(!md.includes("located below the Suitcases workspace on the main page"));
  assert(!md.includes("Workflow below the main Suitcases workspace"));
  assert(ai.split('<script id="ai-documentation"')[0].includes("select Workflow in the left navigation"));
+});
+
+test("compact attribution line and separate Canadian line agree with current UI",()=>{
+ const md=source.toString();
+ assert(md.includes("Designed for desktops and laptops. is followed on the same line by Developed by Tarjin Rahman & Spock (ChatGPT)"));
+ assert(md.includes("the Canadian flag and purple Proudly developed in Canada text remain on their own final line"));
+ assert(!md.includes("credit on its own line"));
 });
