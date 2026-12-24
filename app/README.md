@@ -44,3 +44,7 @@ Data Preparation contains Import & Conversion (TSV, JSON / JSON Lines, Parquet),
 
 Directory and Data Story are the user-facing names for DS-DIRECTORY and DS-DATASTORY. Workflow is the user-facing title for DS-WORKFLOW and is located below the Suitcases workspace on the main page, not in the sidebar. Select Personal Suitcases to return there. Open Workflow or drop a .dsworkflow file; AI Assistance, View Workflow and Export Workflow remain available as appropriate. Importing a workflow does not execute it. Author anywhere. Execute locally. Keep DS-WORKFLOW, DS-DIRECTORY, DS-DATASTORY and all existing technical names, file extensions, command identifiers, Receipts, certificates, validation and engine contracts unchanged. The Design principle is clear, task-oriented language in the GUI and precise technical language in the references. No new analytics or changes to the frozen Build 28 benchmark are implied.
 
+
+## The Data Sculptor Handbook
+
+Current documentation revision: 2026-12-24 h01. The one authoritative [Handbook](docs/) includes the how-to guide, feature dictionary, exact technical language reference, governance, AI authoring, and glossary. The [AI Assistance page](ai/) is a focused collaboration entry point. Markdown and PDF are generated from docs/DATA-SCULPTOR-HANDBOOK.md; the legacy download paths are byte-identical compatibility aliases. Candidate maintenance: run python generate-handbook.py (or --target ../../app for production from the candidate directory).

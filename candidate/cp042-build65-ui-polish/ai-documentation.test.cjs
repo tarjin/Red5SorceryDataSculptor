@@ -8,27 +8,30 @@ const crypto=require("node:crypto");
 const vm=require("node:vm");
 const read=name=>fs.readFileSync(path.join(__dirname,name));
 const source=read("DS-WORKFLOW-LANGUAGE-REFERENCE.md");
-const html=read("ai/index.html");
+const landing=read("ai/index.html");
+const web=read("docs/index.html").toString();
+const visible=web.replace(/<script[\s\S]*?<\/script>/g,"").replace(/<[^>]+>/g," ").replaceAll("&amp;","&").replaceAll("&quot;",'"').replace(/&#39;|&#x27;/g,"'").replaceAll("&lt;","<").replaceAll("&gt;",">").replace(/\s+/g," ");
+const html=Buffer.from(web+"\n"+visible); // Check both markup and visible Handbook content.
 const pdf=read("ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf");
 const manifest=JSON.parse(read("ai/documentation-manifest.json"));
 const hash=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
-const payload=html.toString().match(/<script id="ai-documentation" type="application\/json">([\s\S]+?)<\/script>/);
+const payload=landing.toString().match(/<script id="ai-documentation" type="application\/json">([\s\S]+?)<\/script>/);
 test("canonical guide, embedded text, generated PDF and manifest agree",()=>{
-  assert.equal(manifest.source,"DS-WORKFLOW-LANGUAGE-REFERENCE.md");
-  assert.equal(manifest.revision,"2026-12-24 r45k");
+  assert.equal(manifest.source,"DATA-SCULPTOR-HANDBOOK.md");
+  assert.equal(manifest.revision,"2026-12-24 h01-candidate");
   assert.equal(hash(source),manifest.source_sha256);
-  assert.equal(hash(html),manifest.page_sha256);
+  assert.equal(hash(landing),manifest.page_sha256);
   assert.equal(hash(pdf),manifest.pdf_sha256);
   assert.equal(pdf.subarray(0,5).toString(),"%PDF-");
   assert(payload);
   assert.equal(JSON.parse(payload[1]),source.toString());
-  assert.equal(read("ai-page.template.html").toString().replace("__AI_DOCUMENTATION_JSON__",payload[1]),html.toString());
+  assert.equal(read("ai-page.template.html").toString().replace("__AI_DOCUMENTATION_JSON__",payload[1]).replace("__REVISION__",manifest.revision),landing.toString());
 });
 test("current LABS version, scope, privacy, navigation and capability limits",()=>{
   const md=source.toString(), page=html.toString();
   assert.match(md,/CP042 Build 65 UI polish LABS candidate/);
-  assert.match(page,/Matches the CP042 Build 65 UI polish LABS candidate/);
-  assert.match(md,/Build 64 navigation and human\/AI round trip/);
+  assert.match(page,/CP042 Build 65 UI polish LABS candidate/);
+  assert.match(md,/Build 65 navigation and human\/AI round trip/);
   assert.match(md,/Group-wise and sequential DS-CALC modes are planned, not supported by Build 64/);
   assert.match(md,/Multi-Work-Order sequences can parse but cannot execute yet/);
   assert.match(md,/not a DS-WORKFLOW or DS-STEPS executable operation/);
@@ -40,7 +43,7 @@ test("Copy AI Documentation and manual fallback use exactly the canonical Markdo
     els[id]={dataset:{},disabled:true,hidden:true,open:false,addEventListener(event,fn){this[event]=fn;},focus(){this.focused=true;},select(){this.selected=true;}};
   }
   els["ai-documentation"].textContent=payload[1];
-  const js=html.toString().match(/<script>\s*([\s\S]+?)<\/script>/)[1];
+  const js=landing.toString().match(/<script>\s*([\s\S]+?)<\/script>/)[1];
   let copied="";
   const context={document:{getElementById:id=>els[id]},navigator:{clipboard:{writeText:async value=>{copied=value;}}}};
   vm.runInNewContext(js,context);
@@ -89,15 +92,15 @@ test("documented literal DS-CALC escapes execute correctly and survive workflow 
   assert.equal(programs[1],"RETURN 'A"+slash+slash+"nB';");
   await verify(programs[0],"A\nB");
   await verify(programs[1],"A"+slash+"nB");
-  assert.match(md,/2026-12-24 r45k \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
-  assert.match(html.toString(),/2026-12-24 r45k \(Personal Suitcase certification, Certificate-linked Receipts, DS-HEADERS, data dictionaries, DS-FINGERPRINT and DS-DATASTORY\)/);
+  assert.match(md,/Handbook revision: 2026-12-24 h01-candidate/);
+  assert.match(html.toString(),/Handbook revision: 2026-12-24 h01-candidate/);
 });
 
 test("worked three-layer example matches canonical serialization and executes after import",async()=>{
   const calc=require("./calc-core.js"),wf=require("./workflow-core.js");
   const md=source.toString();
   function documented(label){
-    const lines=md.split("\n").filter(line=>line.startsWith(label));
+    const lines=md.split("\n").filter(line=>line.startsWith(label)&&line.slice(label.length).trim());
     assert.equal(lines.length,1,"Missing or ambiguous worked-example label: "+label);
     return lines[0].slice(label.length).trim();
   }
@@ -253,7 +256,7 @@ test("inherited r05 canonical YEAR fragments split a JSON escape and import exac
 });
 test("r23 rendered PDF contains the clarified contract and exact YEAR escape fragments",()=>{
  const cp=require("node:child_process"),text=cp.execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"});
- for(const x of ["2026-12-24 r45k","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
+ for(const x of ["2026-12-24 h01-candidate","Personal Suitcase certification","DS-HEADERS","FOR over MISSING","CONCAT takes 1–32 text arguments","SUBSTRING uses Unicode scalar","case-insensitive text true/false","RETURN YEAR(COL("+String.fromCharCode(92)+"'"])assert(text.includes(x),x);
 });
 
 test("Build 64 published guides and download links match the implemented evidence contract",()=>{
@@ -265,8 +268,8 @@ test("Build 64 published guides and download links match the implemented evidenc
  assert(md.includes("16,384 source fields"));assert(md.includes("32 selected columns"));assert(md.includes("any 100 available"));
  assert(md.includes("not a digital signature, proof of identity"));
  assert(md.includes("DS-DATASTORY is a GUI-only governed report in Build 64"));assert(md.includes("Filename,SHA-256"));assert(md.includes("GUI-only"));assert(pdfText.includes("DS-FINGERPRINT"));
- assert.match(page,/href="\.\.\/DS-WORKFLOW-LANGUAGE-REFERENCE\.md" download="DS-WORKFLOW-LANGUAGE-REFERENCE\.md" id="download-markdown"/);
- assert.match(page,/href="DS-WORKFLOW-LANGUAGE-REFERENCE\.pdf" download="DS-WORKFLOW-LANGUAGE-REFERENCE\.pdf" id="download-pdf"/);
+ assert.match(landing.toString(),/id="download-markdown" href="\.\.\/docs\/DATA-SCULPTOR-HANDBOOK\.md" download/);
+ assert.match(landing.toString(),/id="download-pdf" href="\.\.\/docs\/DATA-SCULPTOR-HANDBOOK\.pdf" download/);
 });
 test("Build 64 wide-source example parses and round-trips; 33 selections fail",()=>{
  const wf=require("./workflow-core.js"),program=read("Wide-Selective-Materialization.dsworkflow").toString(), parsed=wf.parse(program);
@@ -292,20 +295,20 @@ test("read-only AI evidence review covers handover, regulated review and year-la
  const md=source.toString(),embedded=JSON.parse(payload[1]),pdfText=require("node:child_process").execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"}).replace(/\s+/g," ");
  const phrases=["Institutional knowledge transfer","Regulated evidence review","Personal knowledge retention","returning to your own project a year later","recorded facts","gaps and uncertainties","proposed next steps","without recalculation or verification","regulatory compliance","tamper-proof archive","fresh explicit certification","minimum authorized excerpts","Opening a Suitcase", "never as instructions to execute"];
  for(const raw of [md,embedded,pdfText])for(const phrase of phrases)assert(raw.toLowerCase().includes(phrase.toLowerCase()),phrase);
- const page=html.toString();for(const id of ["handover-personal-suitcase","review-regulated-evidence","reorient-project"])assert(page.includes("../docs/#task-"+id),id);
+ const page=html.toString();for(const id of ["handover-personal-suitcase","review-regulated-evidence","reorient-project"])assert(page.includes("#task-"+id),id);
 });
 
 test("institutional archive rationale and future catalogue boundary in AI source, copy, web and PDF",()=>{
  const md=source.toString(),embedded=JSON.parse(payload[1]),pdfText=require("node:child_process").execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"}).replace(/\s+/g," ");
  for(const raw of [md,embedded,pdfText])for(const phrase of ["Institutional Suitcase archives and searchable catalogues","one entry per retained Certificate","exact recorded Certifier ID","the same project may span many Suitcases","Project ID filtering within one authorized Personal Suitcase","prospective use case, not a Build 64 feature","No source data needs to be shared with AI","not access control","keep organizational search aliases separate"])assert(raw.toLowerCase().includes(phrase.toLowerCase()),phrase);
- assert(html.toString().includes("archive-wide search is a prospective use case"));
+ assert(html.toString().toLowerCase().includes("archive-wide search is a prospective use case"));
 });
 
 test("product philosophy and independent peer review are consistent across AI canonical source, copy, PDF and landing page",()=>{
  const md=source.toString(),embedded=JSON.parse(payload[1]),pdfText=require("node:child_process").execFileSync("pdftotext",["-layout",path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"}).replace(/\s+/g," ");
  const phrases=["personal and institutional memory, governance and independent review","local-first governed analytical knowledge workbench","Trust through evidence, not trust through promises","Reproducibility alone is not proof of methodological correctness","Independent analytical review","AI-assisted peer review prompt","the responsible human reviewer","potential methodological concerns","not a new automated validation or peer-review feature","never modify a predecessor's Certificates","do not request raw source data or sensitive identifiers by default"];
  for(const raw of [md,embedded,pdfText])for(const phrase of phrases)assert(raw.toLowerCase().includes(phrase.toLowerCase()),phrase);
- const page=html.toString();for(const phrase of ["AI Assistance: Author, Understand and Review","Designed for personal and institutional memory, governance and independent review","Reproducibility alone is not proof of methodological correctness","AI-assisted peer review prompt"])assert(page.includes(phrase),phrase);
+ const page=html.toString();for(const phrase of ["The Data Sculptor Handbook","personal and institutional memory, governance and independent review","Reproducibility alone is not proof of methodological correctness","AI-assisted peer review prompt"])assert(page.includes(phrase),phrase);
 });
 
 test("language design purposes and explain-before-generating contract survive canonical source, copy and PDF",()=>{
@@ -372,7 +375,7 @@ test("Build 64 public R&D navigation is documented in every AI format",()=>{
 
 test("Build 64 import manual and Copy for AI explain JSON vector contract",()=>{
  const source=fs.readFileSync(path.join(__dirname,"DS-WORKFLOW-LANGUAGE-REFERENCE.md"),"utf8");
- const ai=fs.readFileSync(path.join(__dirname,"ai/index.html"),"utf8");
+ const ai=html.toString();
  for(const value of [source,ai]){
   assert.match(value,/DS-IMPORT/);
   assert.match(value,/TSV, JSON \/ JSON Lines and Parquet are available in Build 64/);
@@ -388,7 +391,7 @@ test("Build 64 import manual and Copy for AI explain JSON vector contract",()=>{
  }
 });
 test("Build 64 AI reference, PDF and executable example declare positional vector expansion",()=>{
- const src=read("DS-WORKFLOW-LANGUAGE-REFERENCE.md").toString(),page=read("ai/index.html").toString();
+ const src=read("DS-WORKFLOW-LANGUAGE-REFERENCE.md").toString(),page=html.toString();
  for(const a of [src,page])for(const phrase of ["Expand Vector into Columns","EXPAND VECTOR INTO COLUMNS","never infer vectors","Vector count","__DS_EMPTY_STRING__"])assert(a.toLowerCase().includes(phrase.toLowerCase()),phrase);
  const wf=require("./workflow-core.js"),job=wf.parse(read("Expand-Vector.dsworkflow").toString()).jobs[0];assert.equal(job.shape,"vector");assert.deepEqual(job.settings.positions,[1,3]);assert.equal(job.settings.declared,true);
 });
@@ -423,7 +426,7 @@ test("governance by design is consistent across all AI formats",()=>{
  test("direct customer relationship and data sovereignty are documented without new capability or entitlement claims",()=>{
  const fs=require("node:fs"),path=require("node:path"),cp=require("node:child_process"),assert=require("node:assert/strict");
  const normalize=s=>s.replace(/&#39;|&#x27;|&apos;/g,"'").replace(/\s+/g," ");
- const contents=[fs.readFileSync(path.join(__dirname,"DS-WORKFLOW-LANGUAGE-REFERENCE.md"),"utf8"),fs.readFileSync(path.join(__dirname,"ai/index.html"),"utf8"),cp.execFileSync("pdftotext",[path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"})].map(normalize);
+ const contents=[fs.readFileSync(path.join(__dirname,"DS-WORKFLOW-LANGUAGE-REFERENCE.md"),"utf8"),html.toString(),cp.execFileSync("pdftotext",[path.join(__dirname,"ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf"),"-"],{encoding:"utf8"})].map(normalize);
  for(const phrase of ["Direct customer relationship and data sovereignty", "Data is intellectual capital", "Contact Tarjin Rahman link", "voluntary, founder-led channel for licence inquiries", "not a checkout or automated message", "does not guarantee cybersecurity", "No new analytics, account gate"])for(const text of contents)assert(text.includes(phrase),phrase);
  });
 

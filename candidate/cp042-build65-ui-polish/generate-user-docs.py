@@ -200,4 +200,7 @@ def main():
     m={"candidate":"Build 65","revision":REVISION,"language_revision":ai_manifest["revision"],"language_sha256":{k:ai_manifest[k] for k in ("source_sha256","page_sha256","pdf_sha256")},"feature_count":len(features),"task_count":len(tasks),"workflow_examples":sum(1 for r in recipes.values() for st in r["steps"] if st.get("workflow")),"sha256":{n:hashlib.sha256((DOCS/n).read_bytes()).hexdigest() for n in files}}
     (DOCS/"manifest.json").write_text(json.dumps(m,indent=2)+"\n",encoding="utf-8")
     print(f"Generated {len(tasks)} How-To topics and {len(features)} feature entries.")
-if __name__=="__main__":main()
+if __name__ == "__main__":
+    # Legacy entry point. All current formats derive from the single Handbook.
+    import runpy
+    runpy.run_path(str(Path(__file__).resolve().parent / "generate-handbook.py"), run_name="__main__")

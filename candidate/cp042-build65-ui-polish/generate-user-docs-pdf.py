@@ -119,4 +119,7 @@ def generate():
     doc=Doc(str(DOCS/"USER-DOCUMENTATION.pdf"),pagesize=letter,leftMargin=50,rightMargin=50,topMargin=52,bottomMargin=51,title="Data Sculptor User Documentation — Build 65 d44h",author="Red5Sorcery Data Sculptor",invariant=1,pageCompression=1)
     doc.multiBuild(story,onFirstPage=page,onLaterPages=page)
 
-if __name__=="__main__":generate()
+if __name__ == "__main__":
+    # Legacy entry point. All current formats derive from the single Handbook.
+    import runpy
+    runpy.run_path(str(Path(__file__).resolve().parent / "generate-handbook.py"), run_name="__main__")

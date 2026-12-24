@@ -201,4 +201,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # Legacy entry point. All current formats derive from the single Handbook.
+    import runpy
+    runpy.run_path(str(Path(__file__).resolve().parent / "generate-handbook.py"), run_name="__main__")

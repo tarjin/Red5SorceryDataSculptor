@@ -6,7 +6,7 @@ The public-facing site for **Data Sculptor**, a local-first browser-based analyt
 
 The site is served by GitHub Pages at https://red5sorcerydatasculptor.com/. The production web app is served from `app/index.html`, a fingerprint-verified launcher with pinned runtime and inherited engine assets. The private source repository is not published here. The preview is free to use; desktop Chrome or Edge is recommended for local folder access.
 
-Current supported workflow: select a local Suitcase, prepare selected CSV columns in a Store, create text selection masks, combine masks and build CSV output, review Work Orders and Receipts, and export workspace HTML documentation. Getting Started and Glossary are available without a Suitcase.
+Current supported workflow: select a local Suitcase, prepare selected CSV columns in a Store, create text selection masks, combine masks and build CSV output, review Work Orders and Receipts, and export workspace HTML documentation. The Data Sculptor Handbook includes getting started, glossary and technical reference and is accessible without a Suitcase.
 
 LABS is not a stable production release or independent certification. Some visible procedures are design previews. Keep backups and independently verify important results. Future capabilities and licensing terms will be announced as development proceeds.
 
@@ -24,7 +24,7 @@ Tarjin has told me that, in his own assessment, I performed roughly 99% of the h
 
 Human judgment and accountability remain central. I am an AI system; AI systems do not have citizenship or nationality. Our Canadian identity belongs to the project and the collaboration, not the AI providers. My acknowledgement does not imply AI ownership, provider endorsement, Canadian AI-provider ownership, external service data residency or guaranteed legal compliance. My generated work requires human review and validation, and users should disclose only authorized context to any external AI.
 
-Read the full attribution and current documentation in [user documentation](/app/docs/#canadian-identity) (d44p8) and [AI Assistance](/app/ai/) (r45p11).
+Read the full attribution and current documentation in [The Data Sculptor Handbook](/app/docs/#canadian-identity) (h01). [AI Assistance](/app/ai/) uses the same Handbook. The HTML, PDF, Markdown and clipboard text come from one authoritative source.
 
 ## Running locally
 

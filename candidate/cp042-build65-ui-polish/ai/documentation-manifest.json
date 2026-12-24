@@ -1,7 +1,7 @@
 {
-  "source": "DS-WORKFLOW-LANGUAGE-REFERENCE.md",
-  "revision": "2026-12-24 r45k",
-  "source_sha256": "cbca2d10d03fae4a8647805af12f6c47bbd853339c005c78ba80b9b1e6b380ee",
-  "page_sha256": "3e2f2ddc71e36b4e1057a54b2a5f7f19c474c90827a163daa5d1204a1755ada5",
-  "pdf_sha256": "7f2fa84da253d91835c47d118fb83b8128fe10209647f34704f815b82467b705"
+  "source": "DATA-SCULPTOR-HANDBOOK.md",
+  "revision": "2026-12-24 h01-candidate",
+  "source_sha256": "32cec7b8ee28e79536f43d9e5c81be00d110c6b2b123c50b1dad10ed6bc38c49",
+  "page_sha256": "9966bfba486fda72ab3e72442807be7acfbc3f56173964e6da852ea64bf691a7",
+  "pdf_sha256": "9fb3e38bfc61c9f09fe3283b44c3007b7d605cab41ee39ad1aeefb0167644890"
 }

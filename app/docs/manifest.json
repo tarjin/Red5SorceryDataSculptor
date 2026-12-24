@@ -1,24 +1,27 @@
 {
-  "candidate": "Build 65",
-  "revision": "2026-12-24 d44p8",
-  "language_revision": "2026-12-24 r45p11",
-  "language_sha256": {
-    "source_sha256": "beb570851498996eab7a179cfa8b9d9ee54deb05e1f66fb565227a3ab393dcb8",
-    "page_sha256": "02f889cff1b2bba0aa867e0797c90c96cafd14fdc65cce4eb36bc4e2479b34a3",
-    "pdf_sha256": "92503788e43bf13eec4e66f13c7e5720a4981324da04613c030b1ace9696a915"
-  },
+  "title": "The Data Sculptor Handbook",
+  "revision": "2026-12-24 h01",
+  "source": "DATA-SCULPTOR-HANDBOOK.md",
   "feature_count": 44,
   "task_count": 75,
   "workflow_examples": 63,
+  "language_revision": "2026-12-24 h01",
+  "language_sha256": {
+    "source_sha256": "81618339c6d4ce25445448ac72d9a854331f39a4bdb0358cc26db8b4d7f75258",
+    "page_sha256": "8318933488e1ab3a63366d571181a3034407d1a2839df436ccaaf0f671fa6557",
+    "pdf_sha256": "848d6cd97801dc0dbc92e7175d851f15ec1d3ab762c37b9b8d04f5bca0d41977"
+  },
   "sha256": {
-    "features.tsv": "41a605a0b63e1736443d0b5f267c3859589a2ec9af53065d1f932dfd8b8ce478",
+    "DATA-SCULPTOR-HANDBOOK.md": "81618339c6d4ce25445448ac72d9a854331f39a4bdb0358cc26db8b4d7f75258",
+    "DATA-SCULPTOR-HANDBOOK.pdf": "848d6cd97801dc0dbc92e7175d851f15ec1d3ab762c37b9b8d04f5bca0d41977",
+    "USER-DOCUMENTATION.md": "81618339c6d4ce25445448ac72d9a854331f39a4bdb0358cc26db8b4d7f75258",
+    "USER-DOCUMENTATION.pdf": "848d6cd97801dc0dbc92e7175d851f15ec1d3ab762c37b9b8d04f5bca0d41977",
+    "index.html": "79ef02613d1c263e0dd0aebbd9a04c6434565c50ab1cbc767e28b2c30c344cae",
+    "page.template.html": "765636b189189230fec3a898682e806cae74082ef0d459b94a0a57747f313fae",
+    "features.tsv": "08ec5c8d3cfdce20f34bdec8b730e08a532544e82681a8521f4b8216dd7b3d2f",
     "how-to.tsv": "c7e29771c8ec6e7a0d0874583aa2b1fd0c3be3c9627d8de658039891edb9ef1d",
-    "page.template.html": "fc0c962de4221c2fa8a44f6319e94a3bdb3e3b8530e84a35f388e87477b0eb5b",
-    "index.html": "775bf161255dec49830665de3f8af7b4804841b3b67444bbb3cb9bd9386f7474",
-    "USER-DOCUMENTATION.md": "33cb15e47f30e4a9aca936c7753f9a202010fd934b9dfe85e9896fd9a6de05ae",
-    "USER-DOCUMENTATION.pdf": "85f646b722744934e4cf9d37791d86f59293af895e0f96916122a058932fc067",
     "how-to-recipes.json": "fc09559ff0a9b62de5a32b7e988d33cadf5b77f728d03d19aefb74be71f1def7",
     "HOW-TO-EXAMPLES.zip": "6673b47483e7656ffb80c9e6298c4ac9450e3dbb33e715560b330745d13a1319"
   },
-  "publication": "DS Web production; planned DS-DASHBOARD snapshot layout, headline KPIs, footnotes and provenance; operational contract unchanged; expanded human-led AI engineering attribution; documentation-only revision; 24 December navigation and visual identity, aligned How-To instructions and AI guidance; certification field validation feedback and alignment"
+  "publication": "Single Handbook source; HTML, PDF, Markdown and AI clipboard; byte-identical legacy aliases."
 }

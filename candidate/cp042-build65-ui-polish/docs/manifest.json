@@ -1,23 +1,27 @@
 {
-  "candidate": "Build 65",
-  "revision": "2026-12-24 d44h",
-  "language_revision": "2026-12-24 r45k",
-  "language_sha256": {
-    "source_sha256": "cbca2d10d03fae4a8647805af12f6c47bbd853339c005c78ba80b9b1e6b380ee",
-    "page_sha256": "3e2f2ddc71e36b4e1057a54b2a5f7f19c474c90827a163daa5d1204a1755ada5",
-    "pdf_sha256": "7f2fa84da253d91835c47d118fb83b8128fe10209647f34704f815b82467b705"
-  },
+  "title": "The Data Sculptor Handbook",
+  "revision": "2026-12-24 h01-candidate",
+  "source": "DATA-SCULPTOR-HANDBOOK.md",
   "feature_count": 44,
   "task_count": 75,
   "workflow_examples": 63,
+  "language_revision": "2026-12-24 h01-candidate",
+  "language_sha256": {
+    "source_sha256": "32cec7b8ee28e79536f43d9e5c81be00d110c6b2b123c50b1dad10ed6bc38c49",
+    "page_sha256": "9966bfba486fda72ab3e72442807be7acfbc3f56173964e6da852ea64bf691a7",
+    "pdf_sha256": "9fb3e38bfc61c9f09fe3283b44c3007b7d605cab41ee39ad1aeefb0167644890"
+  },
   "sha256": {
-    "features.tsv": "41a605a0b63e1736443d0b5f267c3859589a2ec9af53065d1f932dfd8b8ce478",
+    "DATA-SCULPTOR-HANDBOOK.md": "32cec7b8ee28e79536f43d9e5c81be00d110c6b2b123c50b1dad10ed6bc38c49",
+    "DATA-SCULPTOR-HANDBOOK.pdf": "9fb3e38bfc61c9f09fe3283b44c3007b7d605cab41ee39ad1aeefb0167644890",
+    "USER-DOCUMENTATION.md": "32cec7b8ee28e79536f43d9e5c81be00d110c6b2b123c50b1dad10ed6bc38c49",
+    "USER-DOCUMENTATION.pdf": "9fb3e38bfc61c9f09fe3283b44c3007b7d605cab41ee39ad1aeefb0167644890",
+    "index.html": "e3c7dd07afd2f3d5833a89e223194f6315681ba1c43ec3a0bef58d0d6e71020b",
+    "page.template.html": "765636b189189230fec3a898682e806cae74082ef0d459b94a0a57747f313fae",
+    "features.tsv": "08ec5c8d3cfdce20f34bdec8b730e08a532544e82681a8521f4b8216dd7b3d2f",
     "how-to.tsv": "c7e29771c8ec6e7a0d0874583aa2b1fd0c3be3c9627d8de658039891edb9ef1d",
-    "page.template.html": "a3422ab206a836e2727d49aff350995448ee7a932905fe63ca4b16e8b6e7c569",
-    "index.html": "1b4ce299f295b5544be0fff1191e7dfc798c60ad0364c971fe9781e956d1ce42",
-    "USER-DOCUMENTATION.md": "8895e88b2d14692d974f0012842fff22f60341c37828426d394fc9ca74dfcdd8",
-    "USER-DOCUMENTATION.pdf": "db41cb2884ccdd2ba05dae8200f70e051551e78d936fa04579def2cf9f64feb0",
     "how-to-recipes.json": "fc09559ff0a9b62de5a32b7e988d33cadf5b77f728d03d19aefb74be71f1def7",
     "HOW-TO-EXAMPLES.zip": "6673b47483e7656ffb80c9e6298c4ac9450e3dbb33e715560b330745d13a1319"
-  }
+  },
+  "publication": "Single Handbook source; HTML, PDF, Markdown and AI clipboard; byte-identical legacy aliases."
 }
