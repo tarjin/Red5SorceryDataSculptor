@@ -40,7 +40,9 @@ cp040Paint=function(){oldPaint();const c=cp040Context,el=$("ds47Certifier");if(!
  if(el.value!==(c.ds47Certifier||""))el.value=c.ds47Certifier||"";
  const project=$("ds50Project");if(project.value!==(c.ds50Project||""))project.value=c.ds50Project||"";
  el.disabled=project.disabled=isBusy();$("cp040Certify").disabled ||= !validId(el.value)||!validProject(project.value);
- project.setCustomValidity(validProject(project.value)?"":"Project ID must contain up to 150 valid characters");el.setCustomValidity(validId(el.value)?"":"Certifier ID must contain 8–150 valid characters");
+ project.setCustomValidity(validProject(project.value)?"":"Project ID must contain up to 150 valid characters");
+ const idValid=validId(el.value);el.setCustomValidity(idValid?"":"Certifier ID must contain 8–150 valid characters");
+ el.setAttribute("aria-required","true");el.setAttribute("aria-invalid",String(!idValid));
  $("ds47Current").textContent="8–150 characters. Use a name, user ID or other identifier meaningful to you or your organization."+(active?.target===suitcase&&active?.record?" Current certification: "+active.record.certifierId:"");
  $("ds50ProjectHelp").textContent="Optional · up to 150 characters."+(active?.target===suitcase&&active?.record?" Current project: "+(active.record.projectId||"Unspecified"):"");
 };

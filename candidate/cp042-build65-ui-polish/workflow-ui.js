@@ -300,19 +300,21 @@ function ds30Install() {
   const layout=document.querySelector(".layout");
   if(!layout)throw Error("Build 30 Workspace layout anchor missing");
   layout.before(panel);
-  // Scope attention colors to the required Suitcase Purpose field only.
+  // Match required-state attention colors for Suitcase Purpose and Certifier ID; Project ID stays neutral.
   const purposeStyle=document.createElement("style");
   purposeStyle.textContent=`
     #ds30-workflow-viewer::backdrop {background:rgba(0,0,0,.72);}
     #ds30-workflow-viewer textarea[hidden], #ds30-workflow-viewer [hidden] {display:none!important;}
     #ds30-workflow-viewer button[aria-pressed="true"] {background:#352547;border-color:#a78bfa;color:#fff;}
-    #cp040Purpose[aria-invalid="true"] { background:#2c2115; color:#fff0d1; border:2px solid #d9ad68; }
-    #cp040Purpose[aria-invalid="true"]::placeholder { color:#cbb48d; opacity:1; }
-    #cp040Purpose[aria-invalid="false"] { background:#132824; color:#e5fff6; border:2px solid #49ad9e; }
-    #cp040Context label.field:has(#cp040Purpose[aria-invalid="true"]) > span { color:#f4c981; }
-    #cp040Context label.field:has(#cp040Purpose[aria-invalid="false"]) > span { color:#a7f3df; }
-    #cp040Purpose[aria-invalid="true"]:focus-visible { outline:2px solid #f4c981; outline-offset:2px; }
-    #cp040Purpose[aria-invalid="false"]:focus-visible { outline:2px solid #a7f3df; outline-offset:2px; }
+    :is(#cp040Purpose,#ds47Certifier)[aria-invalid="true"] { background:#2c2115; color:#fff0d1; border:2px solid #d9ad68; }
+    :is(#cp040Purpose,#ds47Certifier)[aria-invalid="true"]::placeholder { color:#cbb48d; opacity:1; }
+    :is(#cp040Purpose,#ds47Certifier)[aria-invalid="false"] { background:#132824; color:#e5fff6; border:2px solid #49ad9e; }
+    #cp040Context label.field:has(:is(#cp040Purpose,#ds47Certifier)[aria-invalid="true"]) > span { color:#f4c981; }
+    #cp040Context label.field:has(:is(#cp040Purpose,#ds47Certifier)[aria-invalid="false"]) > span { color:#a7f3df; }
+    #cp040Context label.field:has(#ds47Certifier[aria-invalid="true"]) > #ds47Current { color:#f4c981; }
+    #cp040Context label.field:has(#ds47Certifier[aria-invalid="false"]) > #ds47Current { color:#a7f3df; }
+    :is(#cp040Purpose,#ds47Certifier)[aria-invalid="true"]:focus-visible { outline:2px solid #f4c981; outline-offset:2px; }
+    :is(#cp040Purpose,#ds47Certifier)[aria-invalid="false"]:focus-visible { outline:2px solid #a7f3df; outline-offset:2px; }
   `;
   panel.append(purposeStyle);
   const previewStyle=document.createElement("style");

@@ -182,3 +182,29 @@ test("Main workflow panel uses the user-facing Workflow label and preserves the 
  assert.match(ui,/DS-WORKFLOW parser/);
  const hash=crypto.createHash("sha256").update(ui).digest("hex");assert.ok(launch.includes('["workflow-ui.js","'+hash+'"]'));
 });
+
+test("Certifier ID attention follows the unchanged native validation and Project ID remains neutral",()=>{
+ const gov=read("governance-ui.js"),flow=read("workflow-ui.js"),D=require("./governance-core.js");
+ const begin=gov.indexOf("const oldPaint=cp040Paint;"),end=gov.indexOf('if($("ds47Certifier"))',begin);
+ assert(begin>=0&&end>begin);
+ const valid=fn=>s=>{try{fn(s);return true}catch{return false}};
+ const elem=()=>({value:"",disabled:false,attrs:{},setAttribute(k,v){this.attrs[k]=v},setCustomValidity(message){this.message=message}});
+ const els=Object.fromEntries(["ds47Certifier","ds50Project","cp040Certify","ds47Current","ds50ProjectHelp"].map(k=>[k,elem()]));
+ const ctx={ds47Certifier:"",ds50Project:""};
+ const env={cp040Context:ctx,cp040Paint(){els.cp040Certify.disabled=false},$:id=>els[id],validId:valid(D.certifierId),validProject:valid(D.projectId),isBusy:()=>false,active:null,suitcase:null};
+ vm.runInNewContext(gov.slice(begin,end),env);
+ for(const [id,ok] of [["",false],["1234567",false],["12345678",true],["Researcher 001",true],["a".repeat(150),true],["a".repeat(151),false],["invalid\nID",false],["",false]]){
+   ctx.ds47Certifier=id;env.cp040Paint();
+   assert.equal(els.ds47Certifier.attrs["aria-required"],"true");assert.equal(els.ds47Certifier.attrs["aria-invalid"],String(!ok));
+   assert.equal(!!els.ds47Certifier.message,!ok);assert.equal(els.cp040Certify.disabled,!ok);
+   assert.deepEqual(els.ds50Project.attrs,{});assert.equal(els.ds50Project.message,"");
+ }
+ ctx.ds47Certifier="Researcher 001";ctx.ds50Project="invalid\nID";env.cp040Paint();
+ assert.equal(els.ds47Certifier.attrs["aria-invalid"],"false");assert.equal(els.cp040Certify.disabled,true);assert.notEqual(els.ds50Project.message,"");
+ const styles=flow.slice(flow.indexOf("purposeStyle.textContent="),flow.indexOf("panel.append(purposeStyle)"));
+ for(const state of ["true","false"]){
+   assert.ok(styles.includes(':is(#cp040Purpose,#ds47Certifier)[aria-invalid="'+state+'"]'));
+   assert.ok(styles.includes('label.field:has(#ds47Certifier[aria-invalid="'+state+'"]) > #ds47Current'));
+ }
+ assert.doesNotMatch(styles,/#ds50Project/);
+});
