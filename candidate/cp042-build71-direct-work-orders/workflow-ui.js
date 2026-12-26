@@ -262,7 +262,7 @@ function ds30Install() {
         <button type="button" id="ds30-view" style="border-color:#a78bfa">View Workflow</button>
         <button type="button" id="ds30-export">Export Workflow</button>
         <button type="button" id="ds30-run" class="primary" hidden disabled>Run Workflow</button>
-        <button type="button" id="ds30-unload" hidden>Close Workflow</button>
+        <button type="button" id="ds30-unload" hidden>Clear Workflow</button>
       </div>
       <input type="file" id="ds30-file" accept=".dsworkflow,.txt,text/plain" multiple hidden>
     </div>
@@ -317,7 +317,7 @@ function ds30Install() {
       <p id="ds70-validation" role="status" class="small"></p>
       <div style="margin-top:10px"><strong>Required Suitcase files</strong><ul id="ds30-dependencies" aria-label="Required Suitcase files" style="margin:4px 0 8px;padding-left:24px"></ul></div>
       <p id="ds30-plan" class="small cert-warn" hidden></p>
-      <div id="ds30-outline" aria-label="Workflow Work Orders"></div>
+      
     </div>
     <dialog id="ds30-workflow-viewer" aria-labelledby="ds30-viewer-title" style="width:min(1040px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);box-sizing:border-box;overflow:auto;padding:20px;border:1px solid #786391;border-radius:12px;background:var(--panel,#17131f);color:#eee8f4">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
@@ -529,7 +529,7 @@ function ds30Install() {
   function bindingOrders(binding=activeBinding()){
     if(!binding||binding.target!==suitcase)throw Error("Populate the Workspace first.");
     const selected=orders.filter(o=>binding.masters.includes(o));
-    if(selected.length!==binding.masters.length)throw Error("An imported Master Work Order was removed. Close the workflow to work with the remaining drafts.");
+    if(selected.length!==binding.masters.length)throw Error("An imported Master Work Order was removed. Clear the workflow to work with the remaining drafts.");
     return selected;
   }
   let viewerMode="original",viewerText=null,copyEpoch=0;
@@ -599,19 +599,8 @@ function ds30Install() {
   function clearGuidance(){certRequest=null;approval=null;validation=null;}
   ds30PendingCertification=c=>!!certRequest&&certRequest.workflow===loaded&&certRequest.context===c&&c===cp040Context&&!busy&&!reading;
   function outline(model) {
-    const out=el("ds30-outline");out.replaceChildren();
     const deps=el("ds30-dependencies");deps.replaceChildren();
     const external=new Set(),earlier=new Set();for(const j of model.jobs){for(const f of j.replace?[j.dictionary]:j.source?[j.source]:[])if(!earlier.has(f))external.add(f);if(j.buildCsv)earlier.add(j.output);}for(const file of model.requires){const item=document.createElement("li");item.textContent=external.has(file)||!earlier.has(file)?file:file+" (produced by an earlier Work Order)";deps.append(item);}for(const store of model.requiresStores||[]){const item=document.createElement("li");item.textContent="Store: "+store;deps.append(item);}
-    for(const proc of model.procedures){
-      const group=document.createElement("details"),summary=document.createElement("summary");
-      summary.textContent="Master Work Order: "+proc.name;group.append(summary);
-      for(const call of proc.calls){
-        const j=model.subprocedures.find(d=>ds30.key(d.name)===ds30.key(call));
-        const step=document.createElement("details"),title=document.createElement("summary"),body=document.createElement("pre");
-        title.textContent="Work Order: "+j.name;body.className="ds30-code-preview";body.tabIndex=0;body.setAttribute("role","region");body.setAttribute("aria-label",j.name+" DS-STEPS (read only)");ds30PaintPreview(body,ds30.stepText(j));step.append(title,body);group.append(step);
-      }
-      out.append(group);
-    }
   }
   function update() {
     syncRunNavigation();
@@ -747,12 +736,13 @@ function ds30Install() {
   }
   function paintQueue(){
     const list=el("ds70-queue");list.replaceChildren();
-    el("ds70-file-count").textContent=queue.length+" files · "+(loaded?.model.jobs.length||0)+" Work Orders";
+    const count=(n,label)=>n+" "+label+(n===1?"":"s");
+    el("ds70-file-count").textContent=count(queue.length,"file")+" · "+count(loaded?.model.jobs.length||0,"Work Order");
     for(let i=0;i<queue.length;i++){
       const f=queue[i],row=document.createElement("div"),details=document.createElement("details"),summary=document.createElement("summary"),actions=document.createElement("div");
       row.style.cssText="display:flex;align-items:start;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:8px 0";details.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere";
-      summary.textContent=(i+1)+". "+f.filename+" · "+f.model.jobs.length+" Work Order(s)";details.append(summary);
-      for(const j of f.model.jobs){const item=document.createElement("p");item.className="small";item.textContent=j.master+" / "+j.name;details.append(item);}
+      summary.textContent=(i+1)+". "+f.filename+" · "+count(f.model.jobs.length,"Work Order");details.append(summary);
+      for(const j of f.model.jobs){const item=document.createElement("p");item.className="small";item.textContent=j.name;details.append(item);}
       actions.style.cssText="display:flex;gap:4px;flex-wrap:wrap";
       for(const [label,edge,fn] of [["↑",i===0,()=>{const a=queue.slice();[a[i-1],a[i]]=[a[i],a[i-1]];setQueue(a)}],["↓",i===queue.length-1,()=>{const a=queue.slice();[a[i],a[i+1]]=[a[i+1],a[i]];setQueue(a)}],["Remove",false,()=>{setQueue(queue.filter((_,k)=>k!==i))}]]){
         const b=document.createElement("button");b.type="button";b.textContent=label;b.setAttribute("aria-label",(label==="↑"?"Move up ":label==="↓"?"Move down ":"Remove ")+f.filename);b.dataset.edge=edge?"1":"0";b.disabled=edge;b.onclick=()=>{if(!busy&&!reading&&!lock()&&!edge)fn()};actions.append(b);
@@ -764,7 +754,7 @@ function ds30Install() {
   el("ds30-file").onchange=e=>{const files=[...e.target.files];e.target.value="";const append=appendFiles;appendFiles=false;void importFiles(files,append);};
   for(const ev of ["dragenter","dragover"])el("ds30-drop").addEventListener(ev,e=>{e.preventDefault();e.dataTransfer.dropEffect=busy||reading?"none":"copy";});
   el("ds30-drop").ondrop=e=>{e.preventDefault();void importFiles([...e.dataTransfer.files],!!loaded);};
-  el("ds30-unload").onclick=()=>{if(busy||reading||choosing||lock()||validation?.phase==="checking")return;closeViewer();queue=[];loaded=null;planEpoch++;planStatus=null;resetMonitor();executionResult=null;clearGuidance();importError="";serial++;report("");paintQueue();cp040Paint();update();};
+  el("ds30-unload").onclick=()=>{if(busy||reading||choosing||lock()||validation?.phase==="checking")return;closeViewer();queue=[];loaded=null;planEpoch++;planStatus=null;resetMonitor();executionResult=null;clearGuidance();importError="";serial++;report("");el("ds30-dependencies").replaceChildren();paintQueue();cp040Paint();update();};
   // Keep the existing GUI draft names globally unique within the selected Workspace.
   const allNames=()=>orders.flatMap(o=>[o,...o.workOrders]);
   const originalDialog=nameDialog;
@@ -1062,7 +1052,7 @@ function ds30Install() {
     if(!canExecute()||loaded.model.jobs.length!==1){const msg="A valid certified Suitcase, verified required files, and exactly one supported Work Order are required.";report(msg);finishMonitor(msg);update();focusWorkflowWorkspace(monitor?"ds69-monitor":"ds30-status");return;}
     try{
       const group=bindingOrders();text=exportWorkspace(group,false);model=ds30.parse(text);
-      if(model.jobs.length!==1)throw Error("Run Workflow requires exactly one supported Work Order. Execute individual Work Orders in the Workspace or close the workflow.");
+      if(model.jobs.length!==1)throw Error("Run Workflow requires exactly one supported Work Order. Execute individual Work Orders in the Workspace or clear the workflow.");
       r=lookup(group[0].workOrders[0].id);
     }catch(e){report("Workflow stopped: "+e.message);finishMonitor(e?.message||String(e));update();focusWorkflowWorkspace(monitor?"ds69-monitor":"ds30-status");return;}
     const j=model.jobs[0],executionApproval=approval,verifiedInputs=validation.inputs;
@@ -1424,6 +1414,8 @@ function ds30Install() {
   };
 // Build 71 reference screen: direct manual materialization. Inserted into the existing
 // ds30Install closure so it uses the same certified Suitcase and native runner.
+const ds71ColumnLimit=32;
+const ds71LimitMessage='Up to 32 columns can be materialized per Work Order.';
 function ds71Ranges(raw, count) {
   const selected=new Set();
   if(!raw.trim())return [];
@@ -1432,7 +1424,7 @@ function ds71Ranges(raw, count) {
     if(!m)throw Error('Use individual column numbers or ascending ranges separated by commas.');
     const a=Number(m[1]),b=Number(m[2]||m[1]);
     if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<1||b<a||b>count)throw Error('Column ranges must be between 1 and '+count+' in ascending order.');
-    for(let i=a;i<=b;i++)selected.add(i);
+    for(let i=a;i<=b;i++){selected.add(i);if(selected.size>ds71ColumnLimit)throw Error('Select no more than 32 columns.');}
   }
   return [...selected].sort((a,b)=>a-b);
 }
@@ -1464,7 +1456,9 @@ ds71FinalizeMaterialization=()=>{
     #ds71-editor .ds71-col{display:grid;grid-template-columns:26px 55px minmax(0,1fr);align-items:center;gap:7px;padding:7px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
     #ds71-editor .ds71-col:has(input:checked){background:var(--raised)}
     #ds71-editor input[type=text],#ds71-editor textarea,#ds71-editor select{width:100%;box-sizing:border-box;min-width:0}
-    #ds71-editor #ds71-steps{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;min-height:0}
+    #ds71-viewer{width:min(1040px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);box-sizing:border-box;overflow:auto;padding:20px;border:1px solid #786391;border-radius:12px;background:var(--panel,#17131f);color:#eee8f4}
+    #ds71-viewer::backdrop{background:rgba(0,0,0,.65)}
+    #ds71-workflow-text{height:clamp(220px,54vh,620px);max-height:none;resize:vertical;white-space:pre;overflow-wrap:normal;font-size:14px}
     #ds71-editor [hidden]{display:none!important}
     #ds71-editor .ds71-filter{display:grid;gap:7px}
     #ds71-editor .ds71-error{color:#ffc2cb}
@@ -1474,7 +1468,7 @@ ds71FinalizeMaterialization=()=>{
     if(!certified())throw Error('Certify the active Suitcase.');
     if(!p?.ok||!p.headers||!p.ds71RouteReady)throw Error('Select an available source and inspect its headers.');
     if(d.rangeError)throw Error(d.rangeError);
-    if(!p.chosen.length||p.chosen.length>32)throw Error(p.chosen.length?'Select no more than 32 columns.':'Select at least one column.');
+    if(!p.chosen.length||p.chosen.length>ds71ColumnLimit)throw Error(p.chosen.length?'Select no more than 32 columns.':'Select at least one column.');
     ds30.name(d.ref.node.name);
     // Header identity is preserved. The legacy engine has a unique, non-empty alias
     // contract; refuse ambiguous original headers rather than silently rename them.
@@ -1493,22 +1487,25 @@ ds71FinalizeMaterialization=()=>{
     const start=d.page*limit,shown=visible.slice(start,start+limit),list=by('list');list.replaceChildren();
     for(const item of shown){
       const row=document.createElement('label');row.className='ds71-col';
-      const cb=document.createElement('input');cb.type='checkbox';cb.checked=p.chosen.includes(item.ordinal);cb.disabled=blocked();cb.setAttribute('aria-label','Select column '+item.ordinal+' '+item.header);
+      const cb=document.createElement('input');cb.type='checkbox';cb.checked=p.chosen.includes(item.ordinal);cb.disabled=blocked()||(!cb.checked&&p.chosen.length>=ds71ColumnLimit);cb.setAttribute('aria-label','Select column '+item.ordinal+' '+item.header);
       const number=document.createElement('span');number.textContent=String(item.ordinal);const header=document.createElement('span');header.textContent=item.header||'(empty header)';row.append(cb,number,header);list.append(row);
-      cb.onchange=()=>{if(blocked())return;p.chosen=ds71Bulk(p.chosen,[item],cb.checked);syncSelection(d,p);};
+      cb.onchange=()=>{if(blocked())return;const next=ds71Bulk(p.chosen,[item],cb.checked);if(next.length>ds71ColumnLimit){cb.checked=p.chosen.includes(item.ordinal);return}p.chosen=next;syncSelection(d,p);};
     }
     if(!shown.length){const span=document.createElement('p');span.className='muted small';span.textContent=p?.headers?'No matching columns.':'Select a source CSV.';list.append(span)}
-    by('total').textContent=(p?.chosen.length||0).toLocaleString()+' of '+(p?.headers?.length||0).toLocaleString()+' selected';
+    by('total').textContent=(p?.chosen.length||0)+' / '+ds71ColumnLimit+' columns selected'+(p?.headers?' · '+p.headers.length.toLocaleString()+' source columns':'');
     by('matches').textContent=entries.length.toLocaleString()+' matching headers; '+matchesSelected+' selected'+((p?.chosen?.length||0)>matchesSelected?'; '+(p.chosen.length-matchesSelected)+' selected outside filter':'');
     by('page').textContent=shown.length?(start+1)+'–'+(start+shown.length)+' of '+visible.length.toLocaleString()+' columns':'0 matching columns';
     by('prev').disabled=blocked()||d.page===0;by('next').disabled=blocked()||start+limit>=visible.length;
-    by('select-matches').disabled=blocked()||!entries.length||matchesSelected===entries.length;by('deselect-matches').disabled=blocked()||!matchesSelected;
+    const selectionSize=p?.chosen.length||0,overflow=selectionSize+entries.length-matchesSelected>ds71ColumnLimit;
+    by('all').disabled=blocked()||!p?.headers||p.headers.length>ds71ColumnLimit;by('all').title=p?.headers?.length>ds71ColumnLimit?'Source exceeds the 32-column Work Order limit. Select individual columns or ranges.':'Select every source column';
+    by('clear').disabled=blocked()||!p?.headers;
+    by('select-matches').disabled=blocked()||!entries.length||matchesSelected===entries.length||overflow;by('deselect-matches').disabled=blocked()||!matchesSelected;
+    by('match-limit').hidden=!overflow||matchesSelected===entries.length;
   }
   function paintValidity(d,p){
     let valid=null,error='';try{valid=config(d,p)}catch(e){error=e.message;}
     by('range-error').textContent=d.rangeError;by('range-error').hidden=!d.rangeError;
     by('configuration').textContent=valid?'Configuration valid':error;by('configuration').className=valid?'cert-status small':'small muted';
-    by('steps').textContent=valid?ds30.stepText(valid.job):'DS-STEPS not ready: '+error;
     for(const id of ['view','export','run'])by(id).disabled=!valid||blocked();
     by('execution').textContent=d.previous?(valid?.text===d.previous.text?'Executed; Receipt: ':'Previous configuration executed; Receipt: ')+d.previous.receipt:'Not executed';
   }
@@ -1540,18 +1537,17 @@ ds71FinalizeMaterialization=()=>{
       <label class="field"><span>Store Alias</span><input id="ds71-store" type="text" value="${esc(p?.alias||'')}"${disabled(off||!p?.ds71RouteReady)}${p?.ds71Inherited?' readonly':''}></label>
       <div class="ds71-row"><h3>Select Columns</h3><span id="ds71-total" class="small muted" aria-live="polite"></span></div>
       <div id="ds71-selectors"${p?.headers?'':' hidden'}>
-        <div class="ds71-range"><label class="field"><span>Column numbers and ranges</span><input type="text" id="ds71-ranges" placeholder="1-10, 24, 50-55" value="${esc(d.rangeText)}"${disabled(off)}></label><div class="small muted">Use commas to separate individual numbers and inclusive ranges.</div><div id="ds71-range-error" class="ds71-error small" role="alert" hidden></div><div class="actions"><button id="ds71-all"${disabled(off)}>Select All</button><button id="ds71-clear"${disabled(off)}>Clear Selection</button></div></div>
-        <div class="ds71-filter" style="margin-top:14px"><label class="field"><span>Filter column header names</span><input type="text" id="ds71-filter" placeholder="Search original source headers" value="${esc(d.filter)}"${disabled(off)}></label><div class="ds71-row"><span id="ds71-matches" class="small muted" aria-live="polite"></span><label><input type="checkbox" id="ds71-only"${d.only?' checked':''}${disabled(off)}> Selected only</label></div><div class="actions"><button id="ds71-select-matches">Select Matching</button><button id="ds71-deselect-matches">Deselect Matching</button></div></div>
+        <div class="ds71-range"><label class="field"><span>Column numbers and ranges</span><input type="text" id="ds71-ranges" placeholder="1-10, 24, 50-55" value="${esc(d.rangeText)}"${disabled(off)}></label><div class="small muted">Use commas to separate individual numbers and inclusive ranges.</div><div id="ds71-range-error" class="ds71-error small" role="alert" hidden></div><div class="actions"><button id="ds71-all"${disabled(off)}>Select All</button><button id="ds71-clear"${disabled(off)}>Clear Selection</button></div><p class="small muted" id="ds71-limit">${ds71LimitMessage}</p></div>
+        <div class="ds71-filter" style="margin-top:14px"><label class="field"><span>Filter column header names</span><input type="text" id="ds71-filter" placeholder="Search original source headers" value="${esc(d.filter)}"${disabled(off)}></label><div class="ds71-row"><span id="ds71-matches" class="small muted" aria-live="polite"></span><label><input type="checkbox" id="ds71-only"${d.only?' checked':''}${disabled(off)}> Selected only</label></div><div class="actions"><button id="ds71-select-matches">Select Matching</button><button id="ds71-deselect-matches">Deselect Matching</button></div><p id="ds71-match-limit" class="small muted" hidden>Selecting all matches would exceed 32 columns. Narrow the filter or deselect some columns.</p></div>
         <div class="ds71-col small muted"><span></span><strong>#</strong><strong>Original source header</strong></div><div id="ds71-list" class="ds71-list"></div>
-        <div class="ds71-row"><span id="ds71-page" class="small muted"></span><div class="actions"><button id="ds71-prev">Previous</button><button id="ds71-next">Next</button></div></div><p class="small muted">Maximum 32 columns per Work Order.</p>
+        <div class="ds71-row"><span id="ds71-page" class="small muted"></span><div class="actions"><button id="ds71-prev">Previous</button><button id="ds71-next">Next</button></div></div>
       </div>
       <p class="small muted"${p?.headers?' hidden':''}>Column headers appear after selecting a source.</p>
       <label class="field"><span>Comments (optional)</span><textarea id="ds71-comments" maxlength="10000"${disabled(off)}>${esc(r.node.notes)}</textarea></label>
-      <details><summary>DS-STEPS (read only)</summary><pre id="ds71-steps" class="ds30-code-preview"></pre></details>
       <div class="ds71-row"><span id="ds71-configuration" aria-live="polite"></span><span id="ds71-execution" class="small muted"></span></div>
       <div class="actions"><button type="button" id="ds71-view">View Workflow</button><button type="button" id="ds71-export">Export Workflow</button><button type="button" id="ds71-run" class="primary">Materialize Selected Columns</button></div>
       ${clockMarkup(s,'materialization')}${stageRows(s,'materialization')}<div class="small muted" role="status">${esc(s.materializationSummary||'')}</div>
-      <dialog id="ds71-viewer"><h3>Workflow configuration</h3><p class="small muted">Build 71 preview: temporary Build 70 workflow grammar. Viewing does not execute.</p><pre id="ds71-workflow-text" class="ds30-code-preview" style="max-width:75vw;max-height:60vh;overflow:auto;white-space:pre-wrap"></pre><button id="ds71-close-viewer">Close</button></dialog>
+      <dialog id="ds71-viewer" aria-labelledby="ds71-viewer-title"><div class="ds71-row"><h2 id="ds71-viewer-title" style="margin:0;font-size:22px">View Workflow</h2><button type="button" id="ds71-close-viewer" autofocus>Close</button></div><p class="small muted">Read only · Build 71 preview uses temporary Build 70 workflow grammar.</p><pre id="ds71-workflow-text" class="ds30-code-preview" tabindex="0" role="region" aria-label="Workflow script (read only)"></pre><div class="ds71-row" style="margin-top:12px;justify-content:flex-start"><button type="button" id="ds71-copy" class="primary">Copy Workflow</button><span id="ds71-copy-status" role="status" aria-live="polite" class="small muted"></span></div></dialog>
     </div></section>`;
     by('name').oninput=e=>{r.node.name=e.target.value;paintValidity(d,p)};by('comments').oninput=e=>{r.node.notes=e.target.value;paintValidity(d,p)};
     by('source').onchange=e=>{if(blocked())return;const f=files.find(x=>x.name===e.target.value);d.filter='';d.only=false;d.page=0;d.rangeText='';d.rangeError='';d.notice='';s.items=f?[{name:f.name,size:f.size,modified:f.modified,alias:f.name,ok:false,headers:null,chosen:[],edits:{},status:'Not inspected',progress:0}]:[];s.validationTime=null;s.materializationTime=null;s.summary='';s.validationSummary='';s.materializationSummary='';render();if(f)void inspect(d,s,s.items[0]);};
@@ -1561,9 +1557,10 @@ ds71FinalizeMaterialization=()=>{
     by('ranges').onblur=()=>{if(p?.headers&&!d.rangeError){d.rangeText=ds71FormatRange(p.chosen);by('ranges').value=d.rangeText}};
     by('filter').oninput=e=>{d.filter=e.target.value;d.page=0;selectionPaint(d,p)};by('only').onchange=e=>{d.only=e.target.checked;d.page=0;selectionPaint(d,p)};
     by('prev').onclick=()=>{d.page--;selectionPaint(d,p)};by('next').onclick=()=>{d.page++;selectionPaint(d,p)};
-    by('all').onclick=()=>{if(p?.headers&&!blocked()){p.chosen=p.headers.map((_,i)=>i+1);syncSelection(d,p)}};by('clear').onclick=()=>{if(p&&!blocked()){p.chosen=[];syncSelection(d,p)}};
-    for(const [id,add] of [['select-matches',true],['deselect-matches',false]])by(id).onclick=()=>{if(p?.headers&&!blocked()){p.chosen=ds71Bulk(p.chosen,ds71Matches(p.headers,d.filter),add);syncSelection(d,p)}};
-    by('view').onclick=()=>{if(blocked())return;try{by('workflow-text').textContent=config(d,p).text;by('viewer').showModal()}catch(e){paintValidity(d,p)}};by('close-viewer').onclick=()=>by('viewer').close();
+    by('all').onclick=()=>{if(p?.headers&&!blocked()&&p.headers.length<=ds71ColumnLimit){p.chosen=p.headers.map((_,i)=>i+1);syncSelection(d,p)}};by('clear').onclick=()=>{if(p&&!blocked()){p.chosen=[];syncSelection(d,p)}};
+    for(const [id,add] of [['select-matches',true],['deselect-matches',false]])by(id).onclick=()=>{if(p?.headers&&!blocked()){const next=ds71Bulk(p.chosen,ds71Matches(p.headers,d.filter),add);if(add&&next.length>ds71ColumnLimit)return;p.chosen=next;syncSelection(d,p)}};
+    by('view').onclick=()=>{if(blocked())return;try{ds30PaintPreview(by('workflow-text'),config(d,p).text);by('copy-status').textContent='';by('viewer').showModal()}catch(e){paintValidity(d,p)}};by('close-viewer').onclick=()=>by('viewer').close();
+    by('copy').onclick=async()=>{const viewer=by('viewer'),field=by('workflow-text'),status=by('copy-status');if(!viewer.open)return;try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(field.textContent);if(viewer.isConnected&&viewer.open)status.textContent='Workflow copied.';}catch(e){if(!viewer.isConnected||!viewer.open)return;field.focus();const range=document.createRange(),selection=document.getSelection();range.selectNodeContents(field);selection.removeAllRanges();selection.addRange(range);status.textContent='Automatic copy unavailable. Script selected; press Ctrl+C or Command+C to copy.';}};
     by('export').onclick=()=>{if(blocked())return;try{const text=config(d,p).text;downloadWorkflow(text,'Materialization.dsworkflow')}catch(e){paintValidity(d,p)}};
     by('run').onclick=async()=>{
       if(blocked())return;let current;try{current=config(d,p)}catch(e){paintValidity(d,p);return;}
@@ -1624,7 +1621,7 @@ function ds69FinalizePresentation(){
     .ds69-accordion-button[aria-expanded=true] .ds69-accordion-arrow{transform:rotate(90deg)}
     #ds69-accordion-content>.ds69-accordion-panel:not([hidden]){display:block!important;margin:10px 0 0;min-width:0;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
     #ds69-accordion-content>#ds69-announcements-panel{padding:12px 16px}
-    #ds69-accordion-content [hidden],#ds69-global-panels [hidden],#cp040Context[hidden]{display:none!important}
+    #ds69-accordion-content [hidden],#ds69-global-panels [hidden],#cp040Context[hidden],#ds46-context [hidden]{display:none!important}
     #ds69-accordion-content>.ds69-accordion-panel>summary{display:none!important}
     #cp040Context.ds69-independent-context:not([hidden]){margin:0 0 12px!important;width:100%;box-sizing:border-box}
     [data-ds69-gate]:is(details,.tree){opacity:.52}
@@ -1635,7 +1632,7 @@ function ds69FinalizePresentation(){
   manualTree.style.cssText="padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px";
   const work=document.querySelector(".workspace"),manualView="Manual Work Orders";document.querySelector(".workhead").after(manualTree);manualTree.append(tree);
   $("ds46-jump-orders").textContent="Manual Work Orders";$("ds46-jump-orders").onclick=()=>{if(ds69SessionReady()&&!lock()){navigate(manualView);manualTree.scrollIntoView({block:"start"});}};
-  function paintManualTree(){manualTree.hidden=view!==manualView&&view!=="Transformations";$("ds46-master").hidden=view!=="Transformations";$("ds46-jump-orders").disabled=lock()||!ds69SessionReady();}
+  function paintManualTree(){manualTree.hidden=view!==manualView&&view!=="Transformations";$("ds46-master").hidden=view!=="Transformations"||$("ds46-master").textContent==="No Master Work Order selected";$("ds46-jump-orders").disabled=lock()||!ds69SessionReady();}
   paintManualTree();
   const label=document.createElement("div");label.id="ds69-manual-heading";label.className="sidehead eyebrow";label.textContent="Create Workflow Manually";label.setAttribute("role","heading");label.setAttribute("aria-level","3");prep.before(label);
   const validatorView="Validate UTF-8 CSV Source",csv=document.getElementById("ds65-csv-nav");
