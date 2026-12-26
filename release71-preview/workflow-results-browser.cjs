@@ -49,7 +49,10 @@ const build={name:'Build output',buildCsv:true,store:'Fixture',columns:['Clean N
     const names=await page.evaluate(()=>qaFiles());if(expected==='completed'){assert.equal(await id('ds69-monitor-count').innerText(),jobs.length+' of '+jobs.length);assert.equal(names.filter(n=>n.startsWith('__DS__RCPT__')).length,jobs.length);if(scenario==='multi')assert(names.includes('Output.csv'));}
     if(scenario==='failure'){assert(await id('ds70-help').isVisible());assert(names.some(n=>n.startsWith('__DS__HELP__')));assert.match(await id('ds70-monitor-list').innerText(),/Not Executed/);}
     if(scenario==='stop'||scenario==='cancel'){assert.match(await id('ds70-monitor-list').innerText(),/Not Executed/);assert(!names.includes('Output.csv'));}
-    assert(await id('ds71-result-directory').isEnabled());assert(await id('ds71-result-browse').isEnabled());
+    // Multi-run completion schedules an asynchronous dependency refresh. Wait
+    // for its stable terminal state before checking both result actions together.
+    await page.waitForFunction(()=>{const r=document.getElementById('ds71-rerun-status');return (r.hidden||!r.textContent.startsWith('Checking dependencies'))&&!document.getElementById('ds71-result-directory').disabled&&!document.getElementById('ds71-result-browse').disabled;},{},{timeout:30000});
+    assert(await page.evaluate(()=>['ds71-result-directory','ds71-result-browse'].every(n=>!document.getElementById(n).disabled)));
     if(scenario==='single'||scenario==='multi'){
       for(const mode of ['cancel','select','fail']){
         await page.evaluate(m=>window.qaPickerMode=m,mode);await id('ds71-result-browse').click();await page.waitForFunction(()=>!document.getElementById('ds71-result-browse').disabled);
