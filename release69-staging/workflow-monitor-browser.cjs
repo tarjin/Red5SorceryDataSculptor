@@ -61,11 +61,11 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
     await workflow.waitFor({timeout:45000});assert.equal(await nav.getAttribute("aria-current"),"true");assert.equal(await monitor.isVisible(),false);
     const source="Name,ID\nAlpha,1\nBeta,2\nGamma,3\n",rows=shouldFail?3:131072;
     const sourceSize=shouldFail?await page.evaluate(async s=>{await qaPut("Fixture.csv",s);return qaSize("Fixture.csv")},source):await page.evaluate(n=>qaMake("Fixture.csv",n),rows);
-    const certificateFiles=async()=> (await page.evaluate(()=>qaFiles())).filter(n=>n.startsWith("__DS__CER__"));
+    const certificateFiles=async()=> (await page.evaluate(()=>qaFiles())).filter(n=>n.startsWith("__DS__CERT__"));
     async function certify(){
      await page.locator("#cp040Purpose").fill("Build 69 governed workflow acceptance using synthetic data.");
      await page.locator("#ds47Certifier").fill("Analyst001");await page.locator("#cp040Certify").click();
-     await page.waitForFunction(async()=> (await qaFiles()).some(n=>n.startsWith("__DS__CER__"))&&document.getElementById("cp040Certify").disabled,{},{timeout:60000});
+     await page.waitForFunction(async()=> (await qaFiles()).some(n=>n.startsWith("__DS__CERT__"))&&document.getElementById("cp040Certify").disabled,{},{timeout:60000});
     }
     const reuse=viewport.width===1440;
     if(reuse){
