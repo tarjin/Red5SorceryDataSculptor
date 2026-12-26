@@ -1,4 +1,6 @@
 const {chromium}=require('playwright'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+global.ds31NormalizeCore=()=>require('../candidate/cp042-build46-work-order-navigation/normalize-core.js');
+global.ds33BuildCore=()=>require('../candidate/cp042-build46-work-order-navigation/build-csv-core.js');
 const core=require('../app/workflow-core.js'),root=process.cwd(),qa=path.join(root,'qa-results71-preview');fs.mkdirSync(qa,{recursive:true});
 const make=(master,jobs)=>core.serialize({main:[master],procedures:[{name:master,calls:jobs.map(j=>j.name)}],subprocedures:jobs});
 const file=(name,body)=>({name,mimeType:'text/plain',buffer:Buffer.from(body)});
