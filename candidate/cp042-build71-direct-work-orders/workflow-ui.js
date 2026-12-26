@@ -1507,6 +1507,9 @@ ds71FinalizeMaterialization=()=>{
     #ds71-editor [hidden]{display:none!important}
     #ds71-editor .ds71-filter{display:grid;gap:7px}
     #ds71-editor .ds71-error{color:#ffc2cb}
+    #ds71-editor .ds71-usage-notes{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:8px;display:grid;gap:8px;overflow-wrap:anywhere}
+    #ds71-editor .ds71-usage-notes h3,#ds71-editor .ds71-usage-notes p{margin:0}
+    #ds71-editor .ds71-usage-notes p{line-height:1.55}
   `;document.head.append(style);
   const by=id=>document.getElementById('ds71-'+id);
   function config(d,p){
@@ -1588,6 +1591,11 @@ ds71FinalizeMaterialization=()=>{
         <div class="ds71-row"><span id="ds71-page" class="small muted"></span><div class="actions"><button id="ds71-prev">Previous</button><button id="ds71-next">Next</button></div></div>
       </div>
       <p class="small muted"${p?.headers?' hidden':''}>Column headers appear after selecting a source.</p>
+      <section id="ds71-usage-notes" class="ds71-usage-notes" aria-labelledby="ds71-usage-heading">
+        <h3 id="ds71-usage-heading">Usage Notes</h3>
+        <p>Selected columns are stored independently so that subsequent analytical operations can access only the columns they need, reducing unnecessary data reads and memory requirements.</p>
+        <p>All data rows and their original row identities are preserved. The source CSV remains unchanged. Materialization does not filter rows or transform values.</p>
+      </section>
       <label class="field"><span>Comments (optional)</span><textarea id="ds71-comments" maxlength="10000"${disabled(off)}>${esc(r.node.notes)}</textarea></label>
       <div class="ds71-row"><span id="ds71-configuration" aria-live="polite"></span><span id="ds71-execution" class="small muted"></span></div>
       <div class="actions"><button type="button" id="ds71-view">View Workflow</button><button type="button" id="ds71-export">Export Workflow</button><button type="button" id="ds71-run" class="primary">Materialize Selected Columns</button></div>
