@@ -1,4 +1,5 @@
 const {chromium}=require('playwright'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {watchReturnDisabled,assertReturnStyle}=require('./return-style-check.cjs');
 global.ds31NormalizeCore=()=>require('../candidate/cp042-build46-work-order-navigation/normalize-core.js');
 global.ds32MaskCore=()=>require('../candidate/cp042-build46-work-order-navigation/mask-core.js');
 global.ds33BuildCore=()=>require('../candidate/cp042-build46-work-order-navigation/build-csv-core.js');
@@ -70,12 +71,14 @@ const build={name:'Build output',buildCsv:true,store:'Fixture',columns:['Clean N
       }
       assert.deepEqual(await page.evaluate(()=>qaPickerCalls),Array.from({length:3},()=>({same:true,multiple:false,all:true})));
       await id('ds71-files-close').click();assert(!await id('ds71-suitcase-files').isVisible());
+      let checkedReturnStyle=false;await watchReturnDisabled(page);
       const preview=async(button,headers,values)=>{
         await id(button).click();await id('ds34Grid').waitFor({timeout:120000});
         await page.waitForFunction(()=>{const b=document.getElementById('ds72-return-workflow-results');return b&&!b.disabled},{},{timeout:60000});
         assert.deepEqual((await id('ds34Grid').locator('th').allTextContents()).map(x=>x.trim()),headers);
         const cells=await id('ds34Grid').locator('tbody tr').first().locator('td').allTextContents();assert.deepEqual(cells.map(x=>x.trim()),values);
         assert.equal(await id('ds34Expr').inputValue(),'');assert.deepEqual(await page.evaluate(()=>qaFiles()),names);
+        if(!checkedReturnStyle){await assertReturnStyle(page,'ds72-return-workflow-results','Return to Workflow Results');checkedReturnStyle=true;}
         await page.screenshot({path:path.join(qa,'results-preview-'+scenario+'-'+button+'.png')});
         await id('ds72-return-workflow-results').click();assert.equal(await id('ds69-monitor').getAttribute('data-state'),'completed');assert.equal(await id('ds69-monitor-count').innerText(),jobs.length+' of '+jobs.length);assert.deepEqual(await page.evaluate(()=>qaFiles()),names);
       };

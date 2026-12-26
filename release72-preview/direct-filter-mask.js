@@ -49,6 +49,12 @@ ds72FinalizeFilterMask=()=>{
     #ds72-editor input:not([type=checkbox]),#ds72-editor textarea,#ds72-editor select{width:100%;box-sizing:border-box;min-width:0}
     #ds72-editor .ds72-checks{display:flex;flex-wrap:wrap;gap:12px}
     #ds72-editor .ds72-alias-warning{color:#ffd28b;overflow-wrap:anywhere}
+    button.ds72-context-return{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#163b38;border-color:#49ad9e;color:#a7f3df;font-weight:600}
+    button.ds72-context-return:hover:not(:disabled){background:#214b47;border-color:#77d9c5;color:#d4fff2}
+    button.ds72-context-return:focus-visible{outline:2px solid #77d9c5;outline-offset:2px}
+    button.ds72-context-return:disabled{opacity:.45;cursor:not-allowed}
+    .ds72-return-arrow{font-size:1.12em;line-height:1;flex:none}
+
     .ds72-direct-monitor{border:1px solid #786391;border-radius:10px;padding:14px;display:grid;gap:10px;background:var(--panel,#17131f)}
     .ds72-direct-monitor progress{width:100%;height:12px;accent-color:#a78bfa}
     .ds72-direct-monitor[data-state=completed] #ds72-direct-state{color:#a7f3df}
@@ -91,7 +97,9 @@ ds72FinalizeFilterMask=()=>{
       if(view==='Preview Data'&&context?.target===suitcase&&context.state===ds34State){
         const toolbar=$('ds34Run')?.parentElement;
         if(toolbar){
-          const back=document.createElement('button');back.type='button';back.id=context.id;back.textContent=context.label;
+          const back=document.createElement('button');back.type='button';back.id=context.id;back.className='ds72-context-return';
+          const arrow=document.createElement('span');arrow.className='ds72-return-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='←';
+          back.append(arrow,document.createTextNode(context.label));
           back.disabled=!context.ready()||!!activeMat;back.onclick=()=>{
             if(!context.ready()||activeMat||ds72PreviewReturn!==context)return;
             clearTimeout(ds34State?.scrollTimer);ds72PreviewReturn=null;context.back();

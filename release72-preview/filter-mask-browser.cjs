@@ -1,6 +1,7 @@
 const {chromium}=require('playwright'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=process.cwd(),qa=path.join(root,'qa-results72-preview');fs.mkdirSync(qa,{recursive:true});
 const route='/candidate/cp042-build72-filter-mask/';
+const {watchReturnDisabled,assertReturnStyle}=require('./return-style-check.cjs');
 (async()=>{
  const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost');let p=path.resolve(root,'.'+decodeURIComponent(u.pathname));if(!p.startsWith(root+path.sep)){res.writeHead(403).end();return;}if(fs.existsSync(p)&&fs.statSync(p).isDirectory())p=path.join(p,'index.html');if(!fs.existsSync(p)){res.writeHead(404).end();return;}res.setHeader('Content-Type',p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.js')?'application/javascript; charset=utf-8':'application/octet-stream');fs.createReadStream(p).pipe(res)});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
@@ -58,6 +59,7 @@ const route='/candidate/cp042-build72-filter-mask/';
     // Preview Result opens the native read-only workspace and runs the first
     // page automatically. Check exact row identities AND both matching and
     // nonmatching original values; no governed files are written.
+    let checkedReturnStyle=false;await watchReturnDisabled(page);
     const checkPreview=async(expected,files,name,comments,receiptName,sourceDraft)=>{
       assert(await id('preview-result').isEnabled());await id('preview-result').click();
       await page.locator('#ds34Grid').waitFor({timeout:120000});
@@ -70,8 +72,12 @@ const route='/candidate/cp042-build72-filter-mask/';
       assert.deepEqual(rows,expected);
       assert.equal(await page.locator('[data-ds34-col]:checked').count(),2);
       assert.deepEqual(await page.evaluate(()=>qaFiles()),files,'Result preview writes no files or Receipts');
-      await page.screenshot({path:path.join(qa,'result-preview-'+width+'.png')});
-      await id('return-work-order').click();
+      if(!checkedReturnStyle){
+        await assertReturnStyle(page,'ds72-return-work-order','Return to Work Order');
+        await page.screenshot({path:path.join(qa,'return-work-order-teal-'+width+'.png')});
+        await page.keyboard.press('Enter');checkedReturnStyle=true;
+      }else await id('return-work-order').click();
+      
       assert.equal(await page.locator('#heading').innerText(),'Create Filter Mask');
       assert.equal(await id('name').inputValue(),name);assert.equal(await id('comments').inputValue(),comments);
       assert.equal(await id('column option:checked').textContent(),sourceDraft||'GEO');
@@ -105,7 +111,10 @@ const route='/candidate/cp042-build72-filter-mask/';
     const final=await page.evaluate(()=>qaFiles());const finalReceipt=final.filter(n=>!next.includes(n)).find(n=>n.startsWith('__DS__RCPT__'));assert(finalReceipt);assert.match(await page.evaluate(n=>qaRead(n),finalReceipt),/MATCHED_ROWS: 1/);
     await page.locator('#ds72-single-preview').click();await page.locator('#ds34Grid').waitFor({timeout:120000});await page.waitForFunction(()=>{const b=document.getElementById('ds72-return-workflow-results');return b&&!b.disabled},{},{timeout:60000});
     assert.deepEqual((await page.locator('#ds34Grid th').allTextContents()).map(x=>x.trim()),['Row Number','GEO','Halifax_Imported (mask)']);assert.deepEqual(await page.locator('#ds34Grid tbody tr').evaluateAll(rs=>rs.map(r=>Array.from(r.querySelectorAll('td')).map(c=>c.textContent.trim()))),sensitive);
-    assert.deepEqual(await page.evaluate(()=>qaFiles()),final);await page.locator('#ds72-return-workflow-results').click();assert.equal(await page.locator('#ds69-monitor').getAttribute('data-state'),'completed');assert.deepEqual(await page.evaluate(()=>qaFiles()),final);
+    assert.deepEqual(await page.evaluate(()=>qaFiles()),final);
+    await assertReturnStyle(page,'ds72-return-workflow-results','Return to Workflow Results');
+    await page.screenshot({path:path.join(qa,'return-workflow-results-teal-'+width+'.png')});
+    await page.keyboard.press('Enter');assert.equal(await page.locator('#ds69-monitor').getAttribute('data-state'),'completed');assert.deepEqual(await page.evaluate(()=>qaFiles()),final);
 
     await nav.click();assert(await id('preview-result').isEnabled(),'Unrelated Store successor preserves the executed mask');
     await id('name').fill('Imported supersession');await id('alias').fill('GEO_Mask');await id('case').uncheck();const replace=await getExport();

@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p qa-results72-preview
-          git diff --exit-code 137a79aac03454a8d1f80a470348dd15a434176b -- app index.html candidate/cp042-build71-direct-work-orders
+          git diff --exit-code d6f6ed9e7b78ff5cbb6d9bcec1bff90cf547139e -- app index.html candidate/cp042-build71-direct-work-orders
           node release72-preview/verify-candidate.cjs | tee qa-results72-preview/composition.log
       - name: Install pinned Playwright and Chromium
         run: |
