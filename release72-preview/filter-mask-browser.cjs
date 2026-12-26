@@ -20,6 +20,9 @@ const route='/candidate/cp042-build72-filter-mask/';
     assert(await nav.isDisabled(),'Certification remains mandatory');
     const csv='GEO,VALUE,DATE,NOTE\nHalifax,10,2023.01.01.00.00.00.000,UNK\nDartmouth,20,2023.01.02.00.00.00.000,\nHALIFAX,30,2023.01.03.00.00.00.000,TXT\nBedford,40,2023.01.04.00.00.00.000,Other\n';
     await page.evaluate(s=>qaPut('CrimeFixture.csv',s),csv);
+    // Register the larger test input before certification so the governed
+    // Suitcase inventory sees it without any new certification or refresh.
+    if(width===1440)await page.evaluate(()=>qaPut('LargeFixture.csv','GEO\n'+('Halifax'+'x'.repeat(120)+'\n').repeat(220000)));
     await page.locator('#chooseSuitcase').click();await page.locator('#cp040Purpose').fill('Build 72 disposable governed mask acceptance');await page.locator('#ds47Certifier').fill('Analyst001');await page.locator('#cp040Certify').click();
     await page.waitForFunction(()=>!document.querySelector('[data-ds46-feature="select"]').disabled,{},{timeout:60000});
     if(!await page.locator('#ds65-feature-explorer').evaluate(x=>x.open))await page.locator('#ds65-features-nav').click();
@@ -111,8 +114,7 @@ const route='/candidate/cp042-build72-filter-mask/';
     await nav.click();assert(await id('preview-result').isVisible());assert(await id('preview-result').isDisabled());assert.match(await id('preview-note').innerText(),/no longer current.*No newer version will be substituted/);
     if(width===1440){
       await page.locator('#ds65-workflow-nav').click();await page.locator('#ds30-unload').click();
-      await page.evaluate(()=>qaPut('LargeFixture.csv','GEO\n'+('Halifax'+'x'.repeat(120)+'\n').repeat(220000)));
-      await page.locator('[data-ds46-feature="select"]').click();await mat('source').selectOption('LargeFixture.csv');await page.waitForFunction(()=>document.getElementById('ds71-all')&&!document.getElementById('ds71-all').disabled,{},{timeout:60000});await mat('all').click();await mat('run').click();await page.waitForFunction(()=>document.getElementById('ds71-execution')?.textContent.startsWith('Executed; Receipt:'),{},{timeout:120000});
+      await page.locator('[data-ds46-feature="select"]').click();await mat('source').selectOption('LargeFixture.csv');await mat('name').fill('Large fixture materialization');await page.waitForFunction(()=>document.getElementById('ds71-all')&&!document.getElementById('ds71-all').disabled,{},{timeout:60000});await mat('all').click();await mat('run').click();await page.waitForFunction(()=>document.getElementById('ds71-execution')?.textContent.startsWith('Executed; Receipt:'),{},{timeout:120000});
       assert(await page.locator('#ds72-materialization-preview').isEnabled());await page.locator('#ds72-materialization-preview').click();await page.locator('#ds34Grid').waitFor({timeout:120000});await page.waitForFunction(()=>{const b=document.getElementById('ds72-return-work-order');return b&&!b.disabled},{},{timeout:60000});assert.deepEqual((await page.locator('#ds34Grid th').allTextContents()).map(x=>x.trim()),['Row Number','GEO']);await page.locator('#ds72-return-work-order').click();
       await nav.click();await id('store').selectOption({label:'LargeFixture.csv'});await col('GEO');await id('name').fill('Large fixture mask');await id('mode').selectOption('TEXT');await id('operator').selectOption('STARTS_WITH');await id('a').fill('Halifax');await id('alias').fill('Large_Mask');
       await page.evaluate(()=>{qaProgress.length=0;const orig=Blob.prototype.arrayBuffer;Blob.prototype.arrayBuffer=async function(){if(this.size>=1024*1024)await new Promise(r=>setTimeout(r,150));return orig.call(this)}});

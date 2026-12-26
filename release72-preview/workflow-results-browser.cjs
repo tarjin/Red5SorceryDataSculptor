@@ -16,7 +16,7 @@ const build={name:'Build output',buildCsv:true,store:'Fixture',columns:['Clean N
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  try{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
-  for(const [width,scenario] of [[1440,'single'],[1024,'multi'],[1440,'failure'],[1024,'stop'],[1440,'cancel'],[1024,'dependency'],[1440,'single-failure']]){
+  for(const [width,scenario] of [[1440,'single'],[1024,'multi'],[1024,'multi-stale'],[1440,'failure'],[1024,'stop'],[1440,'cancel'],[1024,'dependency'],[1440,'single-failure']]){
    const c=await browser.newContext({viewport:{width,height:900}}),page=await c.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
    try{
     await page.addInitScript(()=>{
@@ -32,7 +32,7 @@ const build={name:'Build output',buildCsv:true,store:'Fixture',columns:['Clean N
     await page.evaluate(async s=>{let rows=s==='stop'||s==='cancel'?200000:3;let b='Name,ID\n';while(rows-->0)b+=' Alpha ,1\n';await qaPut('Fixture.csv',b);if(s==='failure')await qaPut('Other.csv','Name,ID\nOther,9\n')},scenario);
     await page.locator('#chooseSuitcase').click();await page.locator('#cp040Purpose').fill('Build 72 results acceptance test');await page.locator('#ds47Certifier').fill('Analyst001');await page.locator('#cp040Certify').click();await page.waitForFunction(()=>!document.getElementById('ds65-workflow-nav').disabled,{},{timeout:60000});await page.locator('#ds65-workflow-nav').click();
     const initial=await page.evaluate(()=>qaFiles()),id=n=>page.locator('#'+n);assert(!await id('ds71-clear-row').isVisible());
-    const jobs=scenario==='single'?[prep]:scenario==='single-failure'?[{...prep,source:'Absent.csv'}]:scenario==='dependency'?[trim,build]:scenario==='failure'?[prep,{name:'Other fixture',source:'Other.csv',store:'Other',columns:[{ordinal:1,alias:'Name'}]},trim,build]:scenario==='multi'?[prep,trim,mask,secondMask,combined,build]:[prep,trim,build];
+    const jobs=scenario==='single'?[prep]:scenario==='single-failure'?[{...prep,source:'Absent.csv'}]:scenario==='dependency'?[trim,build]:scenario==='failure'?[prep,{name:'Other fixture',source:'Other.csv',store:'Other',columns:[{ordinal:1,alias:'Name'}]},trim,build]:scenario==='multi'?[prep,trim,mask,secondMask,combined,build]:scenario==='multi-stale'?[prep,trim,mask,{...mask,name:'Supersede Alpha',a:'Missing'}]:[prep,trim,build];
     const f=file('Test.dsworkflow',make('Test',jobs));
     await id('ds30-file').setInputFiles(f);await page.waitForFunction(()=>!document.getElementById('ds71-clear-row').hidden&&!document.getElementById('ds30-unload').disabled,{},{timeout:60000});
     assert.equal(await id('ds30-unload').evaluate(e=>e.parentElement.id),'ds71-clear-row');assert(await id('ds30-drop').isVisible());assert(await id('ds30-loaded').isVisible());
@@ -93,6 +93,10 @@ const build={name:'Build output',buildCsv:true,store:'Fixture',columns:['Clean N
       await page.waitForFunction(()=>document.getElementById('heading').textContent==='Directory'&&document.getElementById('dirRows')?.textContent.includes('RefreshProof.csv'),{},{timeout:90000});
       assert(await id('dirRows').isVisible());const sourceGroup=id('dirRows').locator('summary').filter({hasText:'Source CSV Files'});if(!await sourceGroup.evaluate(e=>e.parentElement.open))await sourceGroup.click();assert.match(await id('dirRows').innerText(),/RefreshProof.csv/);
       await id('ds65-workflow-nav').click();assert.equal(await id('ds69-monitor').getAttribute('data-state'),'completed');
+    }
+    if(scenario==='multi-stale'){
+      const older=id('ds72-multi-preview-2'),newer=id('ds72-multi-preview-3');assert(await older.isVisible());assert(await older.isDisabled());assert.match(await older.getAttribute('title'),/no longer current.*No newer version will be substituted/);assert(await newer.isEnabled());await newer.click();await id('ds34Grid').waitFor({timeout:120000});await page.waitForFunction(()=>{const b=document.getElementById('ds72-return-workflow-results');return b&&!b.disabled},{},{timeout:60000});
+      assert.deepEqual((await id('ds34Grid').locator('th').allTextContents()).map(x=>x.trim()),['Row Number','Clean Name','Alpha_Mask (mask)']);assert.deepEqual((await id('ds34Grid').locator('tbody tr').first().locator('td').allTextContents()).map(x=>x.trim()),['0','Alpha','0']);await id('ds72-return-workflow-results').click();assert(await older.isDisabled());assert.deepEqual(await page.evaluate(()=>qaFiles()),names);
     }
     if(scenario==='single-failure')assert(!await id('ds72-single-preview').isVisible());
     if(scenario==='failure'){assert(await id('ds72-multi-preview-0').isVisible());assert(!await id('ds72-multi-preview-1').isVisible());}

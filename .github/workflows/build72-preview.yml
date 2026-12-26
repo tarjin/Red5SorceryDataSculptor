@@ -26,7 +26,6 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.66.0
           npx playwright install --with-deps chromium
-          echo "CHROMIUM=$(node -p 'require(\"playwright\").chromium.executablePath()')" >> "$GITHUB_ENV"
       - name: Create Filter Mask browser acceptance
         run: |
           set -euo pipefail
