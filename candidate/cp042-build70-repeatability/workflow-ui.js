@@ -1453,9 +1453,9 @@ function ds69FinalizePresentation(){
   const icon=nav.querySelector(".sym");nav.replaceChildren(icon," Run Workflow");
   const tree=$("tree"),manualTree=document.createElement("section");manualTree.id="ds70-manual-orders";
   manualTree.style.cssText="padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px";
-  const work=document.querySelector(".workspace");work.before(manualTree);manualTree.append(tree);
-  $("ds46-jump-orders").textContent="Manual Work Orders";$("ds46-jump-orders").onclick=()=>{if(ds69SessionReady()&&!lock()){navigate("Transformations");manualTree.scrollIntoView({block:"start"});}};
-  function paintManualTree(){manualTree.hidden=view!=="Transformations";$("ds46-master").hidden=view!=="Transformations";$("ds46-jump-orders").disabled=lock()||!ds69SessionReady();}
+  const work=document.querySelector(".workspace"),manualView="Manual Work Orders";document.querySelector(".workhead").after(manualTree);manualTree.append(tree);
+  $("ds46-jump-orders").textContent="Manual Work Orders";$("ds46-jump-orders").onclick=()=>{if(ds69SessionReady()&&!lock()){navigate(manualView);manualTree.scrollIntoView({block:"start"});}};
+  function paintManualTree(){manualTree.hidden=view!==manualView&&view!=="Transformations";$("ds46-master").hidden=view!=="Transformations";$("ds46-jump-orders").disabled=lock()||!ds69SessionReady();}
   paintManualTree();
   const label=document.createElement("div");label.id="ds69-manual-heading";label.className="sidehead eyebrow";label.textContent="Create Workflow Manually";label.setAttribute("role","heading");label.setAttribute("aria-level","3");prep.before(label);
   const validatorView="Validate UTF-8 CSV Source",csv=document.getElementById("ds65-csv-nav");
@@ -1463,6 +1463,7 @@ function ds69FinalizePresentation(){
   csv.querySelector("summary").after(validatorNav);validatorNav.onclick=()=>{if(ds69SessionReady()&&!lock())navigate(validatorView);};
   const priorContent=renderContent;
   renderContent=function(...args){
+    if(view===manualView){document.querySelector(".workhead").hidden=false;$("crumb").textContent="Create Workflow Manually";$("heading").textContent="Work Orders";$("viewstatus").textContent="Session drafts";$("content").replaceChildren();return;}
     if(view!==validatorView)return priorContent(...args);
     document.querySelector(".workhead").hidden=false;
     $("crumb").textContent="Data Preparation / CSV Utilities";$("heading").textContent=validatorView;$("viewstatus").textContent="";
