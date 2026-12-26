@@ -73,7 +73,16 @@ const file=(name,body)=>({name,mimeType:"text/plain",buffer:Buffer.from(body)});
       assert.equal(names.filter(n=>n.startsWith("__DS__RCPT__")).length,scenario==="chain"?10:6);
       const receipts=await page.evaluate(async()=>Promise.all((await qaFiles()).filter(n=>n.startsWith("__DS__RCPT__")).map(qaRead)));
       assert(receipts.some(x=>x.includes('OUTPUT_FILENAME: "Output.csv"')&&x.includes('PUBLISHED_OUTPUT_FILENAME: "Output_1.csv"')),"Receipt requested + actual");
-      if(scenario==="chain"){assert(names.includes("Roundtrip_1.csv"));assert(receipts.some(x=>x.includes("Output_1.csv")&&x.includes("Roundtrip_1")),"Current attempt source binding");}
+      if(scenario==="chain"){
+        assert(names.includes("Roundtrip_1.csv"));assert.equal(await page.evaluate(()=>qaRead("Roundtrip_1.csv")),await page.evaluate(()=>qaRead("Roundtrip.csv")));
+        // Materialization Receipt records source + physical successor SMAP; the
+        // downstream Build CSV Receipt records actual alias + physical base SMAP.
+        const mat=receipts.find(x=>x.includes('OPERATION: MATERIALIZE')&&x.includes('SOURCE_FILENAME: "Output_1.csv"')&&x.includes("RESULT: SUCCESS"));
+        assert(mat,"Second-attempt materialization records the newly published CSV");
+        const map=/^SUCCESSOR_MAP_FILENAME: "([^"]+)"$/m.exec(mat)?.[1];assert(map&&names.includes(map),"Retained successor map");
+        const out=receipts.find(x=>x.includes('PUBLISHED_OUTPUT_FILENAME: "Roundtrip_1.csv"')&&x.includes('STORE_ALIAS: "Roundtrip_1"')&&x.includes('BASE_MAP_FILENAME: "'+map+'"')&&x.includes("RESULT: SUCCESS"));
+        assert(out,"Second-attempt Build CSV binds the same new physical SMAP");console.log("PASS chained same-run physical CSV, SMAP and Receipt linkage");
+      }
       else{
         await page.locator("#ds30-file").setInputFiles([file("Full.dsworkflow",make("Complete",[prep,trim,build]))]);await page.waitForFunction(()=>document.getElementById("ds70-validation").textContent.includes("passed")&&!document.getElementById("ds30-run").disabled,{},{timeout:90000});
         await page.locator("#ds30-run").click();await page.waitForFunction(()=>["completed","failed"].includes(document.getElementById("ds69-monitor").dataset.state),{},{timeout:120000});
