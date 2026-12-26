@@ -118,7 +118,7 @@ ds71FinalizeMaterialization=()=>{
     if(view!==routeView)return originalContent(...args);
     if(!certified()&&!lock()&&!preparing){view='Suitcases';return originalContent(...args)}
     const d=draft(),r=d.ref,s=state(r),p=s.items[0],files=suitcase&&!suitcase.scanError?suitcase.files.filter(f=>eligibleSource(f.name)):[],off=blocked();
-    document.querySelector('.workhead').hidden=false;$('crumb').textContent='Data Preparation / '+featureName;$('heading').textContent=featureName;$('viewstatus').textContent='Available';
+    document.querySelector('.workhead').hidden=false;$('crumb').textContent='Data Preparation / '+featureName;$('heading').textContent=featureName;$('viewstatus').textContent='';
     $('content').innerHTML=`<section id="ds71-editor" class="section wo-section"><div class="sectionbody ds71-fields">
       <label class="field"><span>Work Order Name</span><input type="text" id="ds71-name" maxlength="120" value="${esc(r.node.name)}"${disabled(off)}></label>
       <label class="field"><span>Source CSV</span><select id="ds71-source"${disabled(off)}><option value="">Choose a source CSV…</option>${files.map(f=>`<option value="${esc(f.name)}"${p?.name===f.name?' selected':''}>${esc(f.name)}</option>`).join('')}</select></label>
@@ -172,6 +172,10 @@ ds71FinalizeMaterialization=()=>{
     selectionPaint(d,p);paintValidity(d,p);
   };
   button.onclick=()=>{if(!blocked()&&certified()){draft();view=routeView;selection=null;render();$('heading')?.focus?.({preventScroll:true})}};
+  // This direct authoring view has no HTML snapshot exporter; do not bind
+  // the inherited generic action. Other views keep their native export paths.
+  const inheritedExportBind=dsWorkspaceExportBind;
+  dsWorkspaceExportBind=function(...args){if(view===routeView)return;return inheritedExportBind(...args);};
   const inheritedRender=render;
-  render=function(...args){const result=inheritedRender(...args);if(view===routeView){button.setAttribute('aria-current','true');$('ds46-master').hidden=true;$('ds46-jump-orders').hidden=true;$('ds46-jump-features').hidden=true}else{$('ds46-jump-orders').hidden=false;$('ds46-jump-features').hidden=false}return result;};
+  render=function(...args){const result=inheritedRender(...args);if(view===routeView){$('viewstatus').hidden=true;button.setAttribute('aria-current','true');$('ds46-master').hidden=true;$('ds46-jump-orders').hidden=true;$('ds46-jump-features').hidden=true}else{$('ds46-jump-orders').hidden=false;$('ds46-jump-features').hidden=false}return result;};
 };
