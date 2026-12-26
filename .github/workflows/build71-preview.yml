@@ -1,0 +1,41 @@
+name: Build 71 reference screen preview acceptance
+on:
+  push:
+    branches: [preview/build71-direct-work-orders]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify immutable Production, Build 70 and preview composition
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results71-preview
+          git diff --exit-code 1bac34d65a45c01ff7671344c95d7d2d659edcf0 -- app index.html candidate/cp042-build70-repeatability candidate/cp042-build70-multi-work-order candidate/cp042-build69-workflow-monitor
+          node release71-preview/verify-candidate.cjs | tee qa-results71-preview/composition.log
+          node release71-preview/selection-test.cjs | tee qa-results71-preview/selection.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM=$(node -p 'require("playwright").chromium.executablePath()')" >> "$GITHUB_ENV"
+      - name: Reference materialization browser acceptance
+        run: |
+          set -euo pipefail
+          node release71-preview/materialization-browser.cjs 2>&1 | tee qa-results71-preview/browser.log
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build71-reference-evidence
+          path: qa-results71-preview/
+          retention-days: 14

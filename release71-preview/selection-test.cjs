@@ -1,0 +1,15 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const source=fs.readFileSync('release71-preview/direct-materialization.js','utf8'),adapter=fs.readFileSync('candidate/cp042-build71-direct-work-orders/workflow-ui.js','utf8');assert(adapter.includes(source),'Candidate must contain exact reviewed reference adapter');
+const c=vm.createContext({});vm.runInContext(source.split('ds71FinalizeMaterialization=')[0],c);
+const evalJSON=code=>JSON.parse(JSON.stringify(vm.runInContext(code,c)));
+assert.deepEqual(evalJSON('ds71Ranges("1-3, 2-5, 9",1248)'),[1,2,3,4,5,9]);
+assert.equal(vm.runInContext('ds71FormatRange([9,1,3,2,2,5,4])',c),'1-5, 9');
+assert.deepEqual(evalJSON('ds71Ranges("",1248)'),[]);
+for(const invalid of ['0','9-2','1249','1,','1.5','-1','1--2','1e3'])assert.throws(()=>vm.runInContext(`ds71Ranges(${JSON.stringify(invalid)},1248)`,c));
+vm.runInContext('let headers=Array.from({length:1248},(_,i)=>i%100===0?"Value_"+i:"HEADER_"+i);let matches=ds71Matches(headers,"vAlUe")',c);
+assert.equal(vm.runInContext('matches.length',c),13);
+assert.deepEqual(evalJSON('ds71Bulk([2,3,101],matches,true)'),[1,2,3,101,201,301,401,501,601,701,801,901,1001,1101,1201]);
+assert.deepEqual(evalJSON('ds71Bulk(ds71Bulk([2,3,101],matches,true),matches,false)'),[2,3]);
+assert.deepEqual(evalJSON('ds71Bulk([2,3],ds71Matches(headers,"absent"),true)'),[2,3]);
+assert.equal(vm.runInContext('ds71Matches(headers,"").length',c),1248);
+console.log('PASS: exact candidate selection adapter, ranges, validation, case-insensitive matching across wide source, bulk union/subtraction, no-match retention');
