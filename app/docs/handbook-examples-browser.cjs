@@ -1,11 +1,48 @@
 const {chromium}=require('playwright'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=process.cwd(),ex=path.join(root,'app/docs/examples');
-const names=['01-Materialize-A.dsworkflow','02-Materialize-B.dsworkflow','03-Compound-Materialization.dsworkflow'];
-(async()=>{const server=http.createServer((req,res)=>{let p=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!p.startsWith(root+path.sep)){res.writeHead(403).end();return;}if(fs.existsSync(p)&&fs.statSync(p).isDirectory())p=path.join(p,'index.html');if(!fs.existsSync(p)){res.writeHead(404).end();return;}res.setHeader('Content-Type',p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.js')?'application/javascript; charset=utf-8':p.endsWith('.wasm')?'application/wasm':'application/octet-stream');fs.createReadStream(p).pipe(res);});
+global.ds32MaskCore=()=>require('../build66/mask-core.js');
+const core=require('../workflow-core.js');
+const names=['01-Materialize-A.dsworkflow','02-Materialize-B.dsworkflow','03-Compound-Materialization.dsworkflow','04-Create-Filter-Mask.dsworkflow','05-Compound-Materialize-and-Mask.dsworkflow','06-Flag-Blank-Names.dsworkflow'];
+for(const n of [...names,'Materialize-Statistics-Canada.dsworkflow']){
+ const t=fs.readFileSync(path.join(ex,n),'utf8'),m=core.parse(t);assert.deepEqual(core.parse(core.serialize(m)).jobs,m.jobs,n);
+}
+(async()=>{const server=http.createServer((req,res)=>{let p=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!p.startsWith(root+path.sep)){res.writeHead(403).end();return;}if(fs.existsSync(p)&&fs.statSync(p).isDirectory())p=path.join(p,'index.html');if(!fs.existsSync(p)){res.writeHead(404).end();return;}res.setHeader('Content-Type',p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.js')?'application/javascript; charset=utf-8':p.endsWith('.css')?'text/css; charset=utf-8':p.endsWith('.wasm')?'application/wasm':'application/octet-stream');fs.createReadStream(p).pipe(res);});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));let b;
-try{b=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});for(const [label,files] of [['single',[names[0]]],['multiple files',names.slice(0,2)],['compound file',[names[2]]]]){const c=await b.newContext({viewport:{width:1440,height:900}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
-try{await p.addInitScript(()=>{let folder;const get=async()=>{if(!folder){folder=await(await navigator.storage.getDirectory()).getDirectoryHandle('Handbook example test',{create:true});if(!folder.queryPermission)Object.defineProperty(folder,'queryPermission',{value:async()=> 'granted'});if(!folder.requestPermission)Object.defineProperty(folder,'requestPermission',{value:async()=> 'granted'});}return folder;};window.showDirectoryPicker=get;window.qaPut=async(n,s)=>{const h=await(await get()).getFileHandle(n,{create:true}),w=await h.createWritable();await w.write(s);await w.close();};window.qaFiles=async()=>{const a=[];for await(const n of(await get()).keys())a.push(n);return a.sort()};window.qaRead=async n=>(await(await(await get()).getFileHandle(n)).getFile()).text();});
-await p.goto('http://127.0.0.1:'+server.address().port+'/app/');await p.locator('#ds65-workflow-nav').waitFor({timeout:60000});
-for(const n of ['Example_A.csv','Example_B.csv'])await p.evaluate(([n,s])=>qaPut(n,s),[n,fs.readFileSync(path.join(ex,n),'utf8')]);
-await p.locator('#chooseSuitcase').click();await p.locator('#cp040Purpose').fill('Build 71 Handbook example qualification');await p.locator('#ds47Certifier').fill('Analyst001');await p.locator('#cp040Certify').click();await p.waitForFunction(()=>!document.getElementById('ds65-workflow-nav').disabled,{},{timeout:60000});await p.locator('#ds65-workflow-nav').click();
-await p.locator('#ds30-file').setInputFiles(files.map(n=>path.join(ex,n)));await p.waitForFunction(()=>!document.getElementById('ds30-run').hidden&&!document.getElementById('ds30-run').disabled,{},{timeout:90000});await p.locator('#ds30-run').click();await p.waitForFunction(()=>['completed','failed','stopped','cancelled'].includes(document.getElementById('ds69-monitor').dataset.state)&&!document.getElementById('ds30-unload').disabled,{},{timeout:120000});assert.equal(await p.locator('#ds69-monitor').getAttribute('data-state'),'completed',await p.locator('#ds69-monitor-error').textContent());const list=await p.evaluate(()=>qaFiles()),count=label==='single'?1:2;assert.equal(list.filter(n=>n.startsWith('__DS__RCPT__')).length,count);assert.equal(list.filter(n=>n.startsWith('__DS__COLM__')).length,count*2);for(const n of ['Example_A.csv','Example_B.csv'])assert.equal(await p.evaluate(n=>qaRead(n),n),fs.readFileSync(path.join(ex,n),'utf8'));assert.deepEqual(errors,[]);console.log('PASS',label,count+' Work Orders, '+count+' Receipts, original bytes preserved');}finally{await c.close()}}}finally{await b?.close();await new Promise(r=>server.close(r))}})().catch(e=>{console.error(e);process.exitCode=1});
+const url='http://127.0.0.1:'+server.address().port;
+try{
+ b=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ const docs=await b.newContext({viewport:{width:1440,height:900},permissions:['clipboard-read','clipboard-write']});const doc=await docs.newPage();
+ await doc.goto(url+'/app/docs/');assert.match(await doc.locator('body').innerText(),/Build 72/);
+ await doc.goto(url+'/app/docs/features/mask.html');assert.equal(await doc.locator('h1').innerText(),'Create Filter Mask');assert.equal(await doc.locator('.status').innerText(),'Supported');assert.match(await doc.locator('article').innerText(),/Preview Result/);
+ await doc.goto(url+'/app/ai/');assert.match(await doc.locator('.subtle').innerText(),/h10 · Build 72/);
+ await doc.locator('#copy-doc').click();await doc.waitForFunction(()=>document.getElementById('copy-status').textContent.length>0);
+ assert.equal(await doc.evaluate(()=>navigator.clipboard.readText()),fs.readFileSync(path.join(root,'app/docs/DATA-SCULPTOR-HANDBOOK.md'),'utf8'));
+ await docs.close();console.log('PASS: Handbook, qualified feature page, AI clipboard h10 exact source');
+ for(const [label,runs,cols,receipts,matches] of [
+  ['single',[[names[0]]],2,1,[]],
+  ['multiple files',[names.slice(0,2)],4,2,[]],
+  ['compound file',[[names[2]]],4,2,[]],
+  ['materialization then standalone mask and blank',[[names[0]],[names[3]],[names[5]]],2,3,[1,0]],
+  ['dependent pair',[[names[0],names[3]]],2,2,[1]],
+  ['dependent compound',[[names[4]]],2,2,[1]]
+ ]){
+ const c=await b.newContext({viewport:{width:1440,height:900}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+ try{
+ await p.addInitScript(()=>{let folder;const get=async()=>{if(!folder){folder=await(await navigator.storage.getDirectory()).getDirectoryHandle('Handbook example test',{create:true});if(!folder.queryPermission)Object.defineProperty(folder,'queryPermission',{value:async()=> 'granted'});if(!folder.requestPermission)Object.defineProperty(folder,'requestPermission',{value:async()=> 'granted'});}return folder;};window.showDirectoryPicker=get;window.qaPut=async(n,s)=>{const h=await(await get()).getFileHandle(n,{create:true}),w=await h.createWritable();await w.write(s);await w.close();};window.qaFiles=async()=>{const a=[];for await(const n of(await get()).keys())a.push(n);return a.sort()};window.qaRead=async n=>(await(await get()).getFileHandle(n)).getFile().then(f=>f.text());});
+ await p.goto(url+'/app/');await p.locator('#ds65-workflow-nav').waitFor({timeout:60000});
+ for(const n of ['Example_A.csv','Example_B.csv'])await p.evaluate(([n,s])=>qaPut(n,s),[n,fs.readFileSync(path.join(ex,n),'utf8')]);
+ await p.locator('#chooseSuitcase').click();await p.locator('#cp040Purpose').fill('Build 72 Handbook example qualification');await p.locator('#ds47Certifier').fill('Analyst001');await p.locator('#cp040Certify').click();await p.waitForFunction(()=>!document.getElementById('ds65-workflow-nav').disabled,{},{timeout:60000});await p.locator('#ds65-workflow-nav').click();
+ for(const files of runs){
+  await p.locator('#ds30-file').setInputFiles(files.map(n=>path.join(ex,n)));await p.waitForFunction(()=>!document.getElementById('ds30-run').hidden&&!document.getElementById('ds30-run').disabled,{},{timeout:90000});await p.locator('#ds30-run').click();
+  await p.waitForFunction(()=>['completed','failed','stopped','cancelled'].includes(document.getElementById('ds69-monitor').dataset.state)&&!document.getElementById('ds30-unload').disabled,{},{timeout:120000});assert.equal(await p.locator('#ds69-monitor').getAttribute('data-state'),'completed',await p.locator('#ds69-monitor-error').textContent());
+  const count=files.reduce((n,f)=>n+core.parse(fs.readFileSync(path.join(ex,f),'utf8')).jobs.length,0);
+  assert.equal(await p.locator('#ds72-results-table tbody tr').count(),count);assert.equal(await p.locator('#ds69-monitor-count').innerText(),count+' of '+count);
+  await p.locator('#ds30-unload').click();
+ }
+ const list=await p.evaluate(()=>qaFiles());assert.equal(list.filter(n=>n.startsWith('__DS__RCPT__')).length,receipts);assert.equal(list.filter(n=>n.startsWith('__DS__COLM__')).length,cols);assert.equal(list.filter(n=>n.startsWith('__DS__MASK__')).length,matches.length);
+ const rcpts=await p.evaluate(ns=>Promise.all(ns.map(qaRead)),list.filter(n=>n.startsWith('__DS__RCPT__')));
+ const found=rcpts.flatMap(t=>[...t.matchAll(/^MATCHED_ROWS: (\d+)\s*$/gm)].map(m=>Number(m[1]))).sort((a,b)=>a-b);assert.deepEqual(found,[...matches].sort((a,b)=>a-b));
+ for(const n of ['Example_A.csv','Example_B.csv'])assert.equal(await p.evaluate(n=>qaRead(n),n),fs.readFileSync(path.join(ex,n),'utf8'));assert.deepEqual(errors,[]);console.log('PASS',label,receipts+' Receipts, '+matches.length+' masks, exact match counts and original bytes preserved');
+ }finally{await c.close()}}
+ }finally{await b?.close();await new Promise(r=>server.close(r))}
+})().catch(e=>{console.error(e);process.exitCode=1});

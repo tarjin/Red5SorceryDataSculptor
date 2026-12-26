@@ -191,11 +191,11 @@
   "flag": {
     "steps": [
       {
-        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Filter Mask](#feature-mask)."
+        "text": "Materialize the source column first. Open [Create Filter Mask](#feature-mask), select the registered Store and column, choose Blank, select Is empty for zero-length values or Is blank for blank values under the chosen Whitespace Policy, and give the mask a descriptive alias. Review the condition; explicitly create the mask. Preview the unchanged source column alongside its 0/1 mask. No row is deleted. For missing markers stored as reserved exception codes, use Exception instead; do not treat an arbitrary text marker as an exception without verifying its meaning.\n\nExample: after 01-Materialize-A, [06-Flag-Blank-Names.dsworkflow](examples/06-Flag-Blank-Names.dsworkflow) produces a mask with zero matching rows in the included two non-blank names. Test actual missing-value rules on your own authorized Store."
       }
     ],
-    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
-    "note": "Pending UI audit"
+    "outcome": "Governed mask; source and original rows preserved. In the bundled blank example zero rows match.",
+    "note": "Supported"
   },
   "fill-missing": {
     "steps": [
@@ -272,10 +272,10 @@
   "bad-dates": {
     "steps": [
       {
-        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Filter Mask](#feature-mask), [Normalize Date and Time](#feature-normalize)."
+        "text": "Create Filter Mask can test reserved exception codes in an already registered column; the date normalization procedure is still pending. The complete end-to-end task remains pending. Related feature pages: [Create Filter Mask](#feature-mask), [Normalize Date and Time](#feature-normalize)."
       }
     ],
-    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "outcome": "End-to-end procedure remains pending; only qualified mask creation is documented.",
     "note": "Pending UI audit"
   },
   "date-parts": {
@@ -317,10 +317,10 @@
   "filter-rows": {
     "steps": [
       {
-        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Filter Mask](#feature-mask), [Build CSV](#feature-build-csv)."
+        "text": "Create Filter Mask can identify rows satisfying one condition without deleting or exporting them; Build CSV is still pending. The complete end-to-end task remains pending. Related feature pages: [Create Filter Mask](#feature-mask), [Build CSV](#feature-build-csv)."
       }
     ],
-    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "outcome": "End-to-end procedure remains pending; only qualified mask creation is documented.",
     "note": "Pending UI audit"
   },
   "compound": {
@@ -335,19 +335,19 @@
   "in-list": {
     "steps": [
       {
-        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Filter Mask](#feature-mask), [Combine Filter Masks](#feature-combine-masks), [Build CSV](#feature-build-csv)."
+        "text": "Create Filter Mask supports a single comparison condition; combining masks or exporting rows awaits the corresponding audits. The complete end-to-end task remains pending. Related feature pages: [Create Filter Mask](#feature-mask), [Combine Filter Masks](#feature-combine-masks), [Build CSV](#feature-build-csv)."
       }
     ],
-    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "outcome": "End-to-end procedure remains pending; only qualified mask creation is documented.",
     "note": "Pending UI audit"
   },
   "drop-blank": {
     "steps": [
       {
-        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Filter Mask](#feature-mask), [Build CSV](#feature-build-csv)."
+        "text": "Create Filter Mask can identify blank rows; removing those rows from an export awaits the Build CSV audit. The complete end-to-end task remains pending. Related feature pages: [Create Filter Mask](#feature-mask), [Build CSV](#feature-build-csv)."
       }
     ],
-    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "outcome": "End-to-end procedure remains pending; only qualified mask creation is documented.",
     "note": "Pending UI audit"
   },
   "index": {
@@ -362,10 +362,10 @@
   "first-n": {
     "steps": [
       {
-        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc), [Create Filter Mask](#feature-mask), [Build CSV](#feature-build-csv)."
+        "text": "Create Filter Mask can evaluate a materialized column; the required calculated-column and CSV export operations remain pending. The complete end-to-end task remains pending. Related feature pages: [Create Calculated Column](#feature-calc), [Create Filter Mask](#feature-mask), [Build CSV](#feature-build-csv)."
       }
     ],
-    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "outcome": "End-to-end procedure remains pending; only qualified mask creation is documented.",
     "note": "Pending UI audit"
   },
   "duplicates-find": {

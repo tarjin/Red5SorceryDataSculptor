@@ -1,0 +1,73 @@
+name: Build 72 production package acceptance
+on:
+  push:
+    branches: [release/build72-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify production package and immutable candidate and kernels
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results72-production
+          python3 - <<'PY'
+          import subprocess,pathlib
+          base='137f1edcbc4f920b54200971b38c71c950b190aa'
+          changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD']).decode().splitlines())
+          fixed={'README.md','index.html','app/index.html','app/README.md','app/SHA256SUMS.txt','app/ai-page.template.html','app/DS-WORKFLOW-LANGUAGE-REFERENCE.md','.github/workflows/build72-production.yml'}
+          assert not [p for p in changed if p not in fixed and not p.startswith(('app/build72/','app/docs/','app/ai/','release72-production/'))],changed
+          for n in ['workflow-ui.js','governance-ui.js','datastory-core.js']:
+              candidate=pathlib.Path('candidate/cp042-build72-filter-mask',n).read_text()
+              assert candidate.count('"72-preview"')==1,n
+              assert pathlib.Path('app/build72',n).read_text()==candidate.replace('"72-preview"','"72-production"'),n
+          print('PASS: isolated production package; unchanged previous builds, candidate and kernels; production identity only in promoted adapters')
+          PY
+          (cd app && sha256sum -c SHA256SUMS.txt) | tee qa-results72-production/asset-integrity.log
+          node release72-production/verify-candidate.cjs | tee qa-results72-production/composition.log
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python app/docs/verify-handbook.py | tee qa-results72-production/handbook.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Public Create Filter Mask browser acceptance
+        run: |
+          set -euo pipefail
+          node release72-production/filter-mask-browser.cjs 2>&1 | tee qa-results72-production/mask-browser.log
+      - name: Public reference materialization regression
+        if: always()
+        run: |
+          set -euo pipefail
+          node release72-production/materialization-browser.cjs 2>&1 | tee qa-results72-production/materialization-browser.log
+      - name: Public workflow outcomes regression
+        if: always()
+        run: |
+          set -euo pipefail
+          node release72-production/workflow-results-browser.cjs 2>&1 | tee qa-results72-production/results-browser.log
+      - name: Handbook examples and AI Assistance browser acceptance
+        if: always()
+        run: |
+          set -euo pipefail
+          node app/docs/handbook-examples-browser.cjs 2>&1 | tee qa-results72-production/handbook-browser.log
+      - name: Verify Frequency offline and reject tampered assets
+        if: always()
+        run: |
+          set -euo pipefail
+          node release72-production/frequency-browser.cjs 2>&1 | tee qa-results72-production/frequency-browser.log
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build72-production-evidence
+          path: qa-results72-production/
+          retention-days: 14

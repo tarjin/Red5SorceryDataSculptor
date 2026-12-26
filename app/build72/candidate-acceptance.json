@@ -1,0 +1,12 @@
+{
+  "status": "Candidate PASS; production package separately gated",
+  "build": 72,
+  "candidate_commit": "137f1edcbc4f920b54200971b38c71c950b190aa",
+  "candidate_acceptance_run": 52008337459,
+  "candidate_scope": "Create Filter Mask direct editor, five modes, alias collision refusal/confirmation, source and mask preview, per-operation monitoring and aligned results for single and compound workflows; dependency reorder/refusal, failure/stop/cancel and 1440/1024 desktop browser checks. User accepted candidate.",
+  "documentation_revision": "2026-12-26 h10",
+  "remaining_pending_feature_pages": 26,
+  "production_changes": "Only production identity labels and pinned route/hash changes relative to accepted candidate. Frozen Build 66 Rust 1.101.0 kernels and prior Build 71 adapters retained.",
+  "rollback_commit": "137f1edcbc4f920b54200971b38c71c950b190aa",
+  "limitations": "Native Windows picker and full Edge/N100/DS-Portable qualification remain separate; full Statistics Canada dataset not bundled or rerun for this edition."
+}

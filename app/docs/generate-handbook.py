@@ -25,7 +25,7 @@ def main(target):
     tasks=rows(docs/"how-to.tsv");features=rows(docs/"features.tsv")
     assert len(tasks)==75 and len(features)==46
     pending={r["id"] for r in features if r["status"]=="Pending UI audit"}
-    assert len(pending)==27
+    assert len(pending)==26
     feature_fragments={}
     entries={**{"task-"+r["id"]:(r["task"],r["status"]) for r in tasks},**{"feature-"+r["id"]:(r["name"],r["status"]) for r in features}}
     seen=set()
@@ -49,7 +49,7 @@ def main(target):
     # Use the existing verified ZIP, so individual downloads are identical to the bulk examples.
     with zipfile.ZipFile(docs/"HOW-TO-EXAMPLES.zip") as z:
         files={Path(n).name:z.read(n) for n in z.namelist() if n.endswith(".dsworkflow")}
-    assert len(files)==4
+    assert len(files)==7
     used=set()
     def download(m):
         name=m[1];used.add(name);assert (docs/'examples'/name).read_bytes()==files[name]
