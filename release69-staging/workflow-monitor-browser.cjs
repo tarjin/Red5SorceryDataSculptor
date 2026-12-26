@@ -62,7 +62,7 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
     await page.goto("http://127.0.0.1:"+server.address().port+"/app/");
     const workflow=page.locator("#ds30-workflow"),nav=page.locator("#ds65-workflow-nav"),run=page.locator("#ds30-run"),monitor=page.locator("#ds69-monitor");
     const status=page.locator("#ds30-status"),workspace=page.locator(".workspace");
-    await workflow.waitFor({timeout:45000});assert.equal(await nav.getAttribute("aria-current"),"true");assert.equal(await monitor.isVisible(),false);
+    await workspace.waitFor({timeout:45000});assert.equal(await nav.getAttribute("aria-current"),"false");assert(await nav.isDisabled());assert.equal(await monitor.isVisible(),false);assert(await page.locator("#ds30-file").isDisabled());
     const source="Name,ID\nAlpha,1\nBeta,2\nGamma,3\n",rows=shouldFail?3:131072;
     const sourceSize=shouldFail?await page.evaluate(async s=>{await qaPut("Fixture.csv",s);return qaSize("Fixture.csv")},source):await page.evaluate(n=>qaMake("Fixture.csv",n),rows);
     const certificateFiles=async()=> (await page.evaluate(()=>qaFiles())).filter(n=>n.startsWith("__DS__CERT__"));
@@ -72,9 +72,9 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
      await page.waitForFunction(async()=> (await qaFiles()).some(n=>n.startsWith("__DS__CERT__"))&&document.getElementById("cp040Certify").disabled,{},{timeout:60000});
     }
     const reuse=viewport.width===1440;
-    if(reuse){
+    {
      await page.locator("#chooseSuitcase").click();await page.locator("#cp040Purpose").waitFor();
-     await certify();await page.waitForFunction(()=>!document.getElementById("chooseSuitcase").disabled);await nav.click();await workflow.waitFor();
+     await certify();await page.waitForFunction(()=>!document.getElementById("ds65-workflow-nav").disabled);await nav.click();await workflow.waitFor();
     }
     const beforeImport=await page.evaluate(()=>qaFiles());
     await page.locator("#ds30-file").setInputFiles({name:"Build69.dsworkflow",mimeType:"text/plain",buffer:Buffer.from(program)});
@@ -92,19 +92,9 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
       new MutationObserver(check).observe(document.querySelector(".layout"),{subtree:true,attributes:true,attributeFilter:["hidden"]});
       window.qaRunClicks=0;document.getElementById("ds30-run").addEventListener("click",()=>qaRunClicks++);
     });
-    if(reuse)await page.evaluate(f=>{qaDelayPermission(2500);qaDelayRead(100);if(f)qaChangeAtPermission(2)},shouldFail);
+    await page.evaluate(f=>{qaDelayPermission(2500);qaDelayRead(100);if(f)qaChangeAtPermission(2)},shouldFail);
     await run.click();
-    if(!reuse){
-     await page.locator("#cp040Purpose").waitFor();
-     const contextRect=await page.locator("#cp040Context").boundingBox(),layoutRect=await page.locator(".layout").boundingBox();
-     assert(Math.abs(contextRect.x-layoutRect.x)<2&&Math.abs(contextRect.width-layoutRect.width)<2&&contextRect.height>0&&contextRect.y+contextRect.height<=layoutRect.y+1,"certification panel above both columns");
-     assert.equal(await monitor.isVisible(),false);
-     assert.deepEqual(await page.evaluate(()=>qaFiles()),beforeImport,"Run must wait for explicit certification");
-     await page.evaluate(f=>{qaDelayPermission(2500);qaDelayRead(100);if(f)qaChangeAtPermission(2)},shouldFail);
-     await certify();
-    }
-    // The original Run click (and explicit certification when needed) automatically
-    // reaches the monitor. No second execution confirmation exists.
+    // A single Run click against an explicitly certified Suitcase.
     await monitor.waitFor({timeout:60000});
     assert.equal(await workflow.isVisible(),true,"certification returns directly to Workflow");
     assert.equal(await workspace.isVisible(),false);assert.equal(await nav.getAttribute("aria-current"),"true");
@@ -113,7 +103,7 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
     const certified=await page.evaluate(()=>qaFiles());
     assert.equal(certified.length,2,"exactly one Certificate and source before execution");
     const originalCerts=await certificateFiles();assert.equal(originalCerts.length,1);
-    if(reuse)assert.deepEqual(certified,beforeImport,"pre-certified session must not publish a new Certificate");
+    assert.deepEqual(certified,beforeImport,"pre-certified session must not publish a new Certificate");
     assert.equal(await monitor.getAttribute("data-state"),"running");
     assert.equal(await page.locator("#ds69-monitor-progress").evaluate(e=>e.value),0);
     assert.equal(await page.locator("#ds69-current-progress").evaluate(e=>e.hasAttribute("value")),false);
@@ -188,7 +178,10 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
      await run.click();await page.waitForFunction(()=>document.getElementById("ds69-monitor").dataset.state==="failed");
      assert.match(await page.locator("#ds69-monitor-error").innerText(),/Certificate.*verified|recertify/i);
      assert.deepEqual(await page.evaluate(()=>qaFiles()),before,"tampered Certificate must not publish outputs");
-     await run.click();await page.locator("#cp040Certify").waitFor();
+     assert(await nav.isDisabled(),"invalid Certificate locks Workflow");
+     await page.locator('[data-view="Suitcases"]').click();await workspace.waitFor();
+     if(!await page.locator("#cp040Purpose").isVisible())await page.locator("#cp040Context > summary").click();
+     await page.locator("#cp040Certify").waitFor();
      assert.equal(await workflow.isVisible(),false,"invalid Certificate requires explicit certification");
      console.log("PASS second independent imported workflow reused certificate; tampered certificate refused, recertification required");
     }

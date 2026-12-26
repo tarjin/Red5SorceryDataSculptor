@@ -16,56 +16,50 @@ const root=process.cwd(),qa=path.join(root,'qa-results69-staging');fs.mkdirSync(
    const context=await browser.newContext({viewport}),page=await context.newPage(),errors=[],requests=[];
    page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
    const base='http://127.0.0.1:'+server.address().port;
-   // The actual browser app must not automatically open a native directory picker.
-   // Stub cancellation only, so no host files or real directory permissions are involved.
+   // A real Chromium OPFS folder, only the native picker is substituted.
    await page.addInitScript(()=>{
-    window.__ds68PickerCalls=0;
-    window.showDirectoryPicker=async()=>{window.__ds68PickerCalls++;throw new DOMException('QA cancelled directory picker','AbortError');};
+    window.__ds68PickerCalls=0;window.qaEnablePicker=false;
+    const folder=async()=>{const root=await navigator.storage.getDirectory();return root.getDirectoryHandle("Build 69 synthetic Suitcase",{create:true})};
+    window.showDirectoryPicker=async()=>{window.__ds68PickerCalls++;if(!qaEnablePicker)throw new DOMException("QA cancelled directory picker","AbortError");const d=await folder();if(!d.queryPermission)Object.defineProperty(d,"queryPermission",{value:async()=>"granted"});if(!d.requestPermission)Object.defineProperty(d,"requestPermission",{value:async()=>"granted"});return d};
+    window.qaPut=async(n,s)=>{const h=await(await folder()).getFileHandle(n,{create:true}),w=await h.createWritable();await w.write(s);await w.close()};
+    window.qaRead=async n=>(await(await(await folder()).getFileHandle(n)).getFile()).text();
+    window.qaFiles=async()=>{const a=[];for await(const n of(await folder()).keys())a.push(n);return a.sort()};
    });
    await page.goto(base+'/app/');
    const more=page.locator('#ds64-more-summary'),menu=page.locator('#ds64-menu'),credits=page.locator('#ds67-credits'),link=page.locator('#ds65-suitcase-help');
    await more.waitFor({timeout:45000});
-   const startupWorkflow=page.locator('#ds30-workflow'),startupNav=page.locator('#ds65-workflow-nav'),
-     startupPersonal=page.locator('#ds46-nav-scroll [data-view="Suitcases"]');
-   await startupWorkflow.waitFor({timeout:30000});
-   assert.equal(await startupNav.getAttribute('aria-current'),'true','Workflow selected without any user action');
+   const startupWorkflow=page.locator('#ds30-workflow'),startupNav=page.locator('#ds65-workflow-nav'),startupPersonal=page.locator('#ds46-nav-scroll [data-view="Suitcases"]');
+   await link.waitFor({timeout:30000});
+   assert.equal(await startupNav.getAttribute('aria-current'),'false');
+   assert.equal(await startupPersonal.evaluate(el=>el.classList.contains('active')),true);
+   assert.equal(await startupWorkflow.isVisible(),false);
    assert.equal(await page.evaluate(()=>window.scrollY),0,'No startup scroll');
    assert.equal(await page.evaluate(()=>document.activeElement===document.body),true,'No startup focus theft');
+   assert.equal(await page.evaluate(()=>window.__ds68PickerCalls),0,'No automatic picker');
    assert.match(await startupNav.innerText(),/Run Workflow$/);
-   const globalPanels=page.locator('#ds69-global-panels');
-   assert.equal(await globalPanels.evaluate(e=>e.previousElementSibling.matches('.notice')&&e.nextElementSibling.matches('.layout')),true);
-   assert.deepEqual(await globalPanels.evaluate(e=>Array.from(e.children).map(n=>n.id||n.querySelector('summary .eyebrow').textContent)),['cp040Context','Execution console','performanceConsole']);
-   const consolePanels=globalPanels.locator('details.console:not([hidden])');
-   assert.equal(await consolePanels.count(),2);
-   const layoutRect=await page.locator('.layout').boundingBox();
-   for(const p of await consolePanels.all()){
-    const rect=await p.boundingBox();
-    assert(Math.abs(rect.x-layoutRect.x)<2&&Math.abs(rect.width-layoutRect.width)<2,'application-wide console spans both columns');
-    assert(rect.y+rect.height<=layoutRect.y+1,'console above both columns');
-    await p.locator('summary').click();assert.equal(await p.evaluate(e=>e.open),true);
-    await p.locator('summary').click();assert.equal(await p.evaluate(e=>e.open),false);
+   assert(await startupNav.isDisabled());assert(await page.locator('#ds30-file').isDisabled());
+   assert(await page.locator('#dsWorkspaceExport').isDisabled());
+   assert.equal(await page.locator('#ds65-feature-explorer').evaluate(e=>e.inert),true);
+   assert.equal(await page.locator('#ds65-analysis-explorer').evaluate(e=>e.inert),true);
+   assert.equal(await page.locator('#cp040Context').isVisible(),false);
+   const globalPanels=page.locator('#ds69-global-panels'),buttons=globalPanels.locator('#ds69-accordion-row > button');
+   assert.equal(await globalPanels.evaluate(e=>e.nextElementSibling.id==='cp040Context'&&e.nextElementSibling.nextElementSibling.matches('.layout')),true);
+   assert.deepEqual(await buttons.evaluateAll(es=>es.map(e=>e.textContent.replace('›','').trim())),['Announcements','Execution Console','Performance Console']);
+   const rects=await buttons.evaluateAll(es=>es.map(e=>({y:e.getBoundingClientRect().y,width:e.getBoundingClientRect().width})));
+   assert(rects.every(r=>r.y===rects[0].y&&r.width>0),'single row');
+   for(let i=0;i<3;i++){
+    await buttons.nth(i).click();
+    await page.waitForFunction(i=>[...document.querySelectorAll('#ds69-accordion-row button')].every((e,j)=>e.getAttribute('aria-expanded')===String(i===j)),i);
+    const panels=globalPanels.locator('#ds69-accordion-content > :not([hidden])');
+    assert.equal(await panels.count(),1);
+    const a=await panels.boundingBox(),b=await page.locator('.layout').boundingBox();
+    assert(Math.abs(a.x-b.x)<2&&Math.abs(a.width-b.width)<2&&a.y+a.height<=b.y+2,'opened panel spans application width');
+    assert(a.height>24,'opened panel has visible content');
    }
-   await page.evaluate(()=>window.scrollTo(0,0));await page.evaluate(()=>document.activeElement.blur());
-
-   assert.equal(await startupPersonal.evaluate(el=>el.classList.contains('active')),false);
-   assert.equal(await page.locator('.workspace').isVisible(),false,'Personal Suitcases content hidden at startup');
-   assert.equal(await page.locator('#ds46-suitcase').innerText(),'No Suitcase selected');
-   assert.equal(await page.locator('#ds46-master').innerText(),'No Master Work Order selected');
-   assert(await page.locator('#ds30-open').isEnabled(),'Open Workflow enabled without a Suitcase');
-   assert(await page.locator('#ds30-drop').isVisible());
-   assert(await page.locator('#ds30-view').isDisabled(),'View Workflow disabled until a file is loaded');
-   assert.equal(await page.evaluate(()=>window.__ds68PickerCalls),0,'No automatic folder picker');
-   assert.equal(await page.evaluate(()=>window.scrollY),0,'No startup scroll or simulated navigation click');
-   assert.equal(await page.evaluate(()=>document.activeElement===document.body),true,'No startup focus theft');
-   await page.screenshot({path:path.join(qa,`startup-workflow-${viewport.width}.png`)});
-   // Explicitly choosing a Suitcase still goes to the native Suitcases route.
-   await page.locator('#chooseSuitcase').click();await link.waitFor();
-   await page.waitForFunction(()=>window.__ds68PickerCalls===1);
-   await page.waitForFunction(()=>!document.getElementById('chooseSuitcase').disabled);
-   assert.equal(await startupNav.getAttribute('aria-current'),'false');
-   assert.equal(await startupWorkflow.isVisible(),false);
-   assert.equal(await page.locator('#ds46-suitcase').innerText(),'No Suitcase selected');
-   assert.equal(await startupPersonal.evaluate(el=>el.classList.contains('active')),true);
+   await buttons.nth(2).click();assert.equal(await globalPanels.locator('#ds69-accordion-content > :not([hidden])').count(),0);
+   await page.screenshot({path:path.join(qa,`startup-certification-first-${viewport.width}.png`)});
+   await page.locator('#chooseSuitcase').click();await page.waitForFunction(()=>window.__ds68PickerCalls===1&&!document.getElementById('chooseSuitcase').disabled);
+   assert.equal(await page.locator('#ds46-suitcase').innerText(),'No Suitcase selected');assert(await startupNav.isDisabled());
    assert.match(await page.title(),/Build 69/);assert.match(await page.locator('#ds-build-label').innerText(),/Build 69/);assert.equal(await page.getByText('Build 69 candidate · Workflow execution monitor',{exact:true}).count(),1);
    assert.equal(await page.locator('.brand').getByText('Developed by Tarjin Rahman & Spock (ChatGPT)',{exact:true}).count(),0);
    assert.equal(await page.locator('#ds65-attribution-note').count(),0);
@@ -103,44 +97,54 @@ const root=process.cwd(),qa=path.join(root,'qa-results69-staging');fs.mkdirSync(
    await more.click();await menu.getByRole('button',{name:'Donate via PayPal',exact:true}).click();await page.locator('#ds64-donate').waitFor();await page.keyboard.press('Escape');
    const [popup]=await Promise.all([page.waitForEvent('popup'),link.click()]);await popup.waitForLoadState('domcontentloaded');
    assert.equal(new URL(popup.url()).pathname,'/app/how-it-works/');assert.equal(await popup.locator('body').innerText().then(t=>t.trim().length>200),true,'Real help page loaded');await popup.close();
-   // Build 69: exact order, keyboard traversal, and retained view routing with no Suitcase selected.
-   const nav=page.locator('#ds46-nav-scroll'),workflowNav=nav.locator('#ds65-workflow-nav'),
-     personal=nav.locator('[data-view="Suitcases"]'),prep=nav.locator('#ds65-feature-explorer'),
-     profiles=nav.locator('#ds65-analysis-explorer'),stats=nav.locator('#ds65-stats-nav'),geo=nav.locator('#ds65-geo-nav');
-   assert.equal(await workflowNav.count(),1);assert.equal(await personal.count(),1);
-   const manualHeading=nav.locator('#ds69-manual-heading');
-   assert.equal(await manualHeading.innerText(),'EDIT WORKFLOW MANUALLY');
-   assert.equal(await manualHeading.getAttribute('role'),'heading');
-   assert.equal(await manualHeading.evaluate(e=>e.tabIndex),-1);
-   assert.equal(await manualHeading.evaluate(e=>e.nextElementSibling.id),'ds65-feature-explorer');
-   assert((await personal.boundingBox()).y<(await manualHeading.boundingBox()).y);
-
-   assert.deepEqual(await nav.evaluate(el=>Array.from(el.children).filter(x=>x.matches('#ds65-workflow-nav,[data-view="Suitcases"],#ds65-feature-explorer,#ds65-analysis-explorer,#ds65-stats-nav,#ds65-geo-nav')).map(x=>x.id||x.dataset.view)),['ds65-workflow-nav','Suitcases','ds65-feature-explorer','ds65-analysis-explorer','ds65-stats-nav','ds65-geo-nav']);
-   const wy=(await workflowNav.boundingBox()).y,sy=(await personal.boundingBox()).y;
-   assert(wy<sy,'Workflow is visibly above Personal Suitcases');
+   // Certification-first nav, real retained legacy Certificate, and canonical new HTML.
+   const nav=page.locator('#ds46-nav-scroll'),workflowNav=nav.locator('#ds65-workflow-nav'),personal=nav.locator('[data-view="Suitcases"]'),prep=nav.locator('#ds65-feature-explorer'),profiles=nav.locator('#ds65-analysis-explorer'),stats=nav.locator('#ds65-stats-nav'),geo=nav.locator('#ds65-geo-nav');
+   assert.deepEqual(await nav.evaluate(el=>Array.from(el.children).filter(x=>x.matches('#ds65-workflow-nav,[data-view="Suitcases"],#ds65-feature-explorer,#ds65-analysis-explorer,#ds65-stats-nav,#ds65-geo-nav')).map(x=>x.id||x.dataset.view)),['Suitcases','ds65-workflow-nav','ds65-feature-explorer','ds65-analysis-explorer','ds65-stats-nav','ds65-geo-nav']);
+   assert((await personal.boundingBox()).y<(await workflowNav.boundingBox()).y);
+   assert.equal(await nav.locator('#ds69-manual-heading').innerText(),'EDIT WORKFLOW MANUALLY');
    assert(await stats.isDisabled());assert(await geo.isDisabled());
-   assert.equal(await page.locator('#ds46-suitcase').innerText(),'No Suitcase selected');
-   await workflowNav.focus();await page.keyboard.press('Tab');
-   assert.equal(await personal.evaluate(el=>document.activeElement===el),true,'Keyboard order follows visual order');
-   await workflowNav.click();await page.locator('#ds30-workflow').waitFor();
-   assert.equal(await workflowNav.getAttribute('aria-current'),'true');
-   assert.equal(await page.locator('#ds46-suitcase').innerText(),'No Suitcase selected');
-   await page.screenshot({path:path.join(qa,`workflow-first-${viewport.width}.png`)});
-   await personal.click();await link.waitFor();await page.locator('#ds30-workflow').waitFor({state:'hidden'});
-   assert.equal(await workflowNav.getAttribute('aria-current'),'false');
-   assert.equal(await page.locator('#ds46-suitcase').innerText(),'No Suitcase selected');
-   await page.screenshot({path:path.join(qa,`personal-suitcases-${viewport.width}.png`)});
-   assert.equal(await prep.getAttribute('open'),null);assert.equal(await profiles.getAttribute('open'),null);
+   const fixtureDir=path.join(root,'release69-staging/fixtures'),legacyName=fs.readdirSync(fixtureDir)[0],legacyText=fs.readFileSync(path.join(fixtureDir,legacyName),'utf8');
+   await page.evaluate(async({legacyName,legacyText})=>{await qaPut(legacyName,legacyText);qaEnablePicker=true},{legacyName,legacyText});
+   await page.locator('#chooseSuitcase').click();await page.locator('#cp040Purpose').waitFor();
+   assert.equal(await page.locator('#cp040Purpose').inputValue(),'Legacy Certificate acceptance purpose retained.');
+   assert(await workflowNav.isDisabled(),'old disk certificate does not authorize new session');
+   const ctx=page.locator('#cp040Context'),ctxRect=await ctx.boundingBox(),layoutRect=await page.locator('.layout').boundingBox();
+   assert(Math.abs(ctxRect.x-layoutRect.x)<2&&Math.abs(ctxRect.width-layoutRect.width)<2);
+   await buttons.nth(0).click();assert(await ctx.isVisible());assert.equal(await ctx.evaluate(e=>e.open),true,'context remains independently open');
+   await buttons.nth(0).click();
+   const purpose='Synthetic QA purpose & <evidence>\nSecond line.';
+   await page.locator('#cp040Purpose').fill(purpose);await page.locator('#ds47Certifier').fill('Analyst001');await page.locator('#ds50Project').fill('BUILD69-QA');
+   await page.locator('#cp040Certify').click();
+   await page.waitForFunction(()=>!document.getElementById('ds65-workflow-nav').disabled,{},{timeout:60000});
+   assert(await personal.evaluate(e=>e.classList.contains('active')),'certification does not automatically navigate or run');
+   const names=await page.evaluate(()=>qaFiles()),newName=names.find(n=>n.startsWith('__DS__CERT__')&&n!==legacyName);
+   assert(newName);assert.equal(await page.evaluate(n=>qaRead(n),legacyName),legacyText);
+   const newText=await page.evaluate(n=>qaRead(n),newName),certificate=await context.newPage();
+   await certificate.setContent(newText);const meta=certificate.locator('#ds69CertificateMetadata');
+   assert.equal(await meta.isVisible(),false);
+   const m=JSON.parse(await meta.textContent());
+   assert.equal(m.format,2);assert.equal(m.certificateName,newName);assert.equal(m.suitcaseName,'Build 69 synthetic Suitcase');assert.equal(m.certifierId,'Analyst001');assert.equal(m.projectId,'BUILD69-QA');assert.equal(m.purpose,purpose);assert.equal(m.result,'PASS');assert.equal(m.test,'CREATE_WRITE_CLOSE');
+   assert(newName.includes(m.utc)&&newName.includes(m.uuid));assert.equal(m.zip,null);
+   assert.equal(await certificate.locator('h1').innerText(),'Personal Suitcase Certificate');
+   assert.equal(await certificate.locator('#dsPurpose').innerText(),purpose);
+   assert.equal(await certificate.locator('section[aria-label="Execution environment"] tbody tr').count(),10);
+   const fingerprints=await certificate.locator('.fingerprint').allTextContents();
+   assert.deepEqual(fingerprints,m.environment.engineVariants.value.map(e=>e.sha256));assert.equal(fingerprints.length,5);assert(fingerprints.every(x=>/^[a-f0-9]{64}$/.test(x)));
+   const visible=await certificate.locator('body').innerText();
+   for(const phrase of ['Data Sculptor successfully created, completely wrote','selected directory was writable','This does not certify available disk capacity'])assert(!visible.includes(phrase));
+   assert(!visible.includes('"browserBrands"'));assert(visible.includes('Self-declared identifier'));
+   await certificate.screenshot({path:path.join(qa,`certificate-${viewport.width}.png`),fullPage:true});await certificate.close();
+   await personal.focus();await page.keyboard.press('Tab');assert.equal(await workflowNav.evaluate(el=>document.activeElement===el),true);
+   await workflowNav.click();await startupWorkflow.waitFor();assert(await page.locator('#ds30-open').isEnabled());
+   await personal.click();await link.waitFor();assert.equal(await startupWorkflow.isVisible(),false);
    await page.locator('#ds65-features-nav').click();await page.locator('#ds46-catalogue').waitFor();
    await page.locator('#ds65-analysis-nav').click();await page.locator('#ds65-analysis-catalogue').waitFor();
-   // A page reload starts an entirely new session in Workflow, regardless of last explicit selection.
-   await personal.click();await link.waitFor();
-   await page.reload();await startupWorkflow.waitFor({timeout:30000});
-   assert.equal(await startupNav.getAttribute('aria-current'),'true');
-   assert.equal(await page.locator('#ds46-suitcase').innerText(),'No Suitcase selected');
-   assert.equal(await page.evaluate(()=>window.__ds68PickerCalls),0);
+   await page.reload();await link.waitFor({timeout:30000});assert(await startupNav.isDisabled());assert.equal(await page.evaluate(()=>window.__ds68PickerCalls),0);
+   await page.evaluate(()=>qaEnablePicker=true);await page.locator('#chooseSuitcase').click();await page.locator('#cp040Purpose').waitFor();
+   assert.equal(await page.locator('#cp040Purpose').inputValue(),purpose,'new-format canonical certificate readable in a new session');
+   assert(await workflowNav.isDisabled(),'new session still requires explicit certification');
    assert.deepEqual(errors,[]);await context.close();
-   console.log(`PASS Build 69 browser acceptance at ${viewport.width}×${viewport.height}: header, Credits content/modal layout, close/Escape/backdrop, focus, no requests, sibling More options, purple Suitcases link, Workflow default on fresh startup and reload, no automatic picker/focus/scroll, explicit Choose Suitcase cancellation, Workflow-first visual and keyboard order, both workspace routes, Data Preparation and Profiles, STATS/GEO disabled; full-width global consoles and manual-edit heading`);
+   console.log(`PASS Build 69 browser acceptance at ${viewport.width}×${viewport.height}: header, Credits content/modal layout, close/Escape/backdrop, focus, no requests, sibling More options, purple Suitcases link, certification-first startup and reload, legacy/new Certificate readback, formatted evidence and full fingerprints, no automatic certification, compact exclusive accordion, unlocked navigation and keyboard order`);
   }
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -17,8 +17,8 @@ const root=process.cwd(),sha=b=>crypto.createHash("sha256").update(b).digest("he
   page.on("request",r=>network.push(r.url()));
   await page.goto(url+"/app/");await page.locator("#ds65-features-nav").waitFor({timeout:30000});
   assert.equal(await page.locator("#ds46-catalogue").isVisible(),false);
-  await page.locator("#ds65-features-nav").click();await page.locator("#ds46-catalogue").waitFor({timeout:10000});
-  if(process.env.DS66_BASELINE==="1"){assert.match(await page.locator("#ds-build-label").innerText(),/Build 65/);assert.deepEqual(errors,[]);console.log("PASS: frozen Build 65 browser control starts with collapsed Data Preparation, opens on explicit user click");return;}
+  if(process.env.DS66_BASELINE==="1"){await page.locator("#ds65-features-nav").click();await page.locator("#ds46-catalogue").waitFor({timeout:10000});assert.match(await page.locator("#ds-build-label").innerText(),/Build 65/);assert.deepEqual(errors,[]);console.log("PASS: frozen Build 65 browser control starts with collapsed Data Preparation, opens on explicit user click");return;}
+  assert.equal(await page.locator("#ds65-feature-explorer").evaluate(e=>e.inert),true);
   assert.match(await page.title(),/Build 69/);assert.match(await page.locator("#ds-build-label").innerText(),/Build 69/);
   assert(network.some(u=>u.includes("/app/build66/frequency-core.js?sha256=")));
   const expectedHashes=JSON.parse(fs.readFileSync("app/build66/migration-manifest.json")).mapping;

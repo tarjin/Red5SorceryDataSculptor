@@ -2,7 +2,7 @@
 
 Based on Build 68 production (commit 93aedbc6e5b830a424cc29402152dfefb63a9911). This branch is a browser acceptance candidate, not production.
 
-- Reuse the active session Certificate only after checking its retained bytes, context and read/write permission; require explicit certification if missing, changed or invalid. After dependency validation, return directly to Workflow. The existing View populated Workspace action is optional and preserves interactive editing.
+- Reuse the active session Certificate only after checking its retained bytes, context and read/write permission; require explicit certification before any analytical workspace is enabled, and again if changed or invalid. After dependency validation, return directly to Workflow. The existing View populated Workspace action is optional and preserves interactive editing.
 - The single explicit Run Workflow action starts the monitor, with live elapsed time, actual completed Work Orders, live current-phase counts from the native engine (bytes or rows when measurable), indeterminate animation during unmeasured verification and publication, retained final status and diagnostics. The currently supported executor accepts one independent Work Order per imported workflow; overall completion requires the retained Receipt.
 - Retain all existing permission checks, user confirmation for changed Work Order versions, governed materialization/transform runners and Receipt checks. Native cancellation/confirmation remains unchanged.
 - Lock workspace navigation, certification inputs and Suitcase switching while the run is active; restore on completion or refusal. Start a fresh monitor on the next run. No change to the DS-WORKFLOW language or analytical engine.
@@ -11,7 +11,9 @@ Based on Build 68 production (commit 93aedbc6e5b830a424cc29402152dfefb63a9911). 
 
 ## Final Build 69 usability refinements
 
-- One explicit Run Workflow click carries a single execution authorization through certificate verification, required-file validation and native runner dispatch. Certification is still explicit when required, then the requested run resumes automatically. Opening a workflow or verifying for editing alone does not execute.
+- One explicit Run Workflow click carries a single execution authorization through certificate verification, required-file validation and native runner dispatch. Certification is a prerequisite, before opening a Workflow; certification itself never runs a workflow. Opening a workflow or verifying for editing alone does not execute.
 - The execution monitor is the only completed outcome panel. The header retains Run, Close, View and Export; successful export uses the retained executed workflow snapshot. Governed records remain available in Directory.
-- Suitcase Purpose & Context and both original expandable consoles sit immediately below Announcements across the full application width. The sidebar reads Run Workflow, then Personal Suitcases, with a non-interactive Edit Workflow Manually heading above Data Preparation, Profiles, STATS and GEO.
-- Browser acceptance covers fresh certification, active Certificate reuse, single-click success/failure and optional manual inspection; it checks the full-width panel positions and expansion, heading and tab order, actual native progress, retained Receipts and refusal of tampered Certificates and changed inputs.
+- Announcements and both original expandable consoles share one row, with one full-width expansion at a time. Suitcase Purpose & Context remains an independent full-width panel below them. The sidebar reads Personal Suitcases (startup default), then Run Workflow, with a non-interactive Edit Workflow Manually heading above Data Preparation, Profiles, STATS and GEO.
+- Browser acceptance covers fresh certification before opening Workflow, active Certificate reuse, single-click success/failure and optional manual inspection; it checks the full-width panel positions and expansion, heading and tab order, actual native progress, retained Receipts and refusal of tampered Certificates and changed inputs.
+
+- Certificate format 2: standalone readable HTML, full evidence and fingerprints, hidden canonical metadata, exact canonical readback verification, compatibility with prior Certificates. Removed redundant narrative disclaimers while retaining concise identity assurance.
