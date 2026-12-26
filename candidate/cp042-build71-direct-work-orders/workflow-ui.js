@@ -1651,6 +1651,21 @@ function ds69FinalizePresentation(){
   const context=document.getElementById("cp040Context"),execution=document.getElementById("log")?.closest("details"),performancePanel=document.getElementById("performanceConsole");
   const nav=document.getElementById("ds65-workflow-nav"),prep=document.getElementById("ds65-feature-explorer"),ann=notice?.querySelector(":scope > details");
   if(!notice||!ann||!layout||!context||!execution||!performancePanel||!nav||!prep)throw Error("Build 69 presentation anchors missing");
+  // Build 71: put the most frequently used analytical operations first.
+  // Move actual navigation nodes; retain their listeners, gating and feature groups.
+  const navRoot=$("ds46-nav-scroll"),catalogue=$("ds46-catalogue"),resources=$("ds56-resources");
+  const filtering=$("ds69-filtering-group"),management=$("ds65-management-group"),csvGroup=$("ds65-csv-nav"),imports=$("ds65-import-group");
+  const transformations=Array.from(catalogue?.children||[]).find(n=>n.querySelector(":scope > summary")?.textContent.trim()==="Transformations");
+  if(!navRoot||!resources||resources.parentElement!==navRoot||!filtering||!management||!csvGroup||!imports||!transformations)throw Error("Build 71 navigation anchors missing");
+  transformations.id="ds71-transformations-group";
+  catalogue.prepend(filtering,transformations,management,csvGroup);catalogue.append(imports);
+  resources.querySelector('a[href="https://red5sorcerydatasculptor.com/labs/"]')?.remove();
+  resources.setAttribute("aria-label","Documentation and AI Assistance");
+  // Keep legacy renderer targets (including sessionSummary) mounted, but remove
+  // everything beyond AI Assistance from the visible and keyboard navigation.
+  for(let node=resources.nextElementSibling;node;node=node.nextElementSibling){
+    node.hidden=true;node.inert=true;node.setAttribute("data-ds71-retired-nav","");
+  }
   const accordion=document.createElement("div");accordion.id="ds69-global-panels";
   const row=document.createElement("div");row.id="ds69-accordion-row";
   const content=document.createElement("div");content.id="ds69-accordion-content";
@@ -1684,7 +1699,7 @@ function ds69FinalizePresentation(){
     #ds69-accordion-content>.ds69-accordion-panel>summary{display:none!important}
     #cp040Context.ds69-independent-context:not([hidden]){margin:0 0 12px!important;width:100%;box-sizing:border-box}
     /* Build 71: the sidebar is the sole manual-feature navigation. */
-    #ds46-jumps{display:none!important}
+    #ds46-jumps,#ds46-nav-scroll > [data-ds71-retired-nav]{display:none!important}
     [data-ds69-gate]:is(details,.tree){opacity:.52}
     @media(max-width:720px){.ds69-accordion-button{letter-spacing:0;font-size:10px;gap:4px;padding:8px}.ds69-accordion-arrow{font-size:20px}#ds69-accordion-row{gap:5px}}
   `;document.head.append(style);
