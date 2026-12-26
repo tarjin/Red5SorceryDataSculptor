@@ -1199,9 +1199,10 @@ function ds69FinalizePresentation(){
   function gate(node){
     if(!node)return;
     if(!gates.has(node))gates.set(node,{disabled:typeof node.disabled==="boolean"?node.disabled:undefined,inert:node.inert,aria:node.getAttribute("aria-disabled")});
-    if(typeof node.disabled==="boolean")node.disabled=true;
-    else {node.inert=true;node.setAttribute("aria-disabled","true");}
-    node.setAttribute("data-ds69-gate","");
+    if(typeof node.disabled==="boolean"&&!node.disabled)node.disabled=true;
+    if(!node.inert)node.inert=true;
+    if(node.getAttribute("aria-disabled")!=="true")node.setAttribute("aria-disabled","true");
+    if(!node.hasAttribute("data-ds69-gate"))node.setAttribute("data-ds69-gate","");
   }
   function restore(){
     for(const [node,prior] of gates){
@@ -1218,12 +1219,18 @@ function ds69FinalizePresentation(){
     const root=document.getElementById("ds46-nav-scroll");
     for(const node of root.querySelectorAll("button,input,select,textarea,details")){
       if(node.matches('[data-view="Suitcases"]')||node.closest("#ds56-resources"))continue;
-      if(node.tagName==="DETAILS")node.open=false;
+      if(node.tagName==="DETAILS"&&node.open)node.open=false;
       gate(node);
     }
-    for(const node of document.querySelectorAll("#ds46-jumps button,#tree,#dsWorkspaceExport,#ds65-materialize-shortcut,#ds65-cloak-files,#ds30-open,#ds30-view,#ds30-export,#ds30-run,#ds30-unload,#ds30-file,#ds30-suitcase-action,#ds30-show-workspace,#ds42-file-utilities,#ds43-combine-utility,#executionCopy,#perfCopy,#ds30-execution-export-html,#ds30-performance-export-html"))gate(node);
+    for(const node of document.querySelectorAll("#ds46-jumps button,#tree,#dsWorkspaceExport,#openDirectory,#refreshHome,#ds65-materialize-shortcut,#ds65-cloak-files,#ds30-open,#ds30-view,#ds30-export,#ds30-run,#ds30-unload,#ds30-file,#ds30-suitcase-action,#ds30-show-workspace,#ds42-file-utilities,#ds43-combine-utility,#executionCopy,#perfCopy,#ds30-execution-export-html,#ds30-performance-export-html"))gate(node);
     const badge=document.getElementById("suitcaseBadge"),state=document.getElementById("cp040State");
     if(suitcase&&cp040Context&&!cp040Dirty(cp040Context)&&!lock()){badge.textContent="Recertification required · "+suitcase.name;badge.classList.remove("cert-status");state.textContent="Recertification required";state.className="pill cert-warn";}
+  }
+  // Legacy navigation paint runs after some native render and tree mutations.
+  // Observe only actionable disabled/inert state, with idempotent writes.
+  const navObserver=new MutationObserver(()=>{if(!ds69SessionReady())paintGate();});
+  for(const root of [document.getElementById("ds46-nav-scroll"),document.getElementById("ds46-jumps")]){
+    navObserver.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","inert","open"]});
   }
   ds69RefreshGate=paintGate;
   const failedMonitor=()=>view==="Workflow"&&!document.getElementById("ds69-monitor").hidden&&document.getElementById("ds69-monitor").dataset.state==="failed";
