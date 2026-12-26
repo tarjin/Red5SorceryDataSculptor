@@ -7,4 +7,4 @@ Based on Build 68 production (commit 93aedbc6e5b830a424cc29402152dfefb63a9911). 
 - Retain all existing permission checks, user confirmation for changed Work Order versions, governed materialization/transform runners and Receipt checks. Native cancellation/confirmation remains unchanged.
 - Lock workspace navigation, certification inputs and Suitcase switching while the run is active; restore on completion or refusal. Start a fresh monitor on the next run. No change to the DS-WORKFLOW language or analytical engine.
 - Build 69 candidate identity is carried by the wrapper, Certificates and Data Stories; Build 66 engine pins and the frozen Build 28 research baseline are preserved.
-- Real-browser qualification uses synthetic File System Access fixtures and both desktop and laptop viewports. Native Windows / Edge acceptance is separate.
+- Real-browser qualification uses real Chromium OPFS files and transferable native handles (substituted folder picker) and both desktop and laptop viewports. Native Windows / Edge acceptance is separate.

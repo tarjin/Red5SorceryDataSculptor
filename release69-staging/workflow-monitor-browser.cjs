@@ -1,5 +1,5 @@
 /* Real Chromium, actual composed production-derived JS/WASM runners.
-   Synthetic File System Access folder only; not native Windows picker qualification. */
+   Actual Chromium Origin Private File System folder; not native Windows picker qualification. */
 const {chromium}=require("playwright"),http=require("node:http"),fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
 const core=require("../app/workflow-core.js");
 const root=process.cwd(),qa=path.join(root,"qa-results69-staging");fs.mkdirSync(qa,{recursive:true});
@@ -19,31 +19,33 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
    for(const shouldFail of [false,true]){
     const context=await browser.newContext({viewport}),page=await context.newPage(),errors=[],requests=[];
     page.on("pageerror",e=>errors.push(e.message));page.on("request",r=>requests.push(r.url()));
+    // OPFS provides genuinely structured-cloneable FileSystemFileHandles to
+    // the native reader/parser and persistent writer workers. Only the folder
+    // picker is substituted; actual browser filesystem IO is exercised.
     await page.addInitScript(()=>{
-     const files=new Map();let permissionDelay=0,stamp=10,readDelay=0;
+     let permissionDelay=0,readDelay=0;
      const wait=ms=>new Promise(r=>setTimeout(r,ms));
-     const missing=()=>new DOMException("Missing","NotFoundError");
-     const dir={name:"Build 69 synthetic Suitcase",kind:"directory",
-      async queryPermission(){const delay=permissionDelay;permissionDelay=0;if(delay)await wait(delay);return "granted"},
-      async requestPermission(){return "granted"},async isSameEntry(h){return h===dir},async resolve(h){return files.get(h.name)===h?[h.name]:null},
-      async getFileHandle(name,{create=false}={}){
-       if(!files.has(name)){
-        if(!create)throw missing();let blob=new Blob(),mtime=++stamp;
-        const h={kind:"file",name,async isSameEntry(o){return o===h},
-         async getFile(){if(readDelay&&h.name==="Fixture.csv")await wait(readDelay);return new File([blob],h.name,{lastModified:mtime})},
-         async move(newName){if(files.has(newName))throw new DOMException("Target exists","InvalidModificationError");files.delete(h.name);h.name=newName;files.set(newName,h)},
-         async createWritable({keepExistingData=false}={}){let chunks=keepExistingData?[blob]:[];return {
-          async write(b){chunks.push(typeof b==="string"?b:b instanceof Blob?b:new Uint8Array(b).slice())},
-          async close(){blob=new Blob(chunks);mtime=++stamp},async abort(){chunks=[]}}}};
-        files.set(name,h);
-       }return files.get(name);
-      },
-      async *entries(){yield* files.entries()},async *keys(){yield* files.keys()},async *values(){yield* files.values()},
-      async removeEntry(n){if(!files.delete(n))throw missing()}
-     };
-     window.showDirectoryPicker=async()=>dir;
-     window.qaFiles=()=>[...files.keys()].sort();window.qaRead=async n=>(await(await dir.getFileHandle(n)).getFile()).text();
-     window.qaPut=async(name,s)=>{const h=await dir.getFileHandle(name,{create:true});const w=await h.createWritable();await w.write(s);await w.close()};
+     let folder;
+     async function getFolder(){
+      if(!folder){
+       const root=await navigator.storage.getDirectory();
+       folder=await root.getDirectoryHandle("Build 69 synthetic Suitcase",{create:true});
+       const getFileHandle=folder.getFileHandle.bind(folder);
+       const queryPermission=typeof folder.queryPermission==="function"?folder.queryPermission.bind(folder):async()=>"granted";
+       Object.defineProperty(folder,"queryPermission",{configurable:true,value:async opts=>{
+        const delay=permissionDelay;permissionDelay=0;if(delay)await wait(delay);return await queryPermission(opts);
+       }});
+       if(typeof folder.requestPermission!=="function")Object.defineProperty(folder,"requestPermission",{value:async()=>"granted"});
+       Object.defineProperty(folder,"getFileHandle",{configurable:true,value:async(name,options)=>{
+        if(readDelay&&name==="Fixture.csv")await wait(readDelay);return getFileHandle(name,options);
+       }});
+      }
+      return folder;
+     }
+     window.showDirectoryPicker=()=>getFolder();
+     window.qaFiles=async()=>{const names=[];for await(const n of (await getFolder()).keys())names.push(n);return names.sort()};
+     window.qaRead=async n=>(await(await(await getFolder()).getFileHandle(n)).getFile()).text();
+     window.qaPut=async(name,s)=>{const h=await(await getFolder()).getFileHandle(name,{create:true}),w=await h.createWritable();await w.write(s);await w.close()};
      window.qaDelayPermission=ms=>{permissionDelay=ms};window.qaDelayRead=ms=>{readDelay=ms};
     });
     await page.goto("http://127.0.0.1:"+server.address().port+"/app/");
@@ -59,7 +61,7 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
     await page.locator("#ds47Certifier").fill("Analyst001");await page.locator("#cp040Certify").click();
     await page.waitForFunction(()=>document.getElementById("ds30-run").textContent==="Execute Workflow"&&!document.getElementById("ds30-run").disabled,{},{timeout:60000}).catch(async e=>{throw Error(e.message+" | "+await status.innerText()+" | "+errors.join(" | "))});
     assert.equal(await workflow.isVisible(),true,"certification returns directly to Workflow");assert.equal(await workspace.isVisible(),false);assert.equal(await nav.getAttribute("aria-current"),"true");
-    const certified=await page.evaluate(()=>qaFiles()),cert=certified.find(n=>n.startsWith("__DS__CERT__")||n.startsWith("__DS__CERTIFICATE__"));
+    const certified=await page.evaluate(()=>qaFiles());
     assert.equal(certified.length,2,"exactly one fresh certificate and source before execution");
     // The existing optional editor route still works, then return explicitly.
     if(!shouldFail){
@@ -90,6 +92,11 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
     });
     await page.waitForFunction(()=>["completed","failed"].includes(document.getElementById("ds69-monitor").dataset.state),{},{timeout:90000});
     let outcome=await monitor.getAttribute("data-state");
+    if(outcome!==(shouldFail?"failed":"completed")){
+     console.error("EXECUTION CONSOLE:",await page.locator("#log").textContent());
+     console.error("PUBLISHED ARTIFACTS:",await page.evaluate(()=>qaFiles()));
+     await page.screenshot({path:path.join(qa,"unexpected-outcome-"+viewport.width+".png"),fullPage:true});
+    }
     assert.equal(outcome,shouldFail?"failed":"completed","Outcome: "+await status.innerText()+" | "+await page.locator("#ds69-monitor-error").textContent()+" | "+errors.join(" | "));
     assert.equal(await workflow.isVisible(),true);assert.equal(await workspace.isVisible(),false);
     assert.equal(await nav.getAttribute("aria-current"),"true");assert.equal(await page.evaluate(()=>qaRoutedAway),false);
@@ -118,7 +125,7 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
     await page.locator("#ds30-unload").click();assert.equal(await monitor.isVisible(),false);
     assert.deepEqual(errors,[],"browser exceptions");
     assert(requests.every(u=>u.startsWith("http://127.0.0.1:")||u.startsWith("blob:")),"local only");
-    console.log("PASS",viewport.width+"×"+viewport.height,outcome,"explicit certification, Workflow routing, live clock and genuine stage progress, retained outcome, no GUI navigation, local-only synthetic Suitcase");
+    console.log("PASS",viewport.width+"×"+viewport.height,outcome,"explicit certification, Workflow routing, live clock and genuine stage progress, retained outcome, no GUI navigation, local-only OPFS Suitcase");
     await context.close();
    }
   }

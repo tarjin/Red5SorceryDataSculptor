@@ -1110,7 +1110,7 @@ function ds30Install() {
       ds30WorkflowRefs.add(r);
       report("Running the governed materializer using the current Workspace configuration.");
       await materializeBatch(r,s);
-      if(!p.materializationCommitted||!p.ds30ReceiptRetained)throw Error("Execution did not retain both Store and Receipt. "+s.summary);
+      if(!p.materializationCommitted||!p.ds30ReceiptRetained)throw Error("Execution did not retain both Store and Receipt. "+(p.materializationStatus||p.status||"")+" · "+s.summary);
       const executed=executedSnapshots.get(r);
       executionResult={workflow:loaded,target,suitcase:target.name,source:j.source,store:executed?.store??j.store,rows:p.ds30CommittedRows,columns:p.chosen.length,receipt:p.ds30ReceiptFilename,summary:s.summary,text:executed?.text??text};
       report("Workflow completed · "+s.summary);
