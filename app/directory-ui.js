@@ -24,6 +24,7 @@ cp026Table=function(headers,rows,empty){
   return '<tr'+(style?' style="'+style+'"':'')+'>'+r.map((v,i)=>'<td>'+(offline&&i===idx&&f&&C.localFileHref(f.name)?'<span data-ds55-file>'+E(v)+'</span>':E(v))+'</td>').join("")+C.columns.map(([k])=>cell(k,C.val(m,k))).join("")+(offline?"":'<td>'+(f?'<button type="button" data-ds51-edit="'+E(f.name)+'">'+(C.has(m)?"Edit metadata":"Add metadata")+'</button>':'')+'</td>')+'</tr>';
  }).join(""):'<tr><td colspan="'+(headers.length+5+(offline?0:1))+'">'+E(empty)+'</td></tr>')+'</tbody></table></div>';
 };
+const initialStoreDetails=new WeakMap();
 function directoryBody(target,query='',opened=new Set()){
  const all=target.files||[],byName=new Map(all.map(f=>[f.name,f])),q=query.trim().toLowerCase();
  const current=all.filter(f=>f.type==='MAP'&&f.mapDetails).sort(cp026Sort),historical=all.filter(f=>f.type==='MAP'&&f.historicalDetails).sort(cp026Sort);
@@ -41,9 +42,14 @@ function directoryBody(target,query='',opened=new Set()){
   const group=[f,...history];
   if(!group.some(x=>matches(x)||refs(x).some(n=>byName.has(n)&&matches(byName.get(n))))&&!q.includes('catalog')&&!q.includes('cat'))continue;
   visibleStores++;for(const x of group)mark(x);
+  if(opened!==true&&!ctx.offline){
+   if(!initialStoreDetails.has(target))initialStoreDetails.set(target,new Set());
+   const seen=initialStoreDetails.get(target);
+   if(!seen.has(f.name)){seen.add(f.name);opened.add(f.name);opened.add(f.name+'|col');}
+  }
   let body=cp027MapInspection(f,byName,opened);
   if(history.length)body+=cp027Detail(m.rid+'|history','Historical SMAPs · '+history.length,history.map(h=>cp027MapInspection(h,byName,opened)).join(''),opened);
-  catBody+=cp027Detail(m.rid+'|store','<b>'+esc(m.store)+'</b> · '+esc(m.source)+' · '+m.rows.filter(cp032IsCol).length+' columns · '+m.rows.filter(cp032IsMask).length+' selection masks · '+esc(f.storeHealth||'HEALTH UNAVAILABLE'),' <div class="inventory-map-body">'+body+'</div>',opened,'inventory-map');
+  catBody+=cp027Detail(m.rid+'|store','<b>'+esc(m.store)+'</b> · '+esc(m.source)+' · '+m.rows.filter(cp032IsCol).length+' columns · '+m.rows.filter(cp032IsMask).length+' selection masks · '+(f.storeRows!==undefined?esc(BigInt(f.storeRows).toLocaleString('en-US'))+' Store rows · ':'')+esc(f.storeHealth||'HEALTH UNAVAILABLE'),' <div class="inventory-map-body">'+body+'</div>',opened,'inventory-map');
  }
  const unresolved=all.filter(f=>f.type==='MAP'&&!f.wkoMap&&!assignedMaps.has(f.name)&&matches(f)).sort(cp026Sort);
  if(unresolved.length){for(const f of unresolved)mark(f);catBody+=cp027Detail('unresolved-maps','Unresolved / other SMAPs · '+unresolved.length,unresolved.map(f=>cp027MapInspection(f,byName,opened)).join(''),opened);}
@@ -57,23 +63,25 @@ function directoryBody(target,query='',opened=new Set()){
  const latest=validCats[0]&&cp026Identity(validCats[0].name)?.ms;
  const tied=validCats.filter(f=>cp026Identity(f.name)?.ms===latest);
  const catNotice=tied.length>1?'<p class="small muted">Newest structurally valid CATL timestamp is tied; no unique latest snapshot is inferred.</p>':'';
- catBody+=cp027Detail('cat-snapshots','CATL snapshot files · '+(q?visibleCats.length+' / ':'')+catalogs.length,catNotice+(catCards||'<p class="inventory-empty muted">No matching CATL snapshots.</p>'),opened);
+ if(catalogs.length)catBody+=cp027Detail('cat-snapshots','CATL snapshot files · '+(q?visibleCats.length+' / ':'')+catalogs.length,catNotice+(catCards||'<p class="inventory-empty muted">No matching CATL snapshots.</p>'),opened);
  let result='';
  for(const [id,label] of cp026Classes){
   if(id==='MAP')continue;
   if(id==='CAT'){
+   if(!all.some(f=>f.type==='CAT'||f.type==='MAP'&&!f.wkoMap))continue;
    const count=(q?visibleStores+' / ':'')+current.length+' Store'+(current.length===1?'':'s')+' · '+(q?visibleCats.length+' / ':'')+catalogs.length+' snapshot'+(catalogs.length===1?'':'s');
    result+=cp027Detail(id,'Stores and historical catalogs <span class="pill">'+esc(count)+'</span>','<div class="inventory-map-list">'+cp026Table(['Filename','Size','Created (UTC)'],all.filter(f=>['MAP','CAT'].includes(f.type)&&matches(f)).map(f=>[f.name,cp027Size(f),cp026Date(f)]),'No matching map or catalog files.')+catBody+'</div>',opened,'inventory-group');continue;
   }
   const group=all.filter(f=>f.type===id&&!mapped.has(f.name));
-  if(['RID','COL','MSK'].includes(id)?!group.length:!cp026VisibleClass(id,group.length))continue;
+  const registryCount=id==='WKO'?all.filter(f=>f.wkoMap).length:0;
+  if(!group.length&&!registryCount)continue;
   const rows=group.filter(matches).sort(cp026Sort);
   for(const f of rows)shown.add(f.name);
   const ordinary=['SOURCE','OTHER','EXPERIMENT','UNKNOWN'].includes(id),aliases=['RID','COL','MSK'].includes(id)||rows.some(f=>f.alias),stores=['RID','COL','MSK'].includes(id)||rows.some(f=>f.store),evidence=id==='CER'||rows.some(f=>f.note);
   const headers=[...(aliases?['Alias']:[]),'Filename',...(stores?['Store']:[]),'Size',ordinary?'Last modified (UTC)':'Created (UTC)',...(evidence?['Evidence / status']:[])];
   const cards=id==='WKO'?cp029WorkOrderBody(rows,all,opened):id==='RCP'?cp030ReceiptCards(rows,opened):'';const body=cards+cp026Table(headers,rows.map(f=>[...(aliases?[f.alias]:[]),f.name,...(stores?[f.store]:[]),cp027Size(f),cp026Date(f),...(evidence?[f.note]:[])]),target.scanError?'Listing unavailable — refresh to retry.':'No matching files.');if(id==='WKO')for(const f of all.filter(f=>f.wkoMap))shown.add(f.name);
   const title=['RID','COL','MSK'].includes(id)?'Unassociated '+label:label;
-  result+=cp027Detail(id,esc(title)+' <span class="pill">'+(q?rows.length+' / ':'')+group.length+'</span>',body,opened,'inventory-group');
+  result+=cp027Detail(id,esc(title)+' <span class="pill">'+(q?rows.length+' / ':'')+(group.length+registryCount)+'</span>',body,opened,'inventory-group');
  }
  return {html:result+'<p class="small muted">* Noncanonical governed filename: last-modified UTC fallback, not creation evidence. Historical references show aliases from that SMAP; current aliases are not overwritten. Repeated references are not duplicate physical files.</p>',shown:shown.size,total:all.length};
 }const originalBody=cp027DirectoryBody;
@@ -140,7 +148,7 @@ function edit(target,f,state){
  form.onsubmit=e=>{e.preventDefault();try{if(!available()||target!==suitcase||!target.files.some(x=>C.equal(x,f)))throw Error("File or active Suitcase changed");const metadata=C.metadata(Object.fromEntries(Object.entries(fields).map(([k,x])=>[k,x.value])));state.map.set(f.name,{...C.observed(f),metadata});state.dirty=true;state.status="Draft changes — publish an SDIR snapshot to retain them.";dialog.close();renderDirectoryRows();paintStatus(state)}catch(err){error.textContent=err.message}};
  dialog.addEventListener("close",()=>dialog.remove());document.body.append(dialog);dialog.showModal();
 }
-const paintStatus=s=>{const n=$("ds51-status");if(n)n.textContent=s.status||"Edits are drafts until you publish a new immutable SDIR snapshot."};
+const paintStatus=s=>{const n=$("ds51-status");if(n){n.textContent=s.status||"";n.hidden=!n.textContent;}};
 const oldRows=renderDirectoryRows;
 renderDirectoryRows=function(){
  const target=suitcase;if(!target)return;const s=stateFor(target);
@@ -293,7 +301,7 @@ async function latestRestore(target,s,origin){
  for(const x of result.rejected)appendLog("[DS-DIRECTORY] Skipped invalid SDIR "+x.filename+" · "+x.reason);
  const warning=result.rejected.length?" "+result.rejected.length+" invalid SDIR candidate(s) skipped; details in execution console. "+result.rejected.slice(0,2).map(x=>x.filename+": "+x.reason).join(" | "):"";
  if(result.kind==="loaded"){applySnapshot(s,result.filename,result.parsed,target.files,origin);s.status+=warning}
- else if(result.kind==="none"){s.map=new Map();s.visible=new Set(C.columns.map(([k])=>k));s.prior=null;s.dirty=false;s.status="No valid retained SDIR. Displaying unannotated inventory with default columns."+warning}
+ else if(result.kind==="none"){s.map=new Map();s.visible=new Set(C.columns.map(([k])=>k));s.prior=null;s.dirty=false;s.status=warning.trim()}
  else if(result.kind==="ambiguous")s.status="Latest SDIR ambiguous (equal UTC publication timestamp). Select a retained snapshot explicitly: "+result.names.join(", ")+warning;
  else s.status="Automatic SDIR recovery limit reached. Select a retained snapshot explicitly."+warning;
  appendLog("[DS-DIRECTORY] "+s.status);

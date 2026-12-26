@@ -17,3 +17,11 @@ Based on Build 68 production (commit 93aedbc6e5b830a424cc29402152dfefb63a9911). 
 - Browser acceptance covers fresh certification before opening Workflow, active Certificate reuse, single-click success/failure and optional manual inspection; it checks the full-width panel positions and expansion, heading and tab order, actual native progress, retained Receipts and refusal of tampered Certificates and changed inputs.
 
 - Certificate format 2: standalone readable HTML, full evidence and fingerprints, hidden canonical metadata, exact canonical readback verification, compatibility with prior Certificates. Removed redundant narrative disclaimers while retaining concise identity assurance.
+
+## Second usability pass
+
+- Compact certified Suitcase summary; move the existing UTF-8 validator to CSV Utilities, remove duplicate Preview Data shortcut.
+- Format 3 Certificate hides analytical kernel hashes in canonical metadata, reports browser-supported OS version and primary browser brand without inventing Windows editions or releases; format 2 and older canonical records remain valid.
+- Directory only lists populated artifact classes; refresh on entry, retain Store/column associations, show bounded SRID row counts and preserve missing-artifact warnings.
+- Separate AI Assistance authoring row; single Run Workflow action, no verification-for-editing action or duplicated summaries. Create Workflow Manually labels the independent GUI path.
+- Browser tests exercise actual synthetic OPFS source validation and both manual and imported materialization, live inventory, legacy/current Certificate readback, supported Windows hints and tamper refusal.

@@ -17,14 +17,15 @@ const root=process.cwd(),qa=path.join(root,'qa-results69-staging');fs.mkdirSync(
    page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
    const base='http://127.0.0.1:'+server.address().port;
    // A real Chromium OPFS folder, only the native picker is substituted.
-   await page.addInitScript(()=>{
+   await page.addInitScript(({major})=>{
+    Object.defineProperty(navigator,'userAgentData',{configurable:true,value:{platform:'Windows',brands:[{brand:'Microsoft Edge',version:'159'},{brand:'Not/A)Brand',version:'8'},{brand:'Chromium',version:'159'}],getHighEntropyValues:async()=>({architecture:'x86',bitness:'64',platformVersion:major+'.0.0'})}});
     window.__ds68PickerCalls=0;window.qaEnablePicker=false;
     const folder=async()=>{const root=await navigator.storage.getDirectory();return root.getDirectoryHandle("Build 69 synthetic Suitcase",{create:true})};
     window.showDirectoryPicker=async()=>{window.__ds68PickerCalls++;if(!qaEnablePicker)throw new DOMException("QA cancelled directory picker","AbortError");const d=await folder();if(!d.queryPermission)Object.defineProperty(d,"queryPermission",{value:async()=>"granted"});if(!d.requestPermission)Object.defineProperty(d,"requestPermission",{value:async()=>"granted"});return d};
     window.qaPut=async(n,s)=>{const h=await(await folder()).getFileHandle(n,{create:true}),w=await h.createWritable();await w.write(s);await w.close()};
     window.qaRead=async n=>(await(await(await folder()).getFileHandle(n)).getFile()).text();
     window.qaFiles=async()=>{const a=[];for await(const n of(await folder()).keys())a.push(n);return a.sort()};
-   });
+   },{major:viewport.width===1440?15:10});
    await page.goto(base+'/app/');
    const more=page.locator('#ds64-more-summary'),menu=page.locator('#ds64-menu'),credits=page.locator('#ds67-credits'),link=page.locator('#ds65-suitcase-help');
    await more.waitFor({timeout:45000});
@@ -101,12 +102,12 @@ const root=process.cwd(),qa=path.join(root,'qa-results69-staging');fs.mkdirSync(
    const nav=page.locator('#ds46-nav-scroll'),workflowNav=nav.locator('#ds65-workflow-nav'),personal=nav.locator('[data-view="Suitcases"]'),prep=nav.locator('#ds65-feature-explorer'),profiles=nav.locator('#ds65-analysis-explorer'),stats=nav.locator('#ds65-stats-nav'),geo=nav.locator('#ds65-geo-nav');
    assert.deepEqual(await nav.evaluate(el=>Array.from(el.children).filter(x=>x.matches('#ds65-workflow-nav,[data-view="Suitcases"],#ds65-feature-explorer,#ds65-analysis-explorer,#ds65-stats-nav,#ds65-geo-nav')).map(x=>x.id||x.dataset.view)),['Suitcases','ds65-workflow-nav','ds65-feature-explorer','ds65-analysis-explorer','ds65-stats-nav','ds65-geo-nav']);
    assert((await personal.boundingBox()).y<(await workflowNav.boundingBox()).y);
-   assert.equal(await nav.locator('#ds69-manual-heading').innerText(),'EDIT WORKFLOW MANUALLY');
+   assert.equal(await nav.locator('#ds69-manual-heading').innerText(),'CREATE WORKFLOW MANUALLY');
    assert(await stats.isDisabled());assert(await geo.isDisabled());
-   const fixtureDir=path.join(root,'release69-staging/fixtures'),legacyName=fs.readdirSync(fixtureDir)[0],legacyText=fs.readFileSync(path.join(fixtureDir,legacyName),'utf8');
-   await page.evaluate(async({legacyName,legacyText})=>{await qaPut(legacyName,legacyText);qaEnablePicker=true},{legacyName,legacyText});
+   const fixtureDir=path.join(root,'release69-staging/fixtures'),legacyName=fs.readdirSync(fixtureDir).sort()[viewport.width===1440?0:1],legacyText=fs.readFileSync(path.join(fixtureDir,legacyName),'utf8');
+   await page.evaluate(async({legacyName,legacyText})=>{await qaPut(legacyName,legacyText);await qaPut('Test.csv','Name,ID\nAlpha,1\nBeta,2\n');qaEnablePicker=true},{legacyName,legacyText});
    await page.locator('#chooseSuitcase').click();await page.locator('#cp040Purpose').waitFor();
-   assert.equal(await page.locator('#cp040Purpose').inputValue(),'Legacy Certificate acceptance purpose retained.');
+   assert.equal(await page.locator('#cp040Purpose').inputValue(),viewport.width===1440?'Legacy Certificate acceptance purpose retained.':'Format two Certificate acceptance purpose retained.');
    assert(await workflowNav.isDisabled(),'old disk certificate does not authorize new session');
    const ctx=page.locator('#cp040Context'),ctxRect=await ctx.boundingBox(),layoutRect=await page.locator('.layout').boundingBox();
    assert(Math.abs(ctxRect.x-layoutRect.x)<2&&Math.abs(ctxRect.width-layoutRect.width)<2);
@@ -123,22 +124,43 @@ const root=process.cwd(),qa=path.join(root,'qa-results69-staging');fs.mkdirSync(
    await certificate.setContent(newText);const meta=certificate.locator('#ds69CertificateMetadata');
    assert.equal(await meta.isVisible(),false);
    const m=JSON.parse(await meta.textContent());
-   assert.equal(m.format,2);assert.equal(m.certificateName,newName);assert.equal(m.suitcaseName,'Build 69 synthetic Suitcase');assert.equal(m.certifierId,'Analyst001');assert.equal(m.projectId,'BUILD69-QA');assert.equal(m.purpose,purpose);assert.equal(m.result,'PASS');assert.equal(m.test,'CREATE_WRITE_CLOSE');
+   assert.equal(m.format,3);assert.equal(m.certificateName,newName);assert.equal(m.suitcaseName,'Build 69 synthetic Suitcase');assert.equal(m.certifierId,'Analyst001');assert.equal(m.projectId,'BUILD69-QA');assert.equal(m.purpose,purpose);assert.equal(m.result,'PASS');assert.equal(m.test,'CREATE_WRITE_CLOSE');
    assert(newName.includes(m.utc)&&newName.includes(m.uuid));assert.equal(m.zip,null);
    assert.equal(await certificate.locator('h1').innerText(),'Personal Suitcase Certificate');
    assert.equal(await certificate.locator('#dsPurpose').innerText(),purpose);
    assert.equal(await certificate.locator('section[aria-label="Execution environment"] tbody tr').count(),10);
-   const fingerprints=await certificate.locator('.fingerprint').allTextContents();
-   assert.deepEqual(fingerprints,m.environment.engineVariants.value.map(e=>e.sha256));assert.equal(fingerprints.length,5);assert(fingerprints.every(x=>/^[a-f0-9]{64}$/.test(x)));
+   const fingerprints=m.environment.engineVariants.value.map(e=>e.sha256);assert.equal(fingerprints.length,5);assert(fingerprints.every(x=>/^[a-f0-9]{64}$/.test(x)));
+   assert.equal(await certificate.locator('[aria-label="Engine fingerprints"]').count(),0);
+   assert.equal(m.environment.platformVersion.value,(viewport.width===1440?'15':'10')+'.0.0');
    const visible=await certificate.locator('body').innerText();
+   assert(visible.includes(viewport.width===1440?'Windows 11 or later':'Windows 10'));assert(visible.includes('Microsoft Edge 159'));assert(!visible.includes('Chromium 159')&&!visible.includes('Not/A)Brand'));
+   assert(fingerprints.every(h=>!visible.includes(h)));
    for(const phrase of ['Data Sculptor successfully created, completely wrote','selected directory was writable','This does not certify available disk capacity'])assert(!visible.includes(phrase));
    assert(!visible.includes('"browserBrands"'));assert(visible.includes('Self-declared identifier'));
    await certificate.screenshot({path:path.join(qa,`certificate-${viewport.width}.png`),fullPage:true});await certificate.close();
+   assert(await page.locator('#ds69-suitcase-summary').isVisible());assert.equal(await page.locator('#cp020-workspace-validator').count(),0);assert.equal(await page.getByText('Certificate written and closed',{exact:true}).count(),0);
+   await page.locator('#viewCer').click();await page.locator('#cerDialog').waitFor();assert.equal(await page.locator('#cerFrame #ds69CertificateMetadata').isVisible(),false);assert(!((await page.locator('#cerFrame').innerText()).includes(fingerprints[0])));await page.keyboard.press('Escape');
    await personal.focus();await page.keyboard.press('Tab');assert.equal(await workflowNav.evaluate(el=>document.activeElement===el),true);
-   await workflowNav.click();await startupWorkflow.waitFor();assert(await page.locator('#ds30-open').isEnabled());
+   await workflowNav.click();await startupWorkflow.waitFor();assert(await page.locator('#ds30-open').isEnabled());assert(await page.getByText('Create workflows with the help of your AI of choice.',{exact:true}).isVisible());
    await personal.click();await link.waitFor();assert.equal(await startupWorkflow.isVisible(),false);
    await page.locator('#ds65-features-nav').click();await page.locator('#ds46-catalogue').waitFor();
    await page.locator('#ds65-analysis-nav').click();await page.locator('#ds65-analysis-catalogue').waitFor();
+   await page.locator('#ds65-csv-nav > summary').click();assert.equal(await page.locator('#ds65-csv-nav > button').first().innerText(),'Validate UTF-8 CSV Source');
+   await page.locator('#ds69-utf8-nav').click();await page.locator('#cp020-workspace-validator').waitFor();
+   await page.locator('[data-cp020-utf8]').first().check();await page.locator('#cp020-validate').click();await page.waitForFunction(()=>document.querySelector('#cp020-workspace-validator')?.innerText.match(/1 of 1.*(?:validat|pass)|UTF-8.*(?:PASS|passed)|Validated 1/i)&&!document.getElementById('cp020-validate').disabled,{},{timeout:60000});
+   // External file addition is detected when entering Directory; only existing classes appear.
+   await page.evaluate(()=>qaPut('Second.csv','V\n1\n'));await page.locator('[data-view="Directory"]').click();await page.waitForFunction(()=>document.getElementById('refreshDir')&&!document.getElementById('refreshDir').disabled&&document.getElementById('dirRows').innerText.includes('Source CSV Files'),{},{timeout:60000});
+   assert.deepEqual(await page.locator('#dirRows > details').evaluateAll(ds=>ds.map(x=>x.dataset.dirKey)),['CER','SOURCE']);
+   assert.equal(await page.locator('#ds51-status').isVisible(),false);await page.locator('#dirRows > [data-dir-key=SOURCE] > summary').click();assert(await page.getByText('Second.csv',{exact:true}).isVisible());
+   if(viewport.width===1440){
+    await personal.click();await page.locator('#ds65-materialize-shortcut').click();await page.locator('#ds46-new').click();await page.locator('#draftName').fill('Manual acceptance');await page.locator('#nameForm').evaluate(e=>e.requestSubmit());
+    await page.locator('#ds46-add').click();await page.locator('#cp019-inspect').waitFor();
+    await page.locator('label.checkrow').filter({hasText:'Test.csv'}).locator('input[data-cp042-file]').check();await page.locator('#cp019-inspect').click();await page.locator('[data-cp042-col]').first().waitFor();await page.locator('[data-cp042-col]').first().check();
+    await page.locator('#cp042-materialize').click();await page.waitForFunction(async()=> (await qaFiles()).some(n=>n.startsWith('__DS__RCPT__'))&&!document.getElementById('chooseSuitcase').disabled,{},{timeout:60000});
+    await personal.click();const retained=await page.evaluate(()=>qaFiles());assert.equal((await page.locator('#ds69-suitcase-summary .ds69-home-counts strong').first().innerText()).replaceAll(',',''),String(retained.length));
+    await page.locator('#openDirectory').click();await page.waitForFunction(()=>document.getElementById('refreshDir')&&!document.getElementById('refreshDir').disabled&&document.querySelector('#dirRows [data-dir-key=CAT]'),{},{timeout:60000});
+    await page.locator('#dirRows > [data-dir-key=CAT] > summary').click();const store=page.locator('#dirRows [data-dir-key$="|store"]').first();await store.locator(':scope > summary').click();const cols=store.locator('[data-dir-key$="|col"]').first();assert.match(await cols.locator(':scope > summary').innerText(),/1 \/ 1 present/);assert((await store.locator(':scope > summary').innerText()).includes('2 Store rows'));assert(await cols.getByText(retained.find(n=>n.startsWith('__DS__COLM__')),{exact:true}).isVisible());
+   }
    await page.reload();await link.waitFor({timeout:30000});assert(await startupNav.isDisabled());assert.equal(await page.evaluate(()=>window.__ds68PickerCalls),0);
    await page.evaluate(()=>qaEnablePicker=true);await page.locator('#chooseSuitcase').click();await page.locator('#cp040Purpose').waitFor();
    assert.equal(await page.locator('#cp040Purpose').inputValue(),purpose,'new-format canonical certificate readable in a new session');

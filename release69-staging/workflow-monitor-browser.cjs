@@ -80,6 +80,7 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
     await page.locator("#ds30-file").setInputFiles({name:"Build69.dsworkflow",mimeType:"text/plain",buffer:Buffer.from(program)});
     await page.waitForFunction(()=>document.getElementById("ds30-run").textContent==="Run Workflow"&&!document.getElementById("ds30-run").disabled);
     assert.deepEqual(await page.evaluate(()=>qaFiles()),beforeImport,"import must not create artifacts");
+    assert.equal(await page.locator("#ds30-suitcase-action").count(),0);assert.equal(await page.locator("#ds30-filename").count(),0);assert.equal(await page.locator("#ds30-status").isVisible(),false);assert(await page.locator("#ds30-dependencies").isVisible());
     // Set a deterministic delay on the first verification and, for the refusal
     // case, mutate the source during the next permission check after validation.
     // Observe before clicking Run, so a fast engine cannot escape observation.
@@ -156,6 +157,18 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
      assert(samples.some(x=>!x.determinate&&x.phase!=="Verifying certified inputs and configuration"),"unmeasured execution phases must be indeterminate");
      assert.deepEqual(await certificateFiles(),originalCerts,"execution must retain original Certificate");
      assert(receiptText.includes(originalCerts[0]),"Receipt must identify reused Certificate");
+     // The native post-publication scan must already know every retained file, before navigating.
+     await page.locator('[data-view="Suitcases"]').click();await page.locator("#ds69-suitcase-summary").waitFor();
+     assert((await page.locator("#ds69-suitcase-summary .ds69-home-counts strong").first().innerText()).replaceAll(",","")===String(published.length),"Home inventory updated after native materialization");
+     await page.locator("#openDirectory").click();await page.waitForFunction(()=>document.getElementById("refreshDir")&&!document.getElementById("refreshDir").disabled&&document.querySelector("#dirRows [data-dir-key=CAT]"),{},{timeout:60000});
+     const groups=await page.locator("#dirRows > details").evaluateAll(ds=>ds.map(d=>d.dataset.dirKey));assert(groups.includes("CAT")&&groups.includes("WKO")&&groups.includes("RCP"));assert(!groups.includes("PURP")&&!groups.includes("SDIR"));
+     await page.locator("#dirRows > [data-dir-key=CAT] > summary").click();
+     const store=page.locator('#dirRows [data-dir-key$="|store"]').first();await store.locator(":scope > summary").click();
+     const cols=store.locator('[data-dir-key$="|col"]').first();assert(await cols.isVisible());assert.match(await cols.locator(":scope > summary").innerText(),/2 \/ 2 present/);
+     for(const n of published.filter(n=>n.startsWith("__DS__COLM__")))assert(await cols.getByText(n,{exact:true}).isVisible());
+     assert((await store.locator(":scope > summary").innerText()).includes(rows.toLocaleString("en-US")+" Store rows"));
+     await nav.click();await workflow.waitFor();assert.equal(await monitor.getAttribute("data-state"),"completed");
+
     }
     assert.equal(await monitor.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
     await page.screenshot({path:path.join(qa,"workflow-"+outcome+"-"+viewport.width+".png"),fullPage:true});
@@ -166,14 +179,10 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
      await page.locator("#ds30-file").setInputFiles({name:"A second workflow.dsworkflow",mimeType:"text/plain",buffer:Buffer.from(program)});
      await page.waitForFunction(()=>document.getElementById("ds30-run").textContent==="Run Workflow");
      const before=await page.evaluate(()=>qaFiles());
-     await page.locator("#ds30-suitcase-action").click();
-     await page.locator("#ds30-show-workspace").waitFor({timeout:60000});
-     await page.waitForFunction(()=>!document.getElementById("ds30-run").disabled);
-     assert.equal(await monitor.isVisible(),false,"verify for editing does not execute");
+     assert.equal(await page.locator("#ds30-suitcase-action").count(),0);
+     assert.equal(await monitor.isVisible(),false,"opening Workflow does not execute");
      assert.deepEqual(await page.evaluate(()=>qaFiles()),before);
      assert.deepEqual(await certificateFiles(),originalCerts);
-     await page.locator("#ds30-show-workspace").click();await workspace.waitFor();assert.equal(await workflow.isVisible(),false);
-     await nav.click();await workflow.waitFor();
      await page.evaluate(async n=>qaPut(n,(await qaRead(n))+"\nTAMPERED"),originalCerts[0]);
      await run.click();await page.waitForFunction(()=>document.getElementById("ds69-monitor").dataset.state==="failed");
      assert.match(await page.locator("#ds69-monitor-error").innerText(),/Certificate.*verified|recertify/i);

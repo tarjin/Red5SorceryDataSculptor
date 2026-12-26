@@ -12,10 +12,13 @@ function clearActive(){active=null;runAuth.clear();standalone=null;pendingSelect
 function setActive(target,record){clearActive();active={target,record,invalid:false};D.cacheSession(guardedCache,cacheKey,record);}
 function isActive(target){return !!active&&!active.invalid&&!!target&&active.target===target&&target.certificate===active.record.certificateName&&target.handle===cp040Context?.dir&&target.certificate===cp040Context.previousName&&!target.scanError&&!cp040Dirty(cp040Context);}
 async function observe(id,project=""){
- let hints={};try{hints=await navigator.userAgentData?.getHighEntropyValues(["architecture","bitness"])||{}}catch{}
+ let hints={};try{hints=await navigator.userAgentData?.getHighEntropyValues(["architecture","bitness","platformVersion"])||{}}catch{}
  const engines=[["CP022",CP022_WASM_SHA256],["CP025",CP025_WASM_SHA256],["CP031",CP031_WASM_SHA256],["CP032",CP032_WASM_SHA256],["DS-FINGERPRINT","2457f6fd24f492450def76b61208e0285f67299c63f2746dbf490b2c69fbad1c"]].map(([variant,sha256])=>({variant,sha256,meaning:"embedded kernel identity, not proof of use"}));
  const simd=WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,22,1,20,0,253,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11]));
- return D.certificateFields(id,D.environment(navigator,{architecture:hints.architecture,bitness:hints.bitness,simd,threads:typeof SharedArrayBuffer==="function"&&globalThis.crossOriginIsolated===true,engines},"69-candidate"),project);
+ const environment=D.environment(navigator,{architecture:hints.architecture,bitness:hints.bitness,simd,threads:typeof SharedArrayBuffer==="function"&&globalThis.crossOriginIsolated===true,engines},"69-candidate");
+ const v=hints.platformVersion;
+ environment.platformVersion=typeof v==="string"&&/^\d{1,6}(?:\.\d{1,6}){0,3}$/.test(v)?{status:"REPORTED",value:v}:{status:"UNAVAILABLE",reason:"Browser did not expose platformVersion"};
+ return D.certificateFields(id,environment,project);
 }
 function markup(fields){
  const f=D.certificateFields(fields.certifierId,fields.environment,fields.projectId);
@@ -26,27 +29,38 @@ const oldCer=cp040CerHtml,oldParse=cp040ParseCertificate;
 // Certificates. New Certificates use a versioned canonical, self-contained HTML
 // rendering of the same governed evidence, with a hidden JSON metadata record.
 function legacyCer(name,utc,uuid,ctx){const base=oldCer(name,utc,uuid,ctx);return ctx?.certifierId?base.replace("</dl>",markup(ctx)+"</dl>"):base;}
-function formattedCer(name,utc,uuid,ctx){
+function formattedCer(name,utc,uuid,ctx,format=3){
  const f=D.certificateFields(ctx.certifierId,ctx.environment,ctx.projectId),env=f.environment,zip=ctx.zip;
  const suitcaseName=ctx.suitcaseName;
  if(typeof suitcaseName!=="string"||!suitcaseName.length||suitcaseName.length>512||suitcaseName.includes("\u0000"))throw Error("Invalid recorded Suitcase name");
- const metadata={format:2,certificateName:name,utc,uuid,suitcaseName,result:"PASS",test:"CREATE_WRITE_CLOSE",purpose:ctx.purpose,zip,...f};
+ const metadata={format,certificateName:name,utc,uuid,suitcaseName,result:"PASS",test:"CREATE_WRITE_CLOSE",purpose:ctx.purpose,zip,...f};
  const h=value=>String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"),field=(label,value,id="")=>'<dt>'+h(label)+'</dt><dd'+(id?' id="'+id+'"':'')+'>'+h(String(value))+'</dd>';
  const reported=(item,format=v=>String(v))=>item?.status==="REPORTED"?format(item.value):"Unavailable"+(item?.reason?" · "+String(item.reason):"");
  const bool=item=>reported(item,v=>v===true?"Supported":v===false?"Not supported":"Unavailable");
  const brands=reported(env.browserBrands,v=>Array.isArray(v)?v.map(b=>String(b.brand)+" "+String(b.version)).join(" · "):"Unavailable");
  const engines=env.engineVariants?.status==="REPORTED"&&Array.isArray(env.engineVariants.value)?env.engineVariants.value:[];
  const engineRows=engines.map(e=>'<tr><th scope="row">'+h(String(e.variant))+'</th><td class="fingerprint">'+h(String(e.sha256))+'</td></tr>').join("");
- const rows=[["Data Sculptor build",env.build],["Observed UTC",env.observedUtc],["Operating system / platform",reported(env.platform)],["Browser brands",brands],["Architecture",reported(env.architecture)],["Bitness",reported(env.bitness,v=>String(v)+"-bit")],["Logical processors",reported(env.logicalProcessors)],["Reported device memory",reported(env.approximateDeviceMemoryGiB,v=>String(v)+" GiB (approx.)")],["WebAssembly SIMD",bool(env.wasmSimd)],["WebAssembly threads",bool(env.wasmThreads)]];
+ const os=reported(env.platform);
+ const major=env.platformVersion?.status==="REPORTED"?Number(String(env.platformVersion.value).split(".")[0]):-1;
+ const platform=format===2?os:os==="Windows"?(major>=13?"Windows 11 or later":major>=1&&major<=10?"Windows 10":major===0?"Windows (before Windows 10)":"Windows (version unavailable)"):os;
+ const primaryBrands=reported(env.browserBrands,v=>{
+  if(!Array.isArray(v))return "Unavailable";
+  const known=v.filter(b=>/^(Microsoft Edge|Google Chrome|Opera|Brave|Vivaldi|Chromium|Firefox|Safari)$/i.test(b.brand));
+  const real=known.filter(b=>b.brand!=="Chromium");
+  return (real.length?real:known).map(b=>String(b.brand)+" "+String(b.version)).join(" · ")||"Unavailable";
+ });
+ const arch=reported(env.architecture),bits=reported(env.bitness);
+ const architecture=format===2?arch:arch==="x86"&&bits==="64"?"x86-64":arch==="arm"&&bits==="64"?"ARM64":arch;
+ const rows=[["Data Sculptor build",env.build],["Observed UTC",env.observedUtc],["Operating system / platform",platform],[format===2?"Browser brands":"Browser",format===2?brands:primaryBrands],["Architecture",architecture],["Bitness",reported(env.bitness,v=>String(v)+"-bit")],["Logical processors",reported(env.logicalProcessors)],["Reported device memory",reported(env.approximateDeviceMemoryGiB,v=>String(v)+" GiB (approx.)")],["WebAssembly SIMD",bool(env.wasmSimd)],["WebAssembly threads",bool(env.wasmThreads)]];
  const table=rows.map(([a,b])=>'<tr><th scope="row">'+h(a)+'</th><td>'+h(String(b))+'</td></tr>').join("");
  const zipHtml=zip?'<dl>'+field("Governed ZIP",zip.name,"dsPurp")+field("Size (bytes)",zip.size,"dsPurpBytes")+field("SHA-256",zip.sha,"dsPurpSha")+(Object.hasOwn(zip,"originalName")?field("Original filename",zip.originalName,"dsPurpOriginal"):"")+'</dl>':'<p class="muted">No supporting ZIP attached.</p>';
  return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>Personal Suitcase Certificate · Red5Sorcery Data Sculptor</title><style>'+
  ':root{color-scheme:dark;--bg:#0b0910;--panel:#17131f;--line:#514060;--text:#eee8f4;--muted:#bdafcd;--purple:#c4a0ff;--green:#a7f3df}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 "Segoe UI",system-ui,sans-serif;padding:28px}main{max-width:980px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px}header{border-bottom:1px solid var(--line);padding-bottom:18px}.brand{color:var(--purple);font-size:12px;font-weight:800;letter-spacing:.12em;margin:0 0 8px}h1{font-size:clamp(26px,4vw,38px);line-height:1.18;margin:0 0 12px}.badge{display:inline-block;color:var(--green);border:1px solid #49ad9e;background:#153732;border-radius:8px;padding:5px 12px;font-weight:700}section{border-bottom:1px solid var(--line);padding:20px 0}h2{font-size:19px;color:var(--purple);margin:0 0 12px}dl{display:grid;grid-template-columns:minmax(135px,28%) minmax(0,1fr);gap:8px 18px;margin:0}dt,th{color:var(--muted);font-weight:650;text-align:left}dd{margin:0;overflow-wrap:anywhere}p{margin:0 0 8px}.purpose{white-space:pre-wrap;overflow-wrap:anywhere}.muted{color:var(--muted)}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #352942;overflow-wrap:anywhere}th{width:32%}.fingerprint{font-family:Consolas,ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}footer{padding-top:18px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:560px){body{padding:10px}main{padding:18px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:9px}th,td{padding:6px 4px}}@media print{:root{color-scheme:light;--bg:white;--panel:white;--text:#21192c;--muted:#483956;--purple:#593d86;--line:#ccc;--green:#205b49}body{padding:0}main{border:0;padding:0}.badge{background:white}section{break-inside:avoid}tr{break-inside:avoid}}'+
  '</style></head><body><main><header><p class="brand">RED5SORCERY / DATA SCULPTOR</p><h1>Personal Suitcase Certificate</h1><span class="badge">✓ Certified</span></header>'+
- '<section aria-label="Suitcase and certification"><h2>Suitcase &amp; Certification</h2><dl>'+field("Suitcase",suitcaseName,"ds69SuitcaseName")+field("Certifier ID (self-declared)",f.certifierId,"ds47CertifierValue")+field("Project ID",f.projectId||"Not specified")+field("Certification UTC",utc)+field("Certificate UUID",uuid)+field("Certificate filename",name)+field("Validation test","CREATE_WRITE_CLOSE")+field("Result","PASS")+'</dl></section>'+
+ '<section aria-label="Suitcase and certification"><h2>Suitcase &amp; Certification</h2><dl>'+field("Suitcase",suitcaseName,"ds69SuitcaseName")+field("Certifier ID (self-declared)",f.certifierId,"ds47CertifierValue")+field("Project ID",f.projectId||"Not specified")+field("Certification UTC",format===2?utc:cp026Identity(name).iso)+field("Certificate UUID",uuid)+field("Certificate filename",name)+field("Validation test","CREATE_WRITE_CLOSE")+field("Result","PASS")+'</dl></section>'+
  '<section aria-label="Purpose"><h2>Suitcase Purpose</h2><p class="purpose" id="dsPurpose">'+h(ctx.purpose)+'</p></section><section aria-label="Supporting documentation"><h2>Supporting Documentation</h2>'+zipHtml+'</section>'+
  '<section aria-label="Execution environment"><h2>Execution Environment</h2><p class="muted">Browser-reported observations</p><table><tbody>'+table+'</tbody></table></section>'+
- '<section aria-label="Engine fingerprints"><h2>Engine Fingerprints</h2><p class="muted">SHA-256 identifiers of embedded analytical kernels; not proof of their use.</p>'+(engineRows?'<table><thead><tr><th scope="col">Kernel</th><th scope="col">SHA-256</th></tr></thead><tbody>'+engineRows+'</tbody></table>':'<p class="muted">'+h(reported(env.engineVariants))+'</p>')+'</section>'+
+ (format===2?'<section aria-label="Engine fingerprints"><h2>Engine Fingerprints</h2><p class="muted">SHA-256 identifiers of embedded analytical kernels; not proof of their use.</p>'+(engineRows?'<table><thead><tr><th scope="col">Kernel</th><th scope="col">SHA-256</th></tr></thead><tbody>'+engineRows+'</tbody></table>':'<p class="muted">'+h(reported(env.engineVariants))+'</p>')+'</section>':'')+
  '<footer id="ds47Assurance"><strong>Identity assurance:</strong> Self-declared identifier and browser-reported observations; not authentication or a digital signature.</footer>'+
  '<pre id="ds69CertificateMetadata" hidden>'+h(JSON.stringify(metadata))+'</pre></main></body></html>';
 }
@@ -56,11 +70,11 @@ cp040ParseCertificate=function(name,text){
   const id=cp026Identity(name);if(!id||id.cls!=="CER"||id.ext!=="html")throw Error("Noncanonical CERT identity");
   const doc=new DOMParser().parseFromString(text,"text/html"),node=doc.getElementById("ds69CertificateMetadata");
   if(!node)throw Error("Missing formatted certificate metadata");
-  const m=JSON.parse(node.textContent);if(m.format!==2)throw Error("Unknown certificate format");
+  const m=JSON.parse(node.textContent);if(m.format!==2&&m.format!==3)throw Error("Unknown certificate format");
   // Re-use the original purpose and ZIP rules rather than weakening them.
   const legacy=oldParse(name,oldCer(name,id.utc,id.uuid,{purpose:m.purpose,zip:m.zip}));
   const fields=D.certificateFields(m.certifierId,m.environment,m.projectId),ctx={...legacy,...fields,suitcaseName:m.suitcaseName};
-  if(legacy.legacy||text!==formattedCer(name,id.utc,id.uuid,ctx))throw Error("Formatted certificate differs from canonical generated HTML");
+  if(legacy.legacy||text!==formattedCer(name,id.utc,id.uuid,ctx,m.format))throw Error("Formatted certificate differs from canonical generated HTML");
   return ctx;
  }
  if(!text.includes('id="ds47CertifierValue"'))return oldParse(name,text);
