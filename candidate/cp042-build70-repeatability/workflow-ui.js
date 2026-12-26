@@ -1187,9 +1187,10 @@ function ds30Install() {
   }
   // Project only explicitly declared logical outputs. The guarded native
   // preflight always resolves and verifies the physical artifacts at runtime.
-  async function projectedPlan(target,model){
+  async function projectedPlan(target,model,reservations=null){
     const files=new Map(target.files.map(f=>[f.name,f])),stores=new Map(),pins=new Map(),native=new Map(),seenFiles=new Set([...files.keys()]),produced=new Map(),resolved=new Map(),exports=new Map(),usedStores=new Set();
     const key=ds30.key,actualMaps=ds33Currents(),findStore=n=>[...stores.keys()].find(k=>key(k)===key(n));
+    for await(const n of target.handle.keys())seenFiles.add(n);
     for(const m of actualMaps){
       if(findStore(m.store))throw Error("Ambiguous current Store: "+m.store);
       const rows=m.rows.filter(cp032IsCol).map(r=>({ordinal:Number(r[4]),header:r[5],alias:r[6]}));
@@ -1275,7 +1276,7 @@ function ds30Install() {
           }
           st.changed=true;
         }
-        if(j.buildCsv){const actual=ds70CsvName(seenFiles,j.output);seenFiles.add(actual);exports.set(j.name,actual);produced.set(j.output,{name:actual,headers:j.columns.slice()});}
+        if(j.buildCsv){const actual=ds70CsvName(seenFiles,j.output,{preferred:reservations?.get(j.name)});seenFiles.add(actual);exports.set(j.name,actual);produced.set(j.output,{name:actual,headers:j.columns.slice()});}
         resolved.set(j.name,j);
       }catch(e){throw Error(original.name+": "+e.message);}
     }
@@ -1342,14 +1343,14 @@ function ds30Install() {
     }finally{ds30WorkflowRefs.delete(r);}
   }
   async function runMulti(ticket,check){
-    const target=ticket.target,w=ticket.workflow,model=w.model;busy=true;ds70Cancel=false;ds70AuthorizedRun=true;executionResult=null;resetMonitor();
+    const target=ticket.target,w=ticket.workflow,model=w.model,reviewed=planStatus?.target===ticket.target?planStatus.plan:null;busy=true;ds70Cancel=false;ds70AuthorizedRun=true;executionResult=null;resetMonitor();
     monitor={multi:true,workflow:w,filename:w.filename,suitcase:target.name,start:performance.now(),end:null,phase:0,error:"",telemetry:null,id:newUuidV4(),items:model.jobs.map((job,i)=>({job,position:w.positions[i],status:"Pending"})),index:-1,outcome:"Running",request:"",preflight:false};
     const m=monitor,masterMap=new Map();monitorTimer=setInterval(paintMonitor,100);view="Workflow";selection=null;render();update();paintMonitor();
     try{
       await verifySession(ticket);m.certified=true;await scanSuitcase(target);
       if(!contextMatches(ticket)||lock())throw Error("Suitcase or Certificate changed");
-      const plan=await projectedPlan(target,model);m.preflight=true;
-      if(planStatus?.target===target&&planStatus.plan)await checkPins(target,planStatus.plan.pins);
+      const plan=await projectedPlan(target,model,reviewed?.exports);m.preflight=true;
+      if(reviewed)await checkPins(target,reviewed.pins);
       check.phase="ready";
       for(let i=0;i<m.items.length;i++){
         if(m.request)break;
@@ -1358,6 +1359,23 @@ function ds30Install() {
         try{
           await verifySession(ticket);await scanSuitcase(target);await checkPins(target,plan.pins);
           if(!contextMatches(ticket)||lock())throw Error("Suitcase or Certificate changed before Work Order");
+          if(j.buildCsv){
+            // Recheck the reservation immediately before native dispatch. If a
+            // newly occupied name is detected, allocate a new identity and
+            // update only later explicit bindings to that particular output.
+            const prior=plan.exports.get(j.name),occupied=new Set();
+            for await(const n of target.handle.keys())occupied.add(n);
+            for(const [name,n] of plan.exports)if(name!==j.name)occupied.add(n);
+            const actual=ds70CsvName(occupied,j.output,{preferred:prior});
+            if(actual!==prior){
+              plan.exports.set(j.name,actual);
+              for(const later of m.items.slice(i+1)){
+                const bound=plan.resolved.get(later.job.name);
+                if(bound.source===prior)bound.source=actual;
+                if(bound.dictionary===prior)bound.dictionary=actual;
+              }
+            }
+          }
           const inputs=await preflight(target,one);const binding=await populateWorkspace(ticket,inputs,one,masterMap);it.bound=true;
           const r=lookup(binding.masters[0].workOrders[0].id);if(!r)throw Error("Native Work Order was not populated");if(j.buildCsv)r.node.ds33.expectedOutput=plan.exports.get(j.name);
           if(m.request==="cancel"){it.status="Cancelled";break}

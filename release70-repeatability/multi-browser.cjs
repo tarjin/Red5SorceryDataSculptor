@@ -9,6 +9,9 @@ const restore={name:"Materialize exported CSV",source:"Output.csv",store:"Roundt
 const finish={name:"Roundtrip output",buildCsv:true,store:"Roundtrip",columns:["Name","ID"],expression:null,output:"Roundtrip.csv"};
 const make=(master,jobs)=>core.serialize({main:[master],procedures:[{name:master,calls:jobs.map(j=>j.name)}],subprocedures:jobs});
 const file=(name,body)=>({name,mimeType:"text/plain",buffer:Buffer.from(body)});
+const identityPattern=String.raw`\d{8}T\d{9}Z_[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.csv`;
+const versionPattern=stem=>new RegExp(stem+"_"+identityPattern);
+const newVersion=(names,previous,stem)=>{const v=names.filter(n=>!previous.includes(n)&&new RegExp("^"+versionPattern(stem).source+"$").test(n));assert.equal(v.length,1,"One new "+stem+" UTC/UUID version");return v[0]};
 (async()=>{
  const server=http.createServer((req,res)=>{
   const u=new URL(req.url,"http://localhost");let p=path.resolve(root,"."+decodeURIComponent(u.pathname));
@@ -32,7 +35,16 @@ const file=(name,body)=>({name,mimeType:"text/plain",buffer:Buffer.from(body)});
     window.qaRead=async n=>(await(await(await get()).getFileHandle(n)).getFile()).text();
    });
    await page.goto("http://127.0.0.1:"+server.address().port+"/candidate/cp042-build70-repeatability/");
-   await page.locator("#ds65-workflow-nav").waitFor({timeout:60000});await page.evaluate(async scenario=>{let rows=scenario==="cancel"||scenario==="stop"?200000:3;let b="Name,ID\n";while(rows-->0)b+=" Alpha ,1\n";await qaPut("Fixture.csv",b);if(scenario==="failure")await qaPut("Other.csv","Name,ID\nOther,9\n")},scenario);
+   await page.locator("#ds65-workflow-nav").waitFor({timeout:60000});
+   if(scenario==="files"){
+    const collision=await page.evaluate(()=>{
+      const stamp="20261226T073000123Z",first="11111111-1111-4111-8111-111111111111",second="22222222-2222-4222-8222-222222222222",third="33333333-3333-4333-8333-333333333333",now=()=>new Date("2026-12-26T07:30:00.123Z"),ids=[first,second,third];let calls=0;
+      const opts={now,uuid:()=>ids[calls++]},plain=ds70CsvName([],"Output.csv",opts),version=ds70CsvName(["output.CSV",("Output_"+stamp+"_"+first+".csv").toUpperCase(),"Output_"+stamp+"_"+second+".csv"],"Output.csv",opts);
+      const long="x".repeat(196)+".csv",shortened=ds70CsvName([long],long,{now,uuid:()=>third});
+      return {plain,version,calls,shortened,expected:"Output_"+stamp+"_"+third+".csv"};
+    });assert.equal(collision.plain,"Output.csv");assert.equal(collision.version,collision.expected);assert.equal(collision.calls,3);assert.equal(collision.shortened.length,200);assert.match(collision.shortened,new RegExp(identityPattern+"$"));console.log("PASS collision-free name, case-insensitive collision, two UUID retries, long filename bound");
+   }
+   await page.evaluate(async scenario=>{let rows=scenario==="cancel"||scenario==="stop"?200000:3;let b="Name,ID\n";while(rows-->0)b+=" Alpha ,1\n";await qaPut("Fixture.csv",b);if(scenario==="failure")await qaPut("Other.csv","Name,ID\nOther,9\n")},scenario);
    await page.locator("#chooseSuitcase").click();await page.locator("#cp040Purpose").fill("Build 70 disposable governed acceptance");await page.locator("#ds47Certifier").fill("Analyst001");await page.locator("#cp040Certify").click();
    await page.waitForFunction(()=>!document.getElementById("ds65-workflow-nav").disabled,{},{timeout:60000});await page.locator("#ds65-workflow-nav").click();
    const before=await page.evaluate(()=>qaFiles());
@@ -65,29 +77,36 @@ const file=(name,body)=>({name,mimeType:"text/plain",buffer:Buffer.from(body)});
     if(scenario==="files"||scenario==="chain"){
       const first=await page.evaluate(()=>qaRead("Output.csv")),oldNames=names.slice();
       await page.waitForFunction(()=>document.getElementById("ds70-validation").textContent.includes("passed")&&!document.getElementById("ds30-run").disabled,{},{timeout:90000});
-      assert.match(await page.locator("#ds70-validation").textContent(),/Output_1.csv/);await page.locator("#ds30-run").click();
+      const reviewed=await page.locator("#ds70-validation").textContent(),reserved=reviewed.match(versionPattern("Output"))?.[0];assert(reserved,"UTC/UUID version in preflight");
+      // Simulate a competing file occupying the chain's reserved identity
+      // before Run. Native allocation must retry without damaging that file.
+      if(scenario==="chain")await page.evaluate(n=>qaPut(n,"CONCURRENT FILE MUST SURVIVE"),reserved);
+      await page.locator("#ds30-run").click();
       await page.waitForFunction(()=>["completed","failed"].includes(document.getElementById("ds69-monitor").dataset.state),{},{timeout:120000});
       assert.equal(await page.locator("#ds69-monitor").getAttribute("data-state"),"completed",await page.locator("#ds69-monitor-error").textContent());
-      names=await page.evaluate(()=>qaFiles());assert(names.includes("Output_1.csv"));assert.equal(await page.evaluate(()=>qaRead("Output_1.csv")),first);assert.equal(await page.evaluate(()=>qaRead("Output.csv")),first);
+      names=await page.evaluate(()=>qaFiles());const second=newVersion(names,scenario==="chain"?oldNames.concat(reserved):oldNames,"Output");
+      if(scenario==="files")assert.equal(second,reserved,"Reviewed reservation reused");
+      else {assert.notEqual(second,reserved);assert.equal(await page.evaluate(n=>qaRead(n),reserved),"CONCURRENT FILE MUST SURVIVE");}
+      assert.equal(await page.evaluate(n=>qaRead(n),second),first);assert.equal(await page.evaluate(()=>qaRead("Output.csv")),first);
       assert(oldNames.every(n=>names.includes(n)),"All old physical artifacts remain");
       assert.equal(names.filter(n=>n.startsWith("__DS__RCPT__")).length,scenario==="chain"?10:6);
       const receipts=await page.evaluate(async()=>Promise.all((await qaFiles()).filter(n=>n.startsWith("__DS__RCPT__")).map(qaRead)));
-      assert(receipts.some(x=>x.includes('OUTPUT_FILENAME: "Output.csv"')&&x.includes('PUBLISHED_OUTPUT_FILENAME: "Output_1.csv"')),"Receipt requested + actual");
+      assert(receipts.some(x=>x.includes('OUTPUT_FILENAME: "Output.csv"')&&x.includes('PUBLISHED_OUTPUT_FILENAME: "'+second+'"')),"Receipt requested + actual");
       if(scenario==="chain"){
-        assert(names.includes("Roundtrip_1.csv"));assert.equal(await page.evaluate(()=>qaRead("Roundtrip_1.csv")),await page.evaluate(()=>qaRead("Roundtrip.csv")));
+        const roundtrip=newVersion(names,oldNames,"Roundtrip");assert.equal(await page.evaluate(n=>qaRead(n),roundtrip),await page.evaluate(()=>qaRead("Roundtrip.csv")));
         // Materialization Receipt records source + physical successor SMAP; the
         // downstream Build CSV Receipt records actual alias + physical base SMAP.
-        const mat=receipts.find(x=>x.includes('OPERATION: MATERIALIZE')&&x.includes('SOURCE_FILENAME: "Output_1.csv"')&&x.includes("RESULT: SUCCESS"));
+        const mat=receipts.find(x=>x.includes('OPERATION: MATERIALIZE')&&x.includes('SOURCE_FILENAME: "'+second+'"')&&x.includes("RESULT: SUCCESS"));
         assert(mat,"Second-attempt materialization records the newly published CSV");
         const map=/^SUCCESSOR_MAP_FILENAME: "([^"]+)"$/m.exec(mat)?.[1];assert(map&&names.includes(map),"Retained successor map");
-        const out=receipts.find(x=>x.includes('PUBLISHED_OUTPUT_FILENAME: "Roundtrip_1.csv"')&&x.includes('STORE_ALIAS: "Roundtrip_1"')&&x.includes('BASE_MAP_FILENAME: "'+map+'"')&&x.includes("RESULT: SUCCESS"));
+        const out=receipts.find(x=>x.includes('PUBLISHED_OUTPUT_FILENAME: "'+roundtrip+'"')&&x.includes('STORE_ALIAS: "Roundtrip_1"')&&x.includes('BASE_MAP_FILENAME: "'+map+'"')&&x.includes("RESULT: SUCCESS"));
         assert(out,"Second-attempt Build CSV binds the same new physical SMAP");console.log("PASS chained same-run physical CSV, SMAP and Receipt linkage");
       }
       else{
         await page.locator("#ds30-file").setInputFiles([file("Full.dsworkflow",make("Complete",[prep,trim,build]))]);await page.waitForFunction(()=>document.getElementById("ds70-validation").textContent.includes("passed")&&!document.getElementById("ds30-run").disabled,{},{timeout:90000});
         await page.locator("#ds30-run").click();await page.waitForFunction(()=>["completed","failed"].includes(document.getElementById("ds69-monitor").dataset.state),{},{timeout:120000});
         assert.equal(await page.locator("#ds69-monitor").getAttribute("data-state"),"completed",await page.locator("#ds69-monitor-error").textContent());
-        names=await page.evaluate(()=>qaFiles());assert(names.includes("Output_2.csv"));assert.equal(names.filter(n=>n.startsWith("__DS__RCPT__")).length,9);
+        const twice=names;names=await page.evaluate(()=>qaFiles());const third=newVersion(names,twice,"Output");assert.equal(await page.evaluate(n=>qaRead(n),third),first);assert.equal(names.filter(n=>n.startsWith("__DS__RCPT__")).length,9);
         await page.waitForFunction(()=>document.getElementById("ds70-validation").textContent.includes("passed")&&!document.getElementById("ds30-run").disabled,{},{timeout:90000});
         await page.locator("#ds30-unload").click();await page.locator("#ds46-jump-orders").click();await page.locator("#ds70-manual-orders").waitFor({state:"visible",timeout:15000});assert(await page.locator("#newOrder").isVisible());
         assert.equal(await page.locator("#tree details[data-node]").count(),0,"No duplicate imported manual drafts");
@@ -96,12 +115,12 @@ const file=(name,body)=>({name,mimeType:"text/plain",buffer:Buffer.from(body)});
         await page.locator('[data-ds46-feature="buildcsv"]').click();await page.locator("#ds46-destination").selectOption({label:"Manual CSV test"});await page.locator("#ds46-add").click();
         await page.locator("#ds33Map").selectOption({label:"Fixture"});await page.locator("#ds33All").click();await page.locator("#ds33Output").fill("Output.csv");await page.locator("#ds33Run").click();
         // Poll from the test runner, not waitForFunction's Promise truthiness.
-        const waitManualReceipt=async(n,count)=>{const until=Date.now()+90000;let state;do{
-          state=await page.evaluate(async({n,count})=>{const names=await qaFiles(),status=document.getElementById("ds33Status")?.textContent||"",receipts=names.filter(x=>x.startsWith("__DS__RCPT__"));return {names,status,ready:names.includes(n)&&receipts.length===count&&status.includes(n+" ·")&&status.includes("Receipt committed")&&!document.getElementById("ds33Run")?.disabled}},{n,count});
-          if(state.ready)return;await new Promise(r=>setTimeout(r,100));
-        }while(Date.now()<until);throw Error("Timed out waiting for manual receipt: "+n+" "+JSON.stringify(state));};
-        await waitManualReceipt("Output_3.csv",10);await page.locator("#ds33Run").click();await waitManualReceipt("Output_4.csv",11);
-        names=await page.evaluate(()=>qaFiles());assert.equal(names.filter(n=>n.startsWith("__DS__RCPT__")).length,11);const manualReceipts=await page.evaluate(async()=>Promise.all((await qaFiles()).filter(n=>n.startsWith("__DS__RCPT__")).map(qaRead)));for(const n of ["Output_3.csv","Output_4.csv"])assert(manualReceipts.some(x=>x.includes('OUTPUT_FILENAME: "Output.csv"')&&x.includes('PUBLISHED_OUTPUT_FILENAME: "'+n+'"')&&x.includes("RESULT: SUCCESS")),n+" retained successful Receipt");assert.equal(await page.evaluate(()=>qaRead("Output.csv")),first);console.log("PASS manual Build CSV auto versions Output_3.csv and Output_4.csv");
+        const waitManualReceipt=async(previous,count)=>{const until=Date.now()+90000;let state;do{
+          state=await page.evaluate(async()=>{const names=await qaFiles(),status=document.getElementById("ds33Status")?.textContent||"",receipts=names.filter(x=>x.startsWith("__DS__RCPT__"));return {names,status,receipts:receipts.length,ready:status.includes("Receipt committed")&&!document.getElementById("ds33Run")?.disabled}});
+          if(state.ready&&state.receipts===count){const n=newVersion(state.names,previous,"Output");assert(state.status.includes(n+" ·"));return n;}await new Promise(r=>setTimeout(r,100));
+        }while(Date.now()<until);throw Error("Timed out waiting for manual receipt: "+JSON.stringify(state));};
+        const manual1=await waitManualReceipt(names,10);const afterManual=await page.evaluate(()=>qaFiles());await page.locator("#ds33Run").click();const manual2=await waitManualReceipt(afterManual,11);
+        names=await page.evaluate(()=>qaFiles());assert.equal(names.filter(n=>n.startsWith("__DS__RCPT__")).length,11);const manualReceipts=await page.evaluate(async()=>Promise.all((await qaFiles()).filter(n=>n.startsWith("__DS__RCPT__")).map(qaRead)));for(const n of [manual1,manual2])assert(manualReceipts.some(x=>x.includes('OUTPUT_FILENAME: "Output.csv"')&&x.includes('PUBLISHED_OUTPUT_FILENAME: "'+n+'"')&&x.includes("RESULT: SUCCESS")),n+" retained successful Receipt");assert.equal(await page.evaluate(()=>qaRead("Output.csv")),first);console.log("PASS manual Build CSV auto versions",manual1,manual2);
       }
       console.log("PASS repeat in same Suitcase",scenario,names.filter(n=>n.endsWith(".csv")&&!n.startsWith("__DS__")));
     }
