@@ -1,0 +1,51 @@
+name: Build 69 Workflow execution monitor acceptance
+on:
+  push:
+    branches: [release/build69-workflow-monitor]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prove frozen engine boundaries, fingerprints and composition
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results69-staging
+          git diff --exit-code 93aedbc6e5b830a424cc29402152dfefb63a9911 -- app/build66 app/build67 app/build68 app/workflow-core.js app/navigation-ui.js candidate
+          (cd app && sha256sum -c SHA256SUMS.txt) | tee qa-results69-staging/asset-integrity.log
+          node release69-staging/verify-candidate.cjs | tee qa-results69-staging/composition.log
+      - name: Install pinned Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM=$(node -p 'require("playwright").chromium.executablePath()')" >> "$GITHUB_ENV"
+      - name: Start-up and navigation regression
+        run: |
+          set -euo pipefail
+          "$CHROMIUM" --version | tee qa-results69-staging/browser-version.log
+          node release69-staging/browser-acceptance.cjs 2>&1 | tee qa-results69-staging/browser.log
+      - name: Workflow execution in real Chromium
+        run: |
+          set -euo pipefail
+          node release69-staging/workflow-monitor-browser.cjs 2>&1 | tee qa-results69-staging/workflow-monitor.log
+      - name: Frequency numerical and tamper regression
+        if: always()
+        run: |
+          set -euo pipefail
+          node release69-staging/frequency-browser.cjs 2>&1 | tee qa-results69-staging/frequency.log
+      - name: Retain acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build69-workflow-monitor-acceptance
+          path: qa-results69-staging/
+          retention-days: 14
