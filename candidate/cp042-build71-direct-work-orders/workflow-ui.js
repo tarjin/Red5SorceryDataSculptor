@@ -1507,9 +1507,11 @@ ds71FinalizeMaterialization=()=>{
     #ds71-editor [hidden]{display:none!important}
     #ds71-editor .ds71-filter{display:grid;gap:7px}
     #ds71-editor .ds71-error{color:#ffc2cb}
-    #ds71-editor .ds71-usage-notes{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:8px;display:grid;gap:8px;overflow-wrap:anywhere}
-    #ds71-editor .ds71-usage-notes h3,#ds71-editor .ds71-usage-notes p{margin:0}
-    #ds71-editor .ds71-usage-notes p{line-height:1.55}
+    /* Shared Work Order guidance treatment: lavender, not execution-status teal. */
+    .ds71-usage-notes{min-width:0;padding:12px 14px;border:1px solid var(--line);border-color:color-mix(in srgb,var(--line) 68%,var(--purple) 32%);border-radius:8px;display:grid;gap:8px;overflow-wrap:anywhere;background:var(--raised);background:color-mix(in srgb,var(--raised) 95%,var(--purple) 5%)}
+    .ds71-usage-notes h3,.ds71-usage-notes p{margin:0}
+    .ds71-usage-notes h3,#ds71-editor .ds71-section-heading{color:var(--purple)}
+    .ds71-usage-notes p{color:var(--text);line-height:1.55}
   `;document.head.append(style);
   const by=id=>document.getElementById('ds71-'+id);
   function config(d,p){
@@ -1583,7 +1585,7 @@ ds71FinalizeMaterialization=()=>{
       <div class="small muted" id="ds71-source-status">${esc(d.notice||s.validationSummary||s.summary||'Select a source to inspect its headers.')}</div>
       ${p&&!p.ds71RouteReady&&!off?'<button type="button" id="ds71-inspect">Inspect Headers</button>':''}
       <label class="field"><span>Store Alias</span><input id="ds71-store" type="text" value="${esc(p?.alias||'')}"${disabled(off||!p?.ds71RouteReady)}${p?.ds71Inherited?' readonly':''}></label>
-      <div class="ds71-row"><h3>Select Columns</h3><span id="ds71-total" class="small muted" aria-live="polite"></span></div>
+      <div class="ds71-row"><h3 id="ds71-columns-heading" class="ds71-section-heading">Select Columns</h3><span id="ds71-total" class="small muted" aria-live="polite"></span></div>
       <div id="ds71-selectors"${p?.headers?'':' hidden'}>
         <div class="ds71-range"><label class="field"><span>Column numbers and ranges</span><input type="text" id="ds71-ranges" placeholder="1-10, 24, 50-55" value="${esc(d.rangeText)}"${disabled(off)}></label><div class="small muted">Use commas to separate individual numbers and inclusive ranges.</div><div id="ds71-range-error" class="ds71-error small" role="alert" hidden></div><div class="actions"><button id="ds71-all"${disabled(off)}>Select All</button><button id="ds71-clear"${disabled(off)}>Clear Selection</button></div><p class="small muted" id="ds71-limit">${ds71LimitMessage}</p></div>
         <div class="ds71-filter" style="margin-top:14px"><label class="field"><span>Filter column header names</span><input type="text" id="ds71-filter" placeholder="Search original source headers" value="${esc(d.filter)}"${disabled(off)}></label><div class="ds71-row"><span id="ds71-matches" class="small muted" aria-live="polite"></span><label><input type="checkbox" id="ds71-only"${d.only?' checked':''}${disabled(off)}> Selected only</label></div><div class="actions"><button id="ds71-select-matches">Select Matching</button><button id="ds71-deselect-matches">Deselect Matching</button></div><p id="ds71-match-limit" class="small muted" hidden>Selecting all matches would exceed 32 columns. Narrow the filter or deselect some columns.</p></div>
