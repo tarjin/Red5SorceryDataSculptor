@@ -79,7 +79,16 @@ const file=(name,body)=>({name,mimeType:"text/plain",buffer:Buffer.from(body)});
         await page.locator("#ds30-run").click();await page.waitForFunction(()=>["completed","failed"].includes(document.getElementById("ds69-monitor").dataset.state),{},{timeout:120000});
         assert.equal(await page.locator("#ds69-monitor").getAttribute("data-state"),"completed",await page.locator("#ds69-monitor-error").textContent());
         names=await page.evaluate(()=>qaFiles());assert(names.includes("Output_2.csv"));assert.equal(names.filter(n=>n.startsWith("__DS__RCPT__")).length,9);
-        await page.locator("#ds30-unload").click();await page.locator("#ds46-jump-orders").click();assert(await page.locator("#ds70-manual-orders").isVisible());assert(await page.locator("#newOrder").isVisible());
+        await page.waitForFunction(()=>document.getElementById("ds70-validation").textContent.includes("passed")&&!document.getElementById("ds30-run").disabled,{},{timeout:90000});
+        await page.locator("#ds30-unload").click();await page.locator("#ds46-jump-orders").click();await page.locator("#ds70-manual-orders").waitFor({state:"visible",timeout:15000});assert(await page.locator("#newOrder").isVisible());
+        assert.equal(await page.locator("#tree details[data-node]").count(),0,"No duplicate imported manual drafts");
+        await page.locator("#newOrder").click();await page.locator("#draftName").fill("Manual CSV test");await page.locator("#nameForm button[type=submit]").click();
+        if(!await page.locator("#ds65-feature-explorer").evaluate(e=>e.open))await page.locator("#ds65-feature-explorer > summary").click();if(!await page.locator("#ds69-filtering-group").evaluate(e=>e.open))await page.locator("#ds69-filtering-group > summary").click();
+        await page.locator('[data-ds46-feature="buildcsv"]').click();await page.locator("#ds46-destination").selectOption({label:"Manual CSV test"});await page.locator("#ds46-add").click();
+        await page.locator("#ds33Map").selectOption({label:"Fixture"});await page.locator("#ds33All").click();await page.locator("#ds33Output").fill("Output.csv");await page.locator("#ds33Run").click();
+        await page.waitForFunction(async()=> (await qaFiles()).includes("Output_3.csv")&&document.getElementById("ds33Status")?.textContent.includes("Receipt committed"),{},{timeout:90000});
+        await page.locator("#ds33Run").click();await page.waitForFunction(async()=> (await qaFiles()).includes("Output_4.csv")&&document.getElementById("ds33Status")?.textContent.includes("Receipt committed"),{},{timeout:90000});
+        names=await page.evaluate(()=>qaFiles());assert.equal(names.filter(n=>n.startsWith("__DS__RCPT__")).length,11);assert.equal(await page.evaluate(()=>qaRead("Output.csv")),first);console.log("PASS manual Build CSV auto versions Output_3.csv and Output_4.csv");
       }
       console.log("PASS repeat in same Suitcase",scenario,names.filter(n=>n.endsWith(".csv")&&!n.startsWith("__DS__")));
     }

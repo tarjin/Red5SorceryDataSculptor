@@ -1065,7 +1065,7 @@ function ds30Install() {
       r=lookup(group[0].workOrders[0].id);
     }catch(e){report("Workflow stopped: "+e.message);finishMonitor(e?.message||String(e));update();focusWorkflowWorkspace(monitor?"ds69-monitor":"ds30-status");return;}
     const j=model.jobs[0],executionApproval=approval,verifiedInputs=validation.inputs;
-    clearGuidance();executionResult=null;executionStage="Checking required files…";busy=true;
+    clearGuidance();executionResult=null;executionStage="Checking required files…";busy=true;ds70AuthorizedRun=true;
     try{
       if(monitor?.workflow===loaded&&monitor.end===null){monitor.job=j;monitor.r=r;paintMonitor();}else beginMonitor(j,r,target);
       view="Workflow";selection=null;render();update();
@@ -1178,7 +1178,7 @@ function ds30Install() {
     finally{
       if(executionResult)finishMonitor("");
       else if(monitor?.end===null)finishMonitor("No successful governed output and Receipt were confirmed.");
-      if(r)ds30WorkflowRefs.delete(r);busy=false;executionStage="";update();focusWorkflowWorkspace("ds69-monitor");
+      if(r)ds30WorkflowRefs.delete(r);ds70AuthorizedRun=false;busy=false;executionStage="";update();focusWorkflowWorkspace("ds69-monitor");
     }
   }
   function singleModel(model,j){
@@ -1286,7 +1286,7 @@ function ds30Install() {
     planStatus={state:"checking",target:suitcase};el("ds70-validation").textContent="Checking dependencies and expected outputs…";update();
     try{
       if(!certified())throw Error("Certify the selected Suitcase first");
-      await verifySession({target:suitcase,name:suitcase.certificate});const target=suitcase;await scanSuitcase(target);
+      const target=suitcase;await verifySession({target,name:target.certificate});if(epoch!==planEpoch||loaded!==w||suitcase!==target)return;await scanSuitcase(target);if(epoch!==planEpoch||loaded!==w||suitcase!==target)return;
       const plan=await projectedPlan(target,w.model);
       if(epoch!==planEpoch||loaded!==w||suitcase!==target)return;
       planStatus={state:"ready",plan,target};const versions=w.model.jobs.filter(j=>j.buildCsv&&plan.exports.get(j.name)!==j.output).map(j=>j.output+" → "+plan.exports.get(j.name));el("ds70-validation").textContent="Dependency validation passed. Runtime checks will verify actual committed artifacts."+(versions.length?" Existing CSVs will be preserved: "+versions.join("; ")+".":"");
@@ -1455,7 +1455,7 @@ function ds69FinalizePresentation(){
   manualTree.style.cssText="padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px";
   const work=document.querySelector(".workspace");work.before(manualTree);manualTree.append(tree);
   $("ds46-jump-orders").textContent="Manual Work Orders";$("ds46-jump-orders").onclick=()=>{if(ds69SessionReady()&&!lock()){navigate("Transformations");manualTree.scrollIntoView({block:"start"});}};
-  function paintManualTree(){manualTree.hidden=view!=="Transformations";$("ds46-master").hidden=view!=="Transformations";}
+  function paintManualTree(){manualTree.hidden=view!=="Transformations";$("ds46-master").hidden=view!=="Transformations";$("ds46-jump-orders").disabled=lock()||!ds69SessionReady();}
   paintManualTree();
   const label=document.createElement("div");label.id="ds69-manual-heading";label.className="sidehead eyebrow";label.textContent="Create Workflow Manually";label.setAttribute("role","heading");label.setAttribute("aria-level","3");prep.before(label);
   const validatorView="Validate UTF-8 CSV Source",csv=document.getElementById("ds65-csv-nav");
