@@ -1,0 +1,1509 @@
+// Build 70 plan and local HELP renderer. Existing native operation kernels remain unchanged.
+let ds70Cancel=false;
+function ds70Compose(files,core){
+  if(!files.length)return {text:"",model:null,positions:[]};
+  const main=[],procedures=[],subprocedures=[],positions=[],used=new Set();
+  const unique=n=>{let r=n,i=2;while(used.has(core.key(r))){const t=" ("+(i++)+")";r=n.slice(0,120-t.length).trimEnd()+t}used.add(core.key(r));return r};
+  for(let fi=0;fi<files.length;fi++){
+    const {model}=files[fi],renames=new Map();
+    for(const p of [...model.procedures,...model.subprocedures])renames.set(core.key(p.name),unique(p.name));
+    for(const n of model.main){
+      const p=model.procedures.find(q=>core.key(q.name)===core.key(n)),name=renames.get(core.key(n));
+      main.push(name);procedures.push({...p,name,calls:p.calls.map(c=>renames.get(core.key(c)))});
+      for(const c of p.calls){const j=model.subprocedures.find(x=>core.key(x.name)===core.key(c));subprocedures.push({...j,name:renames.get(core.key(c))});positions.push({file:fi,filename:files[fi].filename,original:j.name,master:p.name});}
+    }
+  }
+  const text=files.length===1?files[0].text:core.serialize({main,procedures,subprocedures});
+  if(new TextEncoder().encode(text).length>core.LIMIT)throw Error("Combined workflow exceeds the 1 MiB language limit");
+  return {text,model:core.parse(text),positions};
+}
+function ds70HelpHtml(e){
+ const E=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+ const keyValues=Object.entries(e.identification).map(([k,v])=>"<dt>"+E(k)+"</dt><dd>"+E(v)+"</dd>").join("");
+ const checks=Object.entries(e.checks).map(([k,v])=>"<tr><th scope='row'>"+E(k)+"</th><td>"+E(v)+"</td></tr>").join("");
+ const block=(title,value)=>"<details><summary>"+E(title)+"</summary><pre>"+E(value||"Not available")+"</pre></details>";
+ return "<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Data Sculptor — HELP</title><style>body{font:16px system-ui;background:#141218;color:#f0eaf7;margin:0}main{max-width:900px;margin:auto;padding:24px}h1,h2,summary{color:#c4a0ff}dl{display:grid;grid-template-columns:minmax(130px,1fr) 2fr;gap:8px}dt,th{text-align:left;color:#c4a0ff}dd{margin:0;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #544764}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#211d28;padding:12px}details{border:1px solid #544764;padding:12px;margin:12px 0}footer{margin-top:24px}</style><main><h1>Data Sculptor — HELP</h1><p>Execution halted</p><dl>"+keyValues+"</dl><h2>Diagnostic checklist</h2><table>"+checks+"</table><h2>Failure details</h2><pre>"+E(e.error)+"</pre><h2>Execution outcome</h2><pre>"+E(e.outcome)+"</pre>"+block("DS-STEPS",e.steps)+block("Execution Console",e.log)+block("Performance Console",e.perf)+"<h2>AI Assistance</h2><p>Review this report for sensitive information before providing it to an AI of your choice. Nothing is transmitted automatically.</p><pre>Please review this Red5Sorcery Data Sculptor HELP report. Explain why the Work Order failed, what has been preserved and what steps I should take to resolve the problem. Distinguish confirmed findings from possible causes.</pre><footer>Powered by Red5Sorcery Data Sculptor</footer></main></html>";
+}
+
+/* Injected once inside the frozen CP042 runtime closure. Existing engine functions
+   remain private; this adapter never interprets source text as JavaScript. */
+const ds30 = ds30Core();
+const ds30WorkflowRefs = new WeakSet();
+let ds30ManualStart=()=>{},ds30ManualSuccess=()=>{},ds69NativeProgress=()=>{},ds69RefreshGate=()=>{};
+function ds69SessionReady(){return !!globalThis.DS47UI?.isActive(suitcase);}
+
+let ds31WorkspaceChanged=()=>{},ds31ImportedRun=()=>false,ds31ManualStart=()=>{},ds31ManualSuccess=()=>{},ds31ManualAvailable=()=>false;
+// Presentation only: the existing DS-WORKFLOW parser remains the sole validator.
+// Preserve every original character (including whitespace, escaped quotes and
+// doubled closing braces). Never interpret imported text as HTML.
+function ds30PreviewTokens(text) {
+  const structure=new Set(["REQUIRES","BEGIN","END","PROCEDURE","SUBPROCEDURE","MASTER","WORK","ORDER"]);
+  const commands=new Set(["FILE","CALL","EXECUTE","SOURCE","STORE","KEEP","COLUMN","MATERIALIZE","USE","NORMALIZE","DATETIME","USING","TRIM","MERGE","SPLIT","CALCULATE","COLUMNS","CONFIGURATION","REPLACE","VALUES","SHA256","WHITESPACE","PRESERVE","LEADING","TRAILING","BOTH","DESCRIBE","GROUP","BY","REPORT","DISTRIBUTION","SETTINGS","GENERATE","FILTER","TEXT","NUMERIC","BLANK","EXCEPTION","COMBINE","MASKS","APPLY","OUTPUT","BUILD","CSV","EQUALS","NOT_EQUALS","CONTAINS","NOT_CONTAINS","STARTS_WITH","ENDS_WITH","NOT_STARTS_WITH","NOT_ENDS_WITH","GREATER_THAN","AT_LEAST","LESS_THAN","AT_MOST","BETWEEN","AFTER","BEFORE","ON_OR_AFTER","ON_OR_BEFORE","IS_EMPTY","IS_NOT_EMPTY","IS_BLANK","IS_NOT_BLANK","IS_CODE","AND","OR","NOT","AND_NOT","XOR","CASE","SENSITIVE","INSENSITIVE","FROM","THROUGH"]);
+  const modifiers=new Set(["AS","ALL","AUTOMATIC","PREFER","DMY","MDY","FORMAT","EXCEL"]);
+  // Scan individual lexical starts; skip quotes/comments as a whole so their
+  // contents can never be styled as commands or numbers.
+  const starts=/[{';]|[A-Za-z0-9_]+/g;
+  const tokens=[];let cursor=0,match;
+  while((match=starts.exec(text))!==null){
+    const start=match.index,raw=match[0];
+    if(start>cursor)tokens.push(["plain",text.slice(cursor,start)]);
+    let end=starts.lastIndex,kind="plain";
+    if(raw==="{"||raw==="'"){
+      const delimiter=raw==="{"?"}":"'";
+      kind=raw==="{"?"comment":"string";
+      while(end<text.length){
+        const next=text.indexOf(delimiter,end);
+        if(next<0){end=text.length;break;}
+        end=next+1;
+        if(text[end]===delimiter){end++;continue;}
+        break;
+      }
+      starts.lastIndex=end;
+    }else if(raw===";")kind="punctuation";
+    else {
+      const word=raw.toUpperCase();
+      kind=structure.has(word)?"structure":commands.has(word)?"command":modifiers.has(word)?"modifier":/^[0-9]+$/.test(raw)?"number":"plain";
+    }
+    tokens.push([kind,text.slice(start,end)]);
+    cursor=end;
+  }
+  if(cursor<text.length)tokens.push(["plain",text.slice(cursor)]);
+  return tokens;
+}
+const ds30PreviewCache=new WeakMap();
+function ds30PaintPreview(out,text,diagnostic=false){
+  const cached=ds30PreviewCache.get(out);
+  if(cached&&cached.text===text&&cached.diagnostic===diagnostic)return;
+  const fragment=document.createDocumentFragment();
+  for(const [kind,value] of diagnostic?[["diagnostic",text]]:ds30PreviewTokens(text)){
+    if(kind==="plain"){fragment.append(document.createTextNode(value));continue;}
+    const span=document.createElement("span");
+    span.className="ds30-token-"+kind;
+    span.textContent=value;
+    fragment.append(span);
+  }
+  out.replaceChildren(fragment);
+  ds30PreviewCache.set(out,{text,diagnostic});
+}
+// Console presentation: no changes to appendLog, dsPerfRender, copy handlers,
+// retained report arrays, engine clocks, governed files, or execution authorization.
+const ds30ConsoleColors=Object.freeze({
+  timestamp:"#a69ab6",structure:"#d7b6ff",label:"#d7b6ff",info:"#a5ceff",
+  success:"#91eed9",warning:"#ffd28b",error:"#ffc2cb",number:"#a5ceff",
+  string:"#ffd28b",muted:"#aebfb4"
+});
+function ds30ConsoleStatus(word){
+  const status=word.trim().toUpperCase();
+  if(/^(?:SUCCESS|PASS|PASSED|COMMITTED|PUBLISHED|REUSED|READY|COMPLETED)$/.test(status))return "success";
+  if(/^(?:FAIL|FAILED|FAILURE|ERROR|REFUSED|DENIED|FATAL)$/.test(status))return "error";
+  if(/^(?:WARN|WARNING|CANCEL|CANCELLED|CANCELED|INCOMPLETE|DEPRECATED|SKIPPED)$/.test(status))return "warning";
+  if(/^(?:INFO|RUNNING|STARTED|DEBUG|TRACE)$/.test(status))return "info";
+  return null;
+}
+function ds30ConsoleTokens(text,mode){
+  const tokens=[];
+  const put=(kind,value)=>{
+    if(!value)return;
+    const prior=tokens[tokens.length-1];
+    if(prior?.[0]===kind)prior[1]+=value;else tokens.push([kind,value]);
+  };
+  function body(value){
+    // Recognize complete status words and quantities, not digits embedded in
+    // filenames, version strings or UUIDs. Negative outcome phrases take
+    // precedence; the colour is a lexical cue, never an execution verdict.
+    const pattern=/\b(?:no (?:PASS|SUCCESS) claimed|no Run invoked|NOT (?:COMMITTED|PUBLISHED|SUCCESSFUL))\b|\b(?:PASS|PASSED|SUCCESS|COMMITTED|PUBLISHED|REUSED|COMPLETED|FAIL|FAILED|FAILURE|ERROR|REFUSED|DENIED|FATAL|WARN|WARNING|CANCELLED|CANCELED|INCOMPLETE|DEPRECATED|SKIPPED)\b|(?<![\w.\-])[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][+-]?\d+)?(?:[ \t]*(?:MiB\/s|GiB\/s|KiB\/s|GiB|MiB|KiB|bytes?|rows?|columns?|ms|s|%))?(?![\w.\-])/g;
+    let end=0;
+    for(const m of value.matchAll(pattern)){
+      put("plain",value.slice(end,m.index));
+      const part=m[0];
+      const kind=/^(?:no |NOT )/.test(part)?"warning":ds30ConsoleStatus(part)||"number";
+      put(kind,part);end=m.index+part.length;
+    }
+    put("plain",value.slice(end));
+  }
+  // Split by LF but preserve the delimiter and any CR exactly.
+  const lines=text.split("\n");
+  for(let i=0;i<lines.length;i++){
+    const original=lines[i],cr=original.endsWith("\r")?"\r":"";
+    let line=cr?original.slice(0,-1):original;
+    const stamp=line.match(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z(?=\s|$)/);
+    if(stamp){put("timestamp",stamp[0]);line=line.slice(stamp[0].length);}
+    if(mode==="execution"){
+      const tag=line.match(/^([ \t]*)(\[([^\]\r\n]+)\])/);
+      if(tag){put("plain",tag[1]);put(ds30ConsoleStatus(tag[3])||"label",tag[2]);line=line.slice(tag[0].length);}
+      body(line);
+    }else if(stamp){
+      const result=line.match(/(\s·\s)([A-Za-z]+)$/);
+      const kind=result&&ds30ConsoleStatus(result[2]);
+      if(kind){put("plain",line.slice(0,result.index)+result[1]);put(kind,result[2]);}
+      else body(line);
+    }else if(/^(?:MEMORY|PROCESSING|PHASE WALL TIMES(?: \([^)]*\))?)$/.test(line)){
+      put("structure",line);
+    }else if(/^=+$/.test(line)){
+      put("muted",line);
+    }else {
+      const field=line.match(/^([^:\r\n]{1,140})(:)([ \t]*)(.*)$/);
+      if(field){
+        put("label",field[1]);put("plain",field[2]+field[3]);
+        if(field[1]==="Source")put("string",field[4]);
+        else if(/^(?:Unavailable|N\/A|Not available|Not measured)$/i.test(field[4]))put("muted",field[4]);
+        else body(field[4]);
+      }else if(line==="No completed operations yet.")put("muted",line);
+      else body(line);
+    }
+    put("plain",cr+(i<lines.length-1?"\n":""));
+  }
+  return tokens;
+}
+function ds30ConsolePaletteCss(scope=""){
+  return Object.entries(ds30ConsoleColors).map(([kind,color])=>scope+".ds30-log-"+kind+"{color:"+color+";"+(["structure","label","success","warning","error"].includes(kind)?"font-weight:600;":"")+"}").join("\n");
+}
+function ds30ConsolePaint(out,text,mode){
+  const fragment=document.createDocumentFragment();
+  for(const [kind,value] of ds30ConsoleTokens(text,mode)){
+    if(kind==="plain"){fragment.append(document.createTextNode(value));continue;}
+    const span=document.createElement("span");span.className="ds30-log-"+kind;span.textContent=value;fragment.append(span);
+  }
+  out.replaceChildren(fragment);
+}
+function ds30ConsoleEscape(text){
+  return String(text).replace(/[&<>"'\r]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;","\r":"&#13;"}[ch]));
+}
+function ds30ConsoleReportHtml(text,mode,exportedUtc){
+  const title=mode==="performance"?"Performance Console":"Execution Console";
+  const body=ds30ConsoleTokens(text,mode).map(([kind,value])=>kind==="plain"?ds30ConsoleEscape(value):'<span class="ds30-log-'+kind+'">'+ds30ConsoleEscape(value)+'</span>').join("");
+  return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>Data Sculptor · '+title+'</title><style>'+
+    'html{color-scheme:dark;background:#0b0910;color:#eee8f4;font:14px/1.5 "Segoe UI",system-ui,sans-serif}body{margin:24px}main{max-width:1400px;margin:auto}header{border-bottom:1px solid #544764;padding:0 0 14px;margin:0 0 16px}.brand{margin:0;color:#c4a0ff;font-size:12px;font-weight:700;letter-spacing:.08em}h1{font-size:26px;margin:3px 0}p.meta{color:#c3b7d5;margin:4px 0}pre{margin:0;padding:16px;border:1px solid #544764;border-radius:8px;background:#15121d;color:#eee8f4;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;user-select:text}code{font:inherit}'+
+    ds30ConsolePaletteCss()+'</style></head><body><main><header><p class="brand">RED5SORCERY DATA SCULPTOR</p><h1>'+title+'</h1><p class="meta">CP042 · Build 35 · Exported '+ds30ConsoleEscape(exportedUtc)+'</p><p class="meta">Retained console contents · UTC · newest first</p></header><pre id="console-report"><code>'+body+'</code></pre></main></body></html>';
+}
+function ds30ConsoleDownload(out,mode,status){
+  try{
+    const stamp=new Date().toISOString();
+    const text=out.textContent; // snapshot at the explicit export click
+    const kind=mode==="performance"?"Performance":"Execution";
+    const filename="DS_"+kind+"_Console_Build31_"+stamp.replace(/[-:.]/g,"")+".html";
+    const href=URL.createObjectURL(new Blob([ds30ConsoleReportHtml(text,mode,stamp)],{type:"text/html;charset=utf-8"}));
+    const a=document.createElement("a");a.href=href;a.download=filename;document.body.append(a);
+    try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);}
+    status.textContent="HTML export requested: "+filename;
+  }catch(e){status.textContent="HTML export refused: "+e.message;}
+}
+function ds30InstallConsolePresentation(){
+  // Modern browsers support MutationObserver. If the console is absent or
+  // this is a compatibility harness, leave the original console unchanged.
+  if(typeof MutationObserver!=="function")return;
+  const configs=[
+    {mode:"execution",outId:"log",copyId:"executionCopy"},
+    {mode:"performance",outId:"perfLog",copyId:"perfCopy"}
+  ];
+  const style=document.createElement("style");
+  style.textContent=ds30ConsolePaletteCss("#log ")+ds30ConsolePaletteCss("#perfLog ");
+  document.body.append(style);
+  for(const {mode,outId,copyId} of configs){
+    const out=document.getElementById(outId),copy=document.getElementById(copyId);
+    if(!out||!copy||!copy.parentElement)continue;
+    const details=out.closest("details");if(!details)continue;
+    const id="ds30-"+mode+"-export-html";
+    if(document.getElementById(id))continue;
+    const button=document.createElement("button");button.type="button";button.id=id;
+    button.textContent="Export as HTML";button.setAttribute("aria-label","Export "+mode+" console as HTML");
+    button.style.marginLeft="8px";button.disabled=!!copy.disabled;
+    const status=document.createElement("span");status.className="small muted";status.id=id+"-status";status.setAttribute("role","status");status.style.marginLeft="8px";
+    copy.parentElement.insertBefore(button,copy.nextSibling);copy.parentElement.insertBefore(status,button.nextSibling);
+    button.onclick=()=>{if(!copy.disabled)ds30ConsoleDownload(out,mode,status);};
+    let dirty=true,pending=false;
+    const frame=typeof requestAnimationFrame==="function"?requestAnimationFrame:cb=>setTimeout(cb,0);
+    function sync(){
+      button.disabled=!!copy.disabled;
+      // No tokenization while the console is collapsed; only paint on a
+      // UI frame, coalescing multiple updates from the existing renderers.
+      if(!details.open||pending||!dirty)return;
+      pending=true;
+      frame(()=>{
+        pending=false;if(!details.open||!dirty)return;
+        const text=out.textContent,top=out.scrollTop,left=out.scrollLeft;
+        dirty=false;
+        observer.disconnect();
+        try{ds30ConsolePaint(out,text,mode);out.scrollTop=top;out.scrollLeft=left;}
+        finally{observe();}
+      });
+    }
+    const observer=new MutationObserver(records=>{
+      if(records.some(r=>r.target!==copy))dirty=true;
+      sync();
+    });
+    function observe(){
+      observer.observe(out,{childList:true,characterData:true,subtree:true});
+      observer.observe(copy,{attributes:true,attributeFilter:["disabled"]});
+    }
+    observe();details.addEventListener("toggle",sync);sync();
+  }
+}
+
+function ds30Install() {
+  const panel = document.createElement("section");
+  panel.id = "ds30-workflow";
+  panel.setAttribute("aria-label","Workflow");
+  panel.style.cssText="border:1px solid #544764;border-radius:10px;margin:12px 18px;padding:14px;background:var(--panel,#17131f);";
+  panel.innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2 style="margin:0;font-size:19px">Workflow</h2>
+      <a id="ds30-ai-assistance" href="ai/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;color:#a7f3df;background:#163b38;border:1px solid #49ad9e;border-radius:7px;padding:8px 13px;text-decoration:none;font-weight:600"><span aria-hidden="true" style="color:#75e6cc">✦</span> AI Assistance</a>
+      <div style="min-width:0;flex:1"><strong style="color:#a7f3df">Create workflows with the help of your AI of choice.</strong><div class="small muted">Author anywhere. Execute locally.</div></div>
+    </div>
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+      <div role="group" aria-label="Workflow file actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <button type="button" id="ds30-open" class="primary">Open Workflow Files</button>
+        <button type="button" id="ds70-add" hidden>Add Workflow Files</button>
+        <button type="button" id="ds30-view" style="border-color:#a78bfa">View Workflow</button>
+        <button type="button" id="ds30-export">Export Workflow</button>
+        <button type="button" id="ds30-run" class="primary" hidden disabled>Run Workflow</button>
+        <button type="button" id="ds30-unload" hidden>Close Workflow</button>
+      </div>
+      <input type="file" id="ds30-file" accept=".dsworkflow,.txt,text/plain" multiple hidden>
+    </div>
+    <p style="margin:12px 0 0;color:#e2d8f0;font-weight:600">Open a workflow &nbsp;→&nbsp; Run Workflow</p>
+    <div id="ds30-drop" tabindex="0" role="button" aria-label="Open or drop a workflow file" style="margin-top:12px;border:2px dashed #9c86b8;border-radius:8px;min-height:112px;box-sizing:border-box;padding:20px;display:flex;align-items:center;justify-content:center;background:rgba(156,134,184,.035);text-align:center;cursor:pointer">Drop a .dsworkflow file here</div>
+    <p id="ds30-status" role="status" aria-live="polite" class="small" style="margin:8px 0 0">Certify a Personal Suitcase before opening, running or editing a Workflow.</p>
+    <section id="ds69-monitor" hidden tabindex="-1" aria-labelledby="ds69-monitor-title" style="margin-top:14px;padding:18px;border:1px solid #786391;border-radius:10px;background:#18131f;overflow-wrap:anywhere">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <h3 id="ds69-monitor-title" style="margin:0;font-size:21px">Running Workflow</h3>
+        <strong id="ds69-monitor-state" role="status" style="color:#c4a0ff">In progress</strong>
+      </div>
+      <p id="ds69-monitor-target" class="small muted" style="margin:6px 0 14px"></p>
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <span id="ds69-monitor-label" class="small muted">Work Orders completed</span><strong id="ds69-monitor-count"></strong>
+      </div>
+      <progress id="ds69-monitor-progress" aria-labelledby="ds69-monitor-label" max="1" value="0"></progress>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <span id="ds69-current-label" class="small muted">Current phase</span><strong id="ds69-current-count"></strong>
+      </div>
+      <progress id="ds69-current-progress" aria-labelledby="ds69-current-label" max="1"></progress>
+      <div class="ds69-metrics">
+        <div><span class="small muted">Elapsed time</span><div id="ds69-monitor-time" style="font-size:26px;font-weight:700;font-variant-numeric:tabular-nums">00:00:00</div></div>
+        <div id="ds69-current-step-metric"><span class="small muted">Current step</span><div id="ds69-monitor-current" style="font-weight:600"></div></div>
+      </div>
+      <ol class="ds69-steps" aria-label="Workflow execution stages">
+        <li><span>Check certified Suitcase and required files</span><strong id="ds69-check-state"></strong></li>
+        <li><span id="ds69-work-name"></span><strong id="ds69-work-state"></strong></li>
+      </ol>
+      <p id="ds69-monitor-detail" class="small muted" style="margin:10px 0 0"></p>
+      <p id="ds69-monitor-error" role="alert" hidden style="margin:10px 0 0;color:#ffc2cb"></p>
+      <div id="ds70-monitor-list" aria-label="Work Order outcomes" style="margin-top:12px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button id="ds70-cancel" type="button" hidden>Cancel Immediately</button>
+        <button id="ds70-stop" type="button" hidden>Stop After Current Work Order Completes</button>
+        <button id="ds70-help" type="button" hidden>View Help</button>
+      </div>
+    </section>
+    <section id="ds30-manual-result" hidden aria-label="Last GUI Work Order workflow" style="margin-top:14px;padding:16px;border:1px solid #49ad9e;border-radius:10px;background:#12332e;color:#e4fff4">
+      <h3 style="margin:0 0 8px;color:#a7f3df">Last GUI Work Order</h3>
+      <p id="ds30-manual-summary" role="status" style="margin:0 0 10px"></p>
+      <div role="group" aria-label="Executed GUI workflow actions" style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" id="ds30-manual-view">View Workflow</button>
+        <button type="button" id="ds30-manual-export">Export Workflow</button>
+      </div>
+      <div id="ds30-manual-preview-box" hidden style="margin-top:10px">
+        <pre id="ds30-manual-preview" class="ds30-code-preview" tabindex="0" role="region" aria-label="Executed GUI workflow (read only)" style="min-height:240px"></pre>
+      </div>
+    </section>
+    <div id="ds30-loaded" hidden style="margin-top:12px">
+      <div style="display:flex;justify-content:space-between;gap:8px"><strong>Execution Order</strong><span id="ds70-file-count"></span></div>
+      <div id="ds70-queue" aria-label="Ordered workflow files"></div>
+      <p id="ds70-validation" role="status" class="small"></p>
+      <div style="margin-top:10px"><strong>Required Suitcase files</strong><ul id="ds30-dependencies" aria-label="Required Suitcase files" style="margin:4px 0 8px;padding-left:24px"></ul></div>
+      <p id="ds30-plan" class="small cert-warn" hidden></p>
+      <div id="ds30-outline" aria-label="Workflow Work Orders"></div>
+    </div>
+    <dialog id="ds30-workflow-viewer" aria-labelledby="ds30-viewer-title" style="width:min(1040px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);box-sizing:border-box;overflow:auto;padding:20px;border:1px solid #786391;border-radius:12px;background:var(--panel,#17131f);color:#eee8f4">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div><h2 id="ds30-viewer-title" style="margin:0;font-size:22px">View Workflow</h2><p id="ds30-viewer-filename" class="small muted" style="margin:4px 0;overflow-wrap:anywhere"></p></div>
+        <button type="button" id="ds30-viewer-close" autofocus>Close</button>
+      </div>
+      <div role="group" aria-label="Workflow version" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px">
+        <button type="button" id="ds30-view-original" aria-pressed="true">Original Workflow</button>
+        <button type="button" id="ds30-view-current" aria-pressed="false">Current Workflow</button>
+      </div>
+      <p id="ds30-viewer-description" class="small muted" style="margin:8px 0"></p>
+      <pre id="ds30-preview" class="ds30-code-preview" tabindex="0" role="region" aria-label="Original workflow script (read only)" style="height:clamp(220px,54vh,620px);max-height:none;resize:vertical;white-space:pre;overflow-wrap:normal;font-size:14px"></pre>
+      <pre id="ds30-current-preview" hidden class="ds30-code-preview" tabindex="0" role="region" aria-label="Current workflow script (read only)" style="height:clamp(220px,54vh,620px);max-height:none;resize:vertical;white-space:pre;overflow-wrap:normal;font-size:14px"></pre>
+      <p id="ds30-viewer-error" hidden role="status" style="margin:8px 0;color:#ffc2cb;overflow-wrap:anywhere"></p>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px">
+        <button type="button" id="ds30-viewer-copy" class="primary">Copy Workflow</button>
+        <p id="ds30-viewer-copy-status" role="status" aria-live="polite" class="small" style="margin:0"></p>
+      </div>
+    </dialog>`;
+  const layout=document.querySelector(".layout");
+  if(!layout)throw Error("Build 30 Workspace layout anchor missing");
+  layout.before(panel);
+  // Match required-state attention colors for Suitcase Purpose and Certifier ID; Project ID stays neutral.
+  const purposeStyle=document.createElement("style");
+  purposeStyle.textContent=`
+    #ds30-workflow [hidden],#ds69-monitor[hidden],#ds69-monitor [hidden]{display:none!important}
+    #ds69-monitor:focus-visible{outline:2px solid #c4a0ff;outline-offset:3px}
+    :is(#ds69-monitor-progress,#ds69-current-progress){display:block;width:100%;height:12px;accent-color:#a78bfa;margin:8px 0 16px;border:0;border-radius:8px;overflow:hidden;background:#342943}
+    :is(#ds69-monitor-progress,#ds69-current-progress)::-webkit-progress-bar{background:#342943;border-radius:8px}
+    :is(#ds69-monitor-progress,#ds69-current-progress)::-webkit-progress-value{background:#a78bfa;border-radius:8px}
+    #ds69-monitor[data-state="completed"] :is(#ds69-monitor-progress,#ds69-current-progress)::-webkit-progress-value{background:#49ad9e}
+    #ds69-current-progress:indeterminate::-webkit-progress-bar{background:linear-gradient(90deg,#342943 0%,#a78bfa 45%,#342943 90%);background-size:220% 100%;animation:ds69Pulse 1.7s linear infinite}
+    @keyframes ds69Pulse{from{background-position:160% 0}to{background-position:-60% 0}}
+    @media(prefers-reduced-motion:reduce){#ds69-current-progress:indeterminate::-webkit-progress-bar{animation:none}}
+    .ds69-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px;margin-bottom:12px}
+    .ds69-steps{list-style:none;margin:0;padding:0;border-top:1px solid #544764}
+    .ds69-steps li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid #544764}
+    .ds69-steps strong{white-space:nowrap;font-size:13px}
+    .ds69-steps [data-state="completed"]{color:#a7f3df}
+    .ds69-steps [data-state="running"]{color:#d7b6ff}
+    .ds69-steps [data-state="failed"]{color:#ffc2cb}
+    .ds69-steps [data-state="pending"]{color:#aaa0b8}
+    #ds30-workflow-viewer::backdrop {background:rgba(0,0,0,.72);}
+    #ds30-workflow-viewer textarea[hidden], #ds30-workflow-viewer [hidden] {display:none!important;}
+    #ds30-workflow-viewer button[aria-pressed="true"] {background:#352547;border-color:#a78bfa;color:#fff;}
+    :is(#cp040Purpose,#ds47Certifier)[aria-invalid="true"] { background:#2c2115; color:#fff0d1; border:2px solid #d9ad68; }
+    :is(#cp040Purpose,#ds47Certifier)[aria-invalid="true"]::placeholder { color:#cbb48d; opacity:1; }
+    :is(#cp040Purpose,#ds47Certifier)[aria-invalid="false"] { background:#132824; color:#e5fff6; border:2px solid #49ad9e; }
+    #cp040Context label.field:has(:is(#cp040Purpose,#ds47Certifier)[aria-invalid="true"]) > span { color:#f4c981; }
+    #cp040Context label.field:has(:is(#cp040Purpose,#ds47Certifier)[aria-invalid="false"]) > span { color:#a7f3df; }
+    #cp040Context label.field:has(#ds47Certifier[aria-invalid="true"]) > #ds47Current { color:#f4c981; }
+    #cp040Context label.field:has(#ds47Certifier[aria-invalid="false"]) > #ds47Current { color:#a7f3df; }
+    :is(#cp040Purpose,#ds47Certifier)[aria-invalid="true"]:focus-visible { outline:2px solid #f4c981; outline-offset:2px; }
+    :is(#cp040Purpose,#ds47Certifier)[aria-invalid="false"]:focus-visible { outline:2px solid #a7f3df; outline-offset:2px; }
+  `;
+  panel.append(purposeStyle);
+  const previewStyle=document.createElement("style");
+  previewStyle.textContent=`
+    .ds30-code-preview { box-sizing:border-box; width:100%; min-height:150px; max-height:440px; overflow:auto; margin:8px 0 0; padding:12px; border:1px solid #544764; border-radius:7px; background:#15121d; color:#eee8f6; font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4; user-select:text; }
+    .ds30-code-preview:focus-visible { outline:2px solid #a7f3df; outline-offset:2px; }
+    .ds30-code-preview .ds30-token-structure { color:#d7b6ff; font-weight:600; }
+    .ds30-code-preview .ds30-token-command { color:#91eed9; font-weight:600; }
+    .ds30-code-preview .ds30-token-modifier { color:#a5ceff; }
+    .ds30-code-preview .ds30-token-string { color:#ffd28b; }
+    .ds30-code-preview .ds30-token-number { color:#a5ceff; }
+    .ds30-code-preview .ds30-token-comment { color:#aebfb4; font-style:italic; }
+    .ds30-code-preview .ds30-token-punctuation { color:#c3b7d5; }
+    .ds30-code-preview .ds30-token-diagnostic { color:#ffc2cb; }
+  `;
+  panel.append(previewStyle);
+  for(const b of document.querySelectorAll(".nav-coming"))if(/Master Script (Import|Export)/.test(b.textContent))b.remove();
+  let manualResult=null;const executedSnapshots=new WeakMap();
+  let invalidSessionCertificate=null;
+  let loaded=null,busy=false,reading=false,choosing=false,certRequest=null,approval=null,validation=null,executionResult=null,executionStage="",serial=0,importError="",pendingFilename="";
+  const el=id=>document.getElementById(id);
+  const report=msg=>{el("ds30-status").textContent=msg;};
+  // Presentation only. The two milestones are actual guarded preflight and
+  // actual Work Order execution (including its retained Receipt). Never
+  // simulate row progress or report success before the existing runner does.
+  let monitor=null,monitorTimer=null,queue=[],appendFiles=false,planStatus=null,planEpoch=0;
+  const clock69=ms=>{const sec=Math.max(0,Math.floor(ms/1000));return [Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,"0")).join(":");};
+  function resetMonitor(){
+    clearInterval(monitorTimer);monitorTimer=null;monitor=null;ds70Cancel=false;el("ds69-monitor").hidden=true;el("ds70-monitor-list").replaceChildren();el("ds70-help").hidden=true;el("ds70-cancel").hidden=true;el("ds70-stop").hidden=true;
+  }
+  function monitorText(id,text){const node=el(id);if(node.textContent!==text)node.textContent=text;}
+  function monitorStep(id,status){
+    const node=el(id);node.dataset.state=status;monitorText(id,({completed:"✓ Completed",running:"Running…",pending:"Pending",failed:"Failed"})[status]);
+  }
+  // Only engine-reported counters can establish a determinate phase.
+  // The clock and indeterminate animation never fabricate completion.
+  ds69NativeProgress=(p,phase,done,total,unit,detail)=>{
+    if(!monitor||monitor.phase!==1||monitor.end!==null||!busy)return;
+    const measured=unit&&Number.isSafeInteger(Number(done))&&Number.isSafeInteger(Number(total))&&Number(total)>0&&Number(done)>=0&&Number(done)<=Number(total);
+    monitor.telemetry={phase:String(phase),detail:detail||String(phase),done:measured?Number(done):null,total:measured?Number(total):null,unit:measured?unit:null};
+    // Byte events are already throttled by the native worker. Paint them as
+    // they arrive, so even short runs expose genuine intermediate counters.
+    if(measured&&(unit==="source bytes"||unit==="SRID bytes"))paintMonitor();
+  };
+  function paintPhase(m,finished,failed){
+    const bar=el("ds69-current-progress"),t=m.telemetry;
+    const phase=finished?(failed?"Execution stopped":"Execution progress"):m.phase===0?"Verifying certified inputs and configuration":t?.phase||"Preparing governed Work Order";
+    const measured=!finished&&m.phase===1&&t?.unit;
+    monitorText("ds69-current-label",phase);
+    if(finished){bar.max=1;bar.value=failed?0:1;monitorText("ds69-current-count",failed?"Stopped":"Complete");}
+    else if(measured){
+      bar.max=t.total;bar.value=t.done;
+      const percent=(100*t.done/t.total).toFixed(1);
+      monitorText("ds69-current-count",t.done.toLocaleString("en-US")+" / "+t.total.toLocaleString("en-US")+" "+t.unit+" · "+percent+"%");
+    }else{bar.max=1;bar.removeAttribute("value");monitorText("ds69-current-count","Working…");}
+  }
+  function paintMonitor(){
+    if(!monitor||monitor.workflow!==loaded)return;
+    if(monitor.multi)return paintMultiMonitor();
+    const m=monitor,box=el("ds69-monitor"),finished=m.end!==null,failed=finished&&!!m.error;
+    box.hidden=false;box.dataset.state=failed?"failed":finished?"completed":"running";
+    box.setAttribute("aria-busy",String(!finished));
+    monitorText("ds69-monitor-title",failed?"Workflow stopped":finished?"Workflow completed":"Running Workflow");
+    monitorText("ds69-monitor-state",failed?"Failed":finished?"Completed":"In progress");
+    el("ds69-monitor-state").style.color=failed?"#ffc2cb":finished?"#a7f3df":"#c4a0ff";
+    monitorText("ds69-monitor-target",m.filename+" · "+m.suitcase);
+    monitorText("ds69-monitor-time",clock69((m.end??performance.now())-m.start));
+    const completed=m.phase;
+    el("ds69-monitor-progress").value=completed===2?1:0;
+    monitorText("ds69-monitor-count",(completed===2?1:0)+" of 1");
+    paintPhase(m,finished,failed);
+    monitorText("ds69-work-name",m.job.name);
+    el("ds69-current-step-metric").hidden=finished&&!failed;
+    monitorText("ds69-monitor-current",completed===2?"All done":completed===0?"Checking required files":m.job.name);
+    monitorStep("ds69-check-state",completed>=1?"completed":failed?"failed":"running");
+    monitorStep("ds69-work-state",completed===2?"completed":completed===0?"pending":failed?"failed":"running");
+    monitorText("ds69-monitor-detail",failed?"Execution stopped. See the diagnostic below.":finished?"✓ Governed output and Receipt retained.":completed===0?"Verifying the certified inputs and configuration…":(m.telemetry?.detail||"Preparing governed Work Order…"));
+    el("ds69-monitor-detail").style.color=finished&&!failed?"#a7f3df":"";
+    el("ds69-monitor-error").hidden=!failed;monitorText("ds69-monitor-error",m.error||"");
+  }
+  function beginMonitor(job,r,target){
+    resetMonitor();
+    monitor={workflow:loaded,filename:loaded.filename,suitcase:target.name,job,r,start:performance.now(),end:null,phase:0,error:"",telemetry:null};
+    paintMonitor();
+    monitorTimer=setInterval(paintMonitor,100);
+  }
+  function beginWorkOrder(){
+    executionStage="Executing…";monitor.phase=1;paintMonitor();update();
+  }
+  function finishMonitor(error){
+    if(!monitor)return;
+    clearInterval(monitorTimer);monitorTimer=null;monitor.end=performance.now();
+    monitor.error=error||"";if(!error)monitor.phase=2;paintMonitor();
+  }
+  // No editor navigation or Suitcase changes during the async execution,
+  // including the preflight interval before the engine takes its native lock.
+  const navigationInert=new Map();
+  function syncRunNavigation(){
+    if(busy||validation?.phase==="checking"&&validation.runOnReady){
+      for(const node of [document.querySelector(".sidebar"),el("chooseSuitcase"),el("cp040Context")]){
+        if(!node)continue;
+        if(!navigationInert.has(node))navigationInert.set(node,!!node.inert);
+        node.inert=true;
+      }
+    }else{
+      for(const [node,prior] of navigationInert)node.inert=prior;
+      navigationInert.clear();
+    }
+  }
+  // Workflow is a dedicated workspace. Navigate there for an explicitly
+  // requested preview or full-run outcome, without changing draft contents.
+  function focusWorkflowWorkspace(id){
+    if(view!=="Workflow"){view="Workflow";selection=null;render();}
+    el(id)?.scrollIntoView?.({block:"center",behavior:"smooth"});
+  }
+  // Called only from the existing materializer; never author from a later draft.
+  // Presentation failures must not change engine success or its Receipt.
+  ds30ManualStart=(r,s)=>{
+    if(ds30WorkflowRefs.has(r))return;
+    manualResult=null;
+    const box=el("ds30-manual-preview-box");if(box)box.hidden=true;
+    if(s.items.length!==1)manualResult={target:s.target,notice:"This GUI batch uses multiple source files. Build 31 can export an executable snapshot only for a single-source materialization."};
+  };
+  ds30ManualSuccess=(r,s,j)=>{
+    if(s.items.length!==1||!j.result||j.facts?.result!=="SUCCESS"||!j.receipt)return;
+    try{
+      const a=j.auth.parsed, master=r.order.name, work=r.node.name;
+      const text=ds30.serialize({main:[master],procedures:[{name:master,notes:r.order.notes||"",calls:[work]}],subprocedures:[{name:work,source:a.source,store:j.route.base?.store??a.storeAlias??a.source,notes:a.notes||"",columns:a.columns.map(c=>({ordinal:c.column,alias:c.alias}))}]});
+      if(ds30WorkflowRefs.has(r)){executedSnapshots.set(r,{text,store:j.route.base?.store??a.storeAlias??a.source});return;}
+      manualResult={target:s.target,node:r.node,text,summary:master+" / "+work+" · "+a.source+" · Store and Receipt retained. This snapshot represents the executed Work Order, not later draft edits."};
+    }catch(e){if(!ds30WorkflowRefs.has(r))manualResult={target:s.target,notice:"Materialization succeeded, but its workflow cannot be represented: "+e.message};}
+  };
+  ds31ManualStart=r=>{if(ds30WorkflowRefs.has(r))return;manualResult=null;const box=el("ds30-manual-preview-box");if(box)box.hidden=true;};
+  ds31ManualSuccess=(r,model,facts,target)=>{
+    if(ds30WorkflowRefs.has(r)||facts.result!=="SUCCESS"||!facts.receipt)return;
+    try{
+      const master=r.order.name,work=model.name;
+      const text=ds30.serialize({main:[master],procedures:[{name:master,notes:r.order.notes||"",calls:[work]}],subprocedures:[model.mask||model.buildCsv||model.frequency||model.describe||model.replace||model.shape?model:{...model,normalize:true}]});
+      manualResult={target,node:r.node,text,summary:master+" / "+work+" · "+(model.shape?model.outputs.join(", ")+" · Governed COLs, SMAP and Receipt retained.":model.describe?model.output+" · Describe Column report and Receipt retained.":model.frequency?model.output+" · Frequency distribution and Receipt retained.":model.buildCsv?model.output+" · CSV and Receipt retained.":model.column+" → "+model.output+" · "+(model.mask?"MASK":"COL")+", SMAP and Receipt retained.")};
+    }catch(e){manualResult={target,notice:"Normalization succeeded, but its workflow cannot be represented: "+e.message};}
+  };
+  ds31ImportedRun=r=>{if(activeBinding()?.masters.includes(r.order)&&loaded.model.jobs.length===1){return el("ds30-run").onclick()||Promise.resolve();}return null;};
+  ds31WorkspaceChanged=()=>refreshCurrentPreview();
+  function certified() {return ds69SessionReady()&&!!suitcase?.certificate&&cp040Context?.dir===suitcase.handle&&suitcase.certificate===cp040Context.previousName&&!suitcase.scanError&&!cp040Dirty(cp040Context)&&!(invalidSessionCertificate?.target===suitcase&&invalidSessionCertificate.name===suitcase.certificate);}
+  // The Certificate belongs to the active session, not to an individual workflow.
+  // Each imported program still needs its own verified inputs and execution approval.
+  async function verifySession(ticket){
+    try{await DS47UI.verify(ticket.target.handle);}
+    catch(e){invalidSessionCertificate={target:ticket.target,name:ticket.name};throw Error("Active Suitcase Certificate could not be verified. Certify the Suitcase again. "+(e?.message||String(e)));}
+  }
+  function contextMatches(ticket){return !!ticket&&ticket.workflow===loaded&&ticket.context===cp040Context&&ticket.target===suitcase&&ticket.name===cp040Context?.previousName&&certified();}
+  function approved(){return contextMatches(approval);}
+  function canExecute(){return approved()&&validation?.approval===approval&&validation.phase==="ready"&&!!activeBinding();}
+  function activeBinding(){return suitcase&&loaded?.bindings.get(suitcase)||null;}
+  function bindingOrders(binding=activeBinding()){
+    if(!binding||binding.target!==suitcase)throw Error("Populate the Workspace first.");
+    const selected=orders.filter(o=>binding.masters.includes(o));
+    if(selected.length!==binding.masters.length)throw Error("An imported Master Work Order was removed. Close the workflow to work with the remaining drafts.");
+    return selected;
+  }
+  let viewerMode="original",viewerText=null,copyEpoch=0;
+  function currentViewAvailable(){return loaded?(loaded.model.jobs.length>1||!!activeBinding()):!!suitcase&&orders.length>0;}
+  function viewerAvailable(){return ds69SessionReady()&&!busy&&!reading&&!choosing&&!lock()&&validation?.phase!=="checking"&&(!!loaded||currentViewAvailable());}
+  function clearCopyStatus(){copyEpoch++;el("ds30-viewer-copy-status").textContent="";}
+  function refreshCurrentPreview(){
+    if(!el("ds30-workflow-viewer").open)return;
+    const currentAvailable=currentViewAvailable();
+    el("ds30-view-original").disabled=!loaded;
+    el("ds30-view-current").disabled=!currentAvailable;
+    if(viewerMode==="current"&&!currentAvailable&&loaded)viewerMode="original";
+    const original=viewerMode==="original",source=el("ds30-preview"),current=el("ds30-current-preview");
+    el("ds30-view-original").setAttribute("aria-pressed",String(original));
+    el("ds30-view-current").setAttribute("aria-pressed",String(!original));
+    source.hidden=!original;current.hidden=original;
+    const previous=viewerText;viewerText=null;
+    const error=el("ds30-viewer-error");error.hidden=true;error.textContent="";
+    el("ds30-viewer-filename").textContent=loaded?loaded.filename:"Current Workspace";
+    if(original&&loaded){
+      viewerText=loaded.files?.length>1?loaded.files.map(f=>"{ "+f.filename.replaceAll("}","}}")+" }\n"+f.text).join("\n\n"):loaded.text;
+      ds30PaintPreview(source,viewerText);
+      el("ds30-viewer-description").textContent=(loaded.files?.length>1?"Combined source scripts in selected order · read only.":"Original imported script · read only.")+(currentAvailable?"":" Verify its Suitcase to populate and inspect the current Workspace workflow.");
+    }else{
+      el("ds30-viewer-description").textContent="Generated from the current Workspace configuration · read only. Changes to Work Orders are made in the Workspace.";
+      try{
+        if(!currentAvailable)throw Error("No populated Workspace workflow is available.");
+        viewerText=loaded?.model.jobs.length>1?loaded.text:exportWorkspace(loaded?bindingOrders():orders,false);
+        ds30PaintPreview(current,viewerText);
+      }catch(e){ds30PaintPreview(current,"");error.hidden=false;error.textContent="Current workflow not ready: "+e.message;}
+    }
+    if(previous!==viewerText)clearCopyStatus();
+    el("ds30-viewer-copy").disabled=viewerText===null;
+  }
+  function closeViewer(){
+    const dialog=el("ds30-workflow-viewer");if(dialog.open)dialog.close();
+    viewerText=null;clearCopyStatus();
+  }
+  el("ds30-view").onclick=()=>{
+    if(!viewerAvailable())return;
+    viewerMode=loaded?.files?.length>1?"current":loaded?"original":"current";
+    clearCopyStatus();
+    const dialog=el("ds30-workflow-viewer");if(!dialog.open)dialog.showModal();
+    refreshCurrentPreview();
+  };
+  el("ds30-viewer-close").onclick=closeViewer;
+  el("ds30-workflow-viewer").addEventListener("close",()=>{viewerText=null;clearCopyStatus();});
+  el("ds30-view-original").onclick=()=>{if(!loaded)return;viewerMode="original";clearCopyStatus();refreshCurrentPreview();};
+  el("ds30-view-current").onclick=()=>{if(!currentViewAvailable())return;viewerMode="current";clearCopyStatus();refreshCurrentPreview();};
+  el("ds30-viewer-copy").onclick=async()=>{
+    if(!el("ds30-workflow-viewer").open||viewerText===null)return;
+    const text=viewerText,mode=viewerMode,epoch=++copyEpoch,status=el("ds30-viewer-copy-status");
+    const stillVisible=()=>el("ds30-workflow-viewer").open&&epoch===copyEpoch&&text===viewerText&&mode===viewerMode;
+    try{
+      if(typeof globalThis.navigator?.clipboard?.writeText!=="function")throw Error("Clipboard unavailable");
+      await globalThis.navigator.clipboard.writeText(text);
+      if(stillVisible())status.textContent="Workflow copied.";
+    }catch(e){
+      if(!stillVisible())return;
+      const field=el(mode==="original"?"ds30-preview":"ds30-current-preview");
+      field.focus();
+      const range=document.createRange(),selection=document.getSelection();
+      range.selectNodeContents(field);selection.removeAllRanges();selection.addRange(range);
+      status.textContent="Automatic copy unavailable. The script is selected; press Ctrl+C or Command+C to copy.";
+    }
+  };
+  function clearGuidance(){certRequest=null;approval=null;validation=null;}
+  ds30PendingCertification=c=>!!certRequest&&certRequest.workflow===loaded&&certRequest.context===c&&c===cp040Context&&!busy&&!reading;
+  function outline(model) {
+    const out=el("ds30-outline");out.replaceChildren();
+    const deps=el("ds30-dependencies");deps.replaceChildren();
+    for(const file of model.requires){const item=document.createElement("li");item.textContent=file;deps.append(item);}for(const store of model.requiresStores||[]){const item=document.createElement("li");item.textContent="Store: "+store;deps.append(item);}
+    for(const proc of model.procedures){
+      const group=document.createElement("details"),summary=document.createElement("summary");
+      summary.textContent="Master Work Order: "+proc.name;group.append(summary);
+      for(const call of proc.calls){
+        const j=model.subprocedures.find(d=>ds30.key(d.name)===ds30.key(call));
+        const step=document.createElement("details"),title=document.createElement("summary"),body=document.createElement("pre");
+        title.textContent="Work Order: "+j.name;body.className="ds30-code-preview";body.tabIndex=0;body.setAttribute("role","region");body.setAttribute("aria-label",j.name+" DS-STEPS (read only)");ds30PaintPreview(body,ds30.stepText(j));step.append(title,body);group.append(step);
+      }
+      out.append(group);
+    }
+  }
+  function update() {
+    syncRunNavigation();
+    const manualVisible=!loaded&&!busy&&!!manualResult&&manualResult.target===suitcase;
+    el("ds30-manual-result").hidden=!manualVisible;
+    if(manualVisible){
+      el("ds30-manual-summary").textContent=manualResult.summary||manualResult.notice;
+      el("ds30-manual-view").hidden=!manualResult.text;
+      el("ds30-manual-export").hidden=!manualResult.text;
+      el("ds30-manual-view").disabled=busy||reading||lock();
+      el("ds30-manual-export").disabled=busy||reading||lock();
+      ds30PaintPreview(el("ds30-manual-preview"),manualResult.text||"");
+    }
+    const drop=el("ds30-drop");
+    const dropMessage=reading?"Validating workflow: "+pendingFilename+"…":loaded?"✓ Workflow validated: "+loaded.filename:importError?"Workflow refused: "+importError:"Drop a .dsworkflow file here";
+    drop.textContent=dropMessage;
+    drop.setAttribute("aria-label",dropMessage+". Open or drop a workflow file");
+    drop.style.borderColor=loaded?"#49ad9e":importError?"#ed9aa7":"#9c86b8";
+    drop.style.borderStyle=loaded?"solid":"dashed";
+    drop.style.background=loaded?"#163b38":importError?"rgba(237,154,167,.08)":"rgba(156,134,184,.035)";
+    drop.style.color=loaded?"#a7f3df":importError?"#ffc2cb":"";
+    drop.style.fontWeight=reading||loaded||importError?"600":"";
+    drop.style.overflowWrap="anywhere";
+    el("ds30-unload").hidden=!loaded;
+    el("ds30-open").disabled=!ds69SessionReady()||busy||reading||choosing||lock()||validation?.phase==="checking";
+    el("ds30-open").className=loaded?"":"primary";
+    el("ds30-file").disabled=el("ds30-open").disabled;
+    el("ds30-unload").disabled=el("ds30-open").disabled;
+    el("ds30-export").disabled=!ds69SessionReady()||busy||reading||lock()||validation?.phase==="checking";
+    const selectedName=cp040Context?.dir?.name||suitcase?.name||"";
+    if(approval&&!approved()){approval=null;validation=null;}
+    if(certRequest&&(certRequest.workflow!==loaded||certRequest.context!==cp040Context))certRequest=null;
+    let justCertified=false;
+    if(certRequest&&certified()&&!lock()&&cp040Context?.previousName&&cp040Context.previousName!==certRequest.previousName){
+      approval={workflow:loaded,context:cp040Context,target:suitcase,name:cp040Context.previousName};
+      const runOnReady=certRequest.runOnReady;certRequest=null;justCertified=true;
+      validation={approval,phase:"checking",inputs:null,runOnReady};
+      report("Suitcase certified: "+suitcase.name+". Checking required files…");
+    }
+    const readySuitcase=approved(),checking=readySuitcase&&validation?.phase==="checking",validated=canExecute(),validationFailed=readySuitcase&&validation?.phase==="failed",completed=!!executionResult&&executionResult.workflow===loaded;
+    const binding=activeBinding();
+    const activeRun=busy||checking&&validation.runOnReady;
+    el("ds30-loaded").hidden=!loaded||completed||activeRun;
+    if(ds69SessionReady()&&!loaded&&!reading&&!importError&&el("ds30-status").textContent.startsWith("Certify a Personal Suitcase"))report("Open a Workflow to run against the certified Suitcase.");
+    el("ds30-status").hidden=completed||!!monitor&&!el("ds69-monitor").hidden||!el("ds30-status").textContent;
+    el("ds30-unload").hidden=!loaded;
+    el("ds30-view").disabled=!viewerAvailable();
+    if(el("ds30-workflow-viewer").open){
+      if(!viewerAvailable())closeViewer();
+      else refreshCurrentPreview();
+    }
+    const runButton=el("ds30-run");
+    runButton.hidden=!loaded||activeRun;
+    runButton.disabled=!ds69SessionReady()||busy||reading||choosing||checking||!loaded||lock()||(loaded.model.jobs.length>1&&planStatus?.state!=="ready");
+    runButton.textContent="Run Workflow";
+    runButton.className="primary";
+    runButton.title="Verify the Suitcase and execute this workflow";
+    // Block edits only while resolving dependencies/performing execution. Once
+    // populated, the same native Workspace drafts are the editable source of truth.
+    const tree=el("tree");
+    if(tree)tree.inert=busy||checking||!!loaded&&!binding;
+    const content=el("content");
+    if(content)content.inert=busy||checking&&view==="Transformations"||!!loaded&&!binding&&view==="Transformations";
+    el("ds30-plan").hidden=true;
+    el("ds70-add").hidden=!loaded;el("ds70-add").disabled=el("ds30-open").disabled;
+    for(const b of el("ds70-queue").querySelectorAll("button"))b.disabled=busy||reading||checking||lock()||b.dataset.edge==="1";
+    ds69RefreshGate();
+    if(justCertified){void validateApproval(validation);}
+  }
+  function open(append=false) {if(ds69SessionReady()&&!busy&&!reading&&!choosing&&!lock()&&validation?.phase!=="checking"){appendFiles=append===true;el("ds30-file").click();}}
+  el("ds30-open").onclick=()=>open(false);el("ds70-add").onclick=()=>open(true);
+  async function guideSuitcase(runOnReady=false){
+    if(!ds69SessionReady()||busy||reading||choosing||!loaded||lock()||validation?.phase==="checking")return;
+    const workflow=loaded;
+    resetMonitor();executionResult=null;certRequest=null;approval=null;validation=null;
+    if(!cp040Context?.dir){
+      choosing=true;
+      report("Choose the folder containing the required files and grant read/write access when asked.");
+      update();
+      try{await authorizeSuitcase();}
+      catch(e){if(loaded===workflow)report("Suitcase selection did not complete: "+(e?.message||String(e)));return;}
+      finally{choosing=false;update();}
+      if(loaded!==workflow)return;
+      if(!cp040Context?.dir){
+        report("No Suitcase selected. "+(typeof noticeText==="string"&&noticeText?noticeText:"Select a folder and grant read/write access.")+" Click Run Workflow to try again.");
+        return;
+      }
+    }
+    if(loaded!==workflow)return;
+    if(certified()){
+      certRequest=null;approval={workflow,context:cp040Context,target:suitcase,name:cp040Context.previousName};
+      validation={approval,phase:"checking",inputs:null,runOnReady};
+      report("Using the active Suitcase Certificate. Checking required files…");update();
+      await validateApproval(validation);return;
+    }
+    certRequest={workflow,context:cp040Context,previousName:cp040Context.previousName,runOnReady};
+    view="Suitcases";selection=null;render();cp040Paint();
+    const contextPanel=el("cp040Context");
+    if(contextPanel&&!contextPanel.hidden){
+      contextPanel.open=true;contextPanel.scrollIntoView?.({block:"start",behavior:"smooth"});
+    }else el("heading")?.scrollIntoView?.({block:"start",behavior:"smooth"});
+    report("Certification required for "+cp040Context.dir.name+". Review or enter its purpose and click Certify Suitcase. A valid session Certificate is required; "+(runOnReady?"the requested workflow will resume after certification.":"no workflow will run until you click Run Workflow."));
+  }
+  el("ds30-drop").onclick=open;
+  el("ds30-drop").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}};
+  async function importFiles(files,append=false) {
+    if(!ds69SessionReady()||busy||reading||choosing||lock()||validation?.phase==="checking"||!files.length)return;
+    const prior=queue.slice();closeViewer();reading=true;pendingFilename=files.map(f=>f.name).join(", ");
+    resetMonitor();executionResult=null;clearGuidance();importError="";update();
+    try{
+      const incoming=[];
+      for(const file of files){
+        if(!/\.(dsworkflow|txt)$/i.test(file.name)||file.size>ds30.LIMIT)throw Error("Choose UTF-8 .dsworkflow or .txt files, each no larger than 1 MiB");
+        const text=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer()),model=ds30.parse(text);
+        incoming.push({filename:file.name,text,model});
+      }
+      const next=append?[...prior,...incoming]:incoming;
+      if(next.length===1&&next[0].model.jobs.length===1&&next[0].model.jobs[0].utility){
+        queue=[];loaded=null;const j=next[0].model.jobs[0];(j.utility.mode==="split"?ds42Load:ds43Load)(j);report("CSV utility workflow loaded below. Select source and destination.");return;
+      }
+      if(next.some(f=>f.model.jobs.some(j=>j.utility)))throw Error("Standalone CSV utility files must be opened individually and authorized separately.");
+      setQueue(next);
+    }catch(e){importError=e.message;report("Workflow refused: "+e.message);if(prior.length)setQueue(prior);else{queue=[];loaded=null;}}
+    finally{reading=false;pendingFilename="";update();}
+  }
+  function setQueue(next){
+    let composed;try{composed=ds70Compose(next,ds30);}catch(e){report("Workflow composition refused: "+e.message);throw e;}queue=next;resetMonitor();executionResult=null;clearGuidance();planStatus=null;
+    loaded=next.length?{filename:next.length===1?next[0].filename:"Combined Workflow.dsworkflow",text:composed.text,model:composed.model,files:next.slice(),positions:composed.positions,bindings:new WeakMap()}:null;
+    report("");if(loaded){outline(loaded.model);ds30PaintPreview(el("ds30-preview"),loaded.text);}
+    paintQueue();if(loaded?.model.jobs.length>1)void autoPlan();update();
+  }
+  function paintQueue(){
+    const list=el("ds70-queue");list.replaceChildren();
+    el("ds70-file-count").textContent=queue.length+" files · "+(loaded?.model.jobs.length||0)+" Work Orders";
+    for(let i=0;i<queue.length;i++){
+      const f=queue[i],row=document.createElement("div"),details=document.createElement("details"),summary=document.createElement("summary"),actions=document.createElement("div");
+      row.style.cssText="display:flex;align-items:start;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:8px 0";details.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere";
+      summary.textContent=(i+1)+". "+f.filename+" · "+f.model.jobs.length+" Work Order(s)";details.append(summary);
+      for(const j of f.model.jobs){const item=document.createElement("p");item.className="small";item.textContent=j.master+" / "+j.name;details.append(item);}
+      actions.style.cssText="display:flex;gap:4px;flex-wrap:wrap";
+      for(const [label,edge,fn] of [["↑",i===0,()=>{const a=queue.slice();[a[i-1],a[i]]=[a[i],a[i-1]];setQueue(a)}],["↓",i===queue.length-1,()=>{const a=queue.slice();[a[i],a[i+1]]=[a[i+1],a[i]];setQueue(a)}],["Remove",false,()=>{setQueue(queue.filter((_,k)=>k!==i))}]]){
+        const b=document.createElement("button");b.type="button";b.textContent=label;b.setAttribute("aria-label",(label==="↑"?"Move up ":label==="↓"?"Move down ":"Remove ")+f.filename);b.dataset.edge=edge?"1":"0";b.disabled=edge;b.onclick=()=>{if(!busy&&!reading&&!lock()&&!edge)fn()};actions.append(b);
+      }
+      row.append(details,actions);list.append(row);
+    }
+    el("ds70-validation").textContent=loaded?.model.jobs.length===1?"Ready for certified dependency checks on Run.":"";
+  }
+  el("ds30-file").onchange=e=>{const files=[...e.target.files];e.target.value="";const append=appendFiles;appendFiles=false;void importFiles(files,append);};
+  for(const ev of ["dragenter","dragover"])el("ds30-drop").addEventListener(ev,e=>{e.preventDefault();e.dataTransfer.dropEffect=busy||reading?"none":"copy";});
+  el("ds30-drop").ondrop=e=>{e.preventDefault();void importFiles([...e.dataTransfer.files],!!loaded);};
+  el("ds30-unload").onclick=()=>{if(busy||reading||choosing||lock()||validation?.phase==="checking")return;closeViewer();queue=[];loaded=null;planEpoch++;planStatus=null;resetMonitor();executionResult=null;clearGuidance();importError="";serial++;report("");paintQueue();cp040Paint();update();};
+  // Keep the existing GUI draft names globally unique within the selected Workspace.
+  const allNames=()=>orders.flatMap(o=>[o,...o.workOrders]);
+  const originalDialog=nameDialog;
+  let renameId=null;
+  nameDialog=function(title,initial,callback){
+    renameId=title.startsWith("Rename ")?selection:null;
+    return originalDialog(title,initial,callback);
+  };
+  el("nameForm").onsubmit=e=>{
+    e.preventDefault();const n=el("draftName").value.trim();
+    try{ds30.name(n);if(allNames().some(x=>x.id!==renameId&&ds30.key(x.name)===ds30.key(n)))throw Error("Name already used by another Master Work Order or Work Order.");}
+    catch(err){el("nameError").textContent=err.message;return;}
+    const cb=nameCallback;el("nameDialog").close();if(cb)cb(n);
+  };
+  const add=addProcedure;
+  addProcedure=function(...args){
+    const before=new Set(allNames().map(x=>x.id));add(...args);
+    const fresh=allNames().find(x=>!before.has(x.id));
+    if(!fresh)return;
+    const used=new Set(allNames().filter(x=>x!==fresh).map(x=>ds30.key(x.name)));
+    const base=fresh.name;let n=2;while(used.has(ds30.key(fresh.name)))fresh.name=base+" ("+n++ +")";
+    render();
+  };
+  function subFrom(r,validate=true) {
+    if(["mergecolumns","splitcolumns","replacetext","calculatedcolumn","expandvector","changelettercase"].includes(r.node.fxId)){if(!r.node.enabled)throw Error("Enable "+r.node.name);return ds38Model(r,validate);}
+    if(r.node.fxId==="replacevalues"){if(!r.node.enabled)throw Error("Enable "+r.node.name);return ds37Model(r,validate);}
+    if(r.node.fxId==="describe"){if(!r.node.enabled)throw Error("Enable "+r.node.name);return ds41Model(r);}
+    if(r.node.fxId==="frequency"){if(!r.node.enabled)throw Error("Enable "+r.node.name);return ds35Model(r);}
+    if(r.node.fxId==="buildcsv"){if(!r.node.enabled)throw Error("Enable "+r.node.name);return ds33Model(r);}
+    if(["filtermask","combinemasks"].includes(r.node.fxId)){if(!r.node.enabled)throw Error("Enable "+r.node.name);return ds32Model(r,validate);}
+    if(["normalizedatetime","trimwhitespace"].includes(r.node.fxId)){if(!r.node.enabled)throw Error("Enable "+r.node.name);return {...ds31Model(r,validate),normalize:true};}
+    if(r.node.fxId!=="select")throw Error("Unsupported transformation: "+r.node.name);
+    const s=state(r);
+    if(!r.node.enabled||s.items.length!==1)throw Error("Choose one enabled source in "+r.node.name);
+    const p=s.items[0];if(!p.ok||!p.headers||!p.chosen.length)throw Error("Inspect the source and select columns in "+r.node.name);
+    // Reuse engine's exact alias and Work Order validation.
+    if(validate)draftFor(r,p);
+    return {name:r.node.name,source:p.name,store:p.alias.trim()?p.alias:p.name,notes:r.node.notes||"",columns:p.chosen.slice().sort((a,b)=>a-b).map(n=>({ordinal:n,alias:p.edits[n-1]??aliasDefault(p,n-1)}))};
+  }
+  function exportWorkspace(group=orders,validate=true) {
+    if(!group.length)throw Error("No Master Work Orders to export.");
+    const procedures=[],subprocedures=[];
+    for(const o of group){
+      if(!o.workOrders.length)throw Error("Empty Master Work Order: "+o.name);
+      procedures.push({name:o.name,notes:o.notes||"",calls:o.workOrders.map(p=>p.name)});
+      for(const p of o.workOrders)subprocedures.push(subFrom(lookup(p.id),validate));
+    }
+    return ds30.serialize({main:group.map(o=>o.name),procedures,subprocedures});
+  }
+  function downloadWorkflow(text,filename){
+    const href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"})),a=document.createElement("a");
+    a.href=href;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);
+    report("Workflow exported as "+filename+". No governed files changed.");
+  }
+  function exportWorkflow(){
+    if(!ds69SessionReady()||busy||reading||lock()||validation?.phase==="checking")return;
+    try{
+      const text=loaded?.model.jobs.length>1?loaded.text:executionResult&&executionResult.workflow===loaded?executionResult.text:activeBinding()?exportWorkspace(bindingOrders()):loaded?loaded.text:exportWorkspace();
+      const filename=loaded?loaded.filename.replace(/\.(txt|dsworkflow)$/i,"")+".dsworkflow":"Data Sculptor.dsworkflow";
+      downloadWorkflow(text,filename);
+    }catch(e){report("Export refused: "+e.message);}
+    el("ds30-status").hidden=false;
+  }
+  ds31ManualAvailable=r=>manualAvailable()&&manualResult.node===r.node;
+  const manualAvailable=()=>ds69SessionReady()&&!busy&&!reading&&!lock()&&manualResult?.target===suitcase&&!!manualResult?.text;
+  el("ds30-manual-view").onclick=()=>{
+    if(!manualAvailable())return;
+    const fromEditor=view!=="Workflow",box=el("ds30-manual-preview-box");
+    box.hidden=fromEditor?false:!box.hidden;
+    if(!box.hidden){
+      ds30PaintPreview(el("ds30-manual-preview"),manualResult.text);
+      if(fromEditor)focusWorkflowWorkspace("ds30-manual-result");else box.scrollIntoView?.({block:"nearest"});
+    }
+  };
+  el("ds30-manual-export").onclick=()=>{
+    if(!manualAvailable())return;
+    try{downloadWorkflow(manualResult.text,"Executed Work Order.dsworkflow");}catch(e){report("Export refused: "+e.message);}
+  };
+  el("ds30-export").onclick=exportWorkflow;
+  // Master Work Order notes are part of the native GUI configuration too.
+  if(typeof renderConstruction==="function"){
+    const originalConstruction=renderConstruction;
+    renderConstruction=function(...args){
+      const result=originalConstruction(...args),r=lookup(selection);
+      if(r?.kind==="order"){
+        const section=document.createElement("div");
+        section.className="section wo-section";
+        section.innerHTML='<div class="sectionhead"><h3>Master Work Order notes</h3></div><div class="sectionbody"><label class="field"><span>Configuration notes (optional)</span><textarea id="ds30-master-notes" class="wo-notes" maxlength="10000"></textarea></label></div>';
+        el("content").append(section);
+        const notes=el("ds30-master-notes");
+        if(notes){notes.value=r.node.notes||"";notes.disabled=lock()||busy;notes.oninput=e=>{if(!lock()&&!busy){r.node.notes=e.target.value;refreshCurrentPreview();}};}
+      }
+      return result;
+    };
+  }
+  // Per-transformation DS-STEPS is a generated read-only view, never an editor.
+  const selectOriginal=selectEditor,bindOriginal=bindSelect;
+  selectEditor=function(r){
+    return selectOriginal(r)+(manualResult?.target===suitcase&&manualResult.node===r.node&&manualResult.text?`<div class="section wo-section"><div class="sectionhead"><h3>Executed workflow</h3></div><div class="sectionbody"><button type="button" id="ds30-editor-view">View Workflow</button> <button type="button" id="ds30-editor-export">Export Workflow</button></div></div>`:"")+`<div class="section wo-section"><div class="sectionhead"><h3>DS-STEPS (read only)</h3></div><div class="sectionbody"><pre id="ds30-steps" class="ds30-code-preview" tabindex="0" role="region" aria-label="Generated DS-STEPS (read only)" style="min-height:180px"></pre></div></div>`;
+  };
+  bindSelect=function(r){
+    bindOriginal(r);
+    const materialize=el("cp042-materialize");
+    // Review the generated steps in the same editor, immediately before the native
+    // execution controls. Move the existing read-only node; never duplicate it.
+    if(materialize&&typeof HTMLElement==="function"&&materialize instanceof HTMLElement){
+      const steps=el("ds30-steps")?.closest(".wo-section");
+      const actions=materialize.closest(".actions")||materialize.parentElement;
+      if(steps&&actions?.parentElement&&!actions.contains(steps)&&!steps.contains(actions))actions.before(steps);
+    }
+    // Single imported Work Order: both execution buttons go through the same
+    // session certification and dependency guard, using the real editable draft.
+    if(materialize&&activeBinding()?.masters.includes(r.order)&&loaded.model.jobs.length===1)materialize.onclick=()=>el("ds30-run").onclick();
+    const viewButton=el("ds30-editor-view"),exportButton=el("ds30-editor-export");
+    if(viewButton)viewButton.onclick=()=>{if(!manualAvailable()||manualResult.node!==r.node)return;el("ds30-manual-preview-box").hidden=false;ds30PaintPreview(el("ds30-manual-preview"),manualResult.text);focusWorkflowWorkspace("ds30-manual-result");};
+    if(exportButton)exportButton.onclick=()=>{if(manualAvailable()&&manualResult.node===r.node)el("ds30-manual-export").onclick();};
+    const refresh=()=>{const out=el("ds30-steps");if(!out)return;try{ds30PaintPreview(out,ds30.stepText(subFrom(r)));}catch(e){ds30PaintPreview(out,"DS-STEPS not ready: "+e.message,true);}refreshCurrentPreview();};
+    refresh();
+    for(const node of document.querySelectorAll("[data-cp042-store],[data-cp042-alias],textarea:not([readonly])")){
+      node.addEventListener("input",refresh);node.addEventListener("change",refresh);
+    }
+  };
+  function paintPurposeRequirement(){
+    const field=el("cp040Purpose");
+    if(!field||!cp040Context)return;
+    const valid=cp041PurposeValid(cp040Context.purpose);
+    field.setAttribute("aria-required","true");
+    field.setAttribute("aria-invalid",String(!valid));
+    field.setAttribute("aria-describedby","cp041PurposeCount");
+  }
+  const originalPaint=cp040Paint;
+  cp040Paint=function(...args){const result=originalPaint(...args);paintPurposeRequirement();update();return result;};
+  const originalRender=render;
+  render=function(...args){const result=originalRender(...args);update();return result;};
+  // Read-only preflight: confirm every declared input exists, is eligible,
+  // matches the certified inventory and is still the same file at inspection.
+  // No governed artifact is created here. Keep the existing engine's guards.
+  async function preflight(target,model) {
+    const inputs=new Map();
+    for(const j of model.jobs.filter(x=>x.shape)){
+      if(!model.requiresStores?.includes(j.store))throw Error("Only standalone column shaping Work Orders are executable");
+      const live=await ds38Preflight(target,{...j,map:j.store},()=>{if(target!==suitcase||!certified()||lock())throw Error("Suitcase changed")});
+      inputs.set("SHAPE:"+ds30.key(j.name),live);
+    }
+    for(const j of model.jobs.filter(x=>x.replace)){
+      if(!model.requiresStores?.includes(j.store))throw Error("Only standalone Replace Values Work Orders are executable");
+      const live=await ds37Preflight(target,{...j,map:j.store},()=>{if(target!==suitcase||!certified()||lock())throw Error("Suitcase changed")});
+      if(j.fingerprint&&await ds35Core.shaFile(live.dict.file)!==j.fingerprint)throw Error("Replacement dictionary does not match workflow SHA-256 pin");
+      inputs.set("REPLACE:"+ds30.key(j.name),live);
+    }
+    for(const j of model.jobs.filter(x=>x.describe)){
+      if(!model.requiresStores?.includes(j.store))throw Error("Only standalone Describe Column Work Orders are executable in this candidate");
+      const live=await ds35Preflight(target,{...j,map:j.store},()=>{if(target!==suitcase||!certified()||lock())throw Error("Suitcase changed")});
+      inputs.set("DESCRIBE:"+ds30.key(j.name),live);
+    }
+    for(const j of model.jobs.filter(x=>x.frequency)){
+      if(!model.requiresStores?.includes(j.store))throw Error("Only standalone Frequency Work Orders are executable in this candidate");
+      const live=await ds35Preflight(target,{...j,map:j.store},()=>{if(target!==suitcase||!certified()||lock())throw Error("Suitcase changed")});
+      inputs.set("FREQUENCY:"+ds30.key(j.name),live);
+    }
+    for(const j of model.jobs.filter(x=>x.buildCsv)){
+      if(!model.requiresStores?.includes(j.store))throw Error("Only standalone Build CSV Work Orders are executable in this candidate");
+      const live=await ds33Preflight(target.handle,{...j,map:j.store},()=>{if(target!==suitcase||!certified()||lock())throw Error("Suitcase changed");});
+      const scan=target.files.find(f=>f.mapDetails?.name===live.map.name);
+      if(!scan||live.entries.some(({row,file})=>!target.files.some(f=>f.name===row[7]&&f.size===file.size&&f.modified===file.lastModified)))throw Error("Store or Build CSV input changed since Suitcase scan");
+      inputs.set("BUILD CSV:"+ds30.key(j.name),live);
+    }
+    for(const j of model.jobs.filter(x=>x.mask)){
+      if(!model.requiresStores?.includes(j.store))throw Error("Only standalone MASK work orders are executable in this candidate");
+      const live=await ds32Preflight(target.handle,{...j,map:j.store},()=>{if(target!==suitcase||!certified()||lock())throw Error("Suitcase changed");});
+      const scan=target.files.find(f=>f.mapDetails?.name===live.map.name);
+      if(!scan||live.entries.some(({row,file})=>!target.files.some(f=>f.name===row[7]&&f.size===file.size&&f.modified===file.lastModified)))throw Error("Store or MASK input changed since Suitcase scan");
+      inputs.set("MASK:"+ds30.key(j.name),live);
+    }
+    for(const j of model.jobs.filter(x=>x.normalize)){
+      if(!model.requiresStores?.includes(j.store))throw Error("Only standalone normalization is executable in this candidate");
+      const binding=await ds31Preflight(target.handle,{map:j.store,col:j.column,output:j.output,mode:j.mode,arg:j.arg,whitespace:j.whitespace},()=>{if(target!==suitcase||!certified()||lock())throw Error("Suitcase changed");});
+      const scan=target.files.find(f=>f.mapDetails?.name===binding.map.name),entry=target.files.find(f=>f.name===binding.row[7]);
+      if(!scan||!entry||entry.size!==binding.file.size||entry.modified!==binding.file.lastModified)throw Error("Store or source COL changed since Suitcase scan");
+      inputs.set("NORMALIZE:"+ds30.key(j.name),binding);
+    }
+    for(const name of model.requires){
+      if(target!==suitcase||!certified()||lock())throw Error("Suitcase or execution state changed during dependency preflight");
+      const entry=target.files.find(f=>f.name===name&&eligibleSource(f.name));
+      if(!entry)throw Error("Required FILE not found in certified Suitcase: "+name);
+      let handle,file;
+      try{handle=await target.handle.getFileHandle(name);file=await handle.getFile();}
+      catch(e){throw Error("Required FILE unavailable: "+name+" · "+e.message);}
+      if(file.name!==name||file.size!==entry.size||file.lastModified!==entry.modified)throw Error("Required FILE changed since Suitcase scan: "+name+" — refresh the Suitcase.");
+      inputs.set(name,{entry,handle,file});
+    }
+    if(target!==suitcase||!certified()||lock())throw Error("Suitcase or execution state changed during dependency preflight");
+    return inputs;
+  }
+  async function populateWorkspace(ticket,inputs,oneModel=null,masterMap=null){
+    const target=ticket.target,model=oneModel||ticket.workflow.model;
+    const existing=oneModel?null:ticket.workflow.bindings.get(target);
+    if(existing)return existing;
+    const used=new Set(allNames().map(n=>ds30.key(n.name)));let renamed=0;
+    function unique(n){let result=n,i=2;while(used.has(ds30.key(result))){const suffix=" ("+(i++)+")";result=n.slice(0,120-suffix.length).trimEnd()+suffix;}if(result!==n)renamed++;used.add(ds30.key(result));return result;}
+    const masters=[],attachments=[];
+    // Construct and inspect privately, then append atomically. Never replace
+    // existing Workspace drafts or write a Store, Work Order or Receipt.
+    for(const name of model.main){
+      const master=model.procedures.find(p=>ds30.key(p.name)===ds30.key(name));
+      const existingMaster=masterMap?.get(ds30.key(master.name));const order={id:existingMaster?.id||uid(),name:existingMaster?.name||unique(master.name),notes:master.notes,workOrders:[]};masters.push(order);attachments.push({order,existingMaster,logical:ds30.key(master.name)});
+      for(const name of master.calls){
+        const j=model.subprocedures.find(p=>ds30.key(p.name)===ds30.key(name));
+        const node={id:uid(),name:unique(j.name),enabled:true,fxId:j.shape==="vector"?"expandvector":j.shape==="calc"?"calculatedcolumn":j.shape==="merge"?"mergecolumns":j.shape==="split"?"splitcolumns":j.shape==="text"?"replacetext":j.replace?"replacevalues":j.describe?"describe":j.frequency?"frequency":j.buildCsv?"buildcsv":j.mask?(j.mode==="COMBINE"?"combinemasks":"filtermask"):j.normalize?(j.mode==="trim"?"trimwhitespace":"normalizedatetime"):"select",notes:j.notes};order.workOrders.push(node);
+        if(j.shape){
+          const live=inputs.get("SHAPE:"+ds30.key(j.name));if(!live)throw Error("Missing column shape dependency");
+          node.ds38={map:live.map.name,columns:live.selected.map(x=>x[7]),outputs:j.outputs.slice(),settings:{...j.settings},preset:"custom",mat:null};continue;
+        }
+        if(j.replace){
+          const live=inputs.get("REPLACE:"+ds30.key(j.name));if(!live)throw Error("Missing Replace Values dependency");
+          node.ds37={map:live.map.name,col:live.row[7],dictionary:j.dictionary,output:j.output,sensitive:j.settings.sensitive,whitespace:j.settings.whitespace,fingerprint:j.fingerprint,mat:null};continue;
+        }
+        if(j.describe){
+          const live=inputs.get("DESCRIBE:"+ds30.key(j.name));if(!live)throw Error("Missing Describe dependency");
+          node.ds41={map:live.map.name,column:live.selected[0][7],expr:ds33Core.format(j.expression),alias:j.output,settings:j.settings,grouping:j.grouping?{...j.grouping,columns:live.selected.slice(1).map(x=>x[7])}:ds44Core.defaults(),status:"",result:null,page:1,pageSize:100,rows:[]};continue;
+        }
+        if(j.frequency){
+          const live=inputs.get("FREQUENCY:"+ds30.key(j.name));if(!live)throw Error("Missing Frequency dependency");
+          node.ds35={map:live.map.name,column:live.selected[0][7],expr:ds33Core.format(j.expression),alias:j.output,settings:j.settings,status:"",result:null,page:1,pageSize:100,rows:[]};continue;
+        }
+        if(j.buildCsv){
+          const live=inputs.get("BUILD CSV:"+ds30.key(j.name));if(!live)throw Error("Missing Build CSV dependency");
+          node.ds33={map:live.map.name,chosen:live.selected.map(x=>x[7]),expr:ds33Core.format(j.expression),output:j.output,mat:null};continue;
+        }
+        if(j.mask){
+          const live=inputs.get("MASK:"+ds30.key(j.name));if(!live)throw Error("Missing MASK dependency");
+          node.ds32={map:live.map.name,column:live.entries[0].row[7],other:live.entries[1]?.row[7]||"",output:j.output,mode:j.mode,op:j.op,a:j.a,b:j.b,sensitive:j.sensitive,codes:j.codes,whitespace:j.whitespace,mat:null};continue;
+        }
+        if(j.normalize){
+          const live=inputs.get("NORMALIZE:"+ds30.key(j.name));
+          if(!live)throw Error("Missing validated normalization dependency");
+          node.ds31={map:live.map.name,col:live.row[7],output:j.output,mode:j.mode,arg:j.arg,whitespace:j.whitespace,mat:null};continue;
+        }
+        const r={kind:"procedure",node,order,list:order.workOrders},f=inputs.get(j.source).entry,s=state(r);
+        const p={name:f.name,size:f.size,modified:f.modified,alias:j.store,ok:false,headers:null,chosen:[],edits:{},status:"Not inspected",progress:0};
+        s.items=[p];s.opened.add(f.name);
+        await cp019Inspect(r,s);
+        if(!contextMatches(ticket)||!p.ok||!p.headers)throw Error(p.status||"Header inspection refused");
+        const binding=inputs.get(j.source);
+        if(!p.fileHandle||typeof p.fileHandle.isSameEntry!=="function"||!await p.fileHandle.isSameEntry(binding.handle))throw Error("Required FILE identity changed during inspection: "+j.source);
+        const columns=j.columns===null?p.headers.map((_,i)=>({ordinal:i+1,alias:aliasDefault(p,i)})):j.columns;
+        if(!columns.length||columns.length>32||columns.some(c=>c.ordinal>p.headers.length))throw Error("KEEP does not match the inspected source (1–32 existing columns required)");
+        p.chosen=columns.map(c=>c.ordinal);p.edits=Object.fromEntries(columns.map(c=>[c.ordinal-1,c.alias]));p.alias=j.store;
+        draftFor(r,p);
+      }
+    }
+    const current=await preflight(target,model);
+    for(const [name,prior] of inputs){const live=current.get(name);if(prior.entries){if(!live||live.map.name!==prior.map.name||live.entries.length!==prior.entries.length)throw Error("MASK dependency changed");for(let i=0;i<prior.entries.length;i++){const l=live.entries[i],p=prior.entries[i];if((l.row?.[7]??l.name)!==(p.row?.[7]??p.name)||!await l.handle.isSameEntry(p.handle)||l.file.size!==p.file.size||l.file.lastModified!==p.file.lastModified)throw Error("Governed dependency changed");}continue;}if(prior.dict&&(!live?.dict||!await live.dict.handle.isSameEntry(prior.dict.handle)||live.dict.file.size!==prior.dict.file.size||live.dict.file.lastModified!==prior.dict.file.lastModified))throw Error("Replacement dictionary changed during Workspace population");if(!live||!await live.handle.isSameEntry(prior.handle)||live.file.size!==prior.file.size||live.file.lastModified!==prior.file.lastModified||prior.map&&live.map.name!==prior.map.name||prior.row&&live.row[7]!==prior.row[7])throw Error("Required dependency changed during Workspace population: "+name);}
+    if(!contextMatches(ticket)||lock())throw Error("Suitcase changed during Workspace population");
+    for(const {order,existingMaster,logical} of attachments){if(existingMaster)existingMaster.workOrders.push(...order.workOrders);else{orders.push(order);masterMap?.set(logical,order);}}
+    const binding={target,masters,renamed};if(!oneModel)ticket.workflow.bindings.set(target,binding);
+    return binding;
+  }
+  async function validateApproval(check){
+    if(!check||validation!==check||approval!==check.approval||!approved())return;
+    const ticket=check.approval,target=ticket.target;
+    if(ticket.workflow.model.jobs.length>1&&check.runOnReady)return runMulti(ticket,check);
+    if(check.runOnReady){
+      beginMonitor(ticket.workflow.model.jobs[0],null,target);
+      el("cp040Context").open=false;view="Workflow";selection=null;render();update();
+      el("ds69-monitor").focus?.({preventScroll:true});el("ds69-monitor").scrollIntoView?.({block:"start",behavior:"instant"});
+    }
+    try{
+      if(typeof target.handle.queryPermission!=="function"||await target.handle.queryPermission({mode:"readwrite"})!=="granted")throw Error("Read/write permission is required; reopen the Suitcase using its normal authorization controls.");
+      if(!contextMatches(ticket)||lock()||validation!==check)throw Error("Suitcase or certification changed during validation");
+      await verifySession(ticket);
+      await scanSuitcase(target);
+      if(!contextMatches(ticket)||lock()||validation!==check)throw Error("Suitcase or certification changed during validation");
+      const existing=activeBinding(),model=existing?ds30.parse(exportWorkspace(bindingOrders(existing),false)):ticket.workflow.model;
+      const inputs=await preflight(target,model);
+      if(!contextMatches(ticket)||lock()||validation!==check)throw Error("Suitcase or certification changed during validation");
+      const binding=await populateWorkspace(ticket,inputs);
+      if(!contextMatches(ticket)||validation!==check)throw Error("Suitcase changed during Workspace population");
+      check.inputs=inputs;check.phase="ready";
+      if(check.runOnReady)return await run();
+      report("Workspace populated: "+binding.masters.length+" Master Work Order(s). "+(binding.renamed?binding.renamed+" conflicting name(s) given unique suffixes; existing drafts preserved. ":"")+"Ready to run in Workflow; editing Work Orders is optional.");
+      el("cp040Context").open=false;view="Workflow";selection=null;render();focusWorkflowWorkspace("ds30-run");
+    }catch(e){
+      if(validation!==check||approval!==ticket)return;
+      check.phase="failed";check.inputs=null;report("Workflow stopped: "+e.message);
+      if(check.runOnReady)finishMonitor(e?.message||String(e));
+    }finally{
+      if(validation===check&&approval===ticket){update();if(check.phase!=="ready")focusWorkflowWorkspace(check.runOnReady?"ds69-monitor":"ds30-run");}
+    }
+  }
+  async function run() {
+    if(busy||reading||!loaded||lock())return;
+    let r=null,model,text;
+    const target=suitcase;
+    if(!canExecute()||loaded.model.jobs.length!==1){const msg="A valid certified Suitcase, verified required files, and exactly one supported Work Order are required.";report(msg);finishMonitor(msg);update();focusWorkflowWorkspace(monitor?"ds69-monitor":"ds30-status");return;}
+    try{
+      const group=bindingOrders();text=exportWorkspace(group,false);model=ds30.parse(text);
+      if(model.jobs.length!==1)throw Error("Run Workflow requires exactly one supported Work Order. Execute individual Work Orders in the Workspace or close the workflow.");
+      r=lookup(group[0].workOrders[0].id);
+    }catch(e){report("Workflow stopped: "+e.message);finishMonitor(e?.message||String(e));update();focusWorkflowWorkspace(monitor?"ds69-monitor":"ds30-status");return;}
+    const j=model.jobs[0],executionApproval=approval,verifiedInputs=validation.inputs;
+    clearGuidance();executionResult=null;executionStage="Checking required files…";busy=true;
+    try{
+      if(monitor?.workflow===loaded&&monitor.end===null){monitor.job=j;monitor.r=r;paintMonitor();}else beginMonitor(j,r,target);
+      view="Workflow";selection=null;render();update();
+      const monitorBox=el("ds69-monitor");monitorBox.focus?.({preventScroll:true});monitorBox.scrollIntoView?.({block:"start",behavior:"instant"});
+      if(typeof target.handle.queryPermission!=="function"||await target.handle.queryPermission({mode:"readwrite"})!=="granted")throw Error("Read/write permission is required; reopen the Suitcase using its normal authorization controls.");
+      if(!contextMatches(executionApproval)||lock())throw Error("Suitcase or certification changed before execution");
+      await verifySession(executionApproval);
+      if(!contextMatches(executionApproval)||lock())throw Error("Suitcase or certification changed before execution");
+      const inputs=await preflight(target,model),binding=inputs.get(j.source);
+      if(j.shape){
+        const live=inputs.get("SHAPE:"+ds30.key(j.name)),previous=[...verifiedInputs.values()].find(v=>v.map?.name===live?.map.name&&v.entries&&v.bound);
+        if(!previous||!live)throw Error("Column shaping Store changed after validation; recheck required files");
+        if(j.shape==="calc"&&JSON.stringify(previous.dateBindings)!==JSON.stringify(live.dateBindings))throw Error("Governed DATETIME provenance changed after validation; verify again");
+        for(const e of live.bound){const p=previous.bound.find(x=>x.name===e.name);if(p&&(!await e.handle.isSameEntry(p.handle)||e.file.size!==p.file.size||e.file.lastModified!==p.file.lastModified))throw Error("Column shaping input changed after validation")}
+        if(!contextMatches(executionApproval)||lock()||exportWorkspace(bindingOrders(),false)!==text)throw Error("Workspace or certification changed before execution");
+        beginWorkOrder();ds30WorkflowRefs.add(r);const f=await ds38Run(r);
+        if(!f||f.result!=="SUCCESS"||!f.receipt)throw Error("Column shaping did not retain COLs, SMAP and Receipt");
+        executionResult={workflow:loaded,target,suitcase:target.name,source:j.columns.join(", "),store:j.store,rows:f.stats.rows,columns:j.outputs.length,receipt:f.receipt,summary:r.node.ds38.mat.text,text};
+        report("Workflow completed · "+executionResult.summary);return;
+      }
+      if(j.replace){
+        const live=inputs.get("REPLACE:"+ds30.key(j.name)),previous=[...verifiedInputs.values()].find(v=>v.map?.name===live?.map.name&&v.row?.[7]===live?.row?.[7]&&v.dict?.name===live?.dict.name);
+        if(!previous||!live||!await live.handle.isSameEntry(previous.handle)||live.file.size!==previous.file.size||live.file.lastModified!==previous.file.lastModified||!await live.dict.handle.isSameEntry(previous.dict.handle)||live.dict.file.size!==previous.dict.file.size||live.dict.file.lastModified!==previous.dict.file.lastModified)throw Error("Source or dictionary changed after validation; recheck required files");
+        if(!contextMatches(executionApproval)||lock()||exportWorkspace(bindingOrders(),false)!==text)throw Error("Workspace or certification changed before execution");
+        beginWorkOrder();ds30WorkflowRefs.add(r);const f=await ds37Run(r);
+        if(!f||f.result!=="SUCCESS"||!f.receipt)throw Error("Replace Values did not retain COL, SMAP and Receipt");
+        const executed=ds30.serialize({...model,subprocedures:model.subprocedures.map(s=>s.replace?{...s,fingerprint:f.fingerprint}:s)});
+        executionResult={workflow:loaded,target,suitcase:target.name,source:j.column,store:j.store,rows:f.stats.rows,columns:1,receipt:f.receipt,summary:r.node.ds37.mat.text,text:executed};
+        report("Workflow completed · "+executionResult.summary);return;
+      }
+      if(j.describe){
+        const live=inputs.get("DESCRIBE:"+ds30.key(j.name));
+        const previous=[...verifiedInputs.values()].find(v=>v.map?.name===live?.map.name&&v.binding);
+        if(!previous||!live)throw Error("Describe Store changed after validation");
+        for(const l of live.entries){const p=previous.entries.find(e=>e.name===l.name);if(p&&(!await l.handle.isSameEntry(p.handle)||l.file.size!==p.file.size||l.file.lastModified!==p.file.lastModified))throw Error("Describe input changed after validation");}
+        if(!contextMatches(executionApproval)||lock()||exportWorkspace(bindingOrders(),false)!==text)throw Error("Workspace or certification changed before execution");
+        beginWorkOrder();ds30WorkflowRefs.add(r);const f=await ds41Run(r);
+        if(!f||f.result!=="SUCCESS"||!f.receipt)throw Error("Describe Column did not retain outputs and Receipt");
+        executionResult={workflow:loaded,target,suitcase:target.name,source:f.published,store:j.store,rows:f.stats.counted,columns:1,receipt:f.receipt,summary:r.node.ds41.status,text};
+        report("Workflow completed · "+executionResult.summary);return;
+      }
+
+      if(j.frequency){
+        const live=inputs.get("FREQUENCY:"+ds30.key(j.name));
+        const previous=[...verifiedInputs.values()].find(v=>v.map?.name===live?.map.name&&v.binding);
+        if(!previous||!live)throw Error("Frequency Store changed after validation");
+        for(const l of live.entries){const p=previous.entries.find(e=>e.name===l.name);if(p&&(!await l.handle.isSameEntry(p.handle)||l.file.size!==p.file.size||l.file.lastModified!==p.file.lastModified))throw Error("Frequency input changed after validation");}
+        if(!contextMatches(executionApproval)||lock()||exportWorkspace(bindingOrders(),false)!==text)throw Error("Workspace or certification changed before execution");
+        beginWorkOrder();ds30WorkflowRefs.add(r);const f=await ds35Run(r);
+        if(!f||f.result!=="SUCCESS"||!f.receipt)throw Error("Frequency distribution did not retain outputs and Receipt");
+        executionResult={workflow:loaded,target,suitcase:target.name,source:f.published,store:j.store,rows:f.stats.counted,columns:1,receipt:f.receipt,summary:r.node.ds35.status,text};
+        report("Workflow completed · "+executionResult.summary);return;
+      }
+
+      if(j.buildCsv){
+        const live=inputs.get("BUILD CSV:"+ds30.key(j.name));
+        const previous=[...verifiedInputs.values()].find(v=>v.map?.name===live?.map.name&&v.selected&&v.masks);
+        if(!previous||!live)throw Error("Build CSV Store changed after validation; recheck the current configuration");
+        // Permit edited/reordered selections within the certified current Store.
+        // Preflight above checks every new input against the certified inventory;
+        // for overlapping inputs additionally require the originally verified handle.
+        for(const l of live.entries){const p=previous.entries.find(e=>e.row[7]===l.row[7]);if(p&&(!await l.handle.isSameEntry(p.handle)||l.file.size!==p.file.size||l.file.lastModified!==p.file.lastModified))throw Error("Build CSV input changed after validation");}
+        if(!contextMatches(executionApproval)||lock()||exportWorkspace(bindingOrders(),false)!==text)throw Error("Workspace or certification changed before execution");
+        beginWorkOrder();ds30WorkflowRefs.add(r);const f=await ds33Run(r);
+        if(!f||f.result!=="SUCCESS"||!f.receipt)throw Error("Build CSV did not retain CSV and Receipt");
+        executionResult={workflow:loaded,target,suitcase:target.name,source:j.output,store:j.store,rows:f.stats.exported,columns:j.columns.length,receipt:f.receipt,summary:r.node.ds33.mat.text,text};
+        report("Workflow completed · "+executionResult.summary);return;
+      }
+      if(j.mask){
+        const live=inputs.get("MASK:"+ds30.key(j.name));
+        const previous=[...verifiedInputs.values()].find(v=>v.map?.name===live?.map.name&&v.entries?.length===live?.entries.length&&v.entries.every((e,i)=>e.row[7]===live.entries[i].row[7]));
+        if(!previous||!live)throw Error("MASK dependency changed after validation");
+        for(let i=0;i<live.entries.length;i++){const l=live.entries[i],p=previous.entries[i];if(!await l.handle.isSameEntry(p.handle)||l.file.size!==p.file.size||l.file.lastModified!==p.file.lastModified)throw Error("MASK input changed after validation");}
+        if(!contextMatches(executionApproval)||lock()||exportWorkspace(bindingOrders(),false)!==text)throw Error("Workspace or certification changed before execution");
+        beginWorkOrder();ds30WorkflowRefs.add(r);const f=await ds32Run(r);
+        if(!f||f.result!=="SUCCESS"||!f.receipt)throw Error("MASK did not retain MASK, SMAP and Receipt");
+        executionResult={workflow:loaded,target,suitcase:target.name,source:j.column,store:j.store,rows:f.stats.rows,columns:1,receipt:f.receipt,summary:r.node.ds32.mat.text,text};
+        report("Workflow completed · "+executionResult.summary);return;
+      }
+      if(j.normalize){
+        const live=inputs.get("NORMALIZE:"+ds30.key(j.name));
+        const previous=[...verifiedInputs.values()].find(v=>v.map&&v.map.name===live?.map.name&&v.row?.[7]===live?.row?.[7]);
+        if(!previous||!live||!await live.handle.isSameEntry(previous.handle)||live.file.size!==previous.file.size||live.file.lastModified!==previous.file.lastModified)throw Error("Store or source COL changed after validation. Recheck the current configuration.");
+        if(!contextMatches(executionApproval)||lock()||exportWorkspace(bindingOrders(),false)!==text)throw Error("Workspace or certification changed before execution");
+        beginWorkOrder();ds30WorkflowRefs.add(r);
+        const f=await ds31Run(r);
+        if(!f||f.result!=="SUCCESS"||!f.receipt)throw Error("Normalization did not retain COL, SMAP and Receipt");
+        executionResult={workflow:loaded,target,suitcase:target.name,source:j.column,store:j.store,rows:f.stats.rows,columns:1,receipt:f.receipt,summary:r.node.ds31.mat.text,text};
+        report("Workflow completed · "+executionResult.summary);return;
+      }
+      for(const name of model.requires){
+        const previous=verifiedInputs.get(name),live=inputs.get(name);
+        if(!previous||!live||typeof live.handle.isSameEntry!=="function"||!await live.handle.isSameEntry(previous.handle)||live.file.size!==previous.file.size||live.file.lastModified!==previous.file.lastModified)throw Error("Required FILE changed after validation: "+name+". Recheck the current configuration.");
+      }
+      const s=state(r),p=s.items[0];
+      if(!contextMatches(executionApproval)||!ready(r,s)||!p.fileHandle||!await p.fileHandle.isSameEntry(binding.handle))throw Error("Governed materializer did not authorize this configuration");
+      draftFor(r,p);
+      const current=await preflight(target,model),now=current.get(j.source);
+      if(!await now.handle.isSameEntry(binding.handle)||now.file.size!==binding.file.size||now.file.lastModified!==binding.file.lastModified)throw Error("Required FILE changed before execution: "+j.source);
+      if(!contextMatches(executionApproval)||!ready(r,s)||exportWorkspace(bindingOrders(),false)!==text)throw Error("Workspace or certification changed before execution");
+      beginWorkOrder();
+      ds30WorkflowRefs.add(r);
+      report("Running the governed materializer using the current Workspace configuration.");
+      await materializeBatch(r,s);
+      if(!p.materializationCommitted||!p.ds30ReceiptRetained)throw Error("Execution did not retain both Store and Receipt. "+(p.materializationStatus||p.status||"")+" · "+s.summary);
+      const executed=executedSnapshots.get(r);
+      executionResult={workflow:loaded,target,suitcase:target.name,source:j.source,store:executed?.store??j.store,rows:p.ds30CommittedRows,columns:p.chosen.length,receipt:p.ds30ReceiptFilename,summary:s.summary,text:executed?.text??text};
+      report("Workflow completed · "+s.summary);
+    }catch(e){report("Workflow stopped: "+e.message);finishMonitor(e?.message||String(e));}
+    finally{
+      if(executionResult)finishMonitor("");
+      else if(monitor?.end===null)finishMonitor("No successful governed output and Receipt were confirmed.");
+      if(r)ds30WorkflowRefs.delete(r);busy=false;executionStage="";update();focusWorkflowWorkspace("ds69-monitor");
+    }
+  }
+  function singleModel(model,j){
+    const master=model.procedures.find(p=>ds30.key(p.name)===ds30.key(j.master));
+    return ds30.parse(ds30.serialize({main:[master.name],procedures:[{...master,calls:[j.name]}],subprocedures:[j]}));
+  }
+  // Project only explicitly declared logical outputs. The guarded native
+  // preflight always resolves and verifies the physical artifacts at runtime.
+  async function projectedPlan(target,model){
+    const files=new Map(target.files.map(f=>[f.name,f])),stores=new Map(),pins=new Map(),native=new Map(),seenFiles=new Set([...files.keys()].map(ds30.key));
+    for(const m of ds33Currents()){
+      if(stores.has(m.store))throw Error("Ambiguous current Store: "+m.store);
+      stores.set(m.store,{cols:new Set(m.rows.filter(cp032IsCol).map(r=>r[6])),masks:new Set(m.rows.filter(cp032IsMask).map(r=>r[6])),actual:true,changed:false});
+    }
+    const reqFile=async n=>{
+      if(pins.has(n))return;
+      const entry=files.get(n);if(!entry||!eligibleSource(n))throw Error("Required FILE unavailable: "+n);
+      const h=await target.handle.getFileHandle(n),f=await h.getFile();
+      if(f.size!==entry.size||f.lastModified!==entry.modified)throw Error("Required FILE changed: "+n);
+      pins.set(n,{handle:h,file:f});
+    };
+    const derived=j=>j.normalize||j.mask||j.shape||j.replace||j.buildCsv||j.frequency||j.describe;
+    for(const j of model.jobs){
+      try{
+        if(j.utility)throw Error("Standalone CSV utilities require individual authorization");
+        const m=singleModel(model,j);
+        for(const n of m.requires)await reqFile(n);
+        if(!derived(j)){
+          if(stores.has(j.store)||[...stores.keys()].some(k=>ds30.key(k)===ds30.key(j.store)))throw Error("Store alias already exists or is ambiguous: "+j.store);
+          // Inspect headers using the native read-only inspector; no governed artifacts are written.
+          const order={id:uid(),name:j.master,workOrders:[]},node={id:uid(),name:j.name,enabled:true,fxId:"select",notes:j.notes||""},r={kind:"procedure",node,order,list:order.workOrders};order.workOrders.push(node);
+          const f=files.get(j.source),s=state(r),p={name:f.name,size:f.size,modified:f.modified,alias:j.store,ok:false,headers:null,chosen:[],edits:{},status:"Not inspected",progress:0};s.items=[p];s.opened.add(f.name);
+          await cp019Inspect(r,s);
+          if(!p.ok||!p.headers)throw Error(p.status||"Source inspection refused");
+          const cols=j.columns===null?p.headers.map((_,i)=>({ordinal:i+1,alias:aliasDefault(p,i)})):j.columns;
+          if(!cols.length||cols.length>32||cols.some(c=>c.ordinal>p.headers.length))throw Error("KEEP does not match inspected source");
+          const aliases=cols.map(c=>c.alias);if(new Set(aliases.map(ds30.key)).size!==aliases.length)throw Error("Duplicate output aliases");
+          stores.set(j.store,{cols:new Set(aliases),masks:new Set(),actual:false,changed:true});
+          continue;
+        }
+        const st=stores.get(j.store);if(!st)throw Error("Required Store unavailable or produced too late: "+j.store);
+        const need=(set,n,type)=>{if(!set.has(n))throw Error("Required "+type+" unavailable or produced too late: "+n)};
+        if(j.shape||j.buildCsv)for(const c of j.columns)need(st.cols,c,"COL");
+        else if(j.mask&&j.mode==="COMBINE"){need(st.masks,j.column,"MASK");if(j.op!=="NOT")need(st.masks,j.other,"MASK");}
+        else need(st.cols,j.column,"COL");
+        for(const c of j.grouping?.columns||[])need(st.cols,c,"COL");
+        for(const c of j.expression?ds33Core.inspect(j.expression):[])need(st.masks,c,"MASK");
+        if(st.actual&&!st.changed){
+          const validated=await preflight(target,m);native.set(j.name,validated);
+          for(const v of validated.values()){
+            const candidates=[v,...(v.entries||[]),...(v.bound||[]),...(v.dict?[v.dict]:[])];
+            for(const e of candidates)if(e.handle&&e.file&&!pins.has(e.file.name))pins.set(e.file.name,{handle:e.handle,file:e.file});
+          }
+        }
+        const outputAliases=j.shape?j.outputs:j.normalize||j.replace||j.mask?[j.output]:[];
+        for(const a of outputAliases){
+          if([...st.cols,...st.masks,"RID"].some(v=>ds30.key(v)===ds30.key(a)))throw Error("Output alias already exists: "+a);
+          (j.mask?st.masks:st.cols).add(a);st.changed=true;
+        }
+        if(j.buildCsv){const k=ds30.key(j.output);if(seenFiles.has(k))throw Error("Output filename already exists: "+j.output);seenFiles.add(k);}
+      }catch(e){throw Error(j.name+": "+e.message);}
+    }
+    return {pins,native};
+  }
+  async function autoPlan(){
+    const epoch=++planEpoch,w=loaded;if(!w||w.model.jobs.length<2)return;
+    planStatus={state:"checking"};el("ds70-validation").textContent="Checking dependencies and expected outputs…";update();
+    try{
+      if(!certified())throw Error("Certify the selected Suitcase first");
+      await verifySession({target:suitcase,name:suitcase.certificate});const target=suitcase;
+      const plan=await projectedPlan(target,w.model);
+      if(epoch!==planEpoch||loaded!==w||suitcase!==target)return;
+      planStatus={state:"ready",plan,target};el("ds70-validation").textContent="Dependency validation passed. Runtime checks will verify actual committed artifacts.";
+    }catch(e){if(epoch!==planEpoch||loaded!==w)return;planStatus={state:"failed"};el("ds70-validation").textContent="Dependency validation refused: "+e.message;}
+    finally{if(epoch===planEpoch)update();}
+  }
+  async function checkPins(target,pins){
+    for(const [n,p] of pins){const h=await target.handle.getFileHandle(n),f=await h.getFile();if(!await h.isSameEntry(p.handle)||f.size!==p.file.size||f.lastModified!==p.file.lastModified)throw Error("Required FILE changed since preflight: "+n);}
+  }
+  function paintMultiMonitor(){
+    const m=monitor,box=el("ds69-monitor"),finished=m.end!==null,done=m.items.filter(x=>x.status==="Completed").length;
+    box.hidden=false;box.dataset.state=finished?m.outcome.toLowerCase():"running";box.setAttribute("aria-busy",String(!finished));
+    monitorText("ds69-monitor-title",finished?"Workflow "+m.outcome.toLowerCase():"Running Workflow");
+    monitorText("ds69-monitor-state",finished?m.outcome:m.request==="stop"?"Stopping after current Work Order":m.request==="cancel"?"Cancellation requested":"In progress");
+    monitorText("ds69-monitor-target",m.filename+" · "+m.suitcase+" · "+m.items.length+" Work Orders · "+m.workflow.files.length+" files");
+    monitorText("ds69-monitor-time",clock69((m.end??performance.now())-m.start));
+    el("ds69-monitor-progress").max=m.items.length;el("ds69-monitor-progress").value=done;monitorText("ds69-monitor-count",done+" of "+m.items.length);
+    const now=m.items[m.index];monitorText("ds69-work-name",now?.job.name||"");monitorText("ds69-monitor-current",now?.job.name||"Checking required files");
+    el("ds69-current-step-metric").hidden=finished;monitorStep("ds69-check-state",m.preflight?"completed":finished?"failed":"running");
+    monitorStep("ds69-work-state",now?.status==="Completed"?"completed":now?.status==="Failed"?"failed":now?.status==="Running"?"running":"pending");
+    paintPhase(m,finished,finished&&m.outcome!=="Completed");
+    const list=el("ds70-monitor-list");
+    if(!m.rows){m.rows=m.items.map((it,i)=>{const row=document.createElement("div");row.style.cssText="border-top:1px solid var(--line);padding:8px 0;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap";const n=document.createElement("span"),v=document.createElement("strong"),b=document.createElement("button");n.textContent=(i+1)+". "+it.position.filename+" / "+it.job.master+" / "+it.job.name;b.type="button";b.textContent="Consoles";b.onclick=()=>{const d=document.createElement("dialog"),pre=document.createElement("pre"),close=document.createElement("button");pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;max-width:75vw;max-height:60vh;overflow:auto";pre.textContent="Execution Console\n"+(it.log||"Not retained")+"\n\nPerformance Console\n"+(it.perf||"Not retained");close.textContent="Close";close.onclick=()=>d.close();d.addEventListener("close",()=>d.remove());d.append(pre,close);document.body.append(d);d.showModal()};row.append(n,v,b);list.append(row);return {v,b}})}
+    for(let i=0;i<m.items.length;i++){const it=m.items[i],{v,b}=m.rows[i];v.textContent=it.status+(it.start?" · "+clock69((it.end??performance.now())-it.start):"");b.hidden=!it.log&&!it.perf;}
+    monitorText("ds69-monitor-detail",finished?done+" completed. Previously completed Work Orders were not rolled back.":m.telemetry?.detail||"Checking required files…");
+    el("ds69-monitor-error").hidden=!m.error;monitorText("ds69-monitor-error",m.error||"");
+    el("ds70-cancel").hidden=finished;el("ds70-stop").hidden=finished;el("ds70-cancel").disabled=!!m.request;el("ds70-stop").disabled=!!m.request;
+    el("ds70-help").hidden=!m.help;el("ds70-help").textContent=m.help?.filename?"View Help":"View Help (not retained)";
+  }
+  el("ds70-cancel").onclick=()=>{if(monitor?.multi&&monitor.end===null){monitor.request="cancel";ds70Cancel=true;if(activeMat&&!activeMat.committing)activeMat.cancel=true;paintMonitor();}};
+  el("ds70-stop").onclick=()=>{if(monitor?.multi&&monitor.end===null){monitor.request="stop";paintMonitor();}};
+  el("ds70-help").onclick=()=>{if(!monitor?.help)return;const u=URL.createObjectURL(new Blob([monitor.help.html],{type:"text/html"}));const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);};
+  async function retainHelp(target,m,it,error){
+    const checks={"Workflow syntax":"Passed","Work Order configuration":m.preflight?"Passed":"Not checked","Suitcase certification":m.certified?"Passed":"Not checked","Store availability":it?.bound?"Passed":"Not checked","Input dependencies":it?.bound?"Passed":"Not checked","Artifact integrity":"Not checked","Resource availability":"Not checked","Operation execution":it?.nativeStarted?"Failed":"Not checked","Output verification":"Not checked","Artifact registration":"Not checked","Success Receipt generation":"Not checked"};
+    const html=ds70HelpHtml({identification:{"Build":"70-candidate","UTC":new Date().toISOString(),"Execution attempt":m.id,"Workflow file":it?.position.filename||m.filename,"Work Order":it?.job.name||"Preflight","Execution position":it?String(m.index+1)+" of "+m.items.length:"Not started","Suitcase":target.name,"Certificate":target.certificate||"Unavailable","Retained attempt receipts":it?.receipts?.join(" · ")||"Not confirmed"},checks,error,steps:it?ds30.stepText(it.job):"",log:it?.log||el("log")?.textContent,perf:it?.perf||el("perfLog")?.textContent,outcome:m.items.map(x=>x.job.name+": "+x.status).join("\n")+"\nPreviously completed Work Orders were not rolled back."});
+    m.help={html,filename:null};
+    try{
+      await DS47UI.verify(target.handle);const filename="__DS__"+cp037PhysicalClass("HLP")+"__"+new Date().toISOString().replace(/[-:.]/g,"")+"__"+newUuidV4()+".html";
+      try{await target.handle.getFileHandle(filename);throw Error("HELP filename conflict")}catch(e){if(e.name!=="NotFoundError")throw e}
+      const h=await target.handle.getFileHandle(filename,{create:true}),w=await h.createWritable();try{await w.write(html);await w.close()}catch(e){try{await w.abort()}catch(_){}throw e}
+      if(await(await h.getFile()).text()!==html)throw Error("HELP readback mismatch");
+      m.help.filename=filename;await scanSuitcase(target);
+    }catch(e){m.error+=" · HELP not confirmed retained: "+e.message;}
+  }
+  async function dispatchMulti(r,j){
+    ds30WorkflowRefs.add(r);
+    try{
+      let f;
+      if(j.shape)f=await ds38Run(r);else if(j.replace)f=await ds37Run(r);else if(j.describe)f=await ds41Run(r);else if(j.frequency)f=await ds35Run(r);else if(j.buildCsv)f=await ds33Run(r);else if(j.mask)f=await ds32Run(r);else if(j.normalize)f=await ds31Run(r);
+      else{const s=state(r),p=s.items[0];await materializeBatch(r,s);if(!p.materializationCommitted||!p.ds30ReceiptRetained)throw Error(p.materializationStatus||s.summary||"Materialization did not retain output and Receipt");return p.ds30ReceiptFilename;}
+      if(!f||f.result!=="SUCCESS"||!f.receipt)throw Error(f?.reason||"Native operation did not confirm output and Receipt");
+      return f.receipt;
+    }finally{ds30WorkflowRefs.delete(r);}
+  }
+  async function runMulti(ticket,check){
+    const target=ticket.target,w=ticket.workflow,model=w.model;busy=true;ds70Cancel=false;executionResult=null;resetMonitor();
+    monitor={multi:true,workflow:w,filename:w.filename,suitcase:target.name,start:performance.now(),end:null,phase:0,error:"",telemetry:null,id:newUuidV4(),items:model.jobs.map((job,i)=>({job,position:w.positions[i],status:"Pending"})),index:-1,outcome:"Running",request:"",preflight:false};
+    const m=monitor;monitorTimer=setInterval(paintMonitor,100);view="Workflow";selection=null;render();update();paintMonitor();
+    try{
+      await verifySession(ticket);m.certified=true;await scanSuitcase(target);
+      if(!contextMatches(ticket)||lock())throw Error("Suitcase or Certificate changed");
+      const plan=await projectedPlan(target,model);m.preflight=true;const masterMap=new Map();
+      if(planStatus?.target===target&&planStatus.plan)await checkPins(target,planStatus.plan.pins);
+      check.phase="ready";
+      for(let i=0;i<m.items.length;i++){
+        if(m.request)break;
+        const it=m.items[i],j=it.job,one=singleModel(model,j);m.index=i;it.start=performance.now();it.status="Running";m.phase=0;m.telemetry=null;paintMonitor();
+        const before=new Set(target.files.map(f=>f.name));
+        try{
+          await verifySession(ticket);await scanSuitcase(target);await checkPins(target,plan.pins);
+          if(!contextMatches(ticket)||lock())throw Error("Suitcase or Certificate changed before Work Order");
+          const inputs=await preflight(target,one);const binding=await populateWorkspace(ticket,inputs,one,masterMap);it.bound=true;
+          const r=lookup(binding.masters[0].workOrders[0].id);if(!r)throw Error("Native Work Order was not populated");
+          if(m.request==="cancel"){it.status="Cancelled";break}
+          m.phase=1;it.nativeStarted=true;paintMonitor();
+          const receipt=await dispatchMulti(r,j);it.receipts=[receipt];it.status="Completed";
+          // Retain identity observations for newly committed row artifacts and maps.
+          // Receipts remain independent and are never replaced.
+          for(const e of target.files.filter(f=>!before.has(f.name)&&["MAP","COL","MSK","RID","RCP","WKO"].includes(f.type))){
+            const h=await target.handle.getFileHandle(e.name),f=await h.getFile();
+            if(f.size!==e.size||f.lastModified!==e.modified)throw Error("Committed artifact changed after registration: "+e.name);
+            plan.pins.set(e.name,{handle:h,file:f});
+          }
+        }catch(e){
+          // Only confirmed native cancellation is labelled Cancelled; other
+          // execution errors remain failures even when a stop was requested.
+          const msg=e?.message||String(e);
+          if(m.request==="cancel"&&/cancel|materialization stopped/i.test(msg)){it.status="Cancelled";m.outcome="Cancelled";break;}
+          if(it.status!=="Completed")it.status="Failed";throw e;
+        }finally{
+          it.end=performance.now();it.log=el("log")?.textContent||"";it.perf=el("perfLog")?.textContent||"";
+          if(!it.receipts)it.receipts=target.files.filter(f=>!before.has(f.name)&&/^__DS__RCPT__/.test(f.name)).map(f=>f.name);
+          paintMonitor();
+        }
+      }
+      m.outcome=m.items.every(it=>it.status==="Completed")?"Completed":m.request==="cancel"||m.items.some(it=>it.status==="Cancelled")?"Cancelled":"Stopped";
+    }catch(e){m.error=e.message||String(e);m.outcome="Failed";const it=m.items[m.index];if(it?.status==="Running")it.status="Failed";for(const x of m.items)if(x.status==="Pending")x.status="Not Executed";await retainHelp(target,m,it,m.error);}
+    finally{
+      for(const it of m.items)if(it.status==="Pending")it.status="Not Executed";
+      m.end=performance.now();clearInterval(monitorTimer);monitorTimer=null;ds70Cancel=false;busy=false;clearGuidance();executionStage="";paintMonitor();update();focusWorkflowWorkspace("ds69-monitor");
+    }
+  }
+
+  el("ds30-run").onclick=()=>{
+    if(!ds69SessionReady()||busy||reading||choosing||!loaded||lock()||validation?.phase==="checking"||(loaded.model.jobs.length>1&&planStatus?.state!=="ready"))return;
+    focusWorkflowWorkspace("ds30-run");
+    return guideSuitcase(true);
+  };
+  update();
+}
+ds30Install();
+ds30InstallConsolePresentation();
+
+// Build 69: one compact application-wide accordion, followed by independent
+// Suitcase context. Reparent the actual details elements, preserving listeners.
+function ds69FinalizePresentation(){
+  const shell=document.querySelector(".shell"),notice=shell?.querySelector(":scope > .notice"),layout=shell?.querySelector(":scope > .layout");
+  const context=document.getElementById("cp040Context"),execution=document.getElementById("log")?.closest("details"),performancePanel=document.getElementById("performanceConsole");
+  const nav=document.getElementById("ds65-workflow-nav"),prep=document.getElementById("ds65-feature-explorer"),ann=notice?.querySelector(":scope > details");
+  if(!notice||!ann||!layout||!context||!execution||!performancePanel||!nav||!prep)throw Error("Build 69 presentation anchors missing");
+  const accordion=document.createElement("div");accordion.id="ds69-global-panels";
+  const row=document.createElement("div");row.id="ds69-accordion-row";
+  const content=document.createElement("div");content.id="ds69-accordion-content";
+  accordion.append(row,content);notice.before(accordion);
+  const entries=[{title:"Announcements",details:ann,panel:notice,id:"ds69-announcements-panel"},{title:"Execution Console",details:execution,panel:execution,id:"ds69-execution-panel"},{title:"Performance Console",details:performancePanel,panel:performancePanel,id:"performanceConsole"}];
+  for(const x of entries){
+    x.panel.id=x.id;
+    x.panel.classList.add("ds69-accordion-panel");
+    const summary=x.details.querySelector(":scope > summary");summary.hidden=true;
+    x.details.open=false;x.panel.hidden=true;content.append(x.panel);
+    const button=document.createElement("button");button.type="button";button.className="ds69-accordion-button";button.setAttribute("aria-controls",x.id);button.setAttribute("aria-expanded","false");
+    const arrow=document.createElement("span");arrow.className="ds69-accordion-arrow";arrow.setAttribute("aria-hidden","true");arrow.textContent="›";
+    button.append(arrow,x.title);row.append(button);x.button=button;
+    button.onclick=()=>select(x.details.open?null:x);
+    x.details.addEventListener("toggle",()=>{if(x.details.open)select(x);else sync();});
+  }
+  function sync(){for(const x of entries){x.panel.hidden=!x.details.open;x.button.setAttribute("aria-expanded",String(x.details.open));}}
+  function select(open){for(const x of entries)x.details.open=x===open;sync();}
+  accordion.after(context);context.classList.add("ds69-independent-context");
+  const style=document.createElement("style");
+  style.textContent=`
+    #ds69-global-panels{margin:12px 0;min-width:0}
+    #ds69-accordion-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .ds69-accordion-button{display:flex;align-items:center;gap:9px;text-align:left;min-width:0;padding:12px 14px;color:var(--purple);font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;background:var(--panel);border:1px solid var(--line);border-radius:9px}
+    .ds69-accordion-button[aria-expanded=true]{border-color:var(--purple);background:#251b34}
+    .ds69-accordion-arrow{display:inline-block;font-size:24px;line-height:1;transition:transform .12s}
+    .ds69-accordion-button[aria-expanded=true] .ds69-accordion-arrow{transform:rotate(90deg)}
+    #ds69-accordion-content>.ds69-accordion-panel:not([hidden]){display:block!important;margin:10px 0 0;min-width:0;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+    #ds69-accordion-content>#ds69-announcements-panel{padding:12px 16px}
+    #ds69-accordion-content [hidden],#ds69-global-panels [hidden],#cp040Context[hidden]{display:none!important}
+    #ds69-accordion-content>.ds69-accordion-panel>summary{display:none!important}
+    #cp040Context.ds69-independent-context:not([hidden]){margin:0 0 12px!important;width:100%;box-sizing:border-box}
+    [data-ds69-gate]:is(details,.tree){opacity:.52}
+    @media(max-width:720px){.ds69-accordion-button{letter-spacing:0;font-size:10px;gap:4px;padding:8px}.ds69-accordion-arrow{font-size:20px}#ds69-accordion-row{gap:5px}}
+  `;document.head.append(style);
+  const icon=nav.querySelector(".sym");nav.replaceChildren(icon," Run Workflow");
+  const label=document.createElement("div");label.id="ds69-manual-heading";label.className="sidehead eyebrow";label.textContent="Create Workflow Manually";label.setAttribute("role","heading");label.setAttribute("aria-level","3");prep.before(label);
+  const validatorView="Validate UTF-8 CSV Source",csv=document.getElementById("ds65-csv-nav");
+  const validatorNav=document.createElement("button");validatorNav.id="ds69-utf8-nav";validatorNav.type="button";validatorNav.className="nav";validatorNav.dataset.view=validatorView;validatorNav.textContent=validatorView;
+  csv.querySelector("summary").after(validatorNav);validatorNav.onclick=()=>{if(ds69SessionReady()&&!lock())navigate(validatorView);};
+  const priorContent=renderContent;
+  renderContent=function(...args){
+    if(view!==validatorView)return priorContent(...args);
+    document.querySelector(".workhead").hidden=false;
+    $("crumb").textContent="Data Preparation / CSV Utilities";$("heading").textContent=validatorView;$("viewstatus").textContent="";
+    $("content").replaceChildren();ds69RenderUtf8();
+  };
+  const oldHome=renderSuitcaseHome;
+  renderSuitcaseHome=function(){
+    if(!suitcase)return oldHome();
+    const valid=ds69SessionReady(),target=suitcase,scanError=target.scanError,dirty=cp040Dirty(cp040Context);
+    $("crumb").textContent="Workspace";$("heading").textContent="Suitcases";$("viewstatus").textContent=valid?"":"Certification required";
+    const status=valid?"✓ Certified":dirty?"Uncertified changes":"Recertification required";
+    const warnings=(noticeKind==="cert-error"||noticeKind==="cert-warn"?showCertNotice():"")+(scanError?'<p class="cert-warn">Directory scan incomplete: '+esc(scanError)+'</p>':"");
+    $("content").innerHTML=warnings+'<section id="ds69-suitcase-summary" class="mini cert-card"><div class="ds69-home-title"><div><div class="eyebrow">Current Suitcase</div><h3>'+esc(target.name)+'</h3></div><span class="pill '+(valid?"cert-status":"cert-warn")+'">'+status+'</span></div><div class="ds69-home-counts"><div><span class="small muted">Top-level files</span><strong>'+ (scanError?"Unavailable":target.files.length.toLocaleString())+'</strong></div><div><span class="small muted">Source CSV files</span><strong>'+(scanError?"Unavailable":target.files.filter(f=>f.type==="SOURCE").length.toLocaleString())+'</strong></div></div><div class="cert-actions"><button id="viewCer">View Certificate</button><button id="openDirectory">Open Directory</button><button id="refreshHome">Refresh Listing</button><button id="homeChoose" class="primary">Change Suitcase</button></div></section>';
+    $("viewCer").onclick=viewCertificate;$("openDirectory").onclick=()=>navigate("Directory");$("refreshHome").onclick=refreshDirectory;$("homeChoose").onclick=authorizeSuitcase;
+    for(const id of ["viewCer","openDirectory","refreshHome","homeChoose"])$(id).disabled=lock();
+  };
+  style.textContent+=`
+    #ds69-suitcase-summary{padding:18px;display:grid;gap:16px}
+    .ds69-home-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .ds69-home-title h3{margin:5px 0 0;font-size:24px}
+    .ds69-home-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border-block:1px solid var(--line);padding:12px 0}
+    .ds69-home-counts strong{display:block;color:var(--purple);font-size:24px}
+    #cerFrame [hidden],#cerFrame [aria-label="Engine fingerprints"],#cerFrame #ds47Environment{display:none!important}
+    #cerFrame section[aria-label="Execution environment"] th{text-align:left;padding:6px 12px 6px 0}
+    #cerFrame section[aria-label="Execution environment"] td{padding:6px 0}
+  `;
+  // Keep existing certificate/source evidence isolated when changing folders.
+  let utfEvidenceTarget=null;
+  // Reuse the native bounded SRID header verification to report observed Store row counts.
+  const nativeHealth=cp039InspectStoreHealth;
+  cp039InspectStoreHealth=async function(entries,dir,warnings){
+    await nativeHealth(entries,dir,warnings);
+    const indexed=new Map(entries.map(f=>[f.name,f]));
+    for(const f of entries.filter(x=>x.mapDetails&&["VALID","DEGRADED"].includes(x.storeHealth))){
+      try{const prior=indexed.get(f.mapDetails.rid),file=await(await dir.getFileHandle(f.mapDetails.rid)).getFile();if(!prior||prior.size!==file.size||prior.modified!==file.lastModified)continue;f.storeRows=String(await cp027Tier1Rid(file,()=>{}));}catch(e){/* No unverified count is displayed. */}
+    }
+  };
+  // The active in-memory Certificate and current context, not a previous disk
+  // Certificate or a visual badge, unlock native actions. Native operation
+  // guards and exact Certificate verification remain authoritative.
+  const gates=new Map();
+  function gate(node){
+    if(!node)return;
+    if(!gates.has(node))gates.set(node,{disabled:typeof node.disabled==="boolean"?node.disabled:undefined,inert:node.inert,aria:node.getAttribute("aria-disabled")});
+    if(typeof node.disabled==="boolean"&&!node.disabled)node.disabled=true;
+    if(!node.inert)node.inert=true;
+    if(node.getAttribute("aria-disabled")!=="true")node.setAttribute("aria-disabled","true");
+    if(!node.hasAttribute("data-ds69-gate"))node.setAttribute("data-ds69-gate","");
+  }
+  function restore(){
+    for(const [node,prior] of gates){
+      if(prior.disabled!==undefined)node.disabled=prior.disabled;
+      node.inert=prior.inert;
+      if(prior.aria===null)node.removeAttribute("aria-disabled");else node.setAttribute("aria-disabled",prior.aria);
+      node.removeAttribute("data-ds69-gate");
+    }gates.clear();
+  }
+  function paintGate(){
+    if(ds69SessionReady()){restore();return;}
+    // Personal Suitcases and documentation remain available. Startup and error
+    // logs may be inspected, but their copy/export actions require certification.
+    const root=document.getElementById("ds46-nav-scroll");
+    for(const node of root.querySelectorAll("button,input,select,textarea,details")){
+      if(node.matches('[data-view="Suitcases"]')||node.closest("#ds56-resources"))continue;
+      if(node.tagName==="DETAILS"&&node.open)node.open=false;
+      gate(node);
+    }
+    for(const node of document.querySelectorAll("#ds46-jumps button,#tree,#dsWorkspaceExport,#openDirectory,#refreshHome,#ds65-materialize-shortcut,#ds65-cloak-files,#ds30-open,#ds30-view,#ds30-export,#ds30-run,#ds30-unload,#ds30-file,#ds42-file-utilities,#ds43-combine-utility,#executionCopy,#perfCopy,#ds30-execution-export-html,#ds30-performance-export-html"))gate(node);
+    const badge=document.getElementById("suitcaseBadge"),state=document.getElementById("cp040State");
+    if(suitcase&&cp040Context&&!cp040Dirty(cp040Context)&&!lock()){badge.textContent="Recertification required · "+suitcase.name;badge.classList.remove("cert-status");state.textContent="Recertification required";state.className="pill cert-warn";}
+  }
+  // Legacy navigation paint runs after some native render and tree mutations.
+  // Observe only actionable disabled/inert state, with idempotent writes.
+  const navObserver=new MutationObserver(()=>{if(!ds69SessionReady())paintGate();});
+  for(const root of [document.getElementById("ds46-nav-scroll"),document.getElementById("ds46-jumps")]){
+    navObserver.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","inert","open"]});
+  }
+  ds69RefreshGate=paintGate;
+  const failedMonitor=()=>view==="Workflow"&&!document.getElementById("ds69-monitor").hidden&&document.getElementById("ds69-monitor").dataset.state==="failed";
+  const nativeRender=render;
+  render=function(...args){
+    if(utfEvidenceTarget!==suitcase){utfEvidenceTarget=suitcase;cp020WorkspaceEvidence.clear();}
+    if(ds69SessionReady())restore();
+    else if(!failedMonitor()&&!lock()){view="Suitcases";selection=null;}
+    const result=nativeRender(...args);paintGate();return result;
+  };
+  const nativeNavigate=navigate;
+  navigate=function(v){
+    const route=ds69SessionReady()||v==="Suitcases"?v:"Suitcases",enter=route==="Directory"&&view!=="Directory"&&!lock();
+    const result=nativeNavigate(route);
+    if(enter&&ds69SessionReady()&&!lock())void refreshDirectory();
+    return result;
+  };
+  const nativeChrome=updateSuitcaseChrome;
+  updateSuitcaseChrome=function(...args){
+    const result=nativeChrome(...args);
+    if(!ds69SessionReady()&&view!=="Suitcases"&&!failedMonitor()&&!lock())render();else paintGate();
+    return result;
+  };
+  view="Suitcases";selection=null;paintGate();
+}
