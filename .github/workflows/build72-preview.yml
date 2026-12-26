@@ -1,0 +1,50 @@
+name: Build 72 Create Filter Mask preview acceptance
+on:
+  push:
+    branches: [preview/build72-filter-mask]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify immutable Production and composed assets
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results72-preview
+          git diff --exit-code c26786bb441e59b3354ad7ece3fcf1d8c3482de7 -- app index.html candidate/cp042-build71-direct-work-orders
+          node release72-preview/verify-candidate.cjs | tee qa-results72-preview/composition.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM=$(node -p 'require(\"playwright\").chromium.executablePath()')" >> "$GITHUB_ENV"
+      - name: Create Filter Mask browser acceptance
+        run: |
+          set -euo pipefail
+          node release72-preview/filter-mask-browser.cjs 2>&1 | tee qa-results72-preview/mask-browser.log
+      - name: Reference materialization regression
+        if: always()
+        run: |
+          set -euo pipefail
+          node release72-preview/materialization-browser.cjs 2>&1 | tee qa-results72-preview/materialization-browser.log
+      - name: Workflow results regression
+        if: always()
+        run: |
+          set -euo pipefail
+          node release72-preview/workflow-results-browser.cjs 2>&1 | tee qa-results72-preview/workflow-results-browser.log
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build72-preview-evidence
+          path: qa-results72-preview/
+          retention-days: 14
