@@ -1,0 +1,55 @@
+name: Build 70 isolated browser acceptance
+on:
+  push:
+    branches: [release/build70-multi-work-order]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify immutable production and candidate composition
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results70-staging
+          git diff --exit-code 1fe223f9eac6f1bf4f2e78f64b26a589967b9a34 -- app index.html candidate/cp042-build69-workflow-monitor
+          node release70-staging/verify-candidate.cjs | tee qa-results70-staging/composition.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM=$(node -p 'require("playwright").chromium.executablePath()')" >> "$GITHUB_ENV"
+      - name: Multi-work-order browser qualification
+        run: |
+          set -euo pipefail
+          node release70-staging/multi-browser.cjs 2>&1 | tee qa-results70-staging/multi.log
+      - name: Single-work-order monitor regression
+        if: always()
+        run: |
+          set -euo pipefail
+          node release70-staging/workflow-monitor-browser.cjs 2>&1 | tee qa-results70-staging/single.log
+      - name: Navigation and governance regression
+        if: always()
+        run: |
+          set -euo pipefail
+          node release70-staging/browser-acceptance.cjs 2>&1 | tee qa-results70-staging/browser.log
+      - name: Frequency numerical and tamper regression
+        if: always()
+        run: |
+          set -euo pipefail
+          node release70-staging/frequency-browser.cjs 2>&1 | tee qa-results70-staging/frequency.log
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build70-acceptance-evidence
+          path: qa-results70-staging/
+          retention-days: 14
