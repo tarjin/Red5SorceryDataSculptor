@@ -1,0 +1,21 @@
+REQUIRES
+    FILE 'Example_A.csv';
+
+BEGIN
+    EXECUTE 'Workflow definition';
+END;
+
+MASTER WORK ORDER 'Workflow definition';
+BEGIN
+    EXECUTE 'Materialize example A';
+END;
+
+WORK ORDER 'Materialize example A';
+BEGIN
+    SOURCE 'Example_A.csv';
+    STORE AS 'Example_A.csv';
+    KEEP
+        COLUMN 1 AS 'Name';
+        COLUMN 2 AS 'ID';
+    MATERIALIZE;
+END;

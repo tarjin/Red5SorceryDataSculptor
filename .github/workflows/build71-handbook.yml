@@ -1,0 +1,31 @@
+name: Build 71 Handbook publication checks
+on:
+  push:
+    branches: [docs/build71-h09]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify documentation and all workflow asset fingerprints
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          python3 app/docs/verify-handbook.py
+          (cd app && sha256sum -c SHA256SUMS.txt)
+          node - <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),core=require('./app/workflow-core.js');
+          for(const name of fs.readdirSync('app/docs/examples').filter(n=>n.endsWith('.dsworkflow'))){const s=fs.readFileSync('app/docs/examples/'+name,'utf8'),p=core.parse(s);assert.equal(core.serialize(p),s);assert.equal(p.jobs.length,name.startsWith('03')?2:1);console.log('PASS exact grammar',name,p.jobs.length)}
+          JS
+      - name: Test the downloadable example workflows in Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+          node app/docs/handbook-examples-browser.cjs

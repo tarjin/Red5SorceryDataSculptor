@@ -1,0 +1,57 @@
+"""Validate the synchronized Build 71 Handbook publication. Run from any directory."""
+from pathlib import Path
+from hashlib import sha256
+import csv, json, re, subprocess, zipfile
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
+
+app=Path(__file__).resolve().parents[1]
+docs=app/'docs'
+manifest=json.loads((docs/'manifest.json').read_text())
+source=(docs/'DATA-SCULPTOR-HANDBOOK.md').read_bytes()
+pdf=(docs/'DATA-SCULPTOR-HANDBOOK.pdf').read_bytes()
+assert manifest['revision']=='2026-12-26 h09'
+assert (docs/'USER-DOCUMENTATION.md').read_bytes()==(app/'DS-WORKFLOW-LANGUAGE-REFERENCE.md').read_bytes()==source
+assert (docs/'USER-DOCUMENTATION.pdf').read_bytes()==(app/'ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf').read_bytes()==pdf
+ai=(app/'ai/index.html').read_text()
+assert json.loads(re.search(r'<script id="ai-documentation" type="application/json">(.*?)</script>',ai,re.S)[1]).encode()==source
+for n,h in manifest['sha256'].items():
+    assert sha256((docs/n).read_bytes()).hexdigest()==h,n
+for n,h in [('source_sha256',source),('page_sha256',ai.encode()),('pdf_sha256',pdf)]:
+    assert sha256(h).hexdigest()==manifest['language_sha256'][n],n
+features=list(csv.DictReader((docs/'features.tsv').open(),delimiter='\t'))
+tasks=list(csv.DictReader((docs/'how-to.tsv').open(),delimiter='\t'))
+pending=[r for r in features if r['status']=='Pending UI audit']
+assert len(features)==manifest['feature_count']==46
+assert len(tasks)==manifest['task_count']==75
+assert len(pending)==manifest['pending_feature_pages']==27
+pages=subprocess.check_output(['pdftotext','-layout',str(docs/'DATA-SCULPTOR-HANDBOOK.pdf'),'-'],text=True).split('\f')
+class HTML(HTMLParser):
+    def __init__(self,p):
+        super().__init__();self.ids=set();self.hrefs=[];self.feed(p.read_text())
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if 'id' in a: self.ids.add(a['id'])
+        if tag=='a' and 'href' in a: self.hrefs.append(a['href'])
+main=HTML(docs/'index.html')
+assert all('feature-'+r['id'] in main.ids for r in features)
+dedicated=set()
+for r in features:
+    p=docs/'features'/f"{r['id']}.html"
+    assert p.exists(),p
+    if r not in pending:continue
+    html=p.read_text()
+    assert 'Pending UI audit' in html and 'Do not infer configuration parameters' in html and 'No example is published' in html,p
+    assert '<pre' not in html,p
+    title=r['name']+' — Pending UI audit'
+    matches=[i for i,page in enumerate(pages) if re.search(r'(?m)^ *'+r'\s+'.join(map(re.escape,title.split()))+r'\s*$',page) and 'To be finalized' in page and 'AI authoring guidance' in page]
+    assert len(matches)==1,(title,matches)
+    dedicated.add(matches[0])
+assert len(dedicated)==27
+with zipfile.ZipFile(docs/'HOW-TO-EXAMPLES.zip') as z:
+    assert z.testzip() is None
+    for n in z.namelist():
+        assert z.read(n)==(docs/'examples'/Path(n).name).read_bytes(),n
+    assert len([n for n in z.namelist() if n.endswith('.dsworkflow')])==4
+    assert len(z.namelist())==7
+print('PASS: 46 feature pages, 27 distinct dedicated PDF pages, 75 task entries, identical Markdown/PDF aliases, exact clipboard payload, manifest hashes, seven example-pack files.')
