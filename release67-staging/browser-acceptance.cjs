@@ -33,6 +33,7 @@ const root=process.cwd(),qa=path.join(root,'qa-results67');fs.mkdirSync(qa,{recu
    await page.screenshot({path:path.join(qa,`suitcases-${viewport.width}.png`)});
    assert.equal(await credits.isVisible(),false);
    await more.click();assert.equal(await menu.isVisible(),true);
+   assert.deepEqual(await menu.locator('button').allTextContents(),['Credits','Donate via PayPal','DS-Portable — Coming Soon'],'Credits must appear first in More');
    assert.equal(await menu.getByRole('button',{name:'Credits',exact:true}).count(),1);
    assert.equal(await menu.getByRole('button',{name:'Donate via PayPal',exact:true}).count(),1);
    assert.equal(await menu.getByRole('button',{name:'DS-Portable — Coming Soon',exact:true}).count(),1);

@@ -402,7 +402,7 @@ function ds64InstallMore(){
   `;
   document.head.append(style);
   const more=document.createElement("details");more.id="ds64-more";
-  more.innerHTML='<summary id="ds64-more-summary">More <span aria-hidden="true" class="ds64-caret">▼</span></summary><div id="ds64-menu"><button type="button" id="ds64-donate-open">Donate via PayPal</button><button type="button" id="ds64-portable-open">DS-Portable — Coming Soon</button><button type="button" id="ds67-credits-open">Credits</button></div>';
+  more.innerHTML='<summary id="ds64-more-summary">More <span aria-hidden="true" class="ds64-caret">▼</span></summary><div id="ds64-menu"><button type="button" id="ds67-credits-open">Credits</button><button type="button" id="ds64-donate-open">Donate via PayPal</button><button type="button" id="ds64-portable-open">DS-Portable — Coming Soon</button></div>';
   actions.append(more);
   const modal=(id,title,body)=>{
     const el=document.createElement("dialog");el.id=id;el.className="ds64-dialog";el.setAttribute("aria-labelledby",id+"-heading");

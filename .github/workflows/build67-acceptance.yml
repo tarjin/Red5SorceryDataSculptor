@@ -21,7 +21,15 @@ jobs:
           set -euo pipefail
           mkdir -p qa-results67
           git diff --exit-code cfb0e50d53e1262573e7c9e695cdafd24bccd2db -- app/build66 candidate
-          git diff --exit-code 53b3f68a17d25eb6ff2b3a2cc5dfea2f10b7ba01 -- app/navigation-ui.js
+          git diff --exit-code d7088874fd50bcd3128ad3b9c0b21155c1ff5445 -- app/build67
+          python3 - <<'PY'
+          import subprocess,pathlib
+          base=subprocess.check_output(['git','show','d7088874fd50bcd3128ad3b9c0b21155c1ff5445:app/navigation-ui.js']).decode()
+          old='<button type="button" id="ds64-donate-open">Donate via PayPal</button><button type="button" id="ds64-portable-open">DS-Portable — Coming Soon</button><button type="button" id="ds67-credits-open">Credits</button>'
+          new='<button type="button" id="ds67-credits-open">Credits</button><button type="button" id="ds64-donate-open">Donate via PayPal</button><button type="button" id="ds64-portable-open">DS-Portable — Coming Soon</button>'
+          assert base.count(old)==1
+          assert pathlib.Path('app/navigation-ui.js').read_text()==base.replace(old,new),'Only the approved menu reorder may change navigation'
+          PY
           (cd app && sha256sum -c SHA256SUMS.txt) | tee qa-results67/asset-integrity.log
           node release67-staging/verify-candidate.cjs | tee qa-results67/composition.log
       - name: Install pinned Playwright and Chromium
