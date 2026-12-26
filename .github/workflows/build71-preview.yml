@@ -32,6 +32,10 @@ jobs:
         run: |
           set -euo pipefail
           node release71-preview/materialization-browser.cjs 2>&1 | tee qa-results71-preview/browser.log
+      - name: Workflow results browser acceptance
+        run: |
+          set -euo pipefail
+          node release71-preview/workflow-results-browser.cjs 2>&1 | tee qa-results71-preview/results-browser.log
       - name: Retain evidence
         if: always()
         uses: actions/upload-artifact@v4

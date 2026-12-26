@@ -1,0 +1,68 @@
+const {chromium}=require('playwright'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const core=require('../app/workflow-core.js'),root=process.cwd(),qa=path.join(root,'qa-results71-preview');fs.mkdirSync(qa,{recursive:true});
+const make=(master,jobs)=>core.serialize({main:[master],procedures:[{name:master,calls:jobs.map(j=>j.name)}],subprocedures:jobs});
+const file=(name,body)=>({name,mimeType:'text/plain',buffer:Buffer.from(body)});
+const prep={name:'Materialize fixture',source:'Fixture.csv',store:'Fixture',columns:[{ordinal:1,alias:'Name'},{ordinal:2,alias:'ID'}]};
+const trim={name:'Trim names',normalize:true,store:'Fixture',column:'Name',output:'Clean Name',mode:'trim',arg:'',whitespace:'both'};
+const build={name:'Build output',buildCsv:true,store:'Fixture',columns:['Clean Name','ID'],expression:null,output:'Output.csv'};
+(async()=>{
+ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost');let p=path.resolve(root,'.'+decodeURIComponent(u.pathname));if(!p.startsWith(root+path.sep)){res.writeHead(403).end();return;}if(fs.existsSync(p)&&fs.statSync(p).isDirectory())p=path.join(p,'index.html');if(!fs.existsSync(p)){res.writeHead(404).end();return;}res.setHeader('Content-Type',p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.js')?'application/javascript; charset=utf-8':'application/octet-stream');fs.createReadStream(p).pipe(res);});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
+ try{
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+  for(const [width,scenario] of [[1440,'single'],[1024,'multi'],[1440,'failure'],[1024,'stop'],[1440,'cancel'],[1024,'dependency'],[1440,'single-failure']]){
+   const c=await browser.newContext({viewport:{width,height:900}}),page=await c.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+   try{
+    await page.addInitScript(()=>{
+     let folder;const get=async()=>{if(!folder){folder=await(await navigator.storage.getDirectory()).getDirectoryHandle('Build71 results disposable',{create:true});if(!folder.queryPermission)Object.defineProperty(folder,'queryPermission',{value:async()=> 'granted'});if(!folder.requestPermission)Object.defineProperty(folder,'requestPermission',{value:async()=> 'granted'});}return folder;};
+     window.showDirectoryPicker=get;window.qaPut=async(n,s)=>{const h=await(await get()).getFileHandle(n,{create:true}),w=await h.createWritable();await w.write(s);await w.close();};
+     window.qaFiles=async()=>{const a=[];for await(const n of(await get()).keys())a.push(n);return a.sort()};window.qaRead=async n=>(await(await(await get()).getFileHandle(n)).getFile()).text();
+     window.qaPickerCalls=[];window.qaPickerMode='cancel';
+     // Exercise the real application's picker request; the OS-native dialog
+     // itself must be checked on a user's Windows Edge/Chrome.
+     window.showOpenFilePicker=async opts=>{window.qaPickerCalls.push({same:await opts.startIn.isSameEntry(await get()),multiple:opts.multiple,all:opts.excludeAcceptAllOption===false});if(window.qaPickerMode==='cancel')throw new DOMException('picker dismissed','AbortError');if(window.qaPickerMode==='fail')throw new DOMException('picker blocked','SecurityError');return [await(await get()).getFileHandle('Fixture.csv')];};
+    });
+    await page.goto('http://127.0.0.1:'+server.address().port+'/candidate/cp042-build71-direct-work-orders/');await page.locator('#ds65-workflow-nav').waitFor({timeout:60000});
+    await page.evaluate(async s=>{let rows=s==='stop'||s==='cancel'?200000:3;let b='Name,ID\n';while(rows-->0)b+=' Alpha ,1\n';await qaPut('Fixture.csv',b);if(s==='failure')await qaPut('Other.csv','Name,ID\nOther,9\n')},scenario);
+    await page.locator('#chooseSuitcase').click();await page.locator('#cp040Purpose').fill('Build 71 results acceptance test');await page.locator('#ds47Certifier').fill('Analyst001');await page.locator('#cp040Certify').click();await page.waitForFunction(()=>!document.getElementById('ds65-workflow-nav').disabled,{},{timeout:60000});await page.locator('#ds65-workflow-nav').click();
+    const initial=await page.evaluate(()=>qaFiles()),id=n=>page.locator('#'+n);assert(!await id('ds71-clear-row').isVisible());
+    const jobs=scenario==='single'?[prep]:scenario==='single-failure'?[{...prep,source:'Absent.csv'}]:scenario==='dependency'?[trim,build]:scenario==='failure'?[prep,{name:'Other fixture',source:'Other.csv',store:'Other',columns:[{ordinal:1,alias:'Name'}]},trim,build]:[prep,trim,build];
+    const f=file('Test.dsworkflow',make('Test',jobs));
+    await id('ds30-file').setInputFiles(f);await page.waitForFunction(()=>!document.getElementById('ds71-clear-row').hidden&&!document.getElementById('ds30-unload').disabled,{},{timeout:60000});
+    assert.equal(await id('ds30-unload').evaluate(e=>e.parentElement.id),'ds71-clear-row');assert(await id('ds30-drop').isVisible());assert(await id('ds30-loaded').isVisible());
+    if(scenario==='dependency'){
+      await page.waitForFunction(()=>document.getElementById('ds70-validation').textContent.includes('refused'),{},{timeout:60000});assert(await id('ds30-run').isDisabled());assert(!await id('ds30-unload').isDisabled());await id('ds30-unload').click();assert(!await id('ds71-clear-row').isVisible());assert.deepEqual(await page.evaluate(()=>qaFiles()),initial);console.log('PASS '+scenario+' '+width+': dependency refusal can be cleared without disk changes');continue;
+    }
+    // Clear before running, then load again; no certificate or artifact writes.
+    if(scenario==='single'){await id('ds30-unload').click();assert(!await id('ds71-clear-row').isVisible());assert(await id('ds30-drop').isVisible());assert.deepEqual(await page.evaluate(()=>qaFiles()),initial);await id('ds30-file').setInputFiles(f);}
+    await page.waitForFunction(()=>!document.getElementById('ds30-run').hidden&&!document.getElementById('ds30-run').disabled,{},{timeout:90000});
+    await page.evaluate(s=>{window.qaActiveSeen=false;let mutated=false;const m=document.getElementById('ds69-monitor');const check=()=>{if(!m.hidden&&m.dataset.state==='running'&&!document.getElementById('ds69-monitor-progress').hidden&&!document.getElementById('ds69-current-progress').hidden&&document.getElementById('ds30-unload').disabled)window.qaActiveSeen=true;
+       if(s==='failure'&&!mutated&&document.getElementById('ds69-monitor-count').textContent.startsWith('1 of')){mutated=true;void qaPut('Other.csv','Name,ID\nChanged,10\nChanged,11\n');}};new MutationObserver(check).observe(m,{subtree:true,childList:true,attributes:true,characterData:true});check();},scenario);
+    await id('ds30-run').click();if(scenario==='stop'||scenario==='cancel'){await page.waitForFunction(()=>document.getElementById('ds70-monitor-list').textContent.includes('Running'),{},{timeout:90000});await id(scenario==='stop'?'ds70-stop':'ds70-cancel').click();}
+    await page.waitForFunction(()=>['completed','failed','stopped','cancelled'].includes(document.getElementById('ds69-monitor').dataset.state)&&!document.getElementById('ds30-unload').disabled,{},{timeout:120000});
+    const expected=scenario==='stop'?'stopped':scenario==='cancel'?'cancelled':scenario.includes('failure')?'failed':'completed';
+    assert.equal(await id('ds69-monitor').getAttribute('data-state'),expected,await id('ds69-monitor-error').textContent());assert(await page.evaluate(()=>qaActiveSeen),'Real running presentation retained progress bars and disabled Clear');
+    for(const n of ['ds69-monitor-progress','ds69-current-progress','ds71-monitor-phase-row','ds69-current-step-metric','ds30-drop','ds71-open-hint','ds30-loaded'])assert(!await id(n).isVisible(),n+' must disappear on terminal outcome');
+    assert(await id('ds69-monitor-count').isVisible());assert(await id('ds69-monitor-time').isVisible());assert.match(await id('ds69-monitor-time').innerText(),/^\d\d:\d\d:\d\d$/);assert(await id('ds71-clear-row').isVisible());assert(await id('ds71-result-actions').isVisible());
+    const names=await page.evaluate(()=>qaFiles());if(expected==='completed'){assert.equal(await id('ds69-monitor-count').innerText(),jobs.length+' of '+jobs.length);assert.equal(names.filter(n=>n.startsWith('__DS__RCPT__')).length,jobs.length);if(scenario==='multi')assert(names.includes('Output.csv'));}
+    if(scenario==='failure'){assert(await id('ds70-help').isVisible());assert(names.some(n=>n.startsWith('__DS__HELP__')));assert.match(await id('ds70-monitor-list').innerText(),/Not Executed/);}
+    if(scenario==='stop'||scenario==='cancel'){assert.match(await id('ds70-monitor-list').innerText(),/Not Executed/);assert(!names.includes('Output.csv'));}
+    assert(await id('ds71-result-directory').isEnabled());assert(await id('ds71-result-browse').isEnabled());
+    if(scenario==='single'||scenario==='multi'){
+      for(const mode of ['cancel','select','fail']){
+        await page.evaluate(m=>window.qaPickerMode=m,mode);await id('ds71-result-browse').click();await page.waitForFunction(()=>!document.getElementById('ds71-result-browse').disabled);
+        assert.equal(await id('ds71-browse-status').isVisible(),mode==='fail');assert.deepEqual(await page.evaluate(()=>qaFiles()),names);assert.equal(await id('ds69-monitor').getAttribute('data-state'),'completed');
+      }
+      assert.deepEqual(await page.evaluate(()=>qaPickerCalls),Array.from({length:3},()=>({same:true,multiple:false,all:true})));
+      await page.screenshot({path:path.join(qa,'results-'+scenario+'-'+width+'.png')});
+      await page.evaluate(()=>qaPut('RefreshProof.csv','A\n1\n'));await id('ds71-result-directory').click();
+      await page.waitForFunction(()=>document.getElementById('heading').textContent==='Directory'&&document.getElementById('dirRows')?.textContent.includes('RefreshProof.csv'),{},{timeout:90000});
+      assert(await id('dirRows').isVisible());assert.match(await id('dirRows').innerText(),/RefreshProof.csv/);
+      await id('ds65-workflow-nav').click();assert.equal(await id('ds69-monitor').getAttribute('data-state'),'completed');
+    }
+    const beforeClear=await page.evaluate(()=>qaFiles());await id('ds30-unload').click();assert(!await id('ds71-clear-row').isVisible());assert(!await id('ds69-monitor').isVisible());assert(await id('ds30-drop').isVisible());assert.deepEqual(await page.evaluate(()=>qaFiles()),beforeClear,'Clear must preserve all disk artifacts');assert.deepEqual(errors,[]);
+    console.log('PASS '+scenario+' '+width+': '+expected+' summary, live-only progress, dedicated Clear, retained evidence'+(['single','multi'].includes(scenario)?', picker request/cancel/select/error, refreshed Directory':''));
+   }catch(e){await page.screenshot({path:path.join(qa,'results-failure-'+scenario+'-'+width+'.png'),fullPage:true}).catch(()=>{});throw e}finally{await c.close()}
+  }
+ }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
+})().catch(e=>{console.error(e);process.exitCode=1});
