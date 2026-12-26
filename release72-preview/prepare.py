@@ -1,5 +1,6 @@
 from pathlib import Path
 import hashlib,re
+from compose_result_monitor import compose
 root=Path(__file__).resolve().parents[1]
 out=root/'candidate/cp042-build72-filter-mask'
 src=root/'app'
@@ -12,6 +13,7 @@ for n in ['workflow-ui.js','governance-ui.js','datastory-core.js']:
         assert s.count(marker)==1
         s=s.replace(marker,script+'\n'+marker)
         s=s.replace('Build 71 uses temporary Build 70 workflow grammar.', 'Build 72 uses temporary Build 70 workflow grammar.')
+        s=compose(s,(root/'release72-preview/result-monitor.js').read_text())
     (out/n).write_text(s)
 i=(src/'index.html').read_text()
 i=i.replace('Build #71','Build #72').replace('Build 71','Build 72')

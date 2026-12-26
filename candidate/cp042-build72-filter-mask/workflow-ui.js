@@ -290,7 +290,7 @@ function ds30Install() {
       </div>
       <ol id="ds71-monitor-stages" class="ds69-steps" aria-label="Workflow execution stages">
         <li><span>Check certified Suitcase and required files</span><strong id="ds69-check-state"></strong></li>
-        <li><span id="ds69-work-name"></span><strong id="ds69-work-state"></strong></li>
+        <li><span id="ds69-work-name"></span><span style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><strong id="ds69-work-state"></strong><button type="button" id="ds72-single-preview" hidden>Preview Result</button></span><span id="ds72-single-note" class="small muted" style="width:100%" hidden></span></li>
       </ol>
       <p id="ds69-monitor-detail" class="small muted" style="margin:10px 0 0"></p>
       <p id="ds69-monitor-error" role="alert" hidden style="margin:10px 0 0;color:#ffc2cb"></p>
@@ -302,8 +302,6 @@ function ds30Install() {
       </div>
       <div id="ds71-result-actions" hidden style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
         <button id="ds71-result-directory" type="button" class="primary">View Directory</button>
-        <button id="ds71-result-browse" type="button" title="Browse in the native file picker. Selecting a file does not import it.">Browse Suitcase Files</button>
-        <p id="ds71-browse-status" class="small muted" role="status" aria-live="polite" style="width:100%;margin:0" hidden></p>
       </div>
     </section>
     <section id="ds30-manual-result" hidden aria-label="Last GUI Work Order workflow" style="margin-top:14px;padding:16px;border:1px solid #49ad9e;border-radius:10px;background:#12332e;color:#e4fff4">
@@ -365,7 +363,7 @@ function ds30Install() {
     @media(prefers-reduced-motion:reduce){#ds69-current-progress:indeterminate::-webkit-progress-bar{animation:none}}
     .ds69-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px;margin-bottom:12px}
     .ds69-steps{list-style:none;margin:0;padding:0;border-top:1px solid #544764}
-    .ds69-steps li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid #544764}
+    .ds69-steps li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;flex-wrap:wrap;border-bottom:1px solid #544764}
     .ds69-steps strong{white-space:nowrap;font-size:13px}
     .ds69-steps [data-state="completed"]{color:#a7f3df}
     .ds69-steps [data-state="running"]{color:#d7b6ff}
@@ -410,8 +408,85 @@ function ds30Install() {
   // simulate row progress or report success before the existing runner does.
   let monitor=null,monitorTimer=null,queue=[],appendFiles=false,planStatus=null,planEpoch=0;
   const clock69=ms=>{const sec=Math.max(0,Math.floor(ms/1000));return [Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,"0")).join(":");};
+// Build 72 shared, read-only result navigation and direct execution telemetry.
+// Bind physical artifact filenames at the successful attempt, never later aliases.
+let ds72PreviewReturn=null,ds72DirectRun=null,ds72DirectTimer=null;
+function ds72ResultBinding(target,f,store=f?.store,materialized=false){
+  if(!f||f.result!=='SUCCESS'||!f.rid||!store)return null;
+  const produced=materialized?f.cols:f.published;
+  const outputs=Array.isArray(produced)?produced:[produced];
+  // Only native row-aligned artifacts are supported by Preview Data.
+  if(!outputs.length||!outputs.every(n=>typeof n==='string'&&/^__DS__(?:COL|COLM|MSK|MASK)__/.test(n)))return null;
+  const inputs=materialized?[]:f.inputs||f.sourceCols||(f.sourceCol?[f.sourceCol]:[]);
+  const chosen=[...new Set([...inputs,...outputs])];
+  return {target,store,rid:f.rid,chosen,receipt:f.receipt};
+}
+function ds72PreviewMap(result){
+  if(!result||result.target!==suitcase||!certified()||!ds34Available())throw Error('A certified, resolved Suitcase is required to preview this result.');
+  const maps=ds34MapsGUI().filter(m=>m.store===result.store&&m.rid===result.rid);
+  if(maps.length!==1)throw Error('The executed Store is no longer current.');
+  const map=maps[0];ds34Core.validateSelection(result.chosen);
+  if(!result.chosen.length||!result.chosen.every(n=>map.rows.some(row=>row[7]===n&&row[1]===map.rid&&(cp032IsCol(row)||cp032IsMask(row)))))throw Error('The executed input or output is no longer current. No newer version will be substituted.');
+  return map;
+}
+function ds72PreviewProblem(result){try{ds72PreviewMap(result);return ''}catch(e){return e.message}}
+async function ds72OpenPreview(result,{label,id,ready,back}){
+  if(!ready())return;
+  let map;try{map=ds72PreviewMap(result)}catch(e){render();return}
+  clearTimeout(ds34State?.scrollTimer);ds34Cache.clear();
+  const p=ds34State=ds34NewState();
+  p.map=map.name;p.chosen=result.chosen.slice();p.expr='';p.status='Preparing read-only result preview…';
+  const context={target:result.target,state:p,result,label,id,ready,back};
+  ds72PreviewReturn=context;navigate('Preview Data');
+  if(view!=='Preview Data'||ds34State!==p){ds72PreviewReturn=null;return}
+  await ds34Run(p,'new');
+  if(view==='Preview Data'&&ds72PreviewReturn===context){
+    const b=document.getElementById(id);b?.parentElement?.scrollIntoView({block:'start',behavior:'instant'});b?.focus({preventScroll:true});
+  }
+}
+function ds72WorkflowPreviewButton(node,note,result,key){
+  const problem=result?ds72PreviewProblem(result):'';
+  node.hidden=!result||!hasTerminalMonitor();node.disabled=!resultTargetReady()||!!problem;
+  note.hidden=node.hidden||!problem;note.textContent=problem;node.title=problem||'Preview the exact governed result';
+  node.onclick=()=>{
+    const m=monitor;
+    void ds72OpenPreview(result,{label:'Return to Workflow Results',id:'ds72-return-workflow-results',ready:()=>monitor===m&&resultTargetReady(),back:()=>{
+      view='Workflow';selection=null;render();paintMonitor();update();
+      const b=document.getElementById(key);b?.scrollIntoView({block:'center',behavior:'instant'});b?.focus({preventScroll:true});
+    }});
+  };
+}
+function ds72StartDirect(d){
+  clearInterval(ds72DirectTimer);
+  ds72DirectRun={draft:d,start:performance.now(),end:null,phase:'Verifying certified inputs and configuration',done:null,total:null,unit:null,outcome:'Running'};
+  ds72DirectTimer=setInterval(ds72PaintDirect,100);ds72PaintDirect();
+}
+function ds72DirectTelemetry(phase,done,total,unit,detail){
+  const m=ds72DirectRun;if(!m||m.end!==null)return;
+  const measured=unit&&Number.isSafeInteger(Number(done))&&Number.isSafeInteger(Number(total))&&Number(total)>0&&Number(done)>=0&&Number(done)<=Number(total);
+  Object.assign(m,{phase:String(phase),detail:detail||'',done:measured?Number(done):null,total:measured?Number(total):null,unit:measured?unit:null});ds72PaintDirect();
+}
+function ds72FinishDirect(ok,error=''){
+  if(!ds72DirectRun)return;clearInterval(ds72DirectTimer);ds72DirectTimer=null;
+  Object.assign(ds72DirectRun,{end:performance.now(),outcome:ok?'Completed':/cancel/i.test(error)?'Cancelled':'Stopped',phase:ok?'Governed output and Receipt retained':error||'Execution stopped',unit:null});ds72PaintDirect();
+}
+function ds72DirectMarkup(d){
+  if(ds72DirectRun?.draft!==d)return '';
+  return '<section id="ds72-direct-monitor" class="ds72-direct-monitor" aria-label="Work Order execution progress"><div class="ds72-row"><strong id="ds72-direct-state"></strong><span id="ds72-direct-time" class="small muted"></span></div><div class="ds72-row"><span id="ds72-direct-stage" role="status"></span><span id="ds72-direct-count" class="small"></span></div><progress id="ds72-direct-bar" aria-label="Current execution phase"></progress></section>';
+}
+function ds72PaintDirect(){
+  const m=ds72DirectRun,box=document.getElementById('ds72-direct-monitor');if(!m||!box)return;
+  const terminal=m.end!==null,bar=el('ds72-direct-bar');
+  box.dataset.state=m.outcome.toLowerCase();box.setAttribute('aria-busy',String(!terminal));
+  monitorText('ds72-direct-state',terminal?m.outcome:'Running Work Order');
+  monitorText('ds72-direct-time','Elapsed time: '+clock69((m.end??performance.now())-m.start));
+  monitorText('ds72-direct-stage',m.phase);bar.hidden=terminal;
+  if(!terminal&&m.unit){bar.max=m.total;bar.value=m.done;monitorText('ds72-direct-count',m.done.toLocaleString()+' / '+m.total.toLocaleString()+' '+m.unit+' · '+(100*m.done/m.total).toFixed(1)+'%');}
+  else{bar.max=1;bar.removeAttribute('value');monitorText('ds72-direct-count',terminal?'':'Working…');}
+}
+
   function resetMonitor(){
-    clearInterval(monitorTimer);monitorTimer=null;monitor=null;ds70Cancel=false;el("ds71-result-actions").hidden=true;el("ds71-browse-status").hidden=true;el("ds71-browse-status").textContent="";el("ds69-monitor").hidden=true;el("ds70-monitor-list").replaceChildren();el("ds70-help").hidden=true;el("ds70-cancel").hidden=true;el("ds70-stop").hidden=true;
+    clearInterval(monitorTimer);monitorTimer=null;monitor=null;ds70Cancel=false;el("ds71-result-actions").hidden=true;el("ds69-monitor").hidden=true;el("ds70-monitor-list").replaceChildren();el("ds70-help").hidden=true;el("ds70-cancel").hidden=true;el("ds70-stop").hidden=true;
   }
   function monitorText(id,text){const node=el(id);if(node.textContent!==text)node.textContent=text;}
   function monitorStep(id,status){
@@ -420,6 +495,7 @@ function ds30Install() {
   // Only engine-reported counters can establish a determinate phase.
   // The clock and indeterminate animation never fabricate completion.
   ds69NativeProgress=(p,phase,done,total,unit,detail)=>{
+    ds72DirectTelemetry(phase,done,total,unit,detail);
     if(!monitor||monitor.phase!==1||monitor.end!==null||!busy)return;
     const measured=unit&&Number.isSafeInteger(Number(done))&&Number.isSafeInteger(Number(total))&&Number(total)>0&&Number(done)>=0&&Number(done)<=Number(total);
     monitor.telemetry={phase:String(phase),detail:detail||String(phase),done:measured?Number(done):null,total:measured?Number(total):null,unit:measured?unit:null};
@@ -439,15 +515,16 @@ function ds30Install() {
       monitorText("ds69-current-count",t.done.toLocaleString("en-US")+" / "+t.total.toLocaleString("en-US")+" "+t.unit+" · "+percent+"%");
     }else{bar.max=1;bar.removeAttribute("value");monitorText("ds69-current-count","Working…");}
   }
-  let browsingSuitcase=false;
   const hasTerminalMonitor=()=>!!monitor&&monitor.workflow===loaded&&monitor.end!==null;
-  const resultTargetReady=()=>hasTerminalMonitor()&&monitor.target===suitcase&&ds69SessionReady()&&!busy&&!reading&&!choosing&&!lock()&&validation?.phase!=="checking";
+  const resultTargetReady=()=>hasTerminalMonitor()&&monitor.target===suitcase&&certified()&&!busy&&!reading&&!choosing&&!lock()&&validation?.phase!=="checking"&&(!monitor.multi||planStatus?.state!=="checking");
   function updateResultActions(){
     const terminal=hasTerminalMonitor(),available=resultTargetReady();
     el("ds71-result-actions").hidden=!terminal;
     el("ds71-result-directory").disabled=!available;
-    el("ds71-result-browse").disabled=!available||browsingSuitcase||typeof window.showOpenFilePicker!=="function";
-    el("ds71-result-browse").title=typeof window.showOpenFilePicker==="function"?"Browse in the native file picker. Selecting a file does not import it.":"Native file browsing is unavailable in this browser.";
+    ds72WorkflowPreviewButton(el("ds72-single-preview"),el("ds72-single-note"),monitor&&!monitor.multi&&monitor.phase===2?monitor.preview:null,"ds72-single-preview");
+    if(monitor?.multi&&monitor.rows)for(let i=0;i<monitor.items.length;i++){
+      const it=monitor.items[i],row=monitor.rows[i];ds72WorkflowPreviewButton(row.preview,row.note,it.status==="Completed"?it.preview:null,row.preview.id);
+    }
   }
   function paintMonitorPresentation(m,finished){
     el("ds69-monitor").dataset.terminal=String(finished);
@@ -456,16 +533,6 @@ function ds30Install() {
     updateResultActions();
   }
   el("ds71-result-directory").onclick=()=>{if(resultTargetReady())navigate("Directory");};
-  // A browser file picker is not an OS Explorer window. Use the certified
-  // directory handle only as its starting folder; deliberately discard picks.
-  el("ds71-result-browse").onclick=async()=>{
-    if(!resultTargetReady()||browsingSuitcase||typeof window.showOpenFilePicker!=="function")return;
-    const m=monitor,target=m.target,status=el("ds71-browse-status");
-    browsingSuitcase=true;status.textContent="";status.hidden=true;updateResultActions();
-    try{await window.showOpenFilePicker({startIn:target.handle,multiple:false,excludeAcceptAllOption:false});}
-    catch(e){if(e?.name!=="AbortError"&&monitor===m&&suitcase===target){status.textContent="Could not open the native file picker: "+(e?.message||String(e));status.hidden=false;}}
-    finally{browsingSuitcase=false;updateResultActions();}
-  };
   function paintMonitor(){
     if(!monitor||monitor.workflow!==loaded)return;
     if(monitor.multi)return paintMultiMonitor();
@@ -538,13 +605,23 @@ function ds30Install() {
     try{
       const a=j.auth.parsed, master=r.order.name, work=r.node.name;
       const text=ds30.serialize({main:[master],procedures:[{name:master,notes:r.order.notes||"",calls:[work]}],subprocedures:[{name:work,source:a.source,store:j.route.base?.store??a.storeAlias??a.source,notes:a.notes||"",columns:a.columns.map(c=>({ordinal:c.column,alias:c.alias}))}]});
-      if(ds30WorkflowRefs.has(r)){executedSnapshots.set(r,{text,store:j.route.base?.store??a.storeAlias??a.source});return;}
+      if(ds30WorkflowRefs.has(r)){
+        const store=j.route.base?.store??a.storeAlias??a.source;
+        const preview=ds72ResultBinding(s.target,{...j.facts,receipt:j.receipt},store,true);
+        executedSnapshots.set(r,{text,store,preview});
+        if(monitor&&!monitor.multi&&monitor.r===r&&busy)monitor.preview=preview;
+        return;
+      }
       manualResult={target:s.target,node:r.node,text,summary:master+" / "+work+" · "+a.source+" · Store and Receipt retained. This snapshot represents the executed Work Order, not later draft edits."};
     }catch(e){if(!ds30WorkflowRefs.has(r))manualResult={target:s.target,notice:"Materialization succeeded, but its workflow cannot be represented: "+e.message};}
   };
   ds31ManualStart=r=>{if(ds30WorkflowRefs.has(r))return;manualResult=null;const box=el("ds30-manual-preview-box");if(box)box.hidden=true;};
   ds31ManualSuccess=(r,model,facts,target)=>{
-    if(ds30WorkflowRefs.has(r)||facts.result!=="SUCCESS"||!facts.receipt)return;
+    if(facts.result!=="SUCCESS"||!facts.receipt)return;
+    if(ds30WorkflowRefs.has(r)){
+      if(monitor&&!monitor.multi&&monitor.r===r&&busy)monitor.preview=ds72ResultBinding(target,facts);
+      return;
+    }
     try{
       const master=r.order.name,work=model.name;
       const text=ds30.serialize({main:[master],procedures:[{name:master,notes:r.order.notes||"",calls:[work]}],subprocedures:[model.mask||model.buildCsv||model.frequency||model.describe||model.replace||model.shape?model:{...model,normalize:true}]});
@@ -1347,8 +1424,8 @@ function ds30Install() {
     monitorStep("ds69-work-state",now?.status==="Completed"?"completed":now?.status==="Failed"?"failed":now?.status==="Running"?"running":"pending");
     paintPhase(m,finished,finished&&m.outcome!=="Completed");
     const list=el("ds70-monitor-list");
-    if(!m.rows){m.rows=m.items.map((it,i)=>{const row=document.createElement("div");row.style.cssText="border-top:1px solid var(--line);padding:8px 0;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap";const n=document.createElement("span"),v=document.createElement("strong"),b=document.createElement("button");n.textContent=(i+1)+". "+it.position.filename+" / "+it.job.name;b.type="button";b.textContent="Consoles";b.onclick=()=>{const d=document.createElement("dialog"),pre=document.createElement("pre"),close=document.createElement("button");pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;max-width:75vw;max-height:60vh;overflow:auto";pre.textContent="Execution Console\n"+(it.log||"Not retained")+"\n\nPerformance Console\n"+(it.perf||"Not retained");close.textContent="Close";close.onclick=()=>d.close();d.addEventListener("close",()=>d.remove());d.append(pre,close);document.body.append(d);d.showModal()};row.append(n,v,b);list.append(row);return {v,b}})}
-    for(let i=0;i<m.items.length;i++){const it=m.items[i],{v,b}=m.rows[i];v.textContent=it.status+(it.actualOutput?" · "+it.actualOutput:"")+(it.start?" · "+clock69((it.end??performance.now())-it.start):"");b.hidden=!it.log&&!it.perf;}
+    if(!m.rows){m.rows=m.items.map((it,i)=>{const row=document.createElement("div");row.style.cssText="border-top:1px solid var(--line);padding:8px 0;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap";const n=document.createElement("span"),v=document.createElement("strong"),b=document.createElement("button");n.textContent=(i+1)+". "+it.position.filename+" / "+it.job.name;b.type="button";b.textContent="Consoles";b.onclick=()=>{const d=document.createElement("dialog"),pre=document.createElement("pre"),close=document.createElement("button");pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;max-width:75vw;max-height:60vh;overflow:auto";pre.textContent="Execution Console\n"+(it.log||"Not retained")+"\n\nPerformance Console\n"+(it.perf||"Not retained");close.textContent="Close";close.onclick=()=>d.close();d.addEventListener("close",()=>d.remove());d.append(pre,close);document.body.append(d);d.showModal()};const preview=document.createElement("button"),note=document.createElement("span");preview.type="button";preview.id="ds72-multi-preview-"+i;preview.textContent="Preview Result";preview.hidden=true;note.className="small muted";note.style.width="100%";note.hidden=true;row.append(n,v,b,preview,note);list.append(row);return {v,b,preview,note}})}
+    for(let i=0;i<m.items.length;i++){const it=m.items[i],{v,b}=m.rows[i];v.textContent=it.status+(it.actualOutput?" · "+it.actualOutput:"")+(it.start?" · "+clock69((it.end??performance.now())-it.start):"");b.hidden=!it.log&&!it.perf;ds72WorkflowPreviewButton(m.rows[i].preview,m.rows[i].note,it.status==="Completed"?it.preview:null,m.rows[i].preview.id);}
     monitorText("ds69-monitor-detail",finished?(m.outcome==="Completed"?"Governed outputs and individual Receipts retained.":done+" completed. Previously completed Work Orders were not rolled back."):m.telemetry?.detail||"Checking required files…");
     el("ds69-monitor-error").hidden=!m.error;monitorText("ds69-monitor-error",m.error||"");
     el("ds70-cancel").hidden=finished;el("ds70-stop").hidden=finished;el("ds70-cancel").disabled=!!m.request;el("ds70-stop").disabled=!!m.request;
@@ -1374,9 +1451,9 @@ function ds30Install() {
     try{
       let f;
       if(j.shape)f=await ds38Run(r);else if(j.replace)f=await ds37Run(r);else if(j.describe)f=await ds41Run(r);else if(j.frequency)f=await ds35Run(r);else if(j.buildCsv)f=await ds33Run(r);else if(j.mask)f=await ds32Run(r);else if(j.normalize)f=await ds31Run(r);
-      else{const s=state(r),p=s.items[0];await materializeBatch(r,s);if(!p.materializationCommitted||!p.ds30ReceiptRetained)throw Error(p.materializationStatus||s.summary||"Materialization did not retain output and Receipt");return {receipt:p.ds30ReceiptFilename};}
+      else{const s=state(r),p=s.items[0];await materializeBatch(r,s);if(!p.materializationCommitted||!p.ds30ReceiptRetained)throw Error(p.materializationStatus||s.summary||"Materialization did not retain output and Receipt");return {receipt:p.ds30ReceiptFilename,preview:executedSnapshots.get(r)?.preview};}
       if(!f||f.result!=="SUCCESS"||!f.receipt)throw Error(f?.reason||"Native operation did not confirm output and Receipt");
-      return {receipt:f.receipt,published:j.buildCsv?f.published:null};
+      return {receipt:f.receipt,published:j.buildCsv?f.published:null,preview:ds72ResultBinding(suitcase,f)};
     }finally{ds30WorkflowRefs.delete(r);}
   }
   async function runMulti(ticket,check){
@@ -1417,7 +1494,7 @@ function ds30Install() {
           const r=lookup(binding.masters[0].workOrders[0].id);if(!r)throw Error("Native Work Order was not populated");if(j.buildCsv)r.node.ds33.expectedOutput=plan.exports.get(j.name);
           if(m.request==="cancel"){it.status="Cancelled";break}
           m.phase=1;it.nativeStarted=true;paintMonitor();
-          const result=await dispatchMulti(r,j);it.receipts=[result.receipt];it.status="Completed";
+          const result=await dispatchMulti(r,j);it.receipts=[result.receipt];it.preview=result.preview;it.status="Completed";
           if(j.buildCsv){it.actualOutput=result.published;if(result.published!==plan.exports.get(j.name))throw Error("Published CSV version differed from the validated plan; no downstream Work Order was started");
             const e=target.files.find(f=>f.name===result.published);if(!e)throw Error("Published CSV missing from certified inventory: "+result.published);
             const h=await target.handle.getFileHandle(e.name),f=await h.getFile();if(f.size!==e.size||f.lastModified!==e.modified)throw Error("Published CSV changed after registration");plan.pins.set(e.name,{handle:h,file:f});}
@@ -1603,6 +1680,7 @@ ds71FinalizeMaterialization=()=>{
       <div class="ds71-row"><span id="ds71-configuration" aria-live="polite"></span><span id="ds71-execution" class="small muted"></span></div>
       <div class="actions"><button type="button" id="ds71-view">View Workflow</button><button type="button" id="ds71-export">Export Workflow</button><button type="button" id="ds71-run" class="primary">Materialize Selected Columns</button></div>
       ${clockMarkup(s,'materialization')}${stageRows(s,'materialization')}<div class="small muted" role="status">${esc(s.materializationSummary||'')}</div>
+      <div class="actions" ${d.previous?.preview?'':'hidden'}><button type="button" id="ds72-materialization-preview" class="primary">Preview Result</button></div><p id="ds72-materialization-note" class="small muted" hidden></p>
       <dialog id="ds71-viewer" aria-labelledby="ds71-viewer-title"><div class="ds71-row"><h2 id="ds71-viewer-title" style="margin:0;font-size:22px">View Workflow</h2><button type="button" id="ds71-close-viewer" autofocus>Close</button></div><p class="small muted">Read only · Build 72 uses temporary Build 70 workflow grammar.</p><pre id="ds71-workflow-text" class="ds30-code-preview" tabindex="0" role="region" aria-label="Workflow script (read only)"></pre><div class="ds71-row" style="margin-top:12px;justify-content:flex-start"><button type="button" id="ds71-copy" class="primary">Copy Workflow</button><span id="ds71-copy-status" role="status" aria-live="polite" class="small muted"></span></div></dialog>
     </div></section>`;
     by('name').oninput=e=>{r.node.name=e.target.value;paintValidity(d,p)};by('comments').oninput=e=>{r.node.notes=e.target.value;paintValidity(d,p)};
@@ -1625,11 +1703,14 @@ ds71FinalizeMaterialization=()=>{
         await verifySession({target,name:target.certificate});if(target!==suitcase||!certified()||state(r).items[0]!==p)throw Error('Suitcase or source changed.');
         ds30WorkflowRefs.add(r);await materializeBatch(r,s);
         if(!p.materializationCommitted||!p.ds30ReceiptRetained)throw Error(p.materializationStatus||s.summary||'Materialization did not retain Store and Receipt.');
-        d.previous={text:current.text,receipt:p.ds30ReceiptFilename};p.ds71Inherited=true;p.alias=current.job.store;d.notice='';
+        d.previous={text:current.text,receipt:p.ds30ReceiptFilename,preview:executedSnapshots.get(r)?.preview};p.ds71Inherited=true;p.alias=current.job.store;d.notice='';
       }catch(e){d.notice='Execution refused: '+e.message;}
       finally{ds30WorkflowRefs.delete(r);busy=false;await scanSuitcase(target).catch(()=>{});render();if(loaded?.model.jobs.length>1&&certified())void autoPlan();}
     };
     selectionPaint(d,p);paintValidity(d,p);
+    const preview=el("ds72-materialization-preview"),note=el("ds72-materialization-note"),binding=d.previous?.preview;
+    const problem=binding?ds72PreviewProblem(binding):"";preview.hidden=!binding;preview.disabled=blocked()||!!problem;note.hidden=!problem;note.textContent=problem;
+    preview.onclick=()=>{if(binding&&!blocked())void ds72OpenPreview(binding,{label:"Return to Work Order",id:"ds72-return-work-order",ready:()=>!blocked()&&session===d&&d.target===suitcase&&certified(),back:()=>{view=routeView;selection=null;render();el("ds72-materialization-preview")?.focus();}});};
   };
   button.onclick=()=>{if(!blocked()&&certified()){draft();view=routeView;selection=null;render();$('heading')?.focus?.({preventScroll:true})}};
   // This direct authoring view has no HTML snapshot exporter; do not bind
@@ -1645,7 +1726,7 @@ ds72FinalizeFilterMask=()=>{
   const routeView='DS72 Direct Filter Mask',featureName='Create Filter Mask';
   const button=document.querySelector('[data-ds46-feature="filtermask"]');
   if(!button)throw Error('Build 72 filter mask navigation anchor missing');
-  let session=null,kernel=null,kernelError='',kernelLoading=false,executing=false,previewReturn=null;
+  let session=null,kernel=null,kernelError='',kernelLoading=false,executing=false;
   const blocked=()=>executing||busy||reading||choosing||lock()||validation?.phase==='checking';
   const by=id=>document.getElementById('ds72-'+id);
   const mapFor=d=>cp031CurrentGUI().find(m=>m.store===d.store);
@@ -1654,34 +1735,11 @@ ds72FinalizeFilterMask=()=>{
     if(session?.target!==suitcase)session={target:suitcase,store:'',ref:{kind:'procedure',order:{name:'Filter mask workflow'},node:{id:newUuidV4(),fxId:'filtermask',name:featureName,notes:'',enabled:true}},previous:null,notice:''};
     return session;
   }
-  // Bind a result to the physical artifacts recorded by the successful native
-  // attempt, rather than the editable configuration or a potentially reused alias.
-  function previewMap(d){
-    const result=d.previous;
-    if(!result||d.target!==suitcase||!certified()||!ds34Available())throw Error('A certified, resolved Suitcase is required to preview this result.');
-    const maps=ds34MapsGUI().filter(m=>m.store===result.store&&m.rid===result.rid);
-    if(maps.length!==1)throw Error('The executed Store is no longer current.');
-    const map=maps[0],source=map.rows.find(row=>row[7]===result.source&&row[1]===map.rid&&cp032IsCol(row)),mask=map.rows.find(row=>row[7]===result.mask&&row[1]===map.rid&&cp032IsMask(row));
-    if(!source||!mask)throw Error('The executed source or mask is no longer current. No newer version will be substituted.');
-    return map;
-  }
   async function previewResult(d){
     if(blocked())return;
-    let map;
-    try{map=previewMap(d)}catch(e){paint(d);return}
-    const result=d.previous;
-    // Reset the transient preview reader; select both exact artifacts in input,
-    // output order, leave filters empty, and run the normal read-only preview.
-    clearTimeout(ds34State?.scrollTimer);ds34Cache.clear();
-    const p=ds34State=ds34NewState();
-    p.map=map.name;p.chosen=[result.source,result.mask];p.expr='';p.status='Preparing read-only result preview…';
-    previewReturn={draft:d,state:p,result};
-    navigate('Preview Data');
-    if(view!=='Preview Data'||ds34State!==p){previewReturn=null;return}
-    await ds34Run(p,'new');
-    if(view==='Preview Data'&&previewReturn?.state===p){
-      const back=by('return-work-order');back?.parentElement?.scrollIntoView({block:'start',behavior:'instant'});back?.focus({preventScroll:true});
-    }
+    await ds72OpenPreview(d.previous.preview,{label:'Return to Work Order',id:'ds72-return-work-order',ready:()=>!blocked()&&session===d&&d.target===suitcase&&certified(),back:()=>{
+      view=routeView;selection=null;render();const b=by('preview-result');b?.scrollIntoView({block:'nearest',behavior:'instant'});b?.focus({preventScroll:true});
+    }});
   }
   async function prepareKernel(){
     if(kernel||kernelLoading||kernelError)return;
@@ -1714,6 +1772,11 @@ ds72FinalizeFilterMask=()=>{
     #ds72-editor input:not([type=checkbox]),#ds72-editor textarea,#ds72-editor select{width:100%;box-sizing:border-box;min-width:0}
     #ds72-editor .ds72-checks{display:flex;flex-wrap:wrap;gap:12px}
     #ds72-editor .ds72-alias-warning{color:#ffd28b;overflow-wrap:anywhere}
+    .ds72-direct-monitor{border:1px solid #786391;border-radius:10px;padding:14px;display:grid;gap:10px;background:var(--panel,#17131f)}
+    .ds72-direct-monitor progress{width:100%;height:12px;accent-color:#a78bfa}
+    .ds72-direct-monitor[data-state=completed] #ds72-direct-state{color:#a7f3df}
+    .ds72-direct-monitor[data-state=stopped] #ds72-direct-state{color:#ffc2cb}
+    .ds72-direct-monitor[data-state=cancelled] #ds72-direct-state{color:#ffd28b}
     #ds72-editor [hidden],#ds72-result-actions:has(button[hidden]){display:none!important}
     #ds72-viewer{width:min(1040px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);box-sizing:border-box;overflow:auto;padding:20px;border:1px solid #786391;border-radius:12px;background:var(--panel,#17131f);color:#eee8f4}
     #ds72-viewer::backdrop{background:rgba(0,0,0,.65)}
@@ -1737,7 +1800,7 @@ ds72FinalizeFilterMask=()=>{
     by('execution').textContent=d.previous?(valid?.text===d.previous.text?'Executed; Receipt: ':'Previous configuration executed; Receipt: ')+d.previous.receipt:'Not executed';
     const resultButton=by('preview-result'),resultNotice=by('preview-note');
     if(d.previous){
-      let problem='';try{previewMap(d)}catch(e){problem=e.message}
+      const problem=ds72PreviewProblem(d.previous.preview);
       resultButton.hidden=false;resultButton.disabled=blocked()||!!problem;
       resultNotice.textContent=problem;resultNotice.hidden=!problem;
     }else{resultButton.hidden=true;resultButton.disabled=true;resultNotice.hidden=true;resultNotice.textContent='';}
@@ -1747,18 +1810,18 @@ ds72FinalizeFilterMask=()=>{
   renderContent=function(...args){
     if(view!==routeView){
       const rendered=originalContent(...args);
-      if(view==='Preview Data'&&previewReturn?.draft.target===suitcase&&previewReturn.state===ds34State){
+      const context=ds72PreviewReturn;
+      if(view==='Preview Data'&&context?.target===suitcase&&context.state===ds34State){
         const toolbar=$('ds34Run')?.parentElement;
         if(toolbar){
-          const back=document.createElement('button');back.type='button';back.id='ds72-return-work-order';back.textContent='Return to Work Order';
-          back.disabled=blocked();back.onclick=()=>{
-            if(blocked()||previewReturn?.draft!==session||session.target!==suitcase||!certified())return;
-            clearTimeout(ds34State?.scrollTimer);previewReturn=null;view=routeView;selection=null;render();
-            const target=by('preview-result');target?.scrollIntoView({block:'nearest',behavior:'instant'});target?.focus({preventScroll:true});
+          const back=document.createElement('button');back.type='button';back.id=context.id;back.textContent=context.label;
+          back.disabled=!context.ready()||!!activeMat;back.onclick=()=>{
+            if(!context.ready()||activeMat||ds72PreviewReturn!==context)return;
+            clearTimeout(ds34State?.scrollTimer);ds72PreviewReturn=null;context.back();
           };
           toolbar.prepend(back);
         }
-      }else if(view!=='Preview Data'||previewReturn?.state!==ds34State)previewReturn=null;
+      }else if(context)ds72PreviewReturn=null;
       return rendered;
     }
     if(!certified()&&!lock()&&!executing){view='Suitcases';return originalContent(...args)}
@@ -1791,6 +1854,7 @@ ds72FinalizeFilterMask=()=>{
       <label class="field"><span>Comments (optional)</span><textarea id="ds72-comments" maxlength="10000" rows="3"${disabled(off)}>${esc(r.node.notes||'')}</textarea></label>
       <div class="ds72-row"><span id="ds72-configuration" aria-live="polite"></span><span id="ds72-execution" class="small muted"></span></div>
       <div class="actions"><button type="button" id="ds72-view">View Workflow</button><button type="button" id="ds72-export">Export Workflow</button><button type="button" class="primary" id="ds72-run">Create Filter Mask</button><button type="button" data-execution-console>View Execution Console</button></div>
+      ${ds72DirectMarkup(d)}
       <p class="small" id="ds32Status" role="status">${esc(d.notice||p.mat?.text||'One governed MASK; all original rows remain.')}</p>
       <div class="actions" id="ds72-result-actions"><button type="button" id="ds72-preview-result" class="primary" hidden disabled>Preview Result</button></div>
       <p id="ds72-preview-note" class="small muted" role="status" hidden></p>
@@ -1817,7 +1881,7 @@ ds72FinalizeFilterMask=()=>{
     by('preview-result').onclick=()=>void previewResult(d);
     by('run').onclick=async()=>{
       if(blocked())return;let current;try{current=config(d)}catch(e){paint(d);return}
-      const target=d.target;executing=true;busy=true;d.notice='';update();render();
+      const target=d.target;executing=true;busy=true;d.notice='';ds72StartDirect(d);update();render();
       try{
         await verifySession({target,name:target.certificate});
         if(target!==suitcase||!certified())throw Error('Suitcase changed.');
@@ -1825,17 +1889,17 @@ ds72FinalizeFilterMask=()=>{
         // explicitly confirms existing-mask updates before writing any Work Order.
         const facts=await ds32Run(r);
         if(facts?.result!=='SUCCESS'||!facts.receipt)throw Error('Mask operation did not retain a successful Receipt.');
-        d.previous={text:current.text,receipt:facts.receipt,store:facts.store,rid:facts.rid,source:facts.inputs[0],mask:facts.published};d.notice='';
-      }catch(e){d.notice='Execution refused: '+e.message;appendLog('[Create Filter Mask] '+e.message);}
+        d.previous={text:current.text,receipt:facts.receipt,preview:ds72ResultBinding(target,facts)};d.notice='';ds72FinishDirect(true);
+      }catch(e){ds72FinishDirect(false,e.message);d.notice='Execution refused: '+e.message;appendLog('[Create Filter Mask] '+e.message);}
       finally{executing=false;busy=false;await scanSuitcase(target).catch(()=>{});render();if(loaded?.model.jobs.length>1&&certified())void autoPlan();}
     };
-    cp031BindConsoleShortcut();paint(d);
+    cp031BindConsoleShortcut();paint(d);ds72PaintDirect();
   };
   button.onclick=()=>{if(!blocked()&&certified()){draft();view=routeView;selection=null;render();void prepareKernel();$('heading')?.focus?.({preventScroll:true})}};
   const inheritedExportBind=dsWorkspaceExportBind;
   dsWorkspaceExportBind=function(...args){if(view===routeView)return;return inheritedExportBind(...args)};
   const inheritedRender=render;
-  render=function(...args){const result=inheritedRender(...args);if(view!=='Preview Data'||previewReturn?.draft.target!==suitcase)previewReturn=null;if(view===routeView){$('viewstatus').hidden=true;button.setAttribute('aria-current','true');$('ds46-master').hidden=true;$('ds46-jump-orders').hidden=true;$('ds46-jump-features').hidden=true}return result};
+  render=function(...args){const result=inheritedRender(...args);if(view!=='Preview Data'||ds72PreviewReturn?.target!==suitcase)ds72PreviewReturn=null;if(view===routeView){$('viewstatus').hidden=true;button.setAttribute('aria-current','true');$('ds46-master').hidden=true;$('ds46-jump-orders').hidden=true;$('ds46-jump-features').hidden=true}return result};
 };
 
 // Build 71: a read-only physical file navigator, independent of the governed
