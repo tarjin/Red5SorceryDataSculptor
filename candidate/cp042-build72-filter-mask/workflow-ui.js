@@ -362,6 +362,27 @@ function ds30Install() {
     @keyframes ds69Pulse{from{background-position:160% 0}to{background-position:-60% 0}}
     @media(prefers-reduced-motion:reduce){#ds69-current-progress:indeterminate::-webkit-progress-bar{animation:none}}
     .ds69-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px;margin-bottom:12px}
+    #ds70-monitor-list{max-width:100%;min-width:0;overflow-x:auto}
+    #ds72-results-table{width:100%;min-width:560px;table-layout:fixed;border-collapse:collapse}
+    #ds72-results-table .ds72-results-status{width:110px}
+    #ds72-results-table .ds72-results-time{width:100px}
+    #ds72-results-table .ds72-results-consoles{width:96px}
+    #ds72-results-table .ds72-results-preview{width:134px}
+    #ds72-results-table th,#ds72-results-table td{padding:11px 7px;border-top:1px solid var(--line);text-align:left;vertical-align:middle;overflow-wrap:anywhere}
+    #ds72-results-table :is(th,td):first-child{padding-left:0}
+    #ds72-results-table :is(th,td):last-child{padding-right:0}
+    #ds72-results-table thead th{color:var(--muted);font-size:12px;font-weight:600;padding-top:8px;padding-bottom:8px}
+    #ds72-results-table thead th:nth-child(3),#ds72-results-table .ds72-results-elapsed{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    #ds72-results-table tbody th{font-weight:400}
+    #ds72-results-table .ds72-results-name{font-weight:600;color:var(--text)}
+    #ds72-results-table :is(.ds72-results-file,.ds72-results-output,.ds72-results-note){margin-top:3px}
+    #ds72-results-table .ds72-results-state[data-state=completed]{color:#a7f3df}
+    #ds72-results-table .ds72-results-state[data-state=running]{color:#d7b6ff}
+    #ds72-results-table .ds72-results-state[data-state=failed]{color:#ffc2cb}
+    #ds72-results-table .ds72-results-state:is([data-state=cancelled],[data-state=stopped]){color:#ffd28b}
+    #ds72-results-table .ds72-results-state:is([data-state=pending],[data-state=not-executed]){color:var(--muted)}
+    #ds72-results-table .ds72-results-action button{width:100%;box-sizing:border-box;white-space:normal;padding:8px 6px;text-align:center}
+    #ds72-results-table .ds72-results-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
     .ds69-steps{list-style:none;margin:0;padding:0;border-top:1px solid #544764}
     .ds69-steps li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;flex-wrap:wrap;border-bottom:1px solid #544764}
     .ds69-steps strong{white-space:nowrap;font-size:13px}
@@ -483,6 +504,59 @@ function ds72PaintDirect(){
   monitorText('ds72-direct-stage',m.phase);bar.hidden=terminal;
   if(!terminal&&m.unit){bar.max=m.total;bar.value=m.done;monitorText('ds72-direct-count',m.done.toLocaleString()+' / '+m.total.toLocaleString()+' '+m.unit+' · '+(100*m.done/m.total).toFixed(1)+'%');}
   else{bar.max=1;bar.removeAttribute('value');monitorText('ds72-direct-count',terminal?'':'Working…');}
+}
+
+// One semantic table for compound Work Order outcomes. The fixed columns
+// preserve alignment even when a result/console is unavailable or names wrap.
+function ds72ResultRows(m,list){
+  const table=document.createElement('table');table.id='ds72-results-table';table.setAttribute('aria-label','Work Order results');
+  const group=document.createElement('colgroup');
+  for(const key of ['work','status','time','consoles','preview']){const col=document.createElement('col');col.className='ds72-results-'+key;group.append(col)}
+  const head=document.createElement('thead'),headers=document.createElement('tr');
+  for(const [label,action] of [['Work Order',false],['Status',false],['Elapsed time',false],['Consoles',true],['Preview Result',true]]){
+    const th=document.createElement('th');th.scope='col';
+    if(action){const span=document.createElement('span');span.className='ds72-results-sr';span.textContent=label;th.append(span)}else th.textContent=label;
+    headers.append(th);
+  }
+  head.append(headers);
+  const body=document.createElement('tbody');
+  const rows=m.items.map((it,i)=>{
+    const row=document.createElement('tr'),work=document.createElement('th');work.scope='row';
+    const n=document.createElement('div'),file=document.createElement('div'),output=document.createElement('div'),note=document.createElement('div');
+    n.className='ds72-results-name';n.textContent=it.job.name;
+    file.className='small muted ds72-results-file';file.textContent=it.position.filename;
+    output.className='small muted ds72-results-output';output.hidden=true;
+    note.id='ds72-multi-note-'+i;note.className='small muted ds72-results-note';note.hidden=true;
+    work.append(n,file,output,note);
+    const status=document.createElement('td'),v=document.createElement('strong');v.className='ds72-results-state';status.append(v);
+    const time=document.createElement('td');time.className='ds72-results-elapsed';
+    const consoleCell=document.createElement('td'),b=document.createElement('button');consoleCell.className='ds72-results-action';
+    b.type='button';b.textContent='Consoles';b.hidden=true;
+    b.setAttribute('aria-label','Consoles for '+it.job.name);
+    b.onclick=()=>{
+      const d=document.createElement('dialog'),pre=document.createElement('pre'),close=document.createElement('button');
+      pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-width:75vw;max-height:60vh;overflow:auto';
+      pre.textContent='Execution Console\n'+(it.log||'Not retained')+'\n\nPerformance Console\n'+(it.perf||'Not retained');close.textContent='Close';close.onclick=()=>d.close();d.addEventListener('close',()=>d.remove());d.append(pre,close);document.body.append(d);d.showModal();
+    };
+    consoleCell.append(b);
+    const previewCell=document.createElement('td'),preview=document.createElement('button');previewCell.className='ds72-results-action';
+    preview.type='button';preview.id='ds72-multi-preview-'+i;preview.textContent='Preview Result';preview.hidden=true;
+    preview.setAttribute('aria-label','Preview Result for '+it.job.name);
+    preview.setAttribute('aria-describedby',note.id);previewCell.append(preview);
+    row.append(work,status,time,consoleCell,previewCell);body.append(row);
+    return {v,b,preview,note,time,output};
+  });
+  table.append(group,head,body);list.replaceChildren(table);return rows;
+}
+function ds72PaintResultRow(m,it,row){
+  if(row.v.textContent!==it.status)row.v.textContent=it.status;
+  row.v.dataset.state=it.status.toLowerCase().replaceAll(' ','-');
+  const elapsed=it.start?clock69((it.end??performance.now())-it.start):'—';
+  if(row.time.textContent!==elapsed)row.time.textContent=elapsed;
+  const output=it.actualOutput?'Output: '+it.actualOutput:'';
+  if(row.output.textContent!==output)row.output.textContent=output;
+  row.output.hidden=!output;row.b.hidden=!it.log&&!it.perf;
+  ds72WorkflowPreviewButton(row.preview,row.note,it.status==='Completed'?it.preview:null,row.preview.id);
 }
 
   function resetMonitor(){
@@ -1424,8 +1498,8 @@ function ds72PaintDirect(){
     monitorStep("ds69-work-state",now?.status==="Completed"?"completed":now?.status==="Failed"?"failed":now?.status==="Running"?"running":"pending");
     paintPhase(m,finished,finished&&m.outcome!=="Completed");
     const list=el("ds70-monitor-list");
-    if(!m.rows){m.rows=m.items.map((it,i)=>{const row=document.createElement("div");row.style.cssText="border-top:1px solid var(--line);padding:8px 0;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap";const n=document.createElement("span"),v=document.createElement("strong"),b=document.createElement("button");n.textContent=(i+1)+". "+it.position.filename+" / "+it.job.name;b.type="button";b.textContent="Consoles";b.onclick=()=>{const d=document.createElement("dialog"),pre=document.createElement("pre"),close=document.createElement("button");pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;max-width:75vw;max-height:60vh;overflow:auto";pre.textContent="Execution Console\n"+(it.log||"Not retained")+"\n\nPerformance Console\n"+(it.perf||"Not retained");close.textContent="Close";close.onclick=()=>d.close();d.addEventListener("close",()=>d.remove());d.append(pre,close);document.body.append(d);d.showModal()};const preview=document.createElement("button"),note=document.createElement("span");preview.type="button";preview.id="ds72-multi-preview-"+i;preview.textContent="Preview Result";preview.hidden=true;note.className="small muted";note.style.width="100%";note.hidden=true;row.append(n,v,b,preview,note);list.append(row);return {v,b,preview,note}})}
-    for(let i=0;i<m.items.length;i++){const it=m.items[i],{v,b}=m.rows[i];v.textContent=it.status+(it.actualOutput?" · "+it.actualOutput:"")+(it.start?" · "+clock69((it.end??performance.now())-it.start):"");b.hidden=!it.log&&!it.perf;ds72WorkflowPreviewButton(m.rows[i].preview,m.rows[i].note,it.status==="Completed"?it.preview:null,m.rows[i].preview.id);}
+    if(!m.rows)m.rows=ds72ResultRows(m,list);
+    for(let i=0;i<m.items.length;i++)ds72PaintResultRow(m,m.items[i],m.rows[i]);
     monitorText("ds69-monitor-detail",finished?(m.outcome==="Completed"?"Governed outputs and individual Receipts retained.":done+" completed. Previously completed Work Orders were not rolled back."):m.telemetry?.detail||"Checking required files…");
     el("ds69-monitor-error").hidden=!m.error;monitorText("ds69-monitor-error",m.error||"");
     el("ds70-cancel").hidden=finished;el("ds70-stop").hidden=finished;el("ds70-cancel").disabled=!!m.request;el("ds70-stop").disabled=!!m.request;

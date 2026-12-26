@@ -74,3 +74,56 @@ function ds72PaintDirect(){
   if(!terminal&&m.unit){bar.max=m.total;bar.value=m.done;monitorText('ds72-direct-count',m.done.toLocaleString()+' / '+m.total.toLocaleString()+' '+m.unit+' · '+(100*m.done/m.total).toFixed(1)+'%');}
   else{bar.max=1;bar.removeAttribute('value');monitorText('ds72-direct-count',terminal?'':'Working…');}
 }
+
+// One semantic table for compound Work Order outcomes. The fixed columns
+// preserve alignment even when a result/console is unavailable or names wrap.
+function ds72ResultRows(m,list){
+  const table=document.createElement('table');table.id='ds72-results-table';table.setAttribute('aria-label','Work Order results');
+  const group=document.createElement('colgroup');
+  for(const key of ['work','status','time','consoles','preview']){const col=document.createElement('col');col.className='ds72-results-'+key;group.append(col)}
+  const head=document.createElement('thead'),headers=document.createElement('tr');
+  for(const [label,action] of [['Work Order',false],['Status',false],['Elapsed time',false],['Consoles',true],['Preview Result',true]]){
+    const th=document.createElement('th');th.scope='col';
+    if(action){const span=document.createElement('span');span.className='ds72-results-sr';span.textContent=label;th.append(span)}else th.textContent=label;
+    headers.append(th);
+  }
+  head.append(headers);
+  const body=document.createElement('tbody');
+  const rows=m.items.map((it,i)=>{
+    const row=document.createElement('tr'),work=document.createElement('th');work.scope='row';
+    const n=document.createElement('div'),file=document.createElement('div'),output=document.createElement('div'),note=document.createElement('div');
+    n.className='ds72-results-name';n.textContent=it.job.name;
+    file.className='small muted ds72-results-file';file.textContent=it.position.filename;
+    output.className='small muted ds72-results-output';output.hidden=true;
+    note.id='ds72-multi-note-'+i;note.className='small muted ds72-results-note';note.hidden=true;
+    work.append(n,file,output,note);
+    const status=document.createElement('td'),v=document.createElement('strong');v.className='ds72-results-state';status.append(v);
+    const time=document.createElement('td');time.className='ds72-results-elapsed';
+    const consoleCell=document.createElement('td'),b=document.createElement('button');consoleCell.className='ds72-results-action';
+    b.type='button';b.textContent='Consoles';b.hidden=true;
+    b.setAttribute('aria-label','Consoles for '+it.job.name);
+    b.onclick=()=>{
+      const d=document.createElement('dialog'),pre=document.createElement('pre'),close=document.createElement('button');
+      pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-width:75vw;max-height:60vh;overflow:auto';
+      pre.textContent='Execution Console\n'+(it.log||'Not retained')+'\n\nPerformance Console\n'+(it.perf||'Not retained');close.textContent='Close';close.onclick=()=>d.close();d.addEventListener('close',()=>d.remove());d.append(pre,close);document.body.append(d);d.showModal();
+    };
+    consoleCell.append(b);
+    const previewCell=document.createElement('td'),preview=document.createElement('button');previewCell.className='ds72-results-action';
+    preview.type='button';preview.id='ds72-multi-preview-'+i;preview.textContent='Preview Result';preview.hidden=true;
+    preview.setAttribute('aria-label','Preview Result for '+it.job.name);
+    preview.setAttribute('aria-describedby',note.id);previewCell.append(preview);
+    row.append(work,status,time,consoleCell,previewCell);body.append(row);
+    return {v,b,preview,note,time,output};
+  });
+  table.append(group,head,body);list.replaceChildren(table);return rows;
+}
+function ds72PaintResultRow(m,it,row){
+  if(row.v.textContent!==it.status)row.v.textContent=it.status;
+  row.v.dataset.state=it.status.toLowerCase().replaceAll(' ','-');
+  const elapsed=it.start?clock69((it.end??performance.now())-it.start):'—';
+  if(row.time.textContent!==elapsed)row.time.textContent=elapsed;
+  const output=it.actualOutput?'Output: '+it.actualOutput:'';
+  if(row.output.textContent!==output)row.output.textContent=output;
+  row.output.hidden=!output;row.b.hidden=!it.log&&!it.perf;
+  ds72WorkflowPreviewButton(row.preview,row.note,it.status==='Completed'?it.preview:null,row.preview.id);
+}

@@ -42,9 +42,36 @@ def compose(s,helpers):
     change('return {receipt:p.ds30ReceiptFilename};','return {receipt:p.ds30ReceiptFilename,preview:executedSnapshots.get(r)?.preview};')
     change('return {receipt:f.receipt,published:j.buildCsv?f.published:null};','return {receipt:f.receipt,published:j.buildCsv?f.published:null,preview:ds72ResultBinding(suitcase,f)};')
     change('it.receipts=[result.receipt];it.status="Completed";','it.receipts=[result.receipt];it.preview=result.preview;it.status="Completed";')
-    change('row.append(n,v,b);list.append(row);return {v,b}',
-           '''const preview=document.createElement("button"),note=document.createElement("span");preview.type="button";preview.id="ds72-multi-preview-"+i;preview.textContent="Preview Result";preview.hidden=true;note.className="small muted";note.style.width="100%";note.hidden=true;row.append(n,v,b,preview,note);list.append(row);return {v,b,preview,note}''')
-    change('b.hidden=!it.log&&!it.perf;}','b.hidden=!it.log&&!it.perf;ds72WorkflowPreviewButton(m.rows[i].preview,m.rows[i].note,it.status==="Completed"?it.preview:null,m.rows[i].preview.id);}')
+    # Replace the compound flex rows with an accessible fixed-layout results
+    # table. The single-work-order preflight/execution stage list is unchanged.
+    a=s.index('    if(!m.rows){m.rows=m.items.map((it,i)=>')
+    b=s.index('    monitorText("ds69-monitor-detail",finished?',a)
+    s=s[:a]+'''    if(!m.rows)m.rows=ds72ResultRows(m,list);
+    for(let i=0;i<m.items.length;i++)ds72PaintResultRow(m,m.items[i],m.rows[i]);
+'''+s[b:]
+    change('    .ds69-steps{list-style:none;margin:0;padding:0;border-top:1px solid #544764}',
+           '''    #ds70-monitor-list{max-width:100%;min-width:0;overflow-x:auto}
+    #ds72-results-table{width:100%;min-width:560px;table-layout:fixed;border-collapse:collapse}
+    #ds72-results-table .ds72-results-status{width:110px}
+    #ds72-results-table .ds72-results-time{width:100px}
+    #ds72-results-table .ds72-results-consoles{width:96px}
+    #ds72-results-table .ds72-results-preview{width:134px}
+    #ds72-results-table th,#ds72-results-table td{padding:11px 7px;border-top:1px solid var(--line);text-align:left;vertical-align:middle;overflow-wrap:anywhere}
+    #ds72-results-table :is(th,td):first-child{padding-left:0}
+    #ds72-results-table :is(th,td):last-child{padding-right:0}
+    #ds72-results-table thead th{color:var(--muted);font-size:12px;font-weight:600;padding-top:8px;padding-bottom:8px}
+    #ds72-results-table thead th:nth-child(3),#ds72-results-table .ds72-results-elapsed{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    #ds72-results-table tbody th{font-weight:400}
+    #ds72-results-table .ds72-results-name{font-weight:600;color:var(--text)}
+    #ds72-results-table :is(.ds72-results-file,.ds72-results-output,.ds72-results-note){margin-top:3px}
+    #ds72-results-table .ds72-results-state[data-state=completed]{color:#a7f3df}
+    #ds72-results-table .ds72-results-state[data-state=running]{color:#d7b6ff}
+    #ds72-results-table .ds72-results-state[data-state=failed]{color:#ffc2cb}
+    #ds72-results-table .ds72-results-state:is([data-state=cancelled],[data-state=stopped]){color:#ffd28b}
+    #ds72-results-table .ds72-results-state:is([data-state=pending],[data-state=not-executed]){color:var(--muted)}
+    #ds72-results-table .ds72-results-action button{width:100%;box-sizing:border-box;white-space:normal;padding:8px 6px;text-align:center}
+    #ds72-results-table .ds72-results-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+    .ds69-steps{list-style:none;margin:0;padding:0;border-top:1px solid #544764}''')
     # Materialization already has engine-measured stage bars and elapsed clock.
     # Add parity for its read-only result without changing the native stages.
     change('      ${clockMarkup(s,\'materialization\')}${stageRows(s,\'materialization\')}<div class="small muted" role="status">${esc(s.materializationSummary||\'\')}</div>',
