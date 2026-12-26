@@ -5,6 +5,7 @@ const baseline=process.env.DS66_BASELINE==="1";
 const manifest=baseline?null:JSON.parse(fs.readFileSync(path.join(root,"app/build66/migration-manifest.json"),"utf8"));
 (async()=>{
  const outer=fs.readFileSync(path.join(root,"app/index.html"),"utf8"),requests=[];
+ if(!baseline){assert(outer.includes("Opening Build #67…"));assert(!outer.includes("Opening Build #66…"));}
  const status={setAttribute(){},hidden:true};
  async function fetch(url){
    const u=new URL(url,"http://localhost/app/");assert.equal(u.origin,"http://localhost");
