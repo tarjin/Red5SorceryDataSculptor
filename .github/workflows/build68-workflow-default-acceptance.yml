@@ -1,0 +1,52 @@
+name: Build 68 Workflow startup acceptance
+on:
+  push:
+    branches: [release/build68-workflow-default]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify unchanged production runtime and startup patch
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results68-workflow-default
+          git diff --exit-code cb02a241d618b022a4fb1f623c04b00b47dd80d1 -- app/build66 app/build67 app/build68 candidate release67-staging release68-staging release68-production .github/workflows/build68-acceptance.yml .github/workflows/build68-production-acceptance.yml
+          python3 - <<'PY'
+          import subprocess,pathlib
+          base='cb02a241d618b022a4fb1f623c04b00b47dd80d1'
+          src=subprocess.check_output(['git','show',base+':app/navigation-ui.js']).decode()
+          anchor='  // Existing Work Order tree and its native title/controls are not moved or recreated.'
+          patch='  // Build 68 startup: select the first workspace before the inherited final render.\n  // Do not invoke the click handler or move focus/scroll; explicit Suitcase routes remain native.\n  if(view==="Suitcases"&&!suitcase&&!cp040Context){view="Workflow";selection=null;}\n'+anchor
+          assert src.count(anchor)==1
+          assert pathlib.Path('app/navigation-ui.js').read_text()==src.replace(anchor,patch),'Only initial view may change'
+          PY
+          (cd app && sha256sum -c SHA256SUMS.txt) | tee qa-results68-workflow-default/asset-integrity.log
+          node release68-workflow-default/verify-candidate.cjs | tee qa-results68-workflow-default/composition.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM=$(node -p 'require("playwright").chromium.executablePath()')" >> "$GITHUB_ENV"
+      - name: Real Chromium startup, navigation and Frequency regression
+        run: |
+          set -euo pipefail
+          "$CHROMIUM" --version | tee qa-results68-workflow-default/browser-version.log
+          node release68-workflow-default/browser-acceptance.cjs 2>&1 | tee qa-results68-workflow-default/browser.log
+          node release68-workflow-default/frequency-browser.cjs 2>&1 | tee qa-results68-workflow-default/frequency.log
+      - name: Retain screenshots and check results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build68-workflow-default-acceptance-evidence
+          path: qa-results68-workflow-default/
+          retention-days: 14

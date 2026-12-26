@@ -68,6 +68,9 @@ function ds65FinalizeNav(){
   };
   const stats=futureModule("STATS","ds65-stats-nav","∑"),geo=futureModule("GEO","ds65-geo-nav","◎");
   getting.replaceWith(workflowNav,personal,separator(),prep,analysis,stats,geo,separator(),directory,story,separator(),resources);
+  // Build 68 startup: select the first workspace before the inherited final render.
+  // Do not invoke the click handler or move focus/scroll; explicit Suitcase routes remain native.
+  if(view==="Suitcases"&&!suitcase&&!cp040Context){view="Workflow";selection=null;}
   // Existing Work Order tree and its native title/controls are not moved or recreated.
 }
 function ds46Install(){
