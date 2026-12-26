@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "build": 67,
+  "scope": "Linux Chromium 160.0.8195.19 at 1440x900 and 1024x768; Credits, keyboard/modal accessibility, no network requests, Suitcases link, existing More actions, focused Frequency exact output/digest and tamper detection; 41 pins and 22 embedded WASM payloads. Native Windows/Edge/N100 and DS-Portable acceptance are separate.",
+  "candidate_commit": "53b3f68a17d25eb6ff2b3a2cc5dfea2f10b7ba01",
+  "candidate_acceptance_run": 51874985445,
+  "candidate_artifact_id": 17883176481,
+  "candidate_artifact_sha256": "1e1d1d1e698bc82145b92cabba3cebc50655d6eedc4862859b09c9b6ee2f2aa7",
+  "production_changes": "Release announcement and Certificate/Data Story build identifiers only; provenance schemas, Rust/WASM kernels and accepted navigation module unchanged. Production-labelled package receives separate acceptance before deployment."
+}

@@ -26,7 +26,7 @@ const manifest=baseline?null:JSON.parse(fs.readFileSync(path.join(root,"app/buil
  const composed=await evaluate(outer);
  const inner=await evaluate(composed);
  if(baseline){assert(inner.includes("CP042 · Build 65")); for(const script of inner.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))new vm.Script(script[1]);if(process.argv[2]==="--emit")fs.writeFileSync(process.argv[3],inner);console.log("PASS: frozen Build 65 production composition (diagnostic control)");return;}
- assert(inner.includes("CP042 · Build 67"));assert(inner.includes("67-candidate"));assert(inner.includes("ds67-credits-open"));assert(inner.includes("#heading #ds65-suitcase-help{color:var(--purple)"));assert(!inner.includes("Developed by Tarjin Rahman & Spock (ChatGPT)"));
+ assert(inner.includes("CP042 · Build 67"));assert(inner.includes("67-production"));assert(!inner.includes("67-candidate"));assert(inner.includes("Build 67 is now in production."));assert(inner.includes("ds67-credits-open"));assert(inner.includes("#heading #ds65-suitcase-help{color:var(--purple)"));assert(!inner.includes("Developed by Tarjin Rahman & Spock (ChatGPT)"));
  assert(inner.includes("Rust 1.101.0 runtime"));
  for(const a of ["ds65-privacy-tagline","function ds64InstallMore","function ds62CaseEditor","function ds61VectorCore","function installDS48Fingerprint","function installDS49","function installDS52","function installDS57Import","function ds46Install","function ds35Run","function ds33Transform","Clear All Annotations"])assert(inner.includes(a),a);
  assert(inner.includes('href="ai/"'));assert(inner.includes('href="docs/"'));
@@ -43,5 +43,5 @@ const manifest=baseline?null:JSON.parse(fs.readFileSync(path.join(root,"app/buil
  for(const v of Object.values(manifest.mapping)) if(v.module!=="scalar")assert(observed.has(v.new_sha256),"missing "+v.module);
  for(const script of inner.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))new vm.Script(script[1]);
  if(process.argv[2]==="--emit")fs.writeFileSync(process.argv[3],inner);
- console.log("PASS: exact Build 67 candidate launcher, 41 asset pins, nested composition, release identity, "+observed.size+" final embedded WASM fingerprints, runtime syntax");
+ console.log("PASS: exact Build 67 production launcher, 41 asset pins, nested composition, release identity, "+observed.size+" final embedded WASM fingerprints, runtime syntax");
 })().catch(e=>{console.error(e);process.exit(1)});

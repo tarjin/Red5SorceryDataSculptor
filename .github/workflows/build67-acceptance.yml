@@ -1,7 +1,7 @@
 name: Build 67 browser acceptance
 on:
   push:
-    branches: [feature/build67-credits]
+    branches: [release/build67-production]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,11 +16,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify frozen runtime and candidate composition
+      - name: Verify frozen runtime and production composition
         run: |
           set -euo pipefail
           mkdir -p qa-results67
           git diff --exit-code cfb0e50d53e1262573e7c9e695cdafd24bccd2db -- app/build66 candidate
+          git diff --exit-code 53b3f68a17d25eb6ff2b3a2cc5dfea2f10b7ba01 -- app/navigation-ui.js
           (cd app && sha256sum -c SHA256SUMS.txt) | tee qa-results67/asset-integrity.log
           node release67-staging/verify-candidate.cjs | tee qa-results67/composition.log
       - name: Install pinned Playwright and Chromium
@@ -38,6 +39,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build67-browser-acceptance-evidence
+          name: build67-production-acceptance-evidence
           path: qa-results67/
           retention-days: 14

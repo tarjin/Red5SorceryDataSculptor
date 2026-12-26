@@ -46,7 +46,7 @@ const root=process.cwd(),sha=b=>crypto.createHash("sha256").update(b).digest("he
   const expected="Value,Count,Percentage,Cumulative Count,Cumulative Percentage\nA,2,66.666667,2,66.666667\nB,1,33.333333,3,100.000000\n";
   assert.equal(out.legacy.text,expected);assert.equal(out.legacy.sha256,sha(Buffer.from(expected)));assert.equal(out.legacy.counted,3);assert.equal(out.legacy.distinct,2);
   assert.equal(network.length,before);assert.deepEqual(errors,[]);
-  console.log("PASS: Build 67 candidate startup, both Frequency WASM payloads in real Chromium, exact analytical output/digest, offline with zero additional requests");
+  console.log("PASS: Build 67 production startup, both Frequency WASM payloads in real Chromium, exact analytical output/digest, offline with zero additional requests");
   // In a separate session tamper with one migrated JS asset. The runtime must
   // refuse to compose instead of silently executing stale/bad bytes.
   const tamper=await browser.newPage();

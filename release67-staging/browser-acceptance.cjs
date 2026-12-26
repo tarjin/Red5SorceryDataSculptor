@@ -19,7 +19,7 @@ const root=process.cwd(),qa=path.join(root,'qa-results67');fs.mkdirSync(qa,{recu
    await page.goto(base+'/app/');
    const more=page.locator('#ds64-more-summary'),menu=page.locator('#ds64-menu'),credits=page.locator('#ds67-credits'),link=page.locator('#ds65-suitcase-help');
    await more.waitFor({timeout:45000});await link.waitFor();
-   assert.match(await page.title(),/Build 67/);assert.match(await page.locator('#ds-build-label').innerText(),/Build 67/);
+   assert.match(await page.title(),/Build 67/);assert.match(await page.locator('#ds-build-label').innerText(),/Build 67/);assert.equal(await page.getByText('Build 67 is live · DS Data Games concluded · December 25, 2026',{exact:true}).count(),1);
    assert.equal(await page.locator('.brand').getByText('Developed by Tarjin Rahman & Spock (ChatGPT)',{exact:true}).count(),0);
    assert.equal(await page.locator('#ds65-attribution-note').count(),0);
    assert.equal(await page.locator('#ds65-device-note').innerText(),'Designed for desktops and laptops.');
