@@ -29,6 +29,24 @@ const root=process.cwd(),qa=path.join(root,'qa-results69-staging');fs.mkdirSync(
      startupPersonal=page.locator('#ds46-nav-scroll [data-view="Suitcases"]');
    await startupWorkflow.waitFor({timeout:30000});
    assert.equal(await startupNav.getAttribute('aria-current'),'true','Workflow selected without any user action');
+   assert.equal(await page.evaluate(()=>window.scrollY),0,'No startup scroll');
+   assert.equal(await page.evaluate(()=>document.activeElement===document.body),true,'No startup focus theft');
+   assert.match(await startupNav.innerText(),/Run Workflow$/);
+   const globalPanels=page.locator('#ds69-global-panels');
+   assert.equal(await globalPanels.evaluate(e=>e.previousElementSibling.matches('.notice')&&e.nextElementSibling.matches('.layout')),true);
+   assert.deepEqual(await globalPanels.evaluate(e=>Array.from(e.children).map(n=>n.id||n.querySelector('summary .eyebrow').textContent)),['cp040Context','Execution console','performanceConsole']);
+   const consolePanels=globalPanels.locator('details.console:not([hidden])');
+   assert.equal(await consolePanels.count(),2);
+   const layoutRect=await page.locator('.layout').boundingBox();
+   for(const p of await consolePanels.all()){
+    const rect=await p.boundingBox();
+    assert(Math.abs(rect.x-layoutRect.x)<2&&Math.abs(rect.width-layoutRect.width)<2,'application-wide console spans both columns');
+    assert(rect.y+rect.height<=layoutRect.y+1,'console above both columns');
+    await p.locator('summary').click();assert.equal(await p.evaluate(e=>e.open),true);
+    await p.locator('summary').click();assert.equal(await p.evaluate(e=>e.open),false);
+   }
+   await page.evaluate(()=>window.scrollTo(0,0));await page.evaluate(()=>document.activeElement.blur());
+
    assert.equal(await startupPersonal.evaluate(el=>el.classList.contains('active')),false);
    assert.equal(await page.locator('.workspace').isVisible(),false,'Personal Suitcases content hidden at startup');
    assert.equal(await page.locator('#ds46-suitcase').innerText(),'No Suitcase selected');
@@ -90,6 +108,13 @@ const root=process.cwd(),qa=path.join(root,'qa-results69-staging');fs.mkdirSync(
      personal=nav.locator('[data-view="Suitcases"]'),prep=nav.locator('#ds65-feature-explorer'),
      profiles=nav.locator('#ds65-analysis-explorer'),stats=nav.locator('#ds65-stats-nav'),geo=nav.locator('#ds65-geo-nav');
    assert.equal(await workflowNav.count(),1);assert.equal(await personal.count(),1);
+   const manualHeading=nav.locator('#ds69-manual-heading');
+   assert.equal(await manualHeading.innerText(),'Edit Workflow Manually');
+   assert.equal(await manualHeading.getAttribute('role'),'heading');
+   assert.equal(await manualHeading.evaluate(e=>e.tabIndex),-1);
+   assert.equal(await manualHeading.evaluate(e=>e.nextElementSibling.id),'ds65-feature-explorer');
+   assert((await personal.boundingBox()).y<(await manualHeading.boundingBox()).y);
+
    assert.deepEqual(await nav.evaluate(el=>Array.from(el.children).filter(x=>x.matches('#ds65-workflow-nav,[data-view="Suitcases"],#ds65-feature-explorer,#ds65-analysis-explorer,#ds65-stats-nav,#ds65-geo-nav')).map(x=>x.id||x.dataset.view)),['ds65-workflow-nav','Suitcases','ds65-feature-explorer','ds65-analysis-explorer','ds65-stats-nav','ds65-geo-nav']);
    const wy=(await workflowNav.boundingBox()).y,sy=(await personal.boundingBox()).y;
    assert(wy<sy,'Workflow is visibly above Personal Suitcases');
@@ -115,7 +140,7 @@ const root=process.cwd(),qa=path.join(root,'qa-results69-staging');fs.mkdirSync(
    assert.equal(await page.locator('#ds46-suitcase').innerText(),'No Suitcase selected');
    assert.equal(await page.evaluate(()=>window.__ds68PickerCalls),0);
    assert.deepEqual(errors,[]);await context.close();
-   console.log(`PASS Build 69 browser acceptance at ${viewport.width}×${viewport.height}: header, Credits content/modal layout, close/Escape/backdrop, focus, no requests, sibling More options, purple Suitcases link, Workflow default on fresh startup and reload, no automatic picker/focus/scroll, explicit Choose Suitcase cancellation, Workflow-first visual and keyboard order, both workspace routes, Data Preparation and Profiles, STATS/GEO disabled`);
+   console.log(`PASS Build 69 browser acceptance at ${viewport.width}×${viewport.height}: header, Credits content/modal layout, close/Escape/backdrop, focus, no requests, sibling More options, purple Suitcases link, Workflow default on fresh startup and reload, no automatic picker/focus/scroll, explicit Choose Suitcase cancellation, Workflow-first visual and keyboard order, both workspace routes, Data Preparation and Profiles, STATS/GEO disabled; full-width global consoles and manual-edit heading`);
   }
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1});
