@@ -24,11 +24,11 @@ jobs:
           git diff --exit-code d7088874fd50bcd3128ad3b9c0b21155c1ff5445 -- app/build67
           python3 - <<'PY'
           import subprocess,pathlib
-          base=subprocess.check_output(['git','show','d7088874fd50bcd3128ad3b9c0b21155c1ff5445:app/navigation-ui.js']).decode()
-          old='<button type="button" id="ds64-donate-open">Donate via PayPal</button><button type="button" id="ds64-portable-open">DS-Portable — Coming Soon</button><button type="button" id="ds67-credits-open">Credits</button>'
-          new='<button type="button" id="ds67-credits-open">Credits</button><button type="button" id="ds64-donate-open">Donate via PayPal</button><button type="button" id="ds64-portable-open">DS-Portable — Coming Soon</button>'
+          base=subprocess.check_output(['git','show','bf74c1d0ae1a32f51a2226bd67e09464577d91bf:app/navigation-ui.js']).decode()
+          old='<button type="button" id="ds64-portable-open">DS-Portable — Coming Soon</button>'
+          new='<button type="button" id="ds64-portable-open">DS-Portable</button>'
           assert base.count(old)==1
-          assert pathlib.Path('app/navigation-ui.js').read_text()==base.replace(old,new),'Only the approved menu reorder may change navigation'
+          assert pathlib.Path('app/navigation-ui.js').read_text()==base.replace(old,new),'Only the approved DS-Portable menu label may change navigation'
           PY
           (cd app && sha256sum -c SHA256SUMS.txt) | tee qa-results67/asset-integrity.log
           node release67-staging/verify-candidate.cjs | tee qa-results67/composition.log

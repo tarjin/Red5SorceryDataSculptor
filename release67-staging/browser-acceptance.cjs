@@ -33,10 +33,10 @@ const root=process.cwd(),qa=path.join(root,'qa-results67');fs.mkdirSync(qa,{recu
    await page.screenshot({path:path.join(qa,`suitcases-${viewport.width}.png`)});
    assert.equal(await credits.isVisible(),false);
    await more.click();assert.equal(await menu.isVisible(),true);
-   assert.deepEqual(await menu.locator('button').allTextContents(),['Credits','Donate via PayPal','DS-Portable — Coming Soon'],'Credits must appear first in More');
+   assert.deepEqual(await menu.locator('button').allTextContents(),['Credits','Donate via PayPal','DS-Portable'],'Credits must appear first in More');
    assert.equal(await menu.getByRole('button',{name:'Credits',exact:true}).count(),1);
    assert.equal(await menu.getByRole('button',{name:'Donate via PayPal',exact:true}).count(),1);
-   assert.equal(await menu.getByRole('button',{name:'DS-Portable — Coming Soon',exact:true}).count(),1);
+   assert.equal(await menu.getByRole('button',{name:'DS-Portable',exact:true}).count(),1);
    const reqBefore=requests.length;
    await menu.getByRole('button',{name:'Credits',exact:true}).click();await credits.waitFor();
    assert.equal(await menu.isVisible(),false);assert.equal(await credits.evaluate(el=>el.matches(':modal')),true);
@@ -52,7 +52,7 @@ const root=process.cwd(),qa=path.join(root,'qa-results67');fs.mkdirSync(qa,{recu
    await page.keyboard.press('Escape');await credits.waitFor({state:'hidden'});await page.waitForFunction(()=>document.activeElement.id==='ds64-more-summary');
    await more.click();await menu.getByRole('button',{name:'Credits',exact:true}).click();await credits.waitFor();await page.mouse.click(2,2);await credits.waitFor({state:'hidden'});
    assert.equal(requests.length,reqBefore,'Credits interactions perform no network requests');
-   await more.click();await menu.getByRole('button',{name:'DS-Portable — Coming Soon',exact:true}).click();await page.locator('#ds64-portable').waitFor();await page.keyboard.press('Escape');
+   await more.click();await menu.getByRole('button',{name:'DS-Portable',exact:true}).click();await page.locator('#ds64-portable').waitFor();assert.equal(await page.getByRole('dialog',{name:'DS-Portable — Coming Soon',exact:true}).count(),1);assert.equal(await page.locator('#ds64-portable').getByText('Not yet available. For inquiries:',{exact:true}).count(),1);await page.keyboard.press('Escape');
    await more.click();await menu.getByRole('button',{name:'Donate via PayPal',exact:true}).click();await page.locator('#ds64-donate').waitFor();await page.keyboard.press('Escape');
    const [popup]=await Promise.all([page.waitForEvent('popup'),link.click()]);await popup.waitForLoadState('domcontentloaded');
    assert.equal(new URL(popup.url()).pathname,'/app/how-it-works/');assert.equal(await popup.locator('body').innerText().then(t=>t.trim().length>200),true,'Real help page loaded');await popup.close();
