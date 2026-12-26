@@ -1,0 +1,55 @@
+name: Build 70 repeatability browser acceptance
+on:
+  push:
+    branches: [release/build70-repeatability]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify immutable production and candidate composition
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results70-repeatability
+          git diff --exit-code 6ed0be500fb325f232f14dfde554a58ee5740fe8 -- app index.html candidate/cp042-build69-workflow-monitor candidate/cp042-build70-multi-work-order
+          node release70-repeatability/verify-candidate.cjs | tee qa-results70-repeatability/composition.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM=$(node -p 'require("playwright").chromium.executablePath()')" >> "$GITHUB_ENV"
+      - name: Multi-work-order browser qualification
+        run: |
+          set -euo pipefail
+          node release70-repeatability/multi-browser.cjs 2>&1 | tee qa-results70-repeatability/multi.log
+      - name: Single-work-order monitor regression
+        if: always()
+        run: |
+          set -euo pipefail
+          node release70-repeatability/workflow-monitor-browser.cjs 2>&1 | tee qa-results70-repeatability/single.log
+      - name: Navigation and governance regression
+        if: always()
+        run: |
+          set -euo pipefail
+          node release70-repeatability/browser-acceptance.cjs 2>&1 | tee qa-results70-repeatability/browser.log
+      - name: Frequency numerical and tamper regression
+        if: always()
+        run: |
+          set -euo pipefail
+          node release70-repeatability/frequency-browser.cjs 2>&1 | tee qa-results70-repeatability/frequency.log
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build70-acceptance-evidence
+          path: qa-results70-repeatability/
+          retention-days: 14
