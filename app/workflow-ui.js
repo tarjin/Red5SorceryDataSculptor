@@ -397,6 +397,9 @@ function ds30Install() {
     if(!monitor||monitor.phase!==1||monitor.end!==null||!busy)return;
     const measured=unit&&Number.isSafeInteger(Number(done))&&Number.isSafeInteger(Number(total))&&Number(total)>0&&Number(done)>=0&&Number(done)<=Number(total);
     monitor.telemetry={phase:String(phase),detail:detail||String(phase),done:measured?Number(done):null,total:measured?Number(total):null,unit:measured?unit:null};
+    // Byte events are already throttled by the native worker. Paint them as
+    // they arrive, so even short runs expose genuine intermediate counters.
+    if(measured&&(unit==="source bytes"||unit==="SRID bytes"))paintMonitor();
   };
   function paintPhase(m,finished,failed){
     const bar=el("ds69-current-progress"),t=m.telemetry;

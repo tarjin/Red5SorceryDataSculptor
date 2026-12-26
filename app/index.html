@@ -553,6 +553,7 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
  runtime=exact(runtime,'p.materializationCommitted=false;p.cleanup=[];','p.materializationCommitted=false;p.ds30ReceiptRetained=false;p.ds30ReceiptFilename=null;p.cleanup=[];');
  runtime=exact(runtime,'maps.add(x.names.MAP.final);j.result=x;p.materializationCommitted=true;','maps.add(x.names.MAP.final);j.result=x;p.materializationCommitted=true;p.ds30CommittedRows=x.rows;');
  // Build 69: observe real native runner phases and counters; no engine or output changes.
+ runtime=exact(runtime,".replace(tick,\"performance.now()-last>=500\")",".replace(tick,\"performance.now()-last>=100||pos===Math.min(file.size,cap)\")");
  runtime=exact(runtime,"p.lastProgress=now;p.status=detail;p.progress=progress;}","p.lastProgress=now;p.status=detail;p.progress=progress;ds69NativeProgress(p,name,null,null,null,detail);}");
  runtime=exact(runtime,"progress:(phase,pos,total,rows,detail)=>{phaseMark(p,phase,total?pos/total:null,detail||phase+\" · \"+rows.toLocaleString(\"en-US\")+\" rows\");paintProgress(p,i);}","progress:(phase,pos,total,rows,detail)=>{phaseMark(p,phase,total?pos/total:null,detail||phase+\" · \"+rows.toLocaleString(\"en-US\")+\" rows\");ds69NativeProgress(p,phase,pos,total,phase===\"Parsing and writing columns\"?\"source bytes\":phase===\"Writing SRID\"?\"SRID bytes\":phase.startsWith(\"Tier 1 inherited COL \")?\"columns\":null,p.status);paintProgress(p,i);}");
  normUI=exact(normUI,"progress:(i,n)=>{p.mat={text:i.toLocaleString()+\" / \"+n.toLocaleString()+\" rows\"};},beginCommit:()=>{job.committing=true;}","progress:(i,n)=>{p.mat={text:i.toLocaleString()+\" / \"+n.toLocaleString()+\" rows\"};ds69NativeProgress(p,\"Processing rows\",i,n,\"rows\");},beginCommit:()=>{job.committing=true;ds69NativeProgress(p,\"Publishing verified output\",null,null,null);}");
@@ -608,7 +609,7 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
    ["normalize-ui.js","86101aa5289490dad6d3c8d4b9ee56ed27cf928f6d197a01874fad9d3cdd19d8"],
    ["mask-ui.js","d882316e6fea1eac15637325b2d09d4695df04f4faf15bff1ab57055b44c1cae"],
    ["build-csv-ui.js","78f1b08804efdc931d3233c947e292e68aaf567ed7a213d165a886e82deb767b"],
-   ["workflow-ui.js","5a34be81617152e9086501f3160d1b41610170d03d3ce3e7c84eb355ff36c41f"],
+   ["workflow-ui.js","6c86a2cdba9e8234abc2953dba5c163908da6888618509955568fa8523390665"],
    ["preview-core.js","f692184f549a9499e00a645e2b1451d7a4dec2cc6c33e08fcaf63110da6c4acd"],
    ["preview-ui.js","6669fff5837f8136c19dedb71d6849439a560cf66954bb438e9e4921484f49a5"],
    ["frequency-core.js","ca3d9261f26433166f40542ca18fec4c7329c51f77fca0b13eb0a61628d3c8c3"],
