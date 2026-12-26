@@ -12,6 +12,19 @@ const file=(name,body)=>({name,mimeType:"text/plain",buffer:Buffer.from(body)});
 const identityPattern=String.raw`\d{8}T\d{9}Z_[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.csv`;
 const versionPattern=stem=>new RegExp(stem+"_"+identityPattern);
 const newVersion=(names,previous,stem)=>{const v=names.filter(n=>!previous.includes(n)&&new RegExp("^"+versionPattern(stem).source+"$").test(n));assert.equal(v.length,1,"One new "+stem+" UTC/UUID version");return v[0]};
+// Exercise the exact allocator and the inherited filename validator without
+// adding test-only exports to the application's closed runtime scope.
+const vm=require("node:vm"),asset=fs.readFileSync(path.join(root,"candidate/cp042-build70-repeatability/build-csv-ui.js"),"utf8"),engine=fs.readFileSync(path.join(root,"app/build66/engine-cp036-base.html"),"utf8");
+const allocator=asset.slice(asset.indexOf("function ds70CsvName("),asset.indexOf("async function ds33Preflight("));
+const validator=engine.match(/^function cp031Output.*$/m)[0],stampCode=engine.match(/^\s*const utcStamp=.*$/m)[0];
+const context=vm.createContext({TextEncoder});vm.runInContext(validator+"\n"+stampCode+"\nconst cp025Encoder=new TextEncoder();\n"+allocator,context);
+const collision=vm.runInContext(`(()=>{
+      const stamp="20261226T073000123Z",first="11111111-1111-4111-8111-111111111111",second="22222222-2222-4222-8222-222222222222",third="33333333-3333-4333-8333-333333333333",now=()=>new Date("2026-12-26T07:30:00.123Z"),ids=[first,second,third];let calls=0;
+      const opts={now,uuid:()=>ids[calls++]},plain=ds70CsvName([],"Output.csv",opts),version=ds70CsvName(["output.CSV",("Output_"+stamp+"_"+first+".csv").toUpperCase(),"Output_"+stamp+"_"+second+".csv"],"Output.csv",opts);
+      const long="x".repeat(196)+".csv",shortened=ds70CsvName([long],long,{now,uuid:()=>third});
+      return {plain,version,calls,shortened,expected:"Output_"+stamp+"_"+third+".csv"};
+})()`,context);
+assert.equal(collision.plain,"Output.csv");assert.equal(collision.version,collision.expected);assert.equal(collision.calls,3);assert.equal(collision.shortened.length,200);assert.match(collision.shortened,new RegExp(identityPattern+"$"));console.log("PASS collision-free name, case-insensitive collision, two UUID retries, long filename bound");
 (async()=>{
  const server=http.createServer((req,res)=>{
   const u=new URL(req.url,"http://localhost");let p=path.resolve(root,"."+decodeURIComponent(u.pathname));
@@ -36,14 +49,6 @@ const newVersion=(names,previous,stem)=>{const v=names.filter(n=>!previous.inclu
    });
    await page.goto("http://127.0.0.1:"+server.address().port+"/candidate/cp042-build70-repeatability/");
    await page.locator("#ds65-workflow-nav").waitFor({timeout:60000});
-   if(scenario==="files"){
-    const collision=await page.evaluate(()=>{
-      const stamp="20261226T073000123Z",first="11111111-1111-4111-8111-111111111111",second="22222222-2222-4222-8222-222222222222",third="33333333-3333-4333-8333-333333333333",now=()=>new Date("2026-12-26T07:30:00.123Z"),ids=[first,second,third];let calls=0;
-      const opts={now,uuid:()=>ids[calls++]},plain=ds70CsvName([],"Output.csv",opts),version=ds70CsvName(["output.CSV",("Output_"+stamp+"_"+first+".csv").toUpperCase(),"Output_"+stamp+"_"+second+".csv"],"Output.csv",opts);
-      const long="x".repeat(196)+".csv",shortened=ds70CsvName([long],long,{now,uuid:()=>third});
-      return {plain,version,calls,shortened,expected:"Output_"+stamp+"_"+third+".csv"};
-    });assert.equal(collision.plain,"Output.csv");assert.equal(collision.version,collision.expected);assert.equal(collision.calls,3);assert.equal(collision.shortened.length,200);assert.match(collision.shortened,new RegExp(identityPattern+"$"));console.log("PASS collision-free name, case-insensitive collision, two UUID retries, long filename bound");
-   }
    await page.evaluate(async scenario=>{let rows=scenario==="cancel"||scenario==="stop"?200000:3;let b="Name,ID\n";while(rows-->0)b+=" Alpha ,1\n";await qaPut("Fixture.csv",b);if(scenario==="failure")await qaPut("Other.csv","Name,ID\nOther,9\n")},scenario);
    await page.locator("#chooseSuitcase").click();await page.locator("#cp040Purpose").fill("Build 70 disposable governed acceptance");await page.locator("#ds47Certifier").fill("Analyst001");await page.locator("#cp040Certify").click();
    await page.waitForFunction(()=>!document.getElementById("ds65-workflow-nav").disabled,{},{timeout:60000});await page.locator("#ds65-workflow-nav").click();
