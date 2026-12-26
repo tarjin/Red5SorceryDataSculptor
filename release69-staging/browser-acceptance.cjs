@@ -41,6 +41,8 @@ const root=process.cwd(),qa=path.join(root,'qa-results69-staging');fs.mkdirSync(
    assert(await startupNav.isDisabled());assert(await page.locator('#ds30-file').isDisabled());
    assert(await page.locator('#dsWorkspaceExport').isDisabled());
    assert.equal(await page.locator('#ds65-feature-explorer').evaluate(e=>e.inert),true);
+   for(const selector of ['[data-view="DS-HEADERS"]','[data-view="DS-FINGERPRINT"]','[data-ds46-feature="select"]'])assert(await page.locator('#ds46-catalogue '+selector).isDisabled(),'certification gate: '+selector);
+
    assert.equal(await page.locator('#ds65-analysis-explorer').evaluate(e=>e.inert),true);
    assert.equal(await page.locator('#cp040Context').isVisible(),false);
    const globalPanels=page.locator('#ds69-global-panels'),buttons=globalPanels.locator('#ds69-accordion-row > button');
@@ -144,6 +146,35 @@ const root=process.cwd(),qa=path.join(root,'qa-results69-staging');fs.mkdirSync(
    await workflowNav.click();await startupWorkflow.waitFor();assert(await page.locator('#ds30-open').isEnabled());assert(await page.getByText('Create workflows with the help of your AI of choice.',{exact:true}).isVisible());
    await personal.click();await link.waitFor();assert.equal(await startupWorkflow.isVisible(),false);
    await page.locator('#ds65-features-nav').click();await page.locator('#ds46-catalogue').waitFor();
+   // Build 69 navigation: exact order and original internal routes, actual browser operations.
+   const management=page.locator('#ds65-management-group'),filtering=page.locator('#ds69-filtering-group');
+   const namesOf=group=>group.locator(':scope > button').evaluateAll(es=>es.map(e=>e.textContent.trim()));
+   assert.deepEqual(await namesOf(management),['Create/Edit Data Dictionary','Preview Data']);
+   assert.deepEqual(await namesOf(filtering),['Select Source and Materialize Columns','Create Filter Mask','Combine Filter Masks','Filter as Text','Build CSV','DS-FINGERPRINT']);
+   assert.equal(await page.locator('[data-view="DS-HEADERS"]').count(),1);
+   assert.equal(await page.locator('[data-view="DS-FINGERPRINT"]').count(),1);
+   assert.equal(await page.locator('[data-ds46-feature="select"]').count(),1);
+   await management.locator(':scope > summary').click();
+   await management.locator('[data-view="DS-HEADERS"]').click();
+   assert.equal(await page.locator('#heading').innerText(),'Create/Edit Data Dictionary');
+   await page.locator('#ds47Source').selectOption('Test.csv');await page.locator('#ds47Inspect').click();
+   await page.getByRole('button',{name:'Export dictionary',exact:true}).waitFor();
+   assert(await page.getByText('Name',{exact:true}).isVisible());assert(await page.getByText('ID',{exact:true}).isVisible());
+   await filtering.locator(':scope > summary').click();
+   await filtering.locator('[data-ds46-feature="select"]').click();
+   assert.equal(await page.locator('#heading').innerText(),'Select Source and Materialize Columns');
+   await filtering.locator('[data-view="DS-FINGERPRINT"]').click();
+   await page.getByRole('button',{name:'Refresh files',exact:true}).waitFor();
+   assert.equal(await page.locator('#heading').innerText(),'DS-FINGERPRINT');
+   await page.getByRole('button',{name:'Refresh files',exact:true}).click();
+   await page.locator('#ds48-panel').getByLabel('Test.csv',{exact:true}).check();
+   const hashDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Generate fingerprints',exact:true}).click();
+   const hashFile=await hashDownload;assert.equal(hashFile.suggestedFilename(),'Fingerprint.csv');
+   const hashCsv=fs.readFileSync(await hashFile.path(),'utf8');
+   const expectedHash=require('node:crypto').createHash('sha256').update('Name,ID\nAlpha,1\nBeta,2\n').digest('hex');
+   assert(hashCsv.includes(expectedHash)&&hashCsv.includes('Test.csv'),'actual Rust SHA-256 matches independently calculated digest');
+   assert.deepEqual(await page.evaluate(()=>qaFiles()),names,'navigation, inspection and fingerprint download do not mutate the Suitcase');
+   await page.screenshot({path:path.join(qa,`navigation-refinements-${viewport.width}.png`)});
    await page.locator('#ds65-analysis-nav').click();await page.locator('#ds65-analysis-catalogue').waitFor();
    await page.locator('#ds65-csv-nav > summary').click();assert.equal(await page.locator('#ds65-csv-nav > button').first().innerText(),'Validate UTF-8 CSV Source');
    await page.locator('#ds69-utf8-nav').click();await page.locator('#cp020-workspace-validator').waitFor();
@@ -153,7 +184,7 @@ const root=process.cwd(),qa=path.join(root,'qa-results69-staging');fs.mkdirSync(
    assert.deepEqual(await page.locator('#dirRows > details').evaluateAll(ds=>ds.map(x=>x.dataset.dirKey)),['CER','SOURCE']);
    assert.equal(await page.locator('#ds51-status').isVisible(),false);await page.locator('#dirRows > [data-dir-key=SOURCE] > summary').click();assert(await page.getByText('Second.csv',{exact:true}).isVisible());
    if(viewport.width===1440){
-    await personal.click();await page.locator('#ds65-materialize-shortcut').click();await page.locator('#ds46-new').click();await page.locator('#draftName').fill('Manual acceptance');await page.locator('#nameForm').evaluate(e=>e.requestSubmit());
+    await personal.click();await filtering.evaluate(e=>e.open=false);await page.locator('#ds65-materialize-shortcut').click();assert.equal(await filtering.evaluate(e=>e.open),true,'Suitcase shortcut opens new materialization group');await page.locator('#ds46-new').click();await page.locator('#draftName').fill('Manual acceptance');await page.locator('#nameForm').evaluate(e=>e.requestSubmit());
     await page.locator('#ds46-add').click();await page.locator('#cp019-inspect').waitFor();
     await page.locator('label.checkrow').filter({hasText:'Test.csv'}).locator('input[data-cp042-file]').check();await page.locator('#cp019-inspect').click();await page.locator('[data-cp042-panel] > summary').first().waitFor();if(!await page.locator('[data-cp042-panel]').first().evaluate(e=>e.open))await page.locator('[data-cp042-panel] > summary').first().click();await page.locator('[data-cp042-col]').first().waitFor();await page.locator('[data-cp042-col]').first().check();
     await page.locator('#cp042-materialize').click();await page.waitForFunction(async()=> (await qaFiles()).some(n=>n.startsWith('__DS__RCPT__'))&&!document.getElementById('chooseSuitcase').disabled,{},{timeout:60000});
@@ -166,7 +197,7 @@ const root=process.cwd(),qa=path.join(root,'qa-results69-staging');fs.mkdirSync(
    assert.equal(await page.locator('#cp040Purpose').inputValue(),purpose,'new-format canonical certificate readable in a new session');
    assert(await workflowNav.isDisabled(),'new session still requires explicit certification');
    assert.deepEqual(errors,[]);await context.close();
-   console.log(`PASS Build 69 browser acceptance at ${viewport.width}×${viewport.height}: header, Credits content/modal layout, close/Escape/backdrop, focus, no requests, sibling More options, purple Suitcases link, certification-first startup and reload, legacy/new Certificate readback, formatted evidence and full fingerprints, no automatic certification, compact exclusive accordion, unlocked navigation and keyboard order`);
+   console.log(`PASS Build 69 browser acceptance at ${viewport.width}×${viewport.height}: header, Credits content/modal layout, close/Escape/backdrop, focus, no requests, sibling More options, purple Suitcases link, certification-first startup and reload, legacy/new Certificate readback, formatted evidence and full fingerprints, no automatic certification, compact exclusive accordion, unlocked navigation and keyboard order, dictionary inspection, relocated materialization and exact SHA-256 fingerprint output`);
   }
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1});
