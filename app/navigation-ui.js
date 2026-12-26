@@ -133,7 +133,7 @@ function ds46Install(){
     :is(#ds65-features-nav,#ds65-analysis-nav):focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
     #ds65-materialize-shortcut[hidden],#viewstatus[hidden]{display:none!important}
     #ds65-materialize-shortcut{white-space:normal;max-width:100%;overflow-wrap:anywhere}
-    #heading #ds65-suitcase-help{color:inherit;text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:.055em}
+    #heading #ds65-suitcase-help{color:var(--purple);text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:.055em}
     #heading #ds65-suitcase-help:hover{color:var(--purple)}
     #heading #ds65-suitcase-help:focus-visible{outline:2px solid var(--purple);outline-offset:3px;border-radius:2px}
     #ds46-catalogue,#ds65-analysis-catalogue{padding:4px 0 8px 10px;margin-bottom:2px}
@@ -349,15 +349,12 @@ function ds64InstallMore(){
   tagline.textContent="Sovereign by design. Your data. Your private Suitcases. Local processing, no cloud uploads.";
   brandTitle.after(tagline);
   const deviceNote=document.createElement("p");deviceNote.id="ds65-device-note";
-  deviceNote.textContent="Designed for desktops and laptops. ";
+  deviceNote.textContent="Designed for desktops and laptops.";
   tagline.after(deviceNote);
   const identityLine=document.createElement("p");identityLine.id="ds65-identity-line";
   const canadaNote=document.createElement("span");canadaNote.id="ds65-canada-note";
   // An inline national flag avoids Windows regional-indicator emoji fallback; no network or font dependency.
-  canadaNote.innerHTML='<svg class="ds65-canada-flag" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9600 4800"><path fill="#d52b1e" d="M0 0h2400l99 99h4602l99-99h2400v4800H7200l-99-99H2499l-99 99H0z"/><path fill="#fff" d="M2400 0h4800v4800H2400zm2490 4430l-45-863a95 95 0 01111-98l859 151-116-320a65 65 0 0120-73l941-762-212-99a65 65 0 01-34-79l186-572-542 115a65 65 0 01-73-38l-105-247-423 454a65 65 0 01-111-57l204-1052-327 189a65 65 0 01-91-27l-332-652-332 652a65 65 0 01-91 27l-327-189 204 1052a65 65 0 01-111 57l-423-454-105 247a65 65 0 01-73 38l-542-115 186 572a65 65 0 01-34 79l-212 99 941 762a65 65 0 0120 73l-116 320 859-151a95 95 0 01111 98l-45 863z"/></svg>Proudly developed in Canada.';
-  const attributionNote=document.createElement("span");attributionNote.id="ds65-attribution-note";
-  attributionNote.textContent="Developed by Tarjin Rahman & Spock (ChatGPT)";
-  deviceNote.append(attributionNote);
+  canadaNote.innerHTML='<svg class="ds65-canada-flag" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9600 4800"><path fill="#d52b1e" d="M0 0h2400l99 99h4602l99-99h2400v4800H7200l-99-99H2499l-99 99H0z"/><path fill="#fff" d="M2400 0h4800v4800H2400zm2490 4430l-45-863a95 95 0 01111-98l859 151-116-320a65 65 0 0120-73l941-762-212-99a65 65 0 01-34-79l186-572-542 115a65 65 0 01-73-38l-105-247-423 454a65 65 0 01-111-57l204-1052-327 189a65 65 0 01-91-27l-332-652-332 652a65 65 0 01-91 27l-327-189 204 1052a65 65 0 01-111 57l-423-454-105 247a65 65 0 01-73 38l-542-115 186 572a65 65 0 01-34 79l-212 99 941 762a65 65 0 0120 73l-116 320 859-151a95 95 0 01111 98l-45 863z"/></svg>Proudly Canadian';
   identityLine.append(canadaNote);
   deviceNote.after(identityLine);
   const style=document.createElement("style");
@@ -367,7 +364,6 @@ function ds64InstallMore(){
     #ds65-privacy-tagline{margin:4px 0 0;color:var(--purple);font-size:12px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
     #ds65-device-note{margin:3px 0 0;color:#A7D8F5;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
     #ds65-identity-line{margin:3px 0 0;font-size:11px;font-weight:400;line-height:1.4;max-width:34rem;overflow-wrap:anywhere}
-    #ds65-attribution-note{display:inline;color:var(--purple)}
     #ds65-canada-note{display:block;max-width:100%;color:var(--purple)}
     .ds65-canada-flag{display:inline-block;width:1.8em;height:.9em;vertical-align:-.08em;margin-right:.4em;flex:none}
     #ds64-more{position:relative;flex:none}
@@ -389,11 +385,24 @@ function ds64InstallMore(){
     .ds64-dialog a.ds64-link{display:inline-block;text-decoration:none;padding:10px 16px;background:var(--purple);color:var(--bg);font-weight:700;border:1px solid var(--purple);border-radius:7px;margin:1px 0 5px}
     .ds64-dialog a.ds64-link:hover{background:var(--text);border-color:var(--text)}
     .ds64-dialog .small{font-size:12px;overflow-wrap:anywhere}
+    #ds67-credits{box-sizing:border-box;width:min(840px,calc(100% - 32px));padding:0;border:1px solid var(--purple);border-radius:24px;background:linear-gradient(140deg,#211530,#15121e);color:var(--text)}
+    #ds67-credits .ds64-title{align-items:center;margin:0;padding:24px 32px 28px;border-bottom:1px solid var(--line)}
+    #ds67-credits .ds67-eyebrow{font-size:13px;font-weight:800;letter-spacing:.09em;color:var(--purple);margin:0 0 12px}
+    #ds67-credits h2{font-family:Georgia,serif;font-size:clamp(30px,5vw,48px);line-height:1.12;color:#fff}
+    #ds67-credits .ds64-close{flex:none;padding:10px 16px;background:#493262;border:1px solid var(--purple);font-weight:700;color:#fff}
+    #ds67-credits .ds64-close:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+    #ds67-credits .ds67-body{text-align:center;padding:32px 36px 24px}
+    #ds67-credits .ds67-body p{font-size:18px;margin:0 0 24px;line-height:1.6;color:#e3d9ed}
+    #ds67-credits .ds67-body .ds67-philosophy{font-style:italic;color:var(--purple);margin:32px 0}
+    #ds67-credits .ds67-body .ds67-motto{font-size:20px;font-weight:800;color:#fff;margin:0 0 25px}
+    #ds67-credits .ds67-footer{border-top:1px solid var(--line);padding-top:20px}
+    #ds67-credits .ds67-footer p{font-size:13px;margin:0 0 8px;color:var(--muted)}
+    @media(max-width:560px){#ds67-credits .ds64-title{padding:20px 18px;gap:8px}#ds67-credits .ds67-body{padding:24px 18px}#ds67-credits .ds67-body p{font-size:16px}#ds67-credits .ds67-footer p{font-size:12px}}
     @media(max-width:720px){.shell > header > .actions{width:100%}#ds64-more{margin-left:auto}#ds64-menu{min-width:200px;max-width:calc(100vw - 32px)}.ds64-dialog{padding:17px}}
   `;
   document.head.append(style);
   const more=document.createElement("details");more.id="ds64-more";
-  more.innerHTML='<summary id="ds64-more-summary">More <span aria-hidden="true" class="ds64-caret">▼</span></summary><div id="ds64-menu"><button type="button" id="ds64-donate-open">Donate via PayPal</button><button type="button" id="ds64-portable-open">DS-Portable — Coming Soon</button></div>';
+  more.innerHTML='<summary id="ds64-more-summary">More <span aria-hidden="true" class="ds64-caret">▼</span></summary><div id="ds64-menu"><button type="button" id="ds64-donate-open">Donate via PayPal</button><button type="button" id="ds64-portable-open">DS-Portable — Coming Soon</button><button type="button" id="ds67-credits-open">Credits</button></div>';
   actions.append(more);
   const modal=(id,title,body)=>{
     const el=document.createElement("dialog");el.id=id;el.className="ds64-dialog";el.setAttribute("aria-labelledby",id+"-heading");
@@ -416,9 +425,21 @@ function ds64InstallMore(){
     '<p><strong>Free updates for life.</strong> Honour-system licensing. No subscription.</p>'+
     '<p>Not yet available. For inquiries:</p>'+
     '<a class="ds64-link" id="ds64-portable-contact" href="https://www.linkedin.com/in/red5sorcery/" target="_blank" rel="noopener noreferrer">Contact Tarjin Rahman</a>');
+  // Build 67: dedicated, accessible Credits; no file operations or external requests.
+  const credits=modal("ds67-credits","T &amp; Spock",
+    '<div class="ds67-body"><p>Created by <strong>Tarjin Rahman — Red5Sorcery</strong></p>'+
+    '<p>Developed in collaboration with <strong>Spock — ChatGPT by OpenAI</strong></p>'+
+    '<p class="ds67-philosophy">Human-led. AI-assisted. Built through friendship, curiosity, rigor, and a commitment to analytical sovereignty.</p>'+
+    '<p class="ds67-motto">Sovereign by design. Made with love.</p>'+
+    '<footer class="ds67-footer"><p><strong>© 2026 Tarjin Rahman. All rights reserved.</strong></p><p>Third-party software retains its respective copyrights and licenses.</p></footer></div>');
+  const creditHeading=credits.querySelector("h2"),creditTitle=document.createElement("div"),eyebrow=document.createElement("p");
+  eyebrow.className="ds67-eyebrow";eyebrow.textContent="RED5SORCERY DATA SCULPTOR · CREDITS";
+  creditHeading.before(creditTitle);creditTitle.append(eyebrow,creditHeading);
+  credits.querySelector(".ds64-close").textContent="Close ×";
   const open=el=>{more.open=false;el.showModal();};
   more.querySelector("#ds64-donate-open").onclick=()=>open(donate);
   more.querySelector("#ds64-portable-open").onclick=()=>open(portable);
+  more.querySelector("#ds67-credits-open").onclick=()=>open(credits);
   document.addEventListener("pointerdown",e=>{if(more.open&&!more.contains(e.target))more.open=false;});
   more.addEventListener("keydown",e=>{if(e.key==="Escape"&&more.open){e.preventDefault();more.open=false;more.querySelector("summary").focus();}});
   more.addEventListener("focusout",e=>{if(e.relatedTarget&&!more.contains(e.relatedTarget))more.open=false;});

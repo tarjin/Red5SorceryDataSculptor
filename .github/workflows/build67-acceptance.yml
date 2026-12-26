@@ -1,0 +1,43 @@
+name: Build 67 browser acceptance
+on:
+  push:
+    branches: [feature/build67-credits]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify frozen runtime and candidate composition
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results67
+          git diff --exit-code cfb0e50d53e1262573e7c9e695cdafd24bccd2db -- app/build66 candidate
+          (cd app && sha256sum -c SHA256SUMS.txt) | tee qa-results67/asset-integrity.log
+          node release67-staging/verify-candidate.cjs | tee qa-results67/composition.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM=$(node -p 'require("playwright").chromium.executablePath()')" >> "$GITHUB_ENV"
+      - name: Real Chromium acceptance and Frequency regression
+        run: |
+          set -euo pipefail
+          "$CHROMIUM" --version | tee qa-results67/browser-version.log
+          node release67-staging/browser-acceptance.cjs 2>&1 | tee qa-results67/browser.log
+          node release67-staging/frequency-browser.cjs 2>&1 | tee qa-results67/frequency.log
+      - name: Retain screenshots and check results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build67-browser-acceptance-evidence
+          path: qa-results67/
+          retention-days: 14
