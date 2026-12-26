@@ -46,23 +46,45 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
      window.qaFiles=async()=>{const names=[];for await(const n of (await getFolder()).keys())names.push(n);return names.sort()};
      window.qaRead=async n=>(await(await(await getFolder()).getFileHandle(n)).getFile()).text();
      window.qaPut=async(name,s)=>{const h=await(await getFolder()).getFileHandle(name,{create:true}),w=await h.createWritable();await w.write(s);await w.close()};
+     window.qaMake=async(name,rows)=>{
+      const h=await(await getFolder()).getFileHandle(name,{create:true}),w=await h.createWritable();
+      const row="A".repeat(1019)+",1\n";await w.write("Name,ID\n");
+      for(let i=0;i<rows;i+=4096)await w.write(row.repeat(Math.min(4096,rows-i)));
+      await w.close();return (await h.getFile()).size;
+     };
+     window.qaSize=async n=>(await(await(await getFolder()).getFileHandle(n)).getFile()).size;
      window.qaDelayPermission=ms=>{permissionDelay=ms};window.qaDelayRead=ms=>{readDelay=ms};
     });
     await page.goto("http://127.0.0.1:"+server.address().port+"/app/");
     const workflow=page.locator("#ds30-workflow"),nav=page.locator("#ds65-workflow-nav"),run=page.locator("#ds30-run"),monitor=page.locator("#ds69-monitor");
     const status=page.locator("#ds30-status"),workspace=page.locator(".workspace");
     await workflow.waitFor({timeout:45000});assert.equal(await nav.getAttribute("aria-current"),"true");assert.equal(await monitor.isVisible(),false);
-    const source="Name,ID\nAlpha,1\nBeta,2\nGamma,3\n";
-    await page.evaluate(s=>qaPut("Fixture.csv",s),source);
+    const source="Name,ID\nAlpha,1\nBeta,2\nGamma,3\n",rows=shouldFail?3:131072;
+    const sourceSize=shouldFail?await page.evaluate(async s=>{await qaPut("Fixture.csv",s);return qaSize("Fixture.csv")},source):await page.evaluate(n=>qaMake("Fixture.csv",n),rows);
+    const certificateFiles=async()=> (await page.evaluate(()=>qaFiles())).filter(n=>n.startsWith("__DS__CER__"));
+    async function certify(){
+     await page.locator("#cp040Purpose").fill("Build 69 governed workflow acceptance using synthetic data.");
+     await page.locator("#ds47Certifier").fill("Analyst001");await page.locator("#cp040Certify").click();
+     await page.waitForFunction(async()=> (await qaFiles()).some(n=>n.startsWith("__DS__CER__"))&&document.getElementById("cp040Certify").disabled,{},{timeout:60000});
+    }
+    const reuse=viewport.width===1440;
+    if(reuse){
+     await page.locator("#chooseSuitcase").click();await page.locator("#cp040Purpose").waitFor();
+     await certify();await page.waitForFunction(()=>!document.getElementById("chooseSuitcase").disabled);await nav.click();await workflow.waitFor();
+    }
+    const beforeImport=await page.evaluate(()=>qaFiles());
     await page.locator("#ds30-file").setInputFiles({name:"Build69.dsworkflow",mimeType:"text/plain",buffer:Buffer.from(program)});
     await page.waitForFunction(()=>document.getElementById("ds30-run").textContent==="Run Workflow"&&!document.getElementById("ds30-run").disabled);
-    assert.deepEqual(await page.evaluate(()=>qaFiles()),["Fixture.csv"],"import must not create artifacts");
-    await run.click();await page.locator("#cp040Purpose").fill("Build 69 governed workflow acceptance using synthetic data.");
-    await page.locator("#ds47Certifier").fill("Analyst001");await page.locator("#cp040Certify").click();
+    assert.deepEqual(await page.evaluate(()=>qaFiles()),beforeImport,"import must not create artifacts");
+    await run.click();
+    if(!reuse)await certify();
+    else assert.equal(await workflow.isVisible(),true,"active Certificate must not route to certification GUI");
     await page.waitForFunction(()=>document.getElementById("ds30-run").textContent==="Execute Workflow"&&!document.getElementById("ds30-run").disabled,{},{timeout:60000}).catch(async e=>{throw Error(e.message+" | "+await status.innerText()+" | "+errors.join(" | "))});
     assert.equal(await workflow.isVisible(),true,"certification returns directly to Workflow");assert.equal(await workspace.isVisible(),false);assert.equal(await nav.getAttribute("aria-current"),"true");
     const certified=await page.evaluate(()=>qaFiles());
-    assert.equal(certified.length,2,"exactly one fresh certificate and source before execution");
+    assert.equal(certified.length,2,"exactly one Certificate and source before execution");
+    const originalCerts=await certificateFiles();assert.equal(originalCerts.length,1);
+    if(reuse)assert.deepEqual(certified,beforeImport,"pre-certified session must not publish a new Certificate");
     // The existing optional editor route still works, then return explicitly.
     if(!shouldFail){
      await page.locator("#ds30-show-workspace").click();await workspace.waitFor();assert.equal(await workflow.isVisible(),false);
@@ -76,6 +98,7 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
     await run.click();await monitor.waitFor();
     assert.equal(await monitor.getAttribute("data-state"),"running");
     assert.equal(await page.locator("#ds69-monitor-progress").evaluate(e=>e.value),0);
+    assert.equal(await page.locator("#ds69-current-progress").evaluate(e=>e.hasAttribute("value")),false);
     assert.equal(await page.locator("#ds69-check-state").innerText(),"Running…");
     assert.equal(await page.locator("#ds69-work-state").innerText(),"Pending");
     assert.equal(await page.locator(".sidebar").evaluate(e=>e.inert),true);
@@ -86,7 +109,10 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
     // Observe every workspace mutation during execution, including async engine
     // renders. No transient routing to the editor is permitted.
     await page.evaluate(()=>{
-      window.qaRoutedAway=false;
+      window.qaRoutedAway=false;window.qaPhaseSamples=[];
+      const bar=document.getElementById("ds69-current-progress"),label=document.getElementById("ds69-current-label");
+      const record=()=>{const x={phase:label.textContent,value:bar.value,max:bar.max,determinate:bar.hasAttribute("value"),overall:document.getElementById("ds69-monitor-progress").value};const last=qaPhaseSamples.at(-1);if(JSON.stringify(last)!==JSON.stringify(x))qaPhaseSamples.push(x)};
+      const observer=new MutationObserver(record);observer.observe(bar,{attributes:true});observer.observe(label,{childList:true,characterData:true,subtree:true});record();
       const check=()=>{if(document.getElementById("ds30-workflow").hidden||!document.querySelector(".workspace").hidden)window.qaRoutedAway=true};
       new MutationObserver(check).observe(document.querySelector(".layout"),{subtree:true,attributes:true,attributeFilter:["hidden"]});
     });
@@ -111,18 +137,43 @@ const program=core.serialize({main:["Prepare"],procedures:[{name:"Prepare",calls
      assert.match(await page.locator("#ds69-monitor-error").innerText(),/changed|certified|match/i);
      assert.deepEqual(published,certified,"failed preflight must create no governed files");
     }else{
-     assert.equal(await page.locator("#ds69-monitor-progress").evaluate(e=>e.value),2);
+     assert.equal(await page.locator("#ds69-monitor-progress").evaluate(e=>e.value),1);
      assert.equal(await page.locator("#ds69-work-state").innerText(),"✓ Completed");
      assert.equal(await page.locator("#ds30-result").isVisible(),true);
-     assert.match(await page.locator("#ds30-result-data").innerText(),/3 rows × 2 columns/);
+     assert.match(await page.locator("#ds30-result-data").innerText(),new RegExp(rows.toLocaleString("en-US")+" rows × 2 columns"));
      const receipt=await page.locator("#ds30-result-receipt").textContent();assert(published.includes(receipt),"actual retained receipt");
      const receiptText=await page.evaluate(n=>qaRead(n),receipt);assert.match(receiptText,/RESULT: SUCCESS/);
      assert.equal(published.filter(n=>n.startsWith("__DS__COLM__")).length,2);
-     assert.equal(await page.evaluate(()=>qaRead("Fixture.csv")),source);
+     assert.equal(await page.evaluate(()=>qaSize("Fixture.csv")),sourceSize);
+     const samples=await page.evaluate(()=>qaPhaseSamples);
+     const sourceSamples=samples.filter(x=>x.phase==="Parsing and writing columns"&&x.determinate&&x.max===sourceSize);
+     const partial=sourceSamples.filter(x=>x.value>0&&x.value<x.max);console.log("Native phase samples",JSON.stringify(samples));
+     assert(partial.length>=1,"expected actual intermediate source byte progress");
+     assert(sourceSamples.every(x=>x.overall===0),"Work Order is incomplete until Receipt retained");
+     assert(samples.some(x=>!x.determinate&&x.phase!=="Verifying certified inputs and configuration"),"unmeasured execution phases must be indeterminate");
+     assert.deepEqual(await certificateFiles(),originalCerts,"execution must retain original Certificate");
+     assert(receiptText.includes(originalCerts[0]),"Receipt must identify reused Certificate");
     }
     assert.equal(await monitor.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
     await page.screenshot({path:path.join(qa,"workflow-"+outcome+"-"+viewport.width+".png"),fullPage:true});
     await page.locator("#ds30-unload").click();assert.equal(await monitor.isVisible(),false);
+    if(!shouldFail&&reuse){
+     // Independently imported workflow with the same active Suitcase: verify
+     // inputs again, stay in Workflow, then refuse tampered Certificate.
+     await page.locator("#ds30-file").setInputFiles({name:"A second workflow.dsworkflow",mimeType:"text/plain",buffer:Buffer.from(program)});
+     await page.waitForFunction(()=>document.getElementById("ds30-run").textContent==="Run Workflow");
+     const before=await page.evaluate(()=>qaFiles());await run.click();
+     await page.waitForFunction(()=>document.getElementById("ds30-run").textContent==="Execute Workflow"&&!document.getElementById("ds30-run").disabled,{},{timeout:60000});
+     assert.equal(await workflow.isVisible(),true);assert.deepEqual(await page.evaluate(()=>qaFiles()),before);
+     assert.deepEqual(await certificateFiles(),originalCerts);
+     await page.evaluate(async n=>qaPut(n,(await qaRead(n))+"\nTAMPERED"),originalCerts[0]);
+     await run.click();await page.waitForFunction(()=>document.getElementById("ds69-monitor").dataset.state==="failed");
+     assert.match(await page.locator("#ds69-monitor-error").innerText(),/Certificate.*verified|recertify/i);
+     assert.deepEqual(await page.evaluate(()=>qaFiles()),before,"tampered Certificate must not publish outputs");
+     await run.click();await page.locator("#cp040Certify").waitFor();
+     assert.equal(await workflow.isVisible(),false,"invalid Certificate requires explicit certification");
+     console.log("PASS second independent imported workflow reused certificate; tampered certificate refused, recertification required");
+    }
     assert.deepEqual(errors,[],"browser exceptions");
     assert(requests.every(u=>u.startsWith("http://127.0.0.1:")||u.startsWith("blob:")),"local only");
     console.log("PASS",viewport.width+"×"+viewport.height,outcome,"explicit certification, Workflow routing, live clock and genuine stage progress, retained outcome, no GUI navigation, local-only OPFS Suitcase");
