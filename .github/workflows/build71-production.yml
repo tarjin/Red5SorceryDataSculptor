@@ -1,0 +1,65 @@
+name: Build 71 public package acceptance
+on:
+  push:
+    branches: [release/build71-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify promotion boundaries, asset fingerprints and package composition
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results71-production
+          python3 - <<'PY'
+          import subprocess,pathlib
+          base='6c236d1bcc88075a4f421369e25dba4490549345'
+          changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD']).decode().splitlines())
+          fixed={'app/index.html','app/README.md','app/SHA256SUMS.txt','README.md','index.html','candidate/cp042-build71-direct-work-orders/index.html','.github/workflows/build71-production.yml'}
+          assert not [p for p in changed if p not in fixed and not p.startswith(('app/build71/','release71-production/'))],changed
+          for name in ['directory-ui.js','normalize-ui.js','shape-ui.js','build-csv-ui.js','mask-ui.js']:
+              assert pathlib.Path('app/build71',name).read_bytes()==pathlib.Path('candidate/cp042-build70-repeatability',name).read_bytes(),name
+          for name in ['governance-ui.js','datastory-core.js','workflow-ui.js']:
+              preview=pathlib.Path('candidate/cp042-build71-direct-work-orders',name).read_text()
+              assert preview.count('71-preview')==1,name
+              expected=preview.replace('71-preview','71-production')
+              if name=='workflow-ui.js': expected=expected.replace('Build 71 preview uses temporary Build 70 workflow grammar.','Build 71 uses temporary Build 70 workflow grammar.')
+              assert pathlib.Path('app/build71',name).read_text()==expected,name
+          print('PASS: isolated release package, immutable earlier builds and benchmark assets, byte-identical repeatability adapters; only release labels changed in the Build 71 adapters')
+          PY
+          (cd app && sha256sum -c SHA256SUMS.txt) | tee qa-results71-production/asset-integrity.log
+          node release71-production/verify-candidate.cjs | tee qa-results71-production/composition.log
+          node release71-production/selection-test.cjs | tee qa-results71-production/selection.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM=$(node -p 'require("playwright").chromium.executablePath()')" >> "$GITHUB_ENV"
+      - name: Public route and materialization browser acceptance
+        run: |
+          set -euo pipefail
+          node release71-production/materialization-browser.cjs 2>&1 | tee qa-results71-production/browser.log
+      - name: Public workflow outcomes and retained evidence
+        run: |
+          set -euo pipefail
+          node release71-production/workflow-results-browser.cjs 2>&1 | tee qa-results71-production/results-browser.log
+      - name: Verify Frequency kernels offline and reject tampered assets
+        run: |
+          set -euo pipefail
+          node release71-production/frequency-browser.cjs 2>&1 | tee qa-results71-production/frequency.log
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build71-public-package-evidence
+          path: qa-results71-production/
+          retention-days: 14

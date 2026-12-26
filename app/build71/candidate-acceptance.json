@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "build": 71,
+  "candidate_commit": "06074380b75f22ac5ea4dc6871bf42940bd722b2",
+  "candidate_acceptance_run": 51982798306,
+  "scope": "Pinned Linux Chromium 1,440 and 1,024 pixel reference-screen acceptance plus seven workflow outcomes; direct materialization, authoring/export parity, 32-column bounds, nested Suitcase file navigation and picker requests, draft and Suitcase isolation, Receipts and HELP retention.",
+  "production_changes": "Current development announcement, distinct 71-production identities in Certificate/Data Story/HELP, release-specific pinned adapter paths and landing release identity. Existing analytical kernels and workflow grammar unchanged. Production-labelled package qualified separately before deployment.",
+  "limitations": "Final flat grammar, other Work Order screens and synchronized Handbook/AI Assistance remain in development. Native Windows Open With menu, Edge/N100 and DS-Portable require separate hands-on testing.",
+  "rollback_branch": "archive/production-build68-2026-12-26",
+  "rollback_commit": "6c236d1bcc88075a4f421369e25dba4490549345"
+}
