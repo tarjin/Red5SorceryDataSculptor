@@ -1,4 +1,5 @@
 let ds71FinalizeMaterialization=()=>{};
+let ds71FinalizeSuitcaseFiles=()=>{},ds71SyncSuitcaseFiles=()=>{};
 // Build 70 plan and local HELP renderer. Existing native operation kernels remain unchanged.
 let ds70Cancel=false,ds70AuthorizedRun=false;
 function ds70Compose(files,core){
@@ -713,7 +714,7 @@ function ds30Install() {
     el("ds30-plan").hidden=true;
     el("ds70-add").hidden=!loaded;el("ds70-add").disabled=el("ds30-open").disabled;
     for(const b of el("ds70-queue").querySelectorAll("button"))b.disabled=busy||reading||checking||lock()||b.dataset.edge==="1";
-    ds69RefreshGate();
+    ds69RefreshGate();ds71SyncSuitcaseFiles();
     if(justCertified){void validateApproval(validation);}else if(loaded?.model.jobs.length>1&&certified()&&!busy&&!lock()&&!reading&&!choosing&&planStatus&&planStatus.target!==suitcase)void autoPlan();
   }
   function open(append=false) {if(ds69SessionReady()&&!busy&&!reading&&!choosing&&!lock()&&validation?.phase!=="checking"){appendFiles=append===true;el("ds30-file").click();}}
@@ -1637,6 +1638,151 @@ ds71FinalizeMaterialization=()=>{
   dsWorkspaceExportBind=function(...args){if(view===routeView)return;return inheritedExportBind(...args);};
   const inheritedRender=render;
   render=function(...args){const result=inheritedRender(...args);if(view===routeView){$('viewstatus').hidden=true;button.setAttribute('aria-current','true');$('ds46-master').hidden=true;$('ds46-jump-orders').hidden=true;$('ds46-jump-features').hidden=true}else{$('ds46-jump-orders').hidden=false;$('ds46-jump-features').hidden=false}return result;};
+};
+
+// Build 71: a read-only physical file navigator, independent of the governed
+// Directory. Only enumerate names/entry kinds; never read or write file data.
+ds71FinalizeSuitcaseFiles=()=>{
+  const menu=$("ds64-menu"),more=$("ds64-more"),header=document.querySelector(".shell > header");
+  if(!menu||!more||!header)throw Error("Build 71 Suitcase Files menu anchor missing");
+  const toggle=document.createElement("button");toggle.id="ds71-show-suitcase";toggle.type="button";toggle.textContent="Show Suitcase";
+  toggle.setAttribute("aria-controls","ds71-suitcase-files");toggle.setAttribute("aria-expanded","false");
+  // Credits remains the first More menu item.
+  $("ds67-credits-open").after(toggle);
+  const drawer=document.createElement("aside");drawer.id="ds71-suitcase-files";drawer.hidden=true;drawer.inert=true;drawer.setAttribute("aria-labelledby","ds71-files-heading");
+  drawer.innerHTML='<div class="ds71-files-header"><h2 id="ds71-files-heading">Suitcase Files</h2><button type="button" id="ds71-files-refresh" title="Refresh Suitcase files" aria-label="Refresh Suitcase files">↻</button><button type="button" id="ds71-files-close" aria-label="Close Suitcase Files" title="Close Suitcase Files">×</button></div><button type="button" id="ds71-files-root" title="Select the Suitcase root folder"></button><p id="ds71-files-status" role="status" class="small muted" hidden></p><div id="ds71-files-list" aria-label="Physical files and folders"></div><div class="ds71-files-footer"><button type="button" id="ds71-files-open" class="primary">Open with…</button><p id="ds71-files-location" class="small muted"></p><p class="small muted">Right-click a file in the native file dialog to choose an application.</p><p id="ds71-files-picker-status" role="status" class="small muted" hidden></p></div>';
+  document.body.append(drawer);
+  const style=document.createElement("style");style.textContent=`
+    #ds71-suitcase-files{--ds71-file-width:360px;position:fixed;z-index:30;top:var(--ds71-files-top,12px);right:12px;bottom:12px;width:min(var(--ds71-file-width),calc(100vw - 24px));box-sizing:border-box;display:flex;flex-direction:column;min-height:0;padding:14px;gap:10px;background:var(--panel);color:var(--text);border:1px solid color-mix(in srgb,var(--line) 56%,var(--purple));border-radius:12px;box-shadow:0 12px 36px #0008;animation:ds71-files-in .18s ease-out}
+    #ds71-suitcase-files[hidden],#ds71-suitcase-files [hidden]{display:none!important}
+    @keyframes ds71-files-in{from{transform:translateX(calc(100% + 12px));opacity:.65}to{transform:translateX(0);opacity:1}}
+    @media(prefers-reduced-motion:reduce){#ds71-suitcase-files{animation:none}}
+    body[data-ds71-files-open] #ds64-more{z-index:40}
+    @media(min-width:1280px){body[data-ds71-files-open] .shell{margin-right:384px}}
+    @media(max-width:1279px){#ds71-suitcase-files{--ds71-file-width:340px}}
+    .ds71-files-header{display:flex;align-items:center;gap:7px;flex:none}
+    .ds71-files-header h2{flex:1;min-width:0;font-size:18px;margin:0;color:var(--purple)}
+    .ds71-files-header button{width:35px;height:35px;padding:0;font-size:21px;line-height:1}
+    #ds71-files-root{flex:none;text-align:left;font-weight:700;min-width:0;white-space:normal;overflow-wrap:anywhere}
+    #ds71-files-list{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--line);padding:6px 0}
+    #ds71-files-list details{margin:0;padding:0;border:0;background:none}
+    #ds71-files-list details>div{padding-left:13px;border-left:1px solid var(--line);margin-left:8px}
+    #ds71-files-list summary,#ds71-files-list button{box-sizing:border-box;display:flex;align-items:flex-start;gap:7px;width:100%;min-width:0;margin:0;padding:6px 7px;border:1px solid transparent;border-radius:6px;background:none;color:var(--text);font:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+    #ds71-files-list summary{list-style:none}#ds71-files-list summary::-webkit-details-marker{display:none}
+    #ds71-files-list summary::before{content:"›";color:var(--purple);font-weight:700;flex:none;line-height:1.2}
+    #ds71-files-list details[open]>summary::before{content:"⌄"}
+    #ds71-files-list .ds71-files-icon{color:var(--purple);flex:none}
+    #ds71-files-list .ds71-files-name{min-width:0;overflow-wrap:anywhere}
+    #ds71-files-list summary:hover,#ds71-files-list button:hover{background:var(--raised)}
+    #ds71-files-list [aria-current=true],#ds71-files-root[aria-current=true]{background:#38244f;border-color:#8258b7}
+    #ds71-files-list summary:focus-visible,#ds71-files-list button:focus-visible,#ds71-files-root:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+    #ds71-suitcase-files .small{margin:0;overflow-wrap:anywhere}
+    .ds71-files-footer{display:grid;gap:7px;flex:none}
+    #ds71-files-open{width:100%}
+  `;document.head.append(style);
+  const tree=$("ds71-files-list"),root=$("ds71-files-root"),refresh=$("ds71-files-refresh"),close=$("ds71-files-close"),openWith=$("ds71-files-open"),status=$("ds71-files-status"),pickerStatus=$("ds71-files-picker-status"),locationLabel=$("ds71-files-location");
+  let target=null,certificate=null,epoch=0,loading=false,pickerBusy=false,pending=false,selected="[]",expanded=new Set(),locations=new Map();
+  const key=parts=>JSON.stringify(parts),ready=()=>ds69SessionReady()&&!!suitcase?.handle,blocked=()=>busy||reading||choosing||lock()||validation?.phase==="checking";
+  const active=()=>!drawer.hidden&&ready()&&target===suitcase&&certificate===suitcase.certificate;
+  function position(){if(drawer.hidden)return;const top=innerWidth>=1280?12:Math.max(12,Math.min(innerHeight-180,header.getBoundingClientRect().bottom+8));drawer.style.setProperty("--ds71-files-top",Math.round(top)+"px");}
+  window.addEventListener("resize",position);window.addEventListener("scroll",position,{passive:true});
+  function message(node,value){node.textContent=value;node.hidden=!value;}
+  function paintSelection(){
+    const entry=locations.get(selected)||locations.get("[]");
+    root.setAttribute("aria-current",String(selected==="[]"));
+    for(const item of tree.querySelectorAll("[data-ds71-file-key]"))item.setAttribute("aria-current",String(item.dataset.ds71FileKey===selected));
+    const path=entry?.folderPath||[];
+    locationLabel.textContent=path.length?"Starting folder: "+target.name+" / "+path.join(" / "):"";
+    locationLabel.hidden=!path.length;
+  }
+  function paintControls(){
+    const opened=!drawer.hidden,usable=active()&&!blocked();
+    toggle.textContent=opened?"Hide Suitcase":"Show Suitcase";toggle.setAttribute("aria-expanded",String(opened));toggle.disabled=!opened&&(!ready()||blocked());
+    refresh.disabled=!usable||loading||pickerBusy;root.disabled=!usable||loading;
+    openWith.disabled=!usable||loading||pickerBusy||!locations.has(selected)||typeof window.showOpenFilePicker!=="function";
+    openWith.title=typeof window.showOpenFilePicker==="function"?"Open the native file picker in the selected item's folder. Selection does not import a file.":"Native file browsing is unavailable in this browser.";
+    tree.setAttribute("aria-busy",String(loading));tree.inert=!usable||loading;
+  }
+  function hide(focus=false){
+    ++epoch;drawer.hidden=true;drawer.inert=true;delete document.body.dataset.ds71FilesOpen;
+    target=null;certificate=null;loading=false;pending=false;selected="[]";expanded.clear();locations.clear();tree.replaceChildren();root.textContent="";
+    message(status,"");message(pickerStatus,"");locationLabel.textContent="";locationLabel.hidden=true;paintControls();
+    if(focus)more.querySelector("summary").focus({preventScroll:true});
+  }
+  function select(k){if(!active()||blocked()||loading||!locations.has(k))return;selected=k;paintSelection();paintControls();}
+  const sortEntries=(a,b)=>(a[1].kind==="directory"?0:1)-(b[1].kind==="directory"?0:1)||a[0].localeCompare(b[0],undefined,{numeric:true})||a[0].localeCompare(b[0]);
+  async function refreshTree(){
+    if(!active()||blocked()||loading){if(active())pending=true;return;}
+    pending=false;loading=true;const ticket=++epoch,captured=target,keepFocus=tree.contains(document.activeElement)?document.activeElement.dataset.ds71FileKey:null,scrollTop=tree.scrollTop;
+    const current=()=>ticket===epoch&&target===captured&&active();
+    const next=new Map([["[]",{dir:captured.handle,folderPath:[]}]]);
+    message(status,"Reading folder names…");paintControls();
+    async function list(dir,parts){
+      const fragment=document.createDocumentFragment(),entries=[];
+      for await(const pair of dir.entries()){if(!current())return fragment;entries.push(pair);}
+      entries.sort(sortEntries);
+      for(const [name,handle] of entries){
+        if(!current())break;
+        const path=[...parts,name],k=key(path),folder=handle.kind==="directory";
+        next.set(k,{dir:folder?handle:dir,folderPath:folder?path:parts});
+        const row=document.createElement(folder?"summary":"button");
+        if(!folder)row.type="button";
+        row.dataset.ds71FileKey=k;row.title=name;
+        const icon=document.createElement("span");icon.className="ds71-files-icon";icon.setAttribute("aria-hidden","true");icon.textContent=folder?"▰":"▤";
+        const label=document.createElement("span");label.className="ds71-files-name";label.textContent=name;row.append(icon,label);
+        if(folder){
+          const details=document.createElement("details"),children=document.createElement("div");details.append(row,children);details.open=expanded.has(k);fragment.append(details);
+          row.onclick=e=>{e.preventDefault();if(!active()||blocked()||loading)return;select(k);if(expanded.has(k))expanded.delete(k);else expanded.add(k);void refreshTree();};
+          if(details.open){
+            try{children.append(await list(handle,path));}catch(e){const p=document.createElement("p");p.className="small muted";p.textContent="Unable to list this folder: "+(e?.message||String(e));children.append(p);}
+            if(!children.childNodes.length){const p=document.createElement("p");p.className="small muted";p.textContent="Empty folder";children.append(p);}
+          }
+        }else{row.onclick=()=>select(k);fragment.append(row);}
+      }
+      return fragment;
+    }
+    try{
+      if(typeof captured.handle.queryPermission==="function"&&await captured.handle.queryPermission({mode:"read"})!=="granted")throw Error("Read permission is no longer granted.");
+      const contents=await list(captured.handle,[]);
+      if(!current())return;
+      locations=next;if(!locations.has(selected))selected="[]";
+      tree.replaceChildren(contents);if(!tree.childNodes.length){const p=document.createElement("p");p.className="small muted";p.textContent="Empty Suitcase";tree.append(p);}
+      message(status,"");tree.scrollTop=scrollTop;paintSelection();
+
+    }catch(e){if(current()){locations.clear();selected="[]";tree.replaceChildren();message(status,"Unable to list Suitcase files: "+(e?.message||String(e)));}}
+    finally{if(current()){loading=false;paintControls();if(keepFocus)Array.from(tree.querySelectorAll("[data-ds71-file-key]")).find(n=>n.dataset.ds71FileKey===keepFocus)?.focus({preventScroll:true});if(pending&&!blocked())void refreshTree();}}
+  }
+  function sync(){
+    if(!drawer.hidden&&!active()){hide(false);return;}
+    paintControls();
+    if(active()&&pending&&!loading&&!blocked()&&!pickerBusy)void refreshTree();
+  }
+  toggle.onclick=()=>{
+    more.open=false;
+    if(!drawer.hidden){hide(true);return;}
+    if(!ready()||blocked())return;
+    target=suitcase;certificate=target.certificate;root.textContent=target.name;
+    drawer.hidden=false;drawer.inert=false;document.body.dataset.ds71FilesOpen="";position();paintControls();close.focus({preventScroll:true});void refreshTree();
+  };
+  close.onclick=()=>hide(true);
+  drawer.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();hide(true);}});
+  root.onclick=()=>select("[]");refresh.onclick=()=>void refreshTree();
+  openWith.onclick=async()=>{
+    if(!active()||blocked()||loading||pickerBusy||typeof window.showOpenFilePicker!=="function")return;
+    const entry=locations.get(selected);if(!entry)return;
+    const captured=target,identity=certificate;pickerBusy=true;message(pickerStatus,"");paintControls();
+    // Native file picker, not ShellExecute: returning handles are deliberately ignored.
+    try{await window.showOpenFilePicker({startIn:entry.dir,multiple:false,excludeAcceptAllOption:false});}
+    catch(e){if(e?.name!=="AbortError"&&active()&&captured===target&&identity===certificate)message(pickerStatus,"Could not open the native file picker: "+(e?.message||String(e)));}
+    finally{pickerBusy=false;sync();}
+  };
+  // Every governed operation already scans the Suitcase after retaining its
+  // artifacts. Mark the open navigator stale; refresh once execution is idle.
+  const previousScan=scanSuitcase;
+  scanSuitcase=async function(t,...args){const result=await previousScan(t,...args);if(active()&&t===target){pending=true;sync();}return result;};
+  const previousRender=render;render=function(...args){const result=previousRender(...args);sync();return result;};
+  const previousChrome=updateSuitcaseChrome;updateSuitcaseChrome=function(...args){const result=previousChrome(...args);sync();return result;};
+  ds71SyncSuitcaseFiles=sync;sync();
 };
 
   update();
