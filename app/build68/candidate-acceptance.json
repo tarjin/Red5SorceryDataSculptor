@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "build": 68,
+  "scope": "Google Chrome for Testing 160.0.8195.19 (GitHub Actions Linux) at 1440\u00d7900 and 1024\u00d7768: Workflow-first visual and keyboard order, both workspace routes without selected Suitcase, Data Preparation and Profiles, disabled STATS/GEO, retained Credits and More interactions, purple Suitcases link; Frequency exact CSV output/digest offline and tamper rejection; 41 asset pins and 22 final embedded WASM fingerprints. Native Windows/Edge/N100 and DS-Portable acceptance are separate.",
+  "candidate_commit": "44bb92cb2b4475c52eba5d3b0c652d3f3d92315d",
+  "candidate_acceptance_run": 51879347027,
+  "candidate_artifact_id": 17884649973,
+  "candidate_artifact_sha256": "8156d9d73ebe587f1b09ea73971dba96df4b3233df62284d0beab3dd001457b1",
+  "production_changes": "Release announcement and Certificate/Data Story build identifiers only; accepted navigation module, governance contracts, analytical logic and Rust/WASM kernels unchanged. Production-labelled wrapper receives separate acceptance before deployment.",
+  "rollback_ref": "archive/production-build67-2026-12-25",
+  "rollback_commit": "f1cc56db7ef3ade23e1c8714bdf1e541b26b95ef"
+}

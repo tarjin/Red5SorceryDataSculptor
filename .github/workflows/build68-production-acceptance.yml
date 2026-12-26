@@ -1,0 +1,53 @@
+name: Build 68 production browser acceptance
+on:
+  push:
+    branches: [release/build68-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify accepted candidate and production composition
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results68-production
+          git diff --exit-code f1cc56db7ef3ade23e1c8714bdf1e541b26b95ef -- app/build66 app/build67 candidate release67-staging
+          git diff --exit-code 44bb92cb2b4475c52eba5d3b0c652d3f3d92315d -- app/navigation-ui.js release68-staging .github/workflows/build68-acceptance.yml
+          python3 - <<'PY'
+          import subprocess,pathlib
+          base='44bb92cb2b4475c52eba5d3b0c652d3f3d92315d'
+          for name in ('governance-ui.js','datastory-core.js'):
+            p='app/build68/'+name
+            src=subprocess.check_output(['git','show',base+':'+p]).decode()
+            assert src.count('68-candidate')==1
+            assert pathlib.Path(p).read_text()==src.replace('68-candidate','68-production'),'Only provenance release identifiers may differ from the accepted candidate'
+          PY
+          (cd app && sha256sum -c SHA256SUMS.txt) | tee qa-results68-production/asset-integrity.log
+          node release68-production/verify-candidate.cjs | tee qa-results68-production/composition.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM=$(node -p 'require("playwright").chromium.executablePath()')" >> "$GITHUB_ENV"
+      - name: Real Chromium production acceptance and Frequency regression
+        run: |
+          set -euo pipefail
+          "$CHROMIUM" --version | tee qa-results68-production/browser-version.log
+          node release68-production/browser-acceptance.cjs 2>&1 | tee qa-results68-production/browser.log
+          node release68-production/frequency-browser.cjs 2>&1 | tee qa-results68-production/frequency.log
+      - name: Retain screenshots and check results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build68-production-acceptance-evidence
+          path: qa-results68-production/
+          retention-days: 14
