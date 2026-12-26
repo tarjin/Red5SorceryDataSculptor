@@ -109,7 +109,7 @@ const root=process.cwd(),qa=path.join(root,'qa-results69-staging');fs.mkdirSync(
      profiles=nav.locator('#ds65-analysis-explorer'),stats=nav.locator('#ds65-stats-nav'),geo=nav.locator('#ds65-geo-nav');
    assert.equal(await workflowNav.count(),1);assert.equal(await personal.count(),1);
    const manualHeading=nav.locator('#ds69-manual-heading');
-   assert.equal(await manualHeading.innerText(),'Edit Workflow Manually');
+   assert.equal(await manualHeading.innerText(),'EDIT WORKFLOW MANUALLY');
    assert.equal(await manualHeading.getAttribute('role'),'heading');
    assert.equal(await manualHeading.evaluate(e=>e.tabIndex),-1);
    assert.equal(await manualHeading.evaluate(e=>e.nextElementSibling.id),'ds65-feature-explorer');
