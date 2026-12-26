@@ -262,11 +262,11 @@ function ds30Install() {
         <button type="button" id="ds30-view" style="border-color:#a78bfa">View Workflow</button>
         <button type="button" id="ds30-export">Export Workflow</button>
         <button type="button" id="ds30-run" class="primary" hidden disabled>Run Workflow</button>
-        <button type="button" id="ds30-unload" hidden>Clear Workflow</button>
       </div>
       <input type="file" id="ds30-file" accept=".dsworkflow,.txt,text/plain" multiple hidden>
     </div>
-    <p style="margin:12px 0 0;color:#e2d8f0;font-weight:600">Open a workflow &nbsp;→&nbsp; Run Workflow</p>
+    <p id="ds71-open-hint" style="margin:12px 0 0;color:#e2d8f0;font-weight:600">Open a workflow &nbsp;→&nbsp; Run Workflow</p>
+    <p id="ds71-rerun-status" class="small muted" role="status" hidden></p>
     <div id="ds30-drop" tabindex="0" role="button" aria-label="Open or drop a workflow file" style="margin-top:12px;border:2px dashed #9c86b8;border-radius:8px;min-height:112px;box-sizing:border-box;padding:20px;display:flex;align-items:center;justify-content:center;background:rgba(156,134,184,.035);text-align:center;cursor:pointer">Drop a .dsworkflow file here</div>
     <p id="ds30-status" role="status" aria-live="polite" class="small" style="margin:8px 0 0">Certify a Personal Suitcase before opening, running or editing a Workflow.</p>
     <section id="ds69-monitor" hidden tabindex="-1" aria-labelledby="ds69-monitor-title" style="margin-top:14px;padding:18px;border:1px solid #786391;border-radius:10px;background:#18131f;overflow-wrap:anywhere">
@@ -275,11 +275,11 @@ function ds30Install() {
         <strong id="ds69-monitor-state" role="status" style="color:#c4a0ff">In progress</strong>
       </div>
       <p id="ds69-monitor-target" class="small muted" style="margin:6px 0 14px"></p>
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div id="ds71-monitor-count-row" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
         <span id="ds69-monitor-label" class="small muted">Work Orders completed</span><strong id="ds69-monitor-count"></strong>
       </div>
       <progress id="ds69-monitor-progress" aria-labelledby="ds69-monitor-label" max="1" value="0"></progress>
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <div id="ds71-monitor-phase-row" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
         <span id="ds69-current-label" class="small muted">Current phase</span><strong id="ds69-current-count"></strong>
       </div>
       <progress id="ds69-current-progress" aria-labelledby="ds69-current-label" max="1"></progress>
@@ -287,7 +287,7 @@ function ds30Install() {
         <div><span class="small muted">Elapsed time</span><div id="ds69-monitor-time" style="font-size:26px;font-weight:700;font-variant-numeric:tabular-nums">00:00:00</div></div>
         <div id="ds69-current-step-metric"><span class="small muted">Current step</span><div id="ds69-monitor-current" style="font-weight:600"></div></div>
       </div>
-      <ol class="ds69-steps" aria-label="Workflow execution stages">
+      <ol id="ds71-monitor-stages" class="ds69-steps" aria-label="Workflow execution stages">
         <li><span>Check certified Suitcase and required files</span><strong id="ds69-check-state"></strong></li>
         <li><span id="ds69-work-name"></span><strong id="ds69-work-state"></strong></li>
       </ol>
@@ -298,6 +298,11 @@ function ds30Install() {
         <button id="ds70-cancel" type="button" hidden>Cancel Immediately</button>
         <button id="ds70-stop" type="button" hidden>Stop After Current Work Order Completes</button>
         <button id="ds70-help" type="button" hidden>View Help</button>
+      </div>
+      <div id="ds71-result-actions" hidden style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+        <button id="ds71-result-directory" type="button" class="primary">View Directory</button>
+        <button id="ds71-result-browse" type="button" title="Browse in the native file picker. Selecting a file does not import it.">Browse Suitcase Files</button>
+        <p id="ds71-browse-status" class="small muted" role="status" aria-live="polite" style="width:100%;margin:0" hidden></p>
       </div>
     </section>
     <section id="ds30-manual-result" hidden aria-label="Last GUI Work Order workflow" style="margin-top:14px;padding:16px;border:1px solid #49ad9e;border-radius:10px;background:#12332e;color:#e4fff4">
@@ -318,6 +323,9 @@ function ds30Install() {
       <div style="margin-top:10px"><strong>Required Suitcase files</strong><ul id="ds30-dependencies" aria-label="Required Suitcase files" style="margin:4px 0 8px;padding-left:24px"></ul></div>
       <p id="ds30-plan" class="small cert-warn" hidden></p>
       
+    </div>
+    <div id="ds71-clear-row" hidden style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)" role="group" aria-label="Clear loaded workflow">
+      <button type="button" id="ds30-unload" hidden>Clear Workflow</button>
     </div>
     <dialog id="ds30-workflow-viewer" aria-labelledby="ds30-viewer-title" style="width:min(1040px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);box-sizing:border-box;overflow:auto;padding:20px;border:1px solid #786391;border-radius:12px;background:var(--panel,#17131f);color:#eee8f4">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
@@ -348,7 +356,9 @@ function ds30Install() {
     :is(#ds69-monitor-progress,#ds69-current-progress){display:block;width:100%;height:12px;accent-color:#a78bfa;margin:8px 0 16px;border:0;border-radius:8px;overflow:hidden;background:#342943}
     :is(#ds69-monitor-progress,#ds69-current-progress)::-webkit-progress-bar{background:#342943;border-radius:8px}
     :is(#ds69-monitor-progress,#ds69-current-progress)::-webkit-progress-value{background:#a78bfa;border-radius:8px}
-    #ds69-monitor[data-state="completed"] :is(#ds69-monitor-progress,#ds69-current-progress)::-webkit-progress-value{background:#49ad9e}
+    #ds69-monitor[data-terminal="true"] #ds71-monitor-count-row{justify-content:flex-start!important;align-items:baseline;margin-bottom:12px;gap:12px!important}
+    #ds69-monitor[data-terminal="true"] #ds69-monitor-count{font-size:22px}
+    #ds69-monitor[data-terminal="true"] .ds69-metrics{margin-bottom:8px}
     #ds69-current-progress:indeterminate::-webkit-progress-bar{background:linear-gradient(90deg,#342943 0%,#a78bfa 45%,#342943 90%);background-size:220% 100%;animation:ds69Pulse 1.7s linear infinite}
     @keyframes ds69Pulse{from{background-position:160% 0}to{background-position:-60% 0}}
     @media(prefers-reduced-motion:reduce){#ds69-current-progress:indeterminate::-webkit-progress-bar{animation:none}}
@@ -400,7 +410,7 @@ function ds30Install() {
   let monitor=null,monitorTimer=null,queue=[],appendFiles=false,planStatus=null,planEpoch=0;
   const clock69=ms=>{const sec=Math.max(0,Math.floor(ms/1000));return [Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,"0")).join(":");};
   function resetMonitor(){
-    clearInterval(monitorTimer);monitorTimer=null;monitor=null;ds70Cancel=false;el("ds69-monitor").hidden=true;el("ds70-monitor-list").replaceChildren();el("ds70-help").hidden=true;el("ds70-cancel").hidden=true;el("ds70-stop").hidden=true;
+    clearInterval(monitorTimer);monitorTimer=null;monitor=null;ds70Cancel=false;el("ds71-result-actions").hidden=true;el("ds71-browse-status").hidden=true;el("ds71-browse-status").textContent="";el("ds69-monitor").hidden=true;el("ds70-monitor-list").replaceChildren();el("ds70-help").hidden=true;el("ds70-cancel").hidden=true;el("ds70-stop").hidden=true;
   }
   function monitorText(id,text){const node=el(id);if(node.textContent!==text)node.textContent=text;}
   function monitorStep(id,status){
@@ -428,6 +438,33 @@ function ds30Install() {
       monitorText("ds69-current-count",t.done.toLocaleString("en-US")+" / "+t.total.toLocaleString("en-US")+" "+t.unit+" · "+percent+"%");
     }else{bar.max=1;bar.removeAttribute("value");monitorText("ds69-current-count","Working…");}
   }
+  let browsingSuitcase=false;
+  const hasTerminalMonitor=()=>!!monitor&&monitor.workflow===loaded&&monitor.end!==null;
+  const resultTargetReady=()=>hasTerminalMonitor()&&monitor.target===suitcase&&ds69SessionReady()&&!busy&&!reading&&!choosing&&!lock()&&validation?.phase!=="checking";
+  function updateResultActions(){
+    const terminal=hasTerminalMonitor(),available=resultTargetReady();
+    el("ds71-result-actions").hidden=!terminal;
+    el("ds71-result-directory").disabled=!available;
+    el("ds71-result-browse").disabled=!available||browsingSuitcase||typeof window.showOpenFilePicker!=="function";
+    el("ds71-result-browse").title=typeof window.showOpenFilePicker==="function"?"Browse in the native file picker. Selecting a file does not import it.":"Native file browsing is unavailable in this browser.";
+  }
+  function paintMonitorPresentation(m,finished){
+    el("ds69-monitor").dataset.terminal=String(finished);
+    for(const id of ["ds69-monitor-progress","ds69-current-progress","ds71-monitor-phase-row","ds69-current-step-metric"])el(id).hidden=finished;
+    el("ds71-monitor-stages").hidden=finished&&!!m.multi;
+    updateResultActions();
+  }
+  el("ds71-result-directory").onclick=()=>{if(resultTargetReady())navigate("Directory");};
+  // A browser file picker is not an OS Explorer window. Use the certified
+  // directory handle only as its starting folder; deliberately discard picks.
+  el("ds71-result-browse").onclick=async()=>{
+    if(!resultTargetReady()||browsingSuitcase||typeof window.showOpenFilePicker!=="function")return;
+    const m=monitor,target=m.target,status=el("ds71-browse-status");
+    browsingSuitcase=true;status.textContent="";status.hidden=true;updateResultActions();
+    try{await window.showOpenFilePicker({startIn:target.handle,multiple:false,excludeAcceptAllOption:false});}
+    catch(e){if(e?.name!=="AbortError"&&monitor===m&&suitcase===target){status.textContent="Could not open the native file picker: "+(e?.message||String(e));status.hidden=false;}}
+    finally{browsingSuitcase=false;updateResultActions();}
+  };
   function paintMonitor(){
     if(!monitor||monitor.workflow!==loaded)return;
     if(monitor.multi)return paintMultiMonitor();
@@ -444,7 +481,7 @@ function ds30Install() {
     monitorText("ds69-monitor-count",(completed===2?1:0)+" of 1");
     paintPhase(m,finished,failed);
     monitorText("ds69-work-name",m.job.name);
-    el("ds69-current-step-metric").hidden=finished&&!failed;
+    paintMonitorPresentation(m,finished);
     monitorText("ds69-monitor-current",completed===2?"All done":completed===0?"Checking required files":m.job.name);
     monitorStep("ds69-check-state",completed>=1?"completed":failed?"failed":"running");
     monitorStep("ds69-work-state",completed===2?"completed":completed===0?"pending":failed?"failed":"running");
@@ -454,7 +491,7 @@ function ds30Install() {
   }
   function beginMonitor(job,r,target){
     resetMonitor();
-    monitor={workflow:loaded,filename:loaded.filename,suitcase:target.name,job,r,start:performance.now(),end:null,phase:0,error:"",telemetry:null};
+    monitor={workflow:loaded,filename:loaded.filename,suitcase:target.name,target,job,r,start:performance.now(),end:null,phase:0,error:"",telemetry:null};
     paintMonitor();
     monitorTimer=setInterval(paintMonitor,100);
   }
@@ -626,11 +663,10 @@ function ds30Install() {
     drop.style.color=ready?"#a7f3df":bad?"#ffc2cb":"";
     drop.style.fontWeight=reading||loaded||importError?"600":"";
     drop.style.overflowWrap="anywhere";
-    el("ds30-unload").hidden=!loaded;
     el("ds30-open").disabled=!ds69SessionReady()||busy||reading||choosing||lock()||validation?.phase==="checking";
     el("ds30-open").className=loaded?"":"primary";
     el("ds30-file").disabled=el("ds30-open").disabled;
-    el("ds30-unload").disabled=el("ds30-open").disabled;
+    el("ds30-unload").disabled=busy||reading||choosing||lock()||validation?.phase==="checking";
     el("ds30-export").disabled=!ds69SessionReady()||busy||reading||lock()||validation?.phase==="checking";
     const selectedName=cp040Context?.dir?.name||suitcase?.name||"";
     if(approval&&!approved()){approval=null;validation=null;}
@@ -645,10 +681,18 @@ function ds30Install() {
     const readySuitcase=approved(),checking=readySuitcase&&validation?.phase==="checking",validated=canExecute(),validationFailed=readySuitcase&&validation?.phase==="failed",completed=!!executionResult&&executionResult.workflow===loaded;
     const binding=activeBinding();
     const activeRun=busy||checking&&validation.runOnReady;
-    el("ds30-loaded").hidden=!loaded||completed||activeRun;
+    const terminal=hasTerminalMonitor();
+    el("ds30-loaded").hidden=!loaded||completed||activeRun||terminal;
+    // The syntax drop zone explains an idle execution plan, not its outcome.
+    el("ds71-open-hint").hidden=activeRun||terminal;
+    drop.hidden=activeRun||terminal;
+    const rerun=el("ds71-rerun-status");
+    rerun.hidden=!terminal||!multi||planStatus?.state==="ready"&&planStatus.target===suitcase;
+    rerun.textContent=rerun.hidden?"":planStatus?.state==="failed"?"Rerun unavailable. "+el("ds70-validation").textContent:"Checking dependencies for a new run…";
+    updateResultActions();
     if(ds69SessionReady()&&!loaded&&!reading&&!importError&&el("ds30-status").textContent.startsWith("Certify a Personal Suitcase"))report("Open a Workflow to run against the certified Suitcase.");
     el("ds30-status").hidden=completed||!!monitor&&!el("ds69-monitor").hidden||!el("ds30-status").textContent;
-    el("ds30-unload").hidden=!loaded;
+    el("ds71-clear-row").hidden=!loaded;el("ds30-unload").hidden=!loaded;
     el("ds30-view").disabled=!viewerAvailable();
     if(el("ds30-workflow-viewer").open){
       if(!viewerAvailable())closeViewer();
@@ -1293,17 +1337,18 @@ function ds30Install() {
     box.hidden=false;box.dataset.state=finished?m.outcome.toLowerCase():"running";box.setAttribute("aria-busy",String(!finished));
     monitorText("ds69-monitor-title",finished?"Workflow "+m.outcome.toLowerCase():"Running Workflow");
     monitorText("ds69-monitor-state",finished?m.outcome:m.request==="stop"?"Stopping after current Work Order":m.request==="cancel"?"Cancellation requested":"In progress");
+    el("ds69-monitor-state").style.color=finished?(m.outcome==="Completed"?"#a7f3df":m.outcome==="Failed"?"#ffc2cb":"#ffd28b"):"#c4a0ff";
     monitorText("ds69-monitor-target",m.filename+" · "+m.suitcase+" · "+m.items.length+" Work Orders · "+m.workflow.files.length+" files");
     monitorText("ds69-monitor-time",clock69((m.end??performance.now())-m.start));
     el("ds69-monitor-progress").max=m.items.length;el("ds69-monitor-progress").value=done;monitorText("ds69-monitor-count",done+" of "+m.items.length);
     const now=m.items[m.index];monitorText("ds69-work-name",now?.job.name||"");monitorText("ds69-monitor-current",now?.job.name||"Checking required files");
-    el("ds69-current-step-metric").hidden=finished;monitorStep("ds69-check-state",m.preflight?"completed":finished?"failed":"running");
+    paintMonitorPresentation(m,finished);monitorStep("ds69-check-state",m.preflight?"completed":finished?"failed":"running");
     monitorStep("ds69-work-state",now?.status==="Completed"?"completed":now?.status==="Failed"?"failed":now?.status==="Running"?"running":"pending");
     paintPhase(m,finished,finished&&m.outcome!=="Completed");
     const list=el("ds70-monitor-list");
-    if(!m.rows){m.rows=m.items.map((it,i)=>{const row=document.createElement("div");row.style.cssText="border-top:1px solid var(--line);padding:8px 0;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap";const n=document.createElement("span"),v=document.createElement("strong"),b=document.createElement("button");n.textContent=(i+1)+". "+it.position.filename+" / "+it.job.master+" / "+it.job.name;b.type="button";b.textContent="Consoles";b.onclick=()=>{const d=document.createElement("dialog"),pre=document.createElement("pre"),close=document.createElement("button");pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;max-width:75vw;max-height:60vh;overflow:auto";pre.textContent="Execution Console\n"+(it.log||"Not retained")+"\n\nPerformance Console\n"+(it.perf||"Not retained");close.textContent="Close";close.onclick=()=>d.close();d.addEventListener("close",()=>d.remove());d.append(pre,close);document.body.append(d);d.showModal()};row.append(n,v,b);list.append(row);return {v,b}})}
+    if(!m.rows){m.rows=m.items.map((it,i)=>{const row=document.createElement("div");row.style.cssText="border-top:1px solid var(--line);padding:8px 0;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap";const n=document.createElement("span"),v=document.createElement("strong"),b=document.createElement("button");n.textContent=(i+1)+". "+it.position.filename+" / "+it.job.name;b.type="button";b.textContent="Consoles";b.onclick=()=>{const d=document.createElement("dialog"),pre=document.createElement("pre"),close=document.createElement("button");pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;max-width:75vw;max-height:60vh;overflow:auto";pre.textContent="Execution Console\n"+(it.log||"Not retained")+"\n\nPerformance Console\n"+(it.perf||"Not retained");close.textContent="Close";close.onclick=()=>d.close();d.addEventListener("close",()=>d.remove());d.append(pre,close);document.body.append(d);d.showModal()};row.append(n,v,b);list.append(row);return {v,b}})}
     for(let i=0;i<m.items.length;i++){const it=m.items[i],{v,b}=m.rows[i];v.textContent=it.status+(it.actualOutput?" · "+it.actualOutput:"")+(it.start?" · "+clock69((it.end??performance.now())-it.start):"");b.hidden=!it.log&&!it.perf;}
-    monitorText("ds69-monitor-detail",finished?done+" completed. Previously completed Work Orders were not rolled back.":m.telemetry?.detail||"Checking required files…");
+    monitorText("ds69-monitor-detail",finished?(m.outcome==="Completed"?"Governed outputs and individual Receipts retained.":done+" completed. Previously completed Work Orders were not rolled back."):m.telemetry?.detail||"Checking required files…");
     el("ds69-monitor-error").hidden=!m.error;monitorText("ds69-monitor-error",m.error||"");
     el("ds70-cancel").hidden=finished;el("ds70-stop").hidden=finished;el("ds70-cancel").disabled=!!m.request;el("ds70-stop").disabled=!!m.request;
     el("ds70-help").hidden=!m.help;el("ds70-help").textContent=m.help?.filename?"View Help":"View Help (not retained)";
@@ -1335,7 +1380,7 @@ function ds30Install() {
   }
   async function runMulti(ticket,check){
     const target=ticket.target,w=ticket.workflow,model=w.model,reviewed=planStatus?.target===ticket.target?planStatus.plan:null;busy=true;ds70Cancel=false;ds70AuthorizedRun=true;executionResult=null;resetMonitor();
-    monitor={multi:true,workflow:w,filename:w.filename,suitcase:target.name,start:performance.now(),end:null,phase:0,error:"",telemetry:null,id:newUuidV4(),items:model.jobs.map((job,i)=>({job,position:w.positions[i],status:"Pending"})),index:-1,outcome:"Running",request:"",preflight:false};
+    monitor={multi:true,workflow:w,filename:w.filename,suitcase:target.name,target,start:performance.now(),end:null,phase:0,error:"",telemetry:null,id:newUuidV4(),items:model.jobs.map((job,i)=>({job,position:w.positions[i],status:"Pending"})),index:-1,outcome:"Running",request:"",preflight:false};
     const m=monitor,masterMap=new Map();monitorTimer=setInterval(paintMonitor,100);view="Workflow";selection=null;render();update();paintMonitor();
     try{
       await verifySession(ticket);m.certified=true;await scanSuitcase(target);
@@ -1708,7 +1753,7 @@ function ds69FinalizePresentation(){
       if(node.tagName==="DETAILS"&&node.open)node.open=false;
       gate(node);
     }
-    for(const node of document.querySelectorAll("#ds46-jumps button,#tree,#dsWorkspaceExport,#openDirectory,#refreshHome,#ds65-materialize-shortcut,#ds65-cloak-files,#ds30-open,#ds30-view,#ds30-export,#ds30-run,#ds30-unload,#ds30-file,#ds42-file-utilities,#ds43-combine-utility,#executionCopy,#perfCopy,#ds30-execution-export-html,#ds30-performance-export-html"))gate(node);
+    for(const node of document.querySelectorAll("#ds46-jumps button,#tree,#dsWorkspaceExport,#openDirectory,#refreshHome,#ds65-materialize-shortcut,#ds65-cloak-files,#ds30-open,#ds30-view,#ds30-export,#ds30-run,#ds30-file,#ds42-file-utilities,#ds43-combine-utility,#executionCopy,#perfCopy,#ds30-execution-export-html,#ds30-performance-export-html"))gate(node);
     const badge=document.getElementById("suitcaseBadge"),state=document.getElementById("cp040State");
     if(suitcase&&cp040Context&&!cp040Dirty(cp040Context)&&!lock()){badge.textContent="Recertification required · "+suitcase.name;badge.classList.remove("cert-status");state.textContent="Recertification required";state.className="pill cert-warn";}
   }
