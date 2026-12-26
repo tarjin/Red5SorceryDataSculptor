@@ -558,6 +558,13 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
  governancePatch=exact(governancePatch,"if(verified.certifierId!==ds47Fields.certifierId||","if(verified.suitcaseName!==c.dir.name||verified.certifierId!==ds47Fields.certifierId||");
  navigationUI=exact(navigationUI,'status.hidden=ready&&status.textContent.trim()==="Certified · UTF-8 validation available";','status.hidden=ready&&(status.textContent.trim()===""||status.textContent.trim()==="Certified · UTF-8 validation available");');
  runtime=exact(runtime,"Independent full validation is available in the Workspace.","Independent full validation is available under CSV Utilities.");
+ // Build 69: reorganize the inherited controls without altering their route IDs or callbacks.
+ navigationUI=exact(navigationUI,'["Data Management",["select","@preview"]]','["Data Management",["@preview"]]');
+ navigationUI=exact(navigationUI,'["Filtering & Output",["filtermask","combinemasks","filtertext","buildcsv"]]','["Filtering & Output",["select","filtermask","combinemasks","filtertext","buildcsv"]]');
+ navigationUI=exact(navigationUI,'if(label==="Data Management")d.id="ds65-management-group";','if(label==="Data Management")d.id="ds65-management-group";if(label==="Filtering & Output")d.id="ds69-filtering-group";');
+ navigationUI=exact(navigationUI,'management.querySelector("summary").after(headers,fingerprint);','management.querySelector("summary").after(headers);find("#ds69-filtering-group").append(fingerprint);headers.textContent="Create/Edit Data Dictionary";');
+ navigationUI=exact(navigationUI,'featureExplorer.open=true;$("ds65-management-group").open=true;','featureExplorer.open=true;$("ds69-filtering-group").open=true;');
+ governanceUI=exact(governanceUI,'$("crumb").textContent="Personal Suitcase / DS-HEADERS";$("heading").textContent="DS-HEADERS";','$("crumb").textContent="Data Preparation / Data Management";$("heading").textContent="Create/Edit Data Dictionary";');
  // Build 69: observe real native runner phases and counters; no engine or output changes.
  runtime=exact(runtime,".replace(tick,\"performance.now()-last>=500\")",".replace(tick,\"performance.now()-last>=100||pos===Math.min(file.size,cap)\")");
  runtime=exact(runtime,"p.lastProgress=now;p.status=detail;p.progress=progress;}","p.lastProgress=now;p.status=detail;p.progress=progress;ds69NativeProgress(p,name,null,null,null,detail);}");
