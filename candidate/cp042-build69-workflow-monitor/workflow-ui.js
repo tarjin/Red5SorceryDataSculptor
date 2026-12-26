@@ -222,6 +222,9 @@ function ds30Install() {
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <h2 style="margin:0;font-size:19px">Workflow</h2>
       <a id="ds30-ai-assistance" href="ai/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;color:#a7f3df;background:#163b38;border:1px solid #49ad9e;border-radius:7px;padding:8px 13px;text-decoration:none;font-weight:600"><span aria-hidden="true" style="color:#75e6cc">✦</span> AI Assistance</a>
+      <div style="min-width:0;flex:1"><strong style="color:#a7f3df">Create workflows with the help of your AI of choice.</strong><div class="small muted">Author anywhere. Execute locally.</div></div>
+    </div>
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
       <div role="group" aria-label="Workflow file actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <button type="button" id="ds30-open" class="primary">Open Workflow</button>
         <button type="button" id="ds30-view" style="border-color:#a78bfa">View Workflow</button>
@@ -229,7 +232,6 @@ function ds30Install() {
         <button type="button" id="ds30-run" class="primary" hidden disabled>Run Workflow</button>
         <button type="button" id="ds30-unload" hidden>Close Workflow</button>
       </div>
-      <span class="small muted">Author anywhere. Execute locally.</span>
       <input type="file" id="ds30-file" accept=".dsworkflow,.txt,text/plain" hidden>
     </div>
     <p style="margin:12px 0 0;color:#e2d8f0;font-weight:600">Open a workflow &nbsp;→&nbsp; Run Workflow</p>
@@ -271,18 +273,9 @@ function ds30Install() {
         <pre id="ds30-manual-preview" class="ds30-code-preview" tabindex="0" role="region" aria-label="Executed GUI workflow (read only)" style="min-height:240px"></pre>
       </div>
     </section>
-    <p id="ds30-help" class="small" style="margin:10px 0 0;color:#a7f3df">Need a workflow? Use AI Assistance to author one with your preferred AI.</p>
     <div id="ds30-loaded" hidden style="margin-top:12px">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <strong id="ds30-filename"></strong>
-      </div>
       <div style="margin-top:10px"><strong>Required Suitcase files</strong><ul id="ds30-dependencies" aria-label="Required Suitcase files" style="margin:4px 0 8px;padding-left:24px"></ul></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0;padding:12px;border:1px solid #544764;border-radius:8px">
-        <p id="ds30-suitcase-next" class="small" role="status" aria-live="polite" style="margin:0;flex:1"></p>
-        <button type="button" id="ds30-suitcase-action" class="primary">Choose Suitcase</button>
-      </div>
-      <p id="ds30-plan" class="small muted"></p>
-      <button type="button" id="ds30-show-workspace" hidden>View populated Workspace</button>
+      <p id="ds30-plan" class="small cert-warn" hidden></p>
       <div id="ds30-outline" aria-label="Workflow Work Orders"></div>
     </div>
     <dialog id="ds30-workflow-viewer" aria-labelledby="ds30-viewer-title" style="width:min(1040px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);box-sizing:border-box;overflow:auto;padding:20px;border:1px solid #786391;border-radius:12px;background:var(--panel,#17131f);color:#eee8f4">
@@ -497,13 +490,6 @@ function ds30Install() {
     if(selected.length!==binding.masters.length)throw Error("An imported Master Work Order was removed. Close the workflow to work with the remaining drafts.");
     return selected;
   }
-  function showWorkspace(){
-    const binding=activeBinding();if(!binding||lock()||busy||validation?.phase==="checking")return;
-    const first=bindingOrders(binding).flatMap(o=>o.workOrders)[0];
-    if(first)chooseNode(first.id);else if(binding.masters[0])chooseNode(binding.masters[0].id);
-    el("heading")?.scrollIntoView?.({block:"start",behavior:"smooth"});
-  }
-  el("ds30-show-workspace").onclick=()=>{try{showWorkspace();}catch(e){report(e.message);}};
   let viewerMode="original",viewerText=null,copyEpoch=0;
   function currentViewAvailable(){return loaded?!!activeBinding():!!suitcase&&orders.length>0;}
   function viewerAvailable(){return ds69SessionReady()&&!busy&&!reading&&!choosing&&!lock()&&validation?.phase!=="checking"&&(!!loaded||currentViewAvailable());}
@@ -627,12 +613,9 @@ function ds30Install() {
     const binding=activeBinding();
     const activeRun=busy||checking&&validation.runOnReady;
     el("ds30-loaded").hidden=!loaded||completed||activeRun;
-    el("ds30-help").hidden=!!loaded;
     if(ds69SessionReady()&&!loaded&&!reading&&!importError&&el("ds30-status").textContent.startsWith("Certify a Personal Suitcase"))report("Open a Workflow to run against the certified Suitcase.");
-    el("ds30-status").hidden=completed||!!monitor&&!el("ds69-monitor").hidden;
+    el("ds30-status").hidden=completed||!!monitor&&!el("ds69-monitor").hidden||!el("ds30-status").textContent;
     el("ds30-unload").hidden=!loaded;
-    el("ds30-show-workspace").hidden=!binding;
-    el("ds30-show-workspace").disabled=!ds69SessionReady()||busy||checking||lock();
     el("ds30-view").disabled=!viewerAvailable();
     if(el("ds30-workflow-viewer").open){
       if(!viewerAvailable())closeViewer();
@@ -644,24 +627,14 @@ function ds30Install() {
     runButton.textContent="Run Workflow";
     runButton.className="primary";
     runButton.title="Verify the Suitcase and execute this workflow";
-    const suitcaseAction=el("ds30-suitcase-action");
-    suitcaseAction.hidden=validated||checking||busy||completed;
-    suitcaseAction.disabled=!ds69SessionReady()||busy||reading||choosing||checking||!loaded||lock();
-    suitcaseAction.textContent=selectedName?(certified()?"Verify Suitcase for editing":"Review / certify Suitcase"):"Choose Suitcase";
-    el("ds30-suitcase-next").textContent=completed?"Last run completed in "+executionResult.suitcase+". Store and Receipt retained.":busy?"Suitcase certified for this execution.":readySuitcase
-      ?"Certified Suitcase: "+suitcase.name+(validated?". All required files verified; ready to execute.":checking?". Checking required files.":". Required-file validation has not passed.")
-      :certified()?"Certified Suitcase: "+suitcase.name+" · ready to verify required files.":selectedName?"Suitcase: "+selectedName+" · valid session certification required. Review its purpose and click Certify Suitcase."
-      :"Click Run Workflow to select, certify and execute against its Suitcase, or Choose Suitcase to inspect it without executing.";
     // Block edits only while resolving dependencies/performing execution. Once
     // populated, the same native Workspace drafts are the editable source of truth.
     const tree=el("tree");
     if(tree)tree.inert=busy||checking||!!loaded&&!binding;
     const content=el("content");
     if(content)content.inert=busy||checking&&view==="Transformations"||!!loaded&&!binding&&view==="Transformations";
-    if(loaded){
-      const j=loaded.model.jobs[0];
-      el("ds30-plan").textContent=loaded.model.jobs.length!==1?"This release executes exactly one Work Order per workflow; review other independent Work Orders individually.":(binding?"Ready to run; View Workflow or View populated Workspace are optional.":j.master+" / "+j.name+" · "+(j.shape?j.store+" / "+j.columns.join(", ")+" → "+j.outputs.join(", "):(j.normalize||j.mask||j.frequency||j.describe||j.replace)?j.store+" / "+j.column+" → "+j.output:j.source+" → "+j.store+" · "+(j.columns===null?"all columns":j.columns.length+" columns"))+" · "+(completed?"Completed in "+executionResult.suitcase:busy?"Certified for execution":certified()?"Active certified Suitcase: "+suitcase.name:selectedName?"Suitcase: "+selectedName+" · certification required":"Choose and certify a Suitcase."));
-    }
+    el("ds30-plan").hidden=!loaded||loaded.model.jobs.length===1;
+    el("ds30-plan").textContent=loaded&&loaded.model.jobs.length!==1?"This release executes exactly one Work Order per Workflow.":"";
     ds69RefreshGate();
     if(justCertified){void validateApproval(validation);}
   }
@@ -699,7 +672,6 @@ function ds30Install() {
     }else el("heading")?.scrollIntoView?.({block:"start",behavior:"smooth"});
     report("Certification required for "+cp040Context.dir.name+". Review or enter its purpose and click Certify Suitcase. A valid session Certificate is required; "+(runOnReady?"the requested workflow will resume after certification.":"no workflow will run until you click Run Workflow."));
   }
-  el("ds30-suitcase-action").onclick=()=>guideSuitcase(false);
   el("ds30-drop").onclick=open;
   el("ds30-drop").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}};
   async function importFile(file) {
@@ -713,15 +685,15 @@ function ds30Install() {
       if(ticket!==serial)return;
       if(model.jobs.length===1&&model.jobs[0].utility){(model.jobs[0].utility.mode==="split"?ds42Load:ds43Load)(model.jobs[0]);report("CSV utility workflow loaded below. Select source and destination; your active Suitcase is certified.");return;}
       loaded={filename:file.name,text,model,bindings:new WeakMap()};
-      el("ds30-filename").textContent=file.name;ds30PaintPreview(el("ds30-preview"),text);outline(model);
-      report("Workflow validated. Click Run Workflow to verify its Suitcase and execute. Opening a workflow creates no governed files.");
+      ds30PaintPreview(el("ds30-preview"),text);outline(model);
+      report("");
     }catch(e){if(ticket===serial){importError=e.message;report("Workflow refused: "+importError);}}
     finally{if(ticket===serial){reading=false;pendingFilename="";update();}}
   }
   el("ds30-file").onchange=e=>{const file=e.target.files[0];e.target.value="";importFile(file);};
   for(const ev of ["dragenter","dragover"])el("ds30-drop").addEventListener(ev,e=>{e.preventDefault();e.dataTransfer.dropEffect=busy||reading?"none":"copy";});
   el("ds30-drop").ondrop=e=>{e.preventDefault();if(e.dataTransfer.files.length!==1){report("Drop exactly one Workflow file.");return;}importFile(e.dataTransfer.files[0]);};
-  el("ds30-unload").onclick=()=>{if(busy||reading||choosing||lock()||validation?.phase==="checking")return;closeViewer();ds30PaintPreview(el("ds30-preview"),"");ds30PaintPreview(el("ds30-current-preview"),"");loaded=null;resetMonitor();executionResult=null;clearGuidance();importError="";pendingFilename="";serial++;report("Workflow closed. All populated and existing Workspace drafts have been retained.");cp040Paint();update();};
+  el("ds30-unload").onclick=()=>{if(busy||reading||choosing||lock()||validation?.phase==="checking")return;closeViewer();ds30PaintPreview(el("ds30-preview"),"");ds30PaintPreview(el("ds30-current-preview"),"");loaded=null;resetMonitor();executionResult=null;clearGuidance();importError="";pendingFilename="";serial++;report("");cp040Paint();update();};
   // Keep the existing GUI draft names globally unique within the selected Workspace.
   const allNames=()=>orders.flatMap(o=>[o,...o.workOrders]);
   const originalDialog=nameDialog;
@@ -1191,7 +1163,49 @@ function ds69FinalizePresentation(){
     @media(max-width:720px){.ds69-accordion-button{letter-spacing:0;font-size:10px;gap:4px;padding:8px}.ds69-accordion-arrow{font-size:20px}#ds69-accordion-row{gap:5px}}
   `;document.head.append(style);
   const icon=nav.querySelector(".sym");nav.replaceChildren(icon," Run Workflow");
-  const label=document.createElement("div");label.id="ds69-manual-heading";label.className="sidehead eyebrow";label.textContent="Edit Workflow Manually";label.setAttribute("role","heading");label.setAttribute("aria-level","3");prep.before(label);
+  const label=document.createElement("div");label.id="ds69-manual-heading";label.className="sidehead eyebrow";label.textContent="Create Workflow Manually";label.setAttribute("role","heading");label.setAttribute("aria-level","3");prep.before(label);
+  const validatorView="Validate UTF-8 CSV Source",csv=document.getElementById("ds65-csv-nav");
+  const validatorNav=document.createElement("button");validatorNav.id="ds69-utf8-nav";validatorNav.type="button";validatorNav.className="nav";validatorNav.dataset.view=validatorView;validatorNav.textContent=validatorView;
+  csv.querySelector("summary").after(validatorNav);validatorNav.onclick=()=>{if(ds69SessionReady()&&!lock())navigate(validatorView);};
+  const priorContent=renderContent;
+  renderContent=function(...args){
+    if(view!==validatorView)return priorContent(...args);
+    document.querySelector(".workhead").hidden=false;
+    $("crumb").textContent="Data Preparation / CSV Utilities";$("heading").textContent=validatorView;$("viewstatus").textContent="";
+    $("content").replaceChildren();ds69RenderUtf8();
+  };
+  const oldHome=renderSuitcaseHome;
+  renderSuitcaseHome=function(){
+    if(!suitcase)return oldHome();
+    const valid=ds69SessionReady(),target=suitcase,scanError=target.scanError,dirty=cp040Dirty(cp040Context);
+    $("crumb").textContent="Workspace";$("heading").textContent="Suitcases";$("viewstatus").textContent=valid?"":"Certification required";
+    const status=valid?"✓ Certified":dirty?"Uncertified changes":"Recertification required";
+    const warnings=(noticeKind==="cert-error"||noticeKind==="cert-warn"?showCertNotice():"")+(scanError?'<p class="cert-warn">Directory scan incomplete: '+esc(scanError)+'</p>':"");
+    $("content").innerHTML=warnings+'<section id="ds69-suitcase-summary" class="mini cert-card"><div class="ds69-home-title"><div><div class="eyebrow">Current Suitcase</div><h3>'+esc(target.name)+'</h3></div><span class="pill '+(valid?"cert-status":"cert-warn")+'">'+status+'</span></div><div class="ds69-home-counts"><div><span class="small muted">Top-level files</span><strong>'+ (scanError?"Unavailable":target.files.length.toLocaleString())+'</strong></div><div><span class="small muted">Source CSV files</span><strong>'+(scanError?"Unavailable":target.files.filter(f=>f.type==="SOURCE").length.toLocaleString())+'</strong></div></div><div class="cert-actions"><button id="viewCer">View Certificate</button><button id="openDirectory">Open Directory</button><button id="refreshHome">Refresh Listing</button><button id="homeChoose" class="primary">Change Suitcase</button></div></section>';
+    $("viewCer").onclick=viewCertificate;$("openDirectory").onclick=()=>navigate("Directory");$("refreshHome").onclick=refreshDirectory;$("homeChoose").onclick=authorizeSuitcase;
+    for(const id of ["viewCer","openDirectory","refreshHome","homeChoose"])$(id).disabled=lock();
+  };
+  style.textContent+=`
+    #ds69-suitcase-summary{padding:18px;display:grid;gap:16px}
+    .ds69-home-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .ds69-home-title h3{margin:5px 0 0;font-size:24px}
+    .ds69-home-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border-block:1px solid var(--line);padding:12px 0}
+    .ds69-home-counts strong{display:block;color:var(--purple);font-size:24px}
+    #cerFrame [hidden],#cerFrame [aria-label="Engine fingerprints"],#cerFrame #ds47Environment{display:none!important}
+    #cerFrame section[aria-label="Execution environment"] th{text-align:left;padding:6px 12px 6px 0}
+    #cerFrame section[aria-label="Execution environment"] td{padding:6px 0}
+  `;
+  // Keep existing certificate/source evidence isolated when changing folders.
+  let utfEvidenceTarget=null;
+  // Reuse the native bounded SRID header verification to report observed Store row counts.
+  const nativeHealth=cp039InspectStoreHealth;
+  cp039InspectStoreHealth=async function(entries,dir,warnings){
+    await nativeHealth(entries,dir,warnings);
+    const indexed=new Map(entries.map(f=>[f.name,f]));
+    for(const f of entries.filter(x=>x.mapDetails&&["VALID","DEGRADED"].includes(x.storeHealth))){
+      try{const prior=indexed.get(f.mapDetails.rid),file=await(await dir.getFileHandle(f.mapDetails.rid)).getFile();if(!prior||prior.size!==file.size||prior.modified!==file.lastModified)continue;f.storeRows=String(await cp027Tier1Rid(file,()=>{}));}catch(e){/* No unverified count is displayed. */}
+    }
+  };
   // The active in-memory Certificate and current context, not a previous disk
   // Certificate or a visual badge, unlock native actions. Native operation
   // guards and exact Certificate verification remain authoritative.
@@ -1222,7 +1236,7 @@ function ds69FinalizePresentation(){
       if(node.tagName==="DETAILS"&&node.open)node.open=false;
       gate(node);
     }
-    for(const node of document.querySelectorAll("#ds46-jumps button,#tree,#dsWorkspaceExport,#openDirectory,#refreshHome,#ds65-materialize-shortcut,#ds65-cloak-files,#ds30-open,#ds30-view,#ds30-export,#ds30-run,#ds30-unload,#ds30-file,#ds30-suitcase-action,#ds30-show-workspace,#ds42-file-utilities,#ds43-combine-utility,#executionCopy,#perfCopy,#ds30-execution-export-html,#ds30-performance-export-html"))gate(node);
+    for(const node of document.querySelectorAll("#ds46-jumps button,#tree,#dsWorkspaceExport,#openDirectory,#refreshHome,#ds65-materialize-shortcut,#ds65-cloak-files,#ds30-open,#ds30-view,#ds30-export,#ds30-run,#ds30-unload,#ds30-file,#ds42-file-utilities,#ds43-combine-utility,#executionCopy,#perfCopy,#ds30-execution-export-html,#ds30-performance-export-html"))gate(node);
     const badge=document.getElementById("suitcaseBadge"),state=document.getElementById("cp040State");
     if(suitcase&&cp040Context&&!cp040Dirty(cp040Context)&&!lock()){badge.textContent="Recertification required · "+suitcase.name;badge.classList.remove("cert-status");state.textContent="Recertification required";state.className="pill cert-warn";}
   }
@@ -1236,12 +1250,18 @@ function ds69FinalizePresentation(){
   const failedMonitor=()=>view==="Workflow"&&!document.getElementById("ds69-monitor").hidden&&document.getElementById("ds69-monitor").dataset.state==="failed";
   const nativeRender=render;
   render=function(...args){
+    if(utfEvidenceTarget!==suitcase){utfEvidenceTarget=suitcase;cp020WorkspaceEvidence.clear();}
     if(ds69SessionReady())restore();
     else if(!failedMonitor()&&!lock()){view="Suitcases";selection=null;}
     const result=nativeRender(...args);paintGate();return result;
   };
   const nativeNavigate=navigate;
-  navigate=function(v){return nativeNavigate(ds69SessionReady()||v==="Suitcases"?v:"Suitcases");};
+  navigate=function(v){
+    const route=ds69SessionReady()||v==="Suitcases"?v:"Suitcases",enter=route==="Directory"&&view!=="Directory"&&!lock();
+    const result=nativeNavigate(route);
+    if(enter&&ds69SessionReady()&&!lock())void refreshDirectory();
+    return result;
+  };
   const nativeChrome=updateSuitcaseChrome;
   updateSuitcaseChrome=function(...args){
     const result=nativeChrome(...args);
