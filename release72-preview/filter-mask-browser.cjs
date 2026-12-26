@@ -25,7 +25,7 @@ const route='/candidate/cp042-build72-filter-mask/';
     if(!await page.locator('#ds65-feature-explorer').evaluate(x=>x.open))await page.locator('#ds65-features-nav').click();
     if(!await page.locator('#ds69-filtering-group').evaluate(x=>x.open))await page.locator('#ds69-filtering-group > summary').click();
     await nav.click();const id=n=>page.locator('#ds72-'+n);const mat=n=>page.locator('#ds71-'+n);
-    assert.equal(await id('name').inputValue(),'Create Filter Mask');assert(await id('run').isDisabled());assert(await id('view').isDisabled());assert(await id('export').isDisabled());
+    assert.equal(await id('name').inputValue(),'Create Filter Mask');assert(await id('run').isDisabled());assert(await id('view').isDisabled());assert(await id('export').isDisabled());assert(!await id('preview-result').isVisible(),'No result shortcut before execution');
     const usage=id('usage-notes');assert(await usage.isVisible());assert.equal(await usage.locator('h3').textContent(),'Usage Notes');assert.equal(await usage.locator('input,textarea,select,button,[contenteditable]').count(),0);
     assert.match(await usage.innerText(),/does not delete rows, change column values or modify the original source/);assert(await usage.evaluate(n=>n.compareDocumentPosition(document.getElementById('ds72-comments'))&Node.DOCUMENT_POSITION_FOLLOWING));assert(await usage.evaluate(n=>n.scrollWidth<=n.clientWidth+1&&getComputedStyle(n.querySelector('h3')).color===getComputedStyle(n).getPropertyValue('--purple').trim()||n.scrollWidth<=n.clientWidth+1));
     assert(!await page.locator('#ds46-master').isVisible());assert(!await page.locator('#viewstatus').isVisible());assert.equal(await page.locator('#ds32Steps').count(),0);assert.equal(await page.locator('.workhead #dsWorkspaceExport').count(),0);
@@ -49,18 +49,61 @@ const route='/candidate/cp042-build72-filter-mask/';
     await page.waitForFunction(()=>document.getElementById('ds72-execution')?.textContent.startsWith('Executed; Receipt:'),{},{timeout:120000});
     const first=await page.evaluate(()=>qaFiles()),newFiles=first.filter(n=>!before.includes(n)),receipt=newFiles.find(n=>n.startsWith('__DS__RCPT__'));assert(receipt);assert.equal(newFiles.filter(n=>n.startsWith('__DS__MASK__')).length,1);assert.equal(newFiles.filter(n=>n.startsWith('__DS__SRID__')||n.startsWith('__DS__COLM__')).length,0);assert(before.every(n=>first.includes(n)));assert.equal(await page.evaluate(()=>qaRead('CrimeFixture.csv')),csv);
     const receiptText=await page.evaluate(n=>qaRead(n),receipt);assert.match(receiptText,/RESULT: SUCCESS/);assert.match(receiptText,/ROWS_PROCESSED: 4/);assert.match(receiptText,/MATCHED_ROWS: 2/);assert.match(receiptText,/NONMATCHED_ROWS: 2/);
+    // Preview Result opens the native read-only workspace and runs the first
+    // page automatically. Check exact row identities AND both matching and
+    // nonmatching original values; no governed files are written.
+    const checkPreview=async(expected,files,name,comments,receiptName,sourceDraft)=>{
+      assert(await id('preview-result').isEnabled());await id('preview-result').click();
+      await page.locator('#ds34Grid').waitFor({timeout:120000});
+      await page.waitForFunction(()=>!document.getElementById('ds72-return-work-order')?.disabled&&!!document.getElementById('ds72-return-work-order'),{},{timeout:60000});
+      assert.equal(await page.locator('#heading').innerText(),'Preview Data');
+      assert.equal(await page.locator('#ds34Map option:checked').textContent(),'CrimeFixture.csv');
+      assert.equal(await page.locator('#ds34Expr').inputValue(),'','No filter: show matching and nonmatching rows');
+      assert.deepEqual((await page.locator('#ds34Grid th').allTextContents()).map(x=>x.trim()),['Row Number','GEO','GEO_Mask (mask)']);
+      const rows=await page.locator('#ds34Grid tbody tr').evaluateAll(rs=>rs.map(r=>Array.from(r.querySelectorAll('td')).map(c=>c.textContent.trim())));
+      assert.deepEqual(rows,expected);
+      assert.equal(await page.locator('[data-ds34-col]:checked').count(),2);
+      assert.deepEqual(await page.evaluate(()=>qaFiles()),files,'Result preview writes no files or Receipts');
+      await page.screenshot({path:path.join(qa,'result-preview-'+width+'.png')});
+      await id('return-work-order').click();
+      assert.equal(await page.locator('#heading').innerText(),'Create Filter Mask');
+      assert.equal(await id('name').inputValue(),name);assert.equal(await id('comments').inputValue(),comments);
+      assert.equal(await id('column option:checked').textContent(),sourceDraft||'GEO');
+      assert.match(await id('execution').innerText(),new RegExp(receiptName));
+      assert.deepEqual(await page.evaluate(()=>qaFiles()),files);
+      assert(await id('preview-result').isVisible());
+    };
+    const insensitive=[['0','Halifax','1'],['1','Dartmouth','0'],['2','HALIFAX','1'],['3','Bedford','0']];
+    const sensitive=[['0','Halifax','1'],['1','Dartmouth','0'],['2','HALIFAX','0'],['3','Bedford','0']];
+    await checkPreview(insensitive,first,'Halifax selection','Reusable row selection',receipt);
+    assert.equal(await id('a').inputValue(),'Halifax');assert.equal(await id('alias').inputValue(),'GEO_Mask');assert(!await id('case').isChecked());
+    // A different unexecuted column must not replace the executed input.
+    await col('VALUE');await id('comments').fill('Draft change after successful execution');
+    await checkPreview(insensitive,first,'Halifax selection','Draft change after successful execution',receipt,'VALUE');
+    assert.match(await id('execution').innerText(),/Previous configuration executed/);
+    await col('GEO');await id('comments').fill('Reusable row selection');
     assert.match(await id('alias-notice').innerText(),/already exists.*previous version will remain in history/);
     await id('name').fill('Halifax case-sensitive selection');await id('case').check();assert.match(await id('execution').innerText(),/Previous configuration executed/);
     await id('run').click();await page.waitForFunction(()=>document.getElementById('ds32Status')?.textContent.includes('MASK update cancelled'),{},{timeout:120000});assert.deepEqual(await page.evaluate(()=>qaFiles()),first);assert(confirms.some(t=>t.includes('Update the existing MASK alias')));
+    await checkPreview(insensitive,first,'Halifax case-sensitive selection','Reusable row selection',receipt);assert(await id('case').isChecked(),'Returning preserves the unexecuted change');
     acceptExisting=true;await id('run').click();await page.waitForFunction(()=>document.getElementById('ds72-execution')?.textContent.startsWith('Executed; Receipt:'),{},{timeout:120000});const next=await page.evaluate(()=>qaFiles());assert(first.every(n=>next.includes(n)));const second=next.filter(n=>!first.includes(n)),receipt2=second.find(n=>n.startsWith('__DS__RCPT__'));assert(receipt2);assert.equal(second.filter(n=>n.startsWith('__DS__MASK__')).length,1);const text2=await page.evaluate(n=>qaRead(n),receipt2);assert.match(text2,/MATCHED_ROWS: 1/);assert.match(text2,/SUPERSEDES_MASK: "__DS__MASK__/);
+    await checkPreview(sensitive,next,'Halifax case-sensitive selection','Reusable row selection',receipt2);
+    const management=page.locator('#ds65-management-group');if(!await management.evaluate(x=>x.open))await management.locator(':scope > summary').click();
+    await page.locator('#ds34Nav').click();assert.equal(await id('return-work-order').count(),0,'Independent Preview Data has no stale Work Order return shortcut');await nav.click();
     // Same canonical configuration can be imported as an idle workflow and executed.
     await id('alias').fill('Halifax_Imported');await id('name').fill('Imported mask parity');const exported=await getExport();assert.deepEqual(await page.evaluate(()=>qaFiles()),next);
     await page.locator('#ds65-workflow-nav').click();await page.locator('#ds30-file').setInputFiles({name:'Mask.dsworkflow',mimeType:'text/plain',buffer:Buffer.from(exported)});
     await page.waitForFunction(()=>document.getElementById('ds30-drop').textContent.includes('Workflow syntax valid'),{},{timeout:60000});
     await nav.click();assert.equal(await id('alias').inputValue(),'Halifax_Imported');assert.equal(await id('name').inputValue(),'Imported mask parity');assert(await id('run').isEnabled());assert.deepEqual(await page.evaluate(()=>qaFiles()),next);
     await page.locator('#ds65-workflow-nav').click();await page.locator('#ds30-run').click();await page.waitForFunction(()=>document.getElementById('ds69-monitor')?.dataset.state==='completed',{},{timeout:120000});
-    const final=await page.evaluate(()=>qaFiles());const finalReceipt=final.filter(n=>!next.includes(n)).find(n=>n.startsWith('__DS__RCPT__'));assert(finalReceipt);assert.match(await page.evaluate(n=>qaRead(n),finalReceipt),/MATCHED_ROWS: 1/);assert.deepEqual(errors,[]);
-    console.log('PASS '+width+': direct certified editor, themed read-only guidance, five comparison modes, Rust validation, name/comments, default and collision warning, no writes during authoring, copy/export parity, retained source and row identities, successful mask receipts, cancel/confirm supersession and imported workflow parity.');
+    const final=await page.evaluate(()=>qaFiles());const finalReceipt=final.filter(n=>!next.includes(n)).find(n=>n.startsWith('__DS__RCPT__'));assert(finalReceipt);assert.match(await page.evaluate(n=>qaRead(n),finalReceipt),/MATCHED_ROWS: 1/);
+    await nav.click();assert(await id('preview-result').isEnabled(),'Unrelated Store successor preserves the executed mask');
+    await id('name').fill('Imported supersession');await id('alias').fill('GEO_Mask');await id('case').uncheck();const replace=await getExport();
+    await page.locator('#ds65-workflow-nav').click();await page.locator('#ds30-unload').click();await page.locator('#ds30-file').setInputFiles({name:'Supersede.dsworkflow',mimeType:'text/plain',buffer:Buffer.from(replace)});
+    await page.waitForFunction(()=>document.getElementById('ds30-drop').textContent.includes('Workflow syntax valid'),{},{timeout:60000});await page.locator('#ds30-run').click();await page.waitForFunction(()=>document.getElementById('ds69-monitor')?.dataset.state==='completed'&&!document.getElementById('ds30-unload').disabled,{},{timeout:120000});
+    await nav.click();assert(await id('preview-result').isVisible());assert(await id('preview-result').isDisabled());assert.match(await id('preview-note').innerText(),/no longer current.*No newer version will be substituted/);
+    assert.deepEqual(errors,[]);
+    console.log('PASS '+width+': direct certified editor, themed read-only guidance, five comparison modes, Rust validation, name/comments, default and collision warning, no writes during authoring, copy/export parity, retained source and row identities, successful mask receipts, cancel/confirm supersession, imported workflow parity, exact read-only result preview, return with draft and Receipt preserved, and stale result refusal.');
    }catch(e){await page.screenshot({path:path.join(qa,'failure-'+width+'.png'),fullPage:true}).catch(()=>{});console.error('Failure at width',width,await page.locator('#ds72-configuration').textContent().catch(()=>''),await page.locator('#ds32Status').textContent().catch(()=>''));throw e}finally{await context.close()}
   }
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
