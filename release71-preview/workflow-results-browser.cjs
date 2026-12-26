@@ -40,6 +40,8 @@ const build={name:'Build output',buildCsv:true,store:'Fixture',columns:['Clean N
     await page.waitForFunction(()=>!document.getElementById('ds30-run').hidden&&!document.getElementById('ds30-run').disabled,{},{timeout:90000});
     await page.evaluate(s=>{window.qaActiveSeen=false;let mutated=false;const m=document.getElementById('ds69-monitor');const check=()=>{if(!m.hidden&&m.dataset.state==='running'&&!document.getElementById('ds69-monitor-progress').hidden&&!document.getElementById('ds69-current-progress').hidden&&document.getElementById('ds30-unload').disabled)window.qaActiveSeen=true;
        if(s==='failure'&&!mutated&&document.getElementById('ds69-monitor-count').textContent.startsWith('1 of')){mutated=true;void qaPut('Other.csv','Name,ID\nChanged,10\nChanged,11\n');}};new MutationObserver(check).observe(m,{subtree:true,childList:true,attributes:true,characterData:true});check();},scenario);
+    const showDrawer=async()=>{await id('ds64-more-summary').click();await id('ds71-show-suitcase').click();await page.waitForFunction(()=>!document.getElementById('ds71-files-open').disabled,{},{timeout:30000});};
+    if(scenario==='single'){await id('ds30-run').waitFor({timeout:30000});await showDrawer();assert(await id('ds71-files-list').getByText('Fixture.csv',{exact:true}).isVisible());}
     await id('ds30-run').click();if(scenario==='stop'||scenario==='cancel'){await page.waitForFunction(()=>document.getElementById('ds70-monitor-list').textContent.includes('Running'),{},{timeout:90000});await id(scenario==='stop'?'ds70-stop':'ds70-cancel').click();}
     await page.waitForFunction(()=>['completed','failed','stopped','cancelled'].includes(document.getElementById('ds69-monitor').dataset.state)&&!document.getElementById('ds30-unload').disabled,{},{timeout:120000});
     const expected=scenario==='stop'?'stopped':scenario==='cancel'?'cancelled':scenario.includes('failure')?'failed':'completed';
@@ -54,6 +56,9 @@ const build={name:'Build output',buildCsv:true,store:'Fixture',columns:['Clean N
     await page.waitForFunction(()=>{const r=document.getElementById('ds71-rerun-status');return (r.hidden||!r.textContent.startsWith('Checking dependencies'))&&!document.getElementById('ds71-result-directory').disabled&&!document.getElementById('ds71-result-browse').disabled;},{},{timeout:30000});
     assert(await page.evaluate(()=>['ds71-result-directory','ds71-result-browse'].every(n=>!document.getElementById(n).disabled)));
     if(scenario==='single'||scenario==='multi'){
+      if(scenario==='multi')await showDrawer();
+      const proof=scenario==='multi'?'Output.csv':names.find(n=>n.startsWith('__DS__RCPT__'));assert(proof);await id('ds71-files-list').getByText(proof,{exact:true}).waitFor({timeout:60000});
+      assert(await id('ds71-suitcase-files').isVisible());await id('ds71-files-close').click();assert(!await id('ds71-suitcase-files').isVisible());
       for(const mode of ['cancel','select','fail']){
         await page.evaluate(m=>window.qaPickerMode=m,mode);await id('ds71-result-browse').click();await page.waitForFunction(()=>!document.getElementById('ds71-result-browse').disabled);
         assert.equal(await id('ds71-browse-status').isVisible(),mode==='fail');assert.deepEqual(await page.evaluate(()=>qaFiles()),names);assert.equal(await id('ds69-monitor').getAttribute('data-state'),'completed');
@@ -66,7 +71,7 @@ const build={name:'Build output',buildCsv:true,store:'Fixture',columns:['Clean N
       await id('ds65-workflow-nav').click();assert.equal(await id('ds69-monitor').getAttribute('data-state'),'completed');
     }
     const beforeClear=await page.evaluate(()=>qaFiles());await id('ds30-unload').click();assert(!await id('ds71-clear-row').isVisible());assert(!await id('ds69-monitor').isVisible());assert(await id('ds30-drop').isVisible());assert.deepEqual(await page.evaluate(()=>qaFiles()),beforeClear,'Clear must preserve all disk artifacts');assert.deepEqual(errors,[]);
-    console.log('PASS '+scenario+' '+width+': '+expected+' summary, live-only progress, dedicated Clear, retained evidence'+(['single','multi'].includes(scenario)?', picker request/cancel/select/error, refreshed Directory':''));
+    console.log('PASS '+scenario+' '+width+': '+expected+' summary, live-only progress, dedicated Clear, retained evidence'+(['single','multi'].includes(scenario)?', picker request/cancel/select/error, refreshed Directory and Suitcase Files':''));
    }catch(e){await page.screenshot({path:path.join(qa,'results-failure-'+scenario+'-'+width+'.png'),fullPage:true}).catch(()=>{});throw e}finally{await c.close()}
   }
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
