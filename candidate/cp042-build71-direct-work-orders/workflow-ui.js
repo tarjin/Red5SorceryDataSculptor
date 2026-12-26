@@ -1669,9 +1669,14 @@ function ds69FinalizePresentation(){
     #ds69-accordion-content [hidden],#ds69-global-panels [hidden],#cp040Context[hidden],#ds46-context [hidden]{display:none!important}
     #ds69-accordion-content>.ds69-accordion-panel>summary{display:none!important}
     #cp040Context.ds69-independent-context:not([hidden]){margin:0 0 12px!important;width:100%;box-sizing:border-box}
+    /* Build 71: the sidebar is the sole manual-feature navigation. */
+    #ds46-jumps{display:none!important}
     [data-ds69-gate]:is(details,.tree){opacity:.52}
     @media(max-width:720px){.ds69-accordion-button{letter-spacing:0;font-size:10px;gap:4px;padding:8px}.ds69-accordion-arrow{font-size:20px}#ds69-accordion-row{gap:5px}}
   `;document.head.append(style);
+  // Keep the hidden compatibility nodes for the inherited renderer until the
+  // remaining legacy feature editors and grammar are retired.
+  $("ds46-jumps").hidden=true;$("ds46-jumps").inert=true;
   const icon=nav.querySelector(".sym");nav.replaceChildren(icon," Run Workflow");
   const tree=$("tree"),manualTree=document.createElement("section");manualTree.id="ds70-manual-orders";
   manualTree.style.cssText="padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px";
