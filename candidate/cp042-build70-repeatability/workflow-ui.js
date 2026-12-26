@@ -680,7 +680,7 @@ function ds30Install() {
     el("ds70-add").hidden=!loaded;el("ds70-add").disabled=el("ds30-open").disabled;
     for(const b of el("ds70-queue").querySelectorAll("button"))b.disabled=busy||reading||checking||lock()||b.dataset.edge==="1";
     ds69RefreshGate();
-    if(justCertified){void validateApproval(validation);}
+    if(justCertified){void validateApproval(validation);}else if(loaded?.model.jobs.length>1&&certified()&&!busy&&!lock()&&!reading&&!choosing&&planStatus&&planStatus.target!==suitcase)void autoPlan();
   }
   function open(append=false) {if(ds69SessionReady()&&!busy&&!reading&&!choosing&&!lock()&&validation?.phase!=="checking"){appendFiles=append===true;el("ds30-file").click();}}
   el("ds30-open").onclick=()=>open(false);el("ds70-add").onclick=()=>open(true);
@@ -1238,6 +1238,7 @@ function ds30Install() {
           }else if(st)j.store=st.alias;
           if(!st)st={alias:j.store,source:j.source,rows:[],masks:new Set(),actual:false,changed:true};
           else st={...st,rows:st.rows.slice(),masks:new Set(st.masks),changed:true};
+          if(st.rows.some(r=>r.ordinal<DS31_DERIVED_FIRST&&headers[r.ordinal-1]!==r.header))throw Error("Source headers no longer match inherited Store mapping");
           const rowMap=new Map(st.rows.map(r=>[r.ordinal,r]));
           for(const c of cols){
             const old=rowMap.get(c.ordinal);if(old&&old.header!==headers[c.ordinal-1])throw Error("Source header changed for existing ordinal "+c.ordinal);
@@ -1282,14 +1283,14 @@ function ds30Install() {
   }
   async function autoPlan(){
     const epoch=++planEpoch,w=loaded;if(!w||w.model.jobs.length<2)return;
-    planStatus={state:"checking"};el("ds70-validation").textContent="Checking dependencies and expected outputs…";update();
+    planStatus={state:"checking",target:suitcase};el("ds70-validation").textContent="Checking dependencies and expected outputs…";update();
     try{
       if(!certified())throw Error("Certify the selected Suitcase first");
       await verifySession({target:suitcase,name:suitcase.certificate});const target=suitcase;await scanSuitcase(target);
       const plan=await projectedPlan(target,w.model);
       if(epoch!==planEpoch||loaded!==w||suitcase!==target)return;
       planStatus={state:"ready",plan,target};const versions=w.model.jobs.filter(j=>j.buildCsv&&plan.exports.get(j.name)!==j.output).map(j=>j.output+" → "+plan.exports.get(j.name));el("ds70-validation").textContent="Dependency validation passed. Runtime checks will verify actual committed artifacts."+(versions.length?" Existing CSVs will be preserved: "+versions.join("; ")+".":"");
-    }catch(e){if(epoch!==planEpoch||loaded!==w)return;planStatus={state:"failed"};el("ds70-validation").textContent="Dependency validation refused: "+e.message+". Review the execution order, required files and aliases, then reopen or rearrange the workflow.";}
+    }catch(e){if(epoch!==planEpoch||loaded!==w)return;planStatus={state:"failed",target:suitcase};el("ds70-validation").textContent="Dependency validation refused: "+e.message+". Review the execution order, required files and aliases, then reopen or rearrange the workflow.";}
     finally{if(epoch===planEpoch)update();}
   }
   async function checkPins(target,pins){
