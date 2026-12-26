@@ -159,7 +159,7 @@ const root=process.cwd(),qa=path.join(root,'qa-results69-staging');fs.mkdirSync(
    assert.equal(await page.locator('#heading').innerText(),'Create/Edit Data Dictionary');
    await page.locator('#ds47Source').selectOption('Test.csv');await page.locator('#ds47Inspect').click();
    await page.getByRole('button',{name:'Export dictionary',exact:true}).waitFor();
-   assert(await page.getByText('Name',{exact:true}).isVisible());assert(await page.getByText('ID',{exact:true}).isVisible());
+   assert(await page.locator('#content').getByText('Name',{exact:true}).isVisible());assert(await page.locator('#content').getByText('ID',{exact:true}).isVisible());
    await filtering.locator(':scope > summary').click();
    await filtering.locator('[data-ds46-feature="select"]').click();
    assert.equal(await page.locator('#heading').innerText(),'Select Source and Materialize Columns');
