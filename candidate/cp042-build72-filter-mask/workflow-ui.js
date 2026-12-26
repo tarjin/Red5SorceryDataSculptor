@@ -290,7 +290,7 @@ function ds30Install() {
       </div>
       <ol id="ds71-monitor-stages" class="ds69-steps" aria-label="Workflow execution stages">
         <li><span>Check certified Suitcase and required files</span><strong id="ds69-check-state"></strong></li>
-        <li><span id="ds69-work-name"></span><span style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><strong id="ds69-work-state"></strong><button type="button" id="ds72-single-preview" hidden>Preview Result</button></span><span id="ds72-single-note" class="small muted" style="width:100%" hidden></span></li>
+        <li><span id="ds69-work-name"></span><strong id="ds69-work-state"></strong></li>
       </ol>
       <p id="ds69-monitor-detail" class="small muted" style="margin:10px 0 0"></p>
       <p id="ds69-monitor-error" role="alert" hidden style="margin:10px 0 0;color:#ffc2cb"></p>
@@ -506,7 +506,7 @@ function ds72PaintDirect(){
   else{bar.max=1;bar.removeAttribute('value');monitorText('ds72-direct-count',terminal?'':'Working…');}
 }
 
-// One semantic table for compound Work Order outcomes. The fixed columns
+// One semantic table for all Work Order outcomes. The fixed columns
 // preserve alignment even when a result/console is unavailable or names wrap.
 function ds72ResultRows(m,list){
   const table=document.createElement('table');table.id='ds72-results-table';table.setAttribute('aria-label','Work Order results');
@@ -526,7 +526,7 @@ function ds72ResultRows(m,list){
     n.className='ds72-results-name';n.textContent=it.job.name;
     file.className='small muted ds72-results-file';file.textContent=it.position.filename;
     output.className='small muted ds72-results-output';output.hidden=true;
-    note.id='ds72-multi-note-'+i;note.className='small muted ds72-results-note';note.hidden=true;
+    note.id=m.multi?'ds72-multi-note-'+i:'ds72-single-note';note.className='small muted ds72-results-note';note.hidden=true;
     work.append(n,file,output,note);
     const status=document.createElement('td'),v=document.createElement('strong');v.className='ds72-results-state';status.append(v);
     const time=document.createElement('td');time.className='ds72-results-elapsed';
@@ -540,18 +540,29 @@ function ds72ResultRows(m,list){
     };
     consoleCell.append(b);
     const previewCell=document.createElement('td'),preview=document.createElement('button');previewCell.className='ds72-results-action';
-    preview.type='button';preview.id='ds72-multi-preview-'+i;preview.textContent='Preview Result';preview.hidden=true;
+    preview.type='button';preview.id=m.multi?'ds72-multi-preview-'+i:'ds72-single-preview';preview.textContent='Preview Result';preview.hidden=true;
     preview.setAttribute('aria-label','Preview Result for '+it.job.name);
     preview.setAttribute('aria-describedby',note.id);previewCell.append(preview);
     row.append(work,status,time,consoleCell,previewCell);body.append(row);
-    return {v,b,preview,note,time,output};
+    return {n,file,v,b,preview,note,time,output};
   });
   table.append(group,head,body);list.replaceChildren(table);return rows;
 }
+function ds72PaintResults(m){
+  if(!m.rows)m.rows=ds72ResultRows(m,el('ds70-monitor-list'));
+  for(let i=0;i<m.items.length;i++)ds72PaintResultRow(m,m.items[i],m.rows[i]);
+}
 function ds72PaintResultRow(m,it,row){
+  // Single-file binding may resolve a unique name during preflight.
+  if(row.n.textContent!==it.job.name){
+    row.n.textContent=it.job.name;
+    row.b.setAttribute('aria-label','Consoles for '+it.job.name);
+    row.preview.setAttribute('aria-label','Preview Result for '+it.job.name);
+  }
+
   if(row.v.textContent!==it.status)row.v.textContent=it.status;
   row.v.dataset.state=it.status.toLowerCase().replaceAll(' ','-');
-  const elapsed=it.start?clock69((it.end??performance.now())-it.start):'—';
+  const elapsed=it.start!=null?clock69((it.end??performance.now())-it.start):'—';
   if(row.time.textContent!==elapsed)row.time.textContent=elapsed;
   const output=it.actualOutput?'Output: '+it.actualOutput:'';
   if(row.output.textContent!==output)row.output.textContent=output;
@@ -595,15 +606,14 @@ function ds72PaintResultRow(m,it,row){
     const terminal=hasTerminalMonitor(),available=resultTargetReady();
     el("ds71-result-actions").hidden=!terminal;
     el("ds71-result-directory").disabled=!available;
-    ds72WorkflowPreviewButton(el("ds72-single-preview"),el("ds72-single-note"),monitor&&!monitor.multi&&monitor.phase===2?monitor.preview:null,"ds72-single-preview");
-    if(monitor?.multi&&monitor.rows)for(let i=0;i<monitor.items.length;i++){
+    if(monitor?.rows)for(let i=0;i<monitor.items.length;i++){
       const it=monitor.items[i],row=monitor.rows[i];ds72WorkflowPreviewButton(row.preview,row.note,it.status==="Completed"?it.preview:null,row.preview.id);
     }
   }
   function paintMonitorPresentation(m,finished){
     el("ds69-monitor").dataset.terminal=String(finished);
     for(const id of ["ds69-monitor-progress","ds69-current-progress","ds71-monitor-phase-row","ds69-current-step-metric"])el(id).hidden=finished;
-    el("ds71-monitor-stages").hidden=finished&&!!m.multi;
+    el("ds71-monitor-stages").hidden=finished;
     updateResultActions();
   }
   el("ds71-result-directory").onclick=()=>{if(resultTargetReady())navigate("Directory");};
@@ -627,23 +637,34 @@ function ds72PaintResultRow(m,it,row){
     monitorText("ds69-monitor-current",completed===2?"All done":completed===0?"Checking required files":m.job.name);
     monitorStep("ds69-check-state",completed>=1?"completed":failed?"failed":"running");
     monitorStep("ds69-work-state",completed===2?"completed":completed===0?"pending":failed?"failed":"running");
-    monitorText("ds69-monitor-detail",failed?"Execution stopped. See the diagnostic below.":finished?"✓ Governed output and Receipt retained.":completed===0?"Verifying the certified inputs and configuration…":(m.telemetry?.detail||"Preparing governed Work Order…"));
-    el("ds69-monitor-detail").style.color=finished&&!failed?"#a7f3df":"";
+    monitorText("ds69-monitor-detail",failed?"Execution stopped. See the diagnostic below.":finished?"Governed output and Receipt retained.":completed===0?"Verifying the certified inputs and configuration…":(m.telemetry?.detail||"Preparing governed Work Order…"));
+    el("ds69-monitor-detail").style.color="";
     el("ds69-monitor-error").hidden=!failed;monitorText("ds69-monitor-error",m.error||"");
+    ds72PaintResults(m);
   }
   function beginMonitor(job,r,target){
     resetMonitor();
-    monitor={workflow:loaded,filename:loaded.filename,suitcase:target.name,target,job,r,start:performance.now(),end:null,phase:0,error:"",telemetry:null};
+    monitor={workflow:loaded,filename:loaded.filename,suitcase:target.name,target,job,r,start:performance.now(),end:null,phase:0,error:"",telemetry:null,items:[{job,position:loaded.positions[0],status:"Pending"}]};
     paintMonitor();
     monitorTimer=setInterval(paintMonitor,100);
   }
   function beginWorkOrder(){
-    executionStage="Executing…";monitor.phase=1;paintMonitor();update();
+    executionStage="Executing…";monitor.phase=1;const it=monitor.items[0];it.start=performance.now();it.status="Running";paintMonitor();update();
   }
   function finishMonitor(error){
-    if(!monitor)return;
+    if(!monitor||monitor.end!==null)return;
     clearInterval(monitorTimer);monitorTimer=null;monitor.end=performance.now();
-    monitor.error=error||"";if(!error)monitor.phase=2;paintMonitor();
+    monitor.error=error||"";if(!error)monitor.phase=2;
+    const it=monitor.items[0];
+    it.status=error?(it.start!=null?"Failed":"Not Executed"):"Completed";
+    if(it.start!=null){
+      it.end=monitor.end;it.log=el("log")?.textContent||"";it.perf=el("perfLog")?.textContent||"";
+    }
+    if(!error){
+      it.preview=monitor.preview;
+      if(monitor.job.buildCsv)it.actualOutput=executionResult?.source;
+    }
+    paintMonitor();
   }
   // No editor navigation or Suitcase changes during the async execution,
   // including the preflight interval before the engine takes its native lock.
@@ -1254,7 +1275,7 @@ function ds72PaintResultRow(m,it,row){
     const j=model.jobs[0],executionApproval=approval,verifiedInputs=validation.inputs;
     clearGuidance();executionResult=null;executionStage="Checking required files…";busy=true;ds70AuthorizedRun=true;
     try{
-      if(monitor?.workflow===loaded&&monitor.end===null){monitor.job=j;monitor.r=r;paintMonitor();}else beginMonitor(j,r,target);
+      if(monitor?.workflow===loaded&&monitor.end===null){monitor.job=j;monitor.r=r;monitor.items[0].job=j;paintMonitor();}else beginMonitor(j,r,target);
       view="Workflow";selection=null;render();update();
       const monitorBox=el("ds69-monitor");monitorBox.focus?.({preventScroll:true});monitorBox.scrollIntoView?.({block:"start",behavior:"instant"});
       if(typeof target.handle.queryPermission!=="function"||await target.handle.queryPermission({mode:"readwrite"})!=="granted")throw Error("Read/write permission is required; reopen the Suitcase using its normal authorization controls.");
@@ -1497,9 +1518,7 @@ function ds72PaintResultRow(m,it,row){
     paintMonitorPresentation(m,finished);monitorStep("ds69-check-state",m.preflight?"completed":finished?"failed":"running");
     monitorStep("ds69-work-state",now?.status==="Completed"?"completed":now?.status==="Failed"?"failed":now?.status==="Running"?"running":"pending");
     paintPhase(m,finished,finished&&m.outcome!=="Completed");
-    const list=el("ds70-monitor-list");
-    if(!m.rows)m.rows=ds72ResultRows(m,list);
-    for(let i=0;i<m.items.length;i++)ds72PaintResultRow(m,m.items[i],m.rows[i]);
+    ds72PaintResults(m);
     monitorText("ds69-monitor-detail",finished?(m.outcome==="Completed"?"Governed outputs and individual Receipts retained.":done+" completed. Previously completed Work Orders were not rolled back."):m.telemetry?.detail||"Checking required files…");
     el("ds69-monitor-error").hidden=!m.error;monitorText("ds69-monitor-error",m.error||"");
     el("ds70-cancel").hidden=finished;el("ds70-stop").hidden=finished;el("ds70-cancel").disabled=!!m.request;el("ds70-stop").disabled=!!m.request;

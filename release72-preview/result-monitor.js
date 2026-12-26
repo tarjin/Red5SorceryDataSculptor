@@ -75,7 +75,7 @@ function ds72PaintDirect(){
   else{bar.max=1;bar.removeAttribute('value');monitorText('ds72-direct-count',terminal?'':'Working…');}
 }
 
-// One semantic table for compound Work Order outcomes. The fixed columns
+// One semantic table for all Work Order outcomes. The fixed columns
 // preserve alignment even when a result/console is unavailable or names wrap.
 function ds72ResultRows(m,list){
   const table=document.createElement('table');table.id='ds72-results-table';table.setAttribute('aria-label','Work Order results');
@@ -95,7 +95,7 @@ function ds72ResultRows(m,list){
     n.className='ds72-results-name';n.textContent=it.job.name;
     file.className='small muted ds72-results-file';file.textContent=it.position.filename;
     output.className='small muted ds72-results-output';output.hidden=true;
-    note.id='ds72-multi-note-'+i;note.className='small muted ds72-results-note';note.hidden=true;
+    note.id=m.multi?'ds72-multi-note-'+i:'ds72-single-note';note.className='small muted ds72-results-note';note.hidden=true;
     work.append(n,file,output,note);
     const status=document.createElement('td'),v=document.createElement('strong');v.className='ds72-results-state';status.append(v);
     const time=document.createElement('td');time.className='ds72-results-elapsed';
@@ -109,18 +109,29 @@ function ds72ResultRows(m,list){
     };
     consoleCell.append(b);
     const previewCell=document.createElement('td'),preview=document.createElement('button');previewCell.className='ds72-results-action';
-    preview.type='button';preview.id='ds72-multi-preview-'+i;preview.textContent='Preview Result';preview.hidden=true;
+    preview.type='button';preview.id=m.multi?'ds72-multi-preview-'+i:'ds72-single-preview';preview.textContent='Preview Result';preview.hidden=true;
     preview.setAttribute('aria-label','Preview Result for '+it.job.name);
     preview.setAttribute('aria-describedby',note.id);previewCell.append(preview);
     row.append(work,status,time,consoleCell,previewCell);body.append(row);
-    return {v,b,preview,note,time,output};
+    return {n,file,v,b,preview,note,time,output};
   });
   table.append(group,head,body);list.replaceChildren(table);return rows;
 }
+function ds72PaintResults(m){
+  if(!m.rows)m.rows=ds72ResultRows(m,el('ds70-monitor-list'));
+  for(let i=0;i<m.items.length;i++)ds72PaintResultRow(m,m.items[i],m.rows[i]);
+}
 function ds72PaintResultRow(m,it,row){
+  // Single-file binding may resolve a unique name during preflight.
+  if(row.n.textContent!==it.job.name){
+    row.n.textContent=it.job.name;
+    row.b.setAttribute('aria-label','Consoles for '+it.job.name);
+    row.preview.setAttribute('aria-label','Preview Result for '+it.job.name);
+  }
+
   if(row.v.textContent!==it.status)row.v.textContent=it.status;
   row.v.dataset.state=it.status.toLowerCase().replaceAll(' ','-');
-  const elapsed=it.start?clock69((it.end??performance.now())-it.start):'—';
+  const elapsed=it.start!=null?clock69((it.end??performance.now())-it.start):'—';
   if(row.time.textContent!==elapsed)row.time.textContent=elapsed;
   const output=it.actualOutput?'Output: '+it.actualOutput:'';
   if(row.output.textContent!==output)row.output.textContent=output;

@@ -48,7 +48,7 @@ async function assertResultsTable(page,jobs,filenames){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  try{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
-  for(const [width,scenario] of [[1440,'single'],[1440,'multi'],[1024,'multi'],[1024,'multi-stale'],[1440,'failure'],[1024,'stop'],[1440,'cancel'],[1024,'dependency'],[1440,'single-failure']]){
+  for(const [width,scenario] of [[1440,'single'],[1024,'single'],[1440,'pair'],[1440,'multi'],[1024,'multi'],[1024,'multi-stale'],[1440,'failure'],[1024,'stop'],[1440,'cancel'],[1024,'dependency'],[1440,'single-failure']]){
    const c=await browser.newContext({viewport:{width,height:900}}),page=await c.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
    try{
     await page.addInitScript(()=>{
@@ -64,13 +64,24 @@ async function assertResultsTable(page,jobs,filenames){
     await page.evaluate(async s=>{let rows=s==='stop'||s==='cancel'?200000:3;let b='Name,ID\n';while(rows-->0)b+=' Alpha ,1\n';await qaPut('Fixture.csv',b);if(s==='failure')await qaPut('Other.csv','Name,ID\nOther,9\n')},scenario);
     await page.locator('#chooseSuitcase').click();await page.locator('#cp040Purpose').fill('Build 72 results acceptance test');await page.locator('#ds47Certifier').fill('Analyst001');await page.locator('#cp040Certify').click();await page.waitForFunction(()=>!document.getElementById('ds65-workflow-nav').disabled,{},{timeout:60000});await page.locator('#ds65-workflow-nav').click();
     const initial=await page.evaluate(()=>qaFiles()),id=n=>page.locator('#'+n);assert(!await id('ds71-clear-row').isVisible());
-    const jobs=scenario==='single'?[prep]:scenario==='single-failure'?[{...prep,source:'Absent.csv'}]:scenario==='dependency'?[trim,build]:scenario==='failure'?[prep,{name:'Other fixture',source:'Other.csv',store:'Other',columns:[{ordinal:1,alias:'Name'}]},trim,build]:scenario==='multi'?[longPrep,longTrim,mask,secondMask,combined,build]:scenario==='multi-stale'?[prep,trim,mask,{...mask,name:'Supersede Alpha',a:'Missing'}]:[prep,trim,build];
-    const f=scenario==='multi'?[file(f1,make('Materialization plan',jobs.slice(0,1))),file(f2,make('Processing plan',jobs.slice(1)))]:file('Test.dsworkflow',make('Test',jobs));
-    const filenames=jobs.map((j,i)=>scenario==='multi'?(i===0?f1:f2):'Test.dsworkflow');
+    const directMask={...mask,column:'Name',whitespace:'both'};
+    const jobs=scenario==='pair'?[prep,directMask]:scenario==='single'?[prep]:scenario==='single-failure'?[{...prep,source:'Absent.csv'}]:scenario==='dependency'?[trim,build]:scenario==='failure'?[prep,{name:'Other fixture',source:'Other.csv',store:'Other',columns:[{ordinal:1,alias:'Name'}]},trim,build]:scenario==='multi'?[longPrep,longTrim,mask,secondMask,combined,build]:scenario==='multi-stale'?[prep,trim,mask,{...mask,name:'Supersede Alpha',a:'Missing'}]:[prep,trim,build];
+    const f=scenario==='pair'?[file(f2,make('Mask plan',[directMask])),file(f1,make('Materialization plan',[prep]))]:scenario==='multi'?[file(f1,make('Materialization plan',jobs.slice(0,1))),file(f2,make('Processing plan',jobs.slice(1)))]:file('Test.dsworkflow',make('Test',jobs));
+    const filenames=jobs.map((j,i)=>['pair','multi'].includes(scenario)?(i===0?f1:f2):'Test.dsworkflow');
     await id('ds30-file').setInputFiles(f);await page.waitForFunction(()=>!document.getElementById('ds71-clear-row').hidden&&!document.getElementById('ds30-unload').disabled,{},{timeout:60000});
     assert.equal(await id('ds30-unload').evaluate(e=>e.parentElement.id),'ds71-clear-row');assert(await id('ds30-drop').isVisible());assert(await id('ds30-loaded').isVisible());
     if(scenario==='dependency'){
       await page.waitForFunction(()=>document.getElementById('ds70-validation').textContent.includes('refused'),{},{timeout:60000});assert(await id('ds30-run').isDisabled());assert(!await id('ds30-unload').isDisabled());await id('ds30-unload').click();assert(!await id('ds71-clear-row').isVisible());assert.deepEqual(await page.evaluate(()=>qaFiles()),initial);console.log('PASS '+scenario+' '+width+': dependency refusal can be cleared without disk changes');continue;
+    }
+    if(scenario==='pair'){
+      // The exact two-file dependency chain must refuse reversed order in a
+      // fresh Suitcase, then pass when reordered without creating any files.
+      await page.waitForFunction(()=>document.getElementById('ds70-validation').textContent.includes('refused'),{},{timeout:60000});
+      assert.match(await id('ds70-validation').innerText(),/Required Store unavailable or produced too late/);
+      assert(await id('ds30-run').isDisabled());assert.deepEqual(await page.evaluate(()=>qaFiles()),initial);
+      await page.getByRole('button',{name:'Move up '+f1,exact:true}).click();
+      await page.waitForFunction(()=>document.getElementById('ds70-validation').textContent.includes('Dependency validation passed'),{},{timeout:60000});
+      assert.deepEqual(await page.evaluate(()=>qaFiles()),initial);
     }
     // Clear before running, then load again; no certificate or artifact writes.
     if(scenario==='single'){await id('ds30-unload').click();assert(!await id('ds71-clear-row').isVisible());assert(await id('ds30-drop').isVisible());assert.deepEqual(await page.evaluate(()=>qaFiles()),initial);await id('ds30-file').setInputFiles(f);}
@@ -92,18 +103,31 @@ async function assertResultsTable(page,jobs,filenames){
     // for its stable terminal state before checking both result actions together.
     await page.waitForFunction(()=>{const r=document.getElementById('ds71-rerun-status');return (r.hidden||!r.textContent.startsWith('Checking dependencies'))&&!document.getElementById('ds71-result-directory').disabled;},{},{timeout:30000});
     assert(await id('ds71-result-directory').isEnabled());assert.equal(await id('ds71-result-browse').count(),0,'Redundant native file picker removed from Workflow');
-    if(jobs.length>1){
-      await assertResultsTable(page,jobs,filenames);
-      assert.equal(await id('ds72-results-table').locator('tbody .ds72-results-state[data-state=completed]').count(),Number((await id('ds69-monitor-count').innerText()).split(' of ')[0]));
-      if(scenario==='multi'){
-        assert.match(await id('ds69-monitor-target').innerText(),/2 files/);
-        const table=id('ds72-results-table');
-        assert.equal(await table.locator('tbody tr').last().locator('.ds72-results-output').innerText(),'Output: Output.csv');
-        await table.getByRole('button',{name:'Consoles for '+jobs[0].name,exact:true}).click();
-        const dialog=page.getByRole('dialog').filter({hasText:'Execution Console'});assert(await dialog.isVisible());assert.match(await dialog.locator('pre').innerText(),/Execution Console[\s\S]*Performance Console/);await dialog.getByRole('button',{name:'Close',exact:true}).click();
-        await page.screenshot({path:path.join(qa,'aligned-workflow-results-'+width+'.png')});
-      }
-    }else assert.equal(await id('ds72-results-table').count(),0,'Single Work Order keeps existing stage summary');
+    const table=id('ds72-results-table'),geometry=await assertResultsTable(page,jobs,filenames);
+    assert(!await id('ds71-monitor-stages').isVisible(),'Terminal outcomes use only the aligned table');
+    assert.equal(await table.locator('tbody .ds72-results-state[data-state=completed]').count(),Number((await id('ds69-monitor-count').innerText()).split(' of ')[0]));
+    const elapsed=await table.locator('tbody .ds72-results-elapsed').allTextContents();
+    const seconds=t=>t.split(':').reduce((a,v)=>60*a+Number(v),0);
+    for(const r of geometry.rows)if(r.status==='Completed'){
+      assert.notEqual(r.elapsed,'—');assert(seconds(r.elapsed)<=seconds(await id('ds69-monitor-time').innerText()));
+      assert(r.actions[0],'Completed Work Order has retained Consoles action');
+    }
+    if(scenario==='single-failure'){
+      assert.equal(geometry.rows[0].status,'Not Executed');assert.equal(geometry.rows[0].elapsed,'—');
+      assert.deepEqual(geometry.rows[0].actions,[null,null]);assert(await id('ds69-monitor-error').isVisible());
+    }
+    if(scenario==='multi'){
+      assert.match(await id('ds69-monitor-target').innerText(),/2 files/);
+      assert.equal(await table.locator('tbody tr').last().locator('.ds72-results-output').innerText(),'Output: Output.csv');
+      await page.screenshot({path:path.join(qa,'aligned-workflow-results-'+width+'.png')});
+    }
+    const readConsoles=async(job)=>{
+      await table.getByRole('button',{name:'Consoles for '+job.name,exact:true}).click();
+      const dialog=page.getByRole('dialog').filter({hasText:'Execution Console'});assert(await dialog.isVisible());
+      const snapshot=await dialog.locator('pre').innerText();assert.match(snapshot,/Execution Console[\s\S]*Performance Console/);
+      assert(!snapshot.endsWith('Execution Console\nNot retained\n\nPerformance Console\nNot retained'));
+      await dialog.getByRole('button',{name:'Close',exact:true}).click();return snapshot;
+    };
 
     if(scenario==='single'||scenario==='multi'){
       if(scenario==='multi')await showDrawer();
@@ -116,6 +140,7 @@ async function assertResultsTable(page,jobs,filenames){
       }
       assert.deepEqual(await page.evaluate(()=>qaPickerCalls),Array.from({length:3},()=>({same:true,multiple:false,all:true})));
       await id('ds71-files-close').click();assert(!await id('ds71-suitcase-files').isVisible());
+      const consoleSnapshot=await readConsoles(jobs[0]);
       let checkedReturnStyle=false;await watchReturnDisabled(page);
       const preview=async(button,headers,values)=>{
         await id(button).click();await id('ds34Grid').waitFor({timeout:120000});
@@ -125,7 +150,7 @@ async function assertResultsTable(page,jobs,filenames){
         assert.equal(await id('ds34Expr').inputValue(),'');assert.deepEqual(await page.evaluate(()=>qaFiles()),names);
         if(!checkedReturnStyle){await assertReturnStyle(page,'ds72-return-workflow-results','Return to Workflow Results');checkedReturnStyle=true;}
         await page.screenshot({path:path.join(qa,'results-preview-'+scenario+'-'+width+'-'+button+'.png')});
-        await id('ds72-return-workflow-results').click();assert.equal(await id('ds69-monitor').getAttribute('data-state'),'completed');assert.equal(await id('ds69-monitor-count').innerText(),jobs.length+' of '+jobs.length);assert.deepEqual(await page.evaluate(()=>qaFiles()),names);if(scenario==='multi')await assertResultsTable(page,jobs,filenames);
+        await id('ds72-return-workflow-results').click();assert.equal(await id('ds69-monitor').getAttribute('data-state'),'completed');assert.equal(await id('ds69-monitor-count').innerText(),jobs.length+' of '+jobs.length);assert.deepEqual(await page.evaluate(()=>qaFiles()),names);await assertResultsTable(page,jobs,filenames);assert.deepEqual(await table.locator('tbody .ds72-results-elapsed').allTextContents(),elapsed);
       };
       if(scenario==='single')await preview('ds72-single-preview',['Row Number','Name','ID'],['0','Alpha','1']);
       else{
@@ -136,11 +161,21 @@ async function assertResultsTable(page,jobs,filenames){
         await preview('ds72-multi-preview-4',['Row Number','Alpha_Mask (mask)','Missing_Mask (mask)','Combined_Mask (mask)'],['0','1','0','1']);
         assert(!await id('ds72-multi-preview-5').isVisible(),'File-only output has no row-aligned Preview Result');
       }
+      assert.equal(await readConsoles(jobs[0]),consoleSnapshot,'Consoles remain frozen after Preview Result');
       await page.screenshot({path:path.join(qa,'results-'+scenario+'-'+width+'.png')});
       await page.evaluate(()=>qaPut('RefreshProof.csv','A\n1\n'));await id('ds71-result-directory').click();
       await page.waitForFunction(()=>document.getElementById('heading').textContent==='Directory'&&document.getElementById('dirRows')?.textContent.includes('RefreshProof.csv'),{},{timeout:90000});
       assert(await id('dirRows').isVisible());const sourceGroup=id('dirRows').locator('summary').filter({hasText:'Source CSV Files'});if(!await sourceGroup.evaluate(e=>e.parentElement.open))await sourceGroup.click();assert.match(await id('dirRows').innerText(),/RefreshProof.csv/);
       await id('ds65-workflow-nav').click();assert.equal(await id('ds69-monitor').getAttribute('data-state'),'completed');
+    }
+    if(scenario==='pair'){
+      assert.equal(await id('ds69-monitor-count').innerText(),'2 of 2');
+      const receipt=names.filter(n=>n.startsWith('__DS__RCPT__'));assert.equal(receipt.length,2);
+      const receipts=await page.evaluate(ns=>Promise.all(ns.map(qaRead)),receipt);assert(receipts.some(t=>/MATCHED_ROWS: 3/.test(t)));
+      await id('ds72-multi-preview-1').click();await id('ds34Grid').waitFor({timeout:120000});await page.waitForFunction(()=>{const b=document.getElementById('ds72-return-workflow-results');return b&&!b.disabled},{},{timeout:60000});
+      assert.deepEqual((await id('ds34Grid').locator('th').allTextContents()).map(x=>x.trim()),['Row Number','Name','Alpha_Mask (mask)']);
+      assert.deepEqual((await id('ds34Grid').locator('tbody tr').first().locator('td').allTextContents()).map(x=>x.trim()),['0','Alpha','1']);
+      await id('ds72-return-workflow-results').click();await assertResultsTable(page,jobs,filenames);assert.deepEqual(await page.evaluate(()=>qaFiles()),names);
     }
     if(scenario==='multi-stale'){
       const older=id('ds72-multi-preview-2'),newer=id('ds72-multi-preview-3');assert(await older.isVisible());assert(await older.isDisabled());assert.match(await older.getAttribute('title'),/no longer current.*No newer version will be substituted/);assert(await newer.isEnabled());await newer.click();await id('ds34Grid').waitFor({timeout:120000});await page.waitForFunction(()=>{const b=document.getElementById('ds72-return-workflow-results');return b&&!b.disabled},{},{timeout:60000});

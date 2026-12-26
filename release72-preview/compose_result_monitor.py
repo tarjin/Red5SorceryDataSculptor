@@ -16,15 +16,40 @@ def compose(s,helpers):
     change('align-items:baseline;gap:12px;padding:9px 0;', 'align-items:baseline;gap:12px;padding:9px 0;flex-wrap:wrap;')
     a=s.index('    el("ds71-result-browse").disabled=')
     b=s.index('\n  }',a)
-    s=s[:a]+'''    ds72WorkflowPreviewButton(el("ds72-single-preview"),el("ds72-single-note"),monitor&&!monitor.multi&&monitor.phase===2?monitor.preview:null,"ds72-single-preview");
-    if(monitor?.multi&&monitor.rows)for(let i=0;i<monitor.items.length;i++){
+    s=s[:a]+'''    if(monitor?.rows)for(let i=0;i<monitor.items.length;i++){
       const it=monitor.items[i],row=monitor.rows[i];ds72WorkflowPreviewButton(row.preview,row.note,it.status==="Completed"?it.preview:null,row.preview.id);
     }'''+s[b:]
     a=s.index('  // A browser file picker is not an OS Explorer window.')
     b=s.index('  function paintMonitor(){',a)
     s=s[:a]+s[b:]
-    change('<li><span id="ds69-work-name"></span><strong id="ds69-work-state"></strong></li>',
-           '<li><span id="ds69-work-name"></span><span style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><strong id="ds69-work-state"></strong><button type="button" id="ds72-single-preview" hidden>Preview Result</button></span><span id="ds72-single-note" class="small muted" style="width:100%" hidden></span></li>')
+    # Use the same outcome model/rendering for single and compound workflows.
+    # Preflight remains unchanged: an unstarted Work Order has no elapsed time
+    # or retained consoles, and cannot expose a preview.
+    change('el("ds71-monitor-stages").hidden=finished&&!!m.multi;', 'el("ds71-monitor-stages").hidden=finished;')
+    change('phase:0,error:"",telemetry:null};',
+           'phase:0,error:"",telemetry:null,items:[{job,position:loaded.positions[0],status:"Pending"}]};')
+    change('monitor.job=j;monitor.r=r;paintMonitor();',
+           'monitor.job=j;monitor.r=r;monitor.items[0].job=j;paintMonitor();')
+    change('executionStage="Executing…";monitor.phase=1;paintMonitor();update();',
+           'executionStage="Executing…";monitor.phase=1;const it=monitor.items[0];it.start=performance.now();it.status="Running";paintMonitor();update();')
+    change('if(!monitor)return;\n    clearInterval(monitorTimer);monitorTimer=null;monitor.end=performance.now();\n    monitor.error=error||"";if(!error)monitor.phase=2;paintMonitor();',
+           """if(!monitor||monitor.end!==null)return;
+    clearInterval(monitorTimer);monitorTimer=null;monitor.end=performance.now();
+    monitor.error=error||"";if(!error)monitor.phase=2;
+    const it=monitor.items[0];
+    it.status=error?(it.start!=null?"Failed":"Not Executed"):"Completed";
+    if(it.start!=null){
+      it.end=monitor.end;it.log=el("log")?.textContent||"";it.perf=el("perfLog")?.textContent||"";
+    }
+    if(!error){
+      it.preview=monitor.preview;
+      if(monitor.job.buildCsv)it.actualOutput=executionResult?.source;
+    }
+    paintMonitor();""")
+    change('    el("ds69-monitor-error").hidden=!failed;monitorText("ds69-monitor-error",m.error||"");',
+           '    el("ds69-monitor-error").hidden=!failed;monitorText("ds69-monitor-error",m.error||"");\n    ds72PaintResults(m);')
+    change('finished?"✓ Governed output and Receipt retained."','finished?"Governed output and Receipt retained."')
+    change('    el("ds69-monitor-detail").style.color=finished&&!failed?"#a7f3df":"";', '    el("ds69-monitor-detail").style.color="";')
     change('if(ds30WorkflowRefs.has(r)){executedSnapshots.set(r,{text,store:j.route.base?.store??a.storeAlias??a.source});return;}',
            '''if(ds30WorkflowRefs.has(r)){
         const store=j.route.base?.store??a.storeAlias??a.source;
@@ -42,12 +67,10 @@ def compose(s,helpers):
     change('return {receipt:p.ds30ReceiptFilename};','return {receipt:p.ds30ReceiptFilename,preview:executedSnapshots.get(r)?.preview};')
     change('return {receipt:f.receipt,published:j.buildCsv?f.published:null};','return {receipt:f.receipt,published:j.buildCsv?f.published:null,preview:ds72ResultBinding(suitcase,f)};')
     change('it.receipts=[result.receipt];it.status="Completed";','it.receipts=[result.receipt];it.preview=result.preview;it.status="Completed";')
-    # Replace the compound flex rows with an accessible fixed-layout results
-    # table. The single-work-order preflight/execution stage list is unchanged.
-    a=s.index('    if(!m.rows){m.rows=m.items.map((it,i)=>')
+    # The same accessible fixed-layout results table renders every outcome.
+    a=s.index('    const list=el("ds70-monitor-list");\n    if(!m.rows){m.rows=m.items.map((it,i)=>')
     b=s.index('    monitorText("ds69-monitor-detail",finished?',a)
-    s=s[:a]+'''    if(!m.rows)m.rows=ds72ResultRows(m,list);
-    for(let i=0;i<m.items.length;i++)ds72PaintResultRow(m,m.items[i],m.rows[i]);
+    s=s[:a]+'''    ds72PaintResults(m);
 '''+s[b:]
     change('    .ds69-steps{list-style:none;margin:0;padding:0;border-top:1px solid #544764}',
            '''    #ds70-monitor-list{max-width:100%;min-width:0;overflow-x:auto}
