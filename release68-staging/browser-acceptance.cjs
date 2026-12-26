@@ -1,0 +1,86 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+const root=process.cwd(),qa=path.join(root,'qa-results68');fs.mkdirSync(qa,{recursive:true});
+(async()=>{
+ const server=http.createServer((req,res)=>{
+  const u=new URL(req.url,'http://localhost');let p=path.resolve(root,'.'+decodeURIComponent(u.pathname));
+  if(!p.startsWith(root+path.sep)){res.writeHead(403).end();return;}
+  if(fs.existsSync(p)&&fs.statSync(p).isDirectory())p=path.join(p,'index.html');
+  if(!fs.existsSync(p)){res.writeHead(404).end();return;}
+  res.setHeader('Content-Type',p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.js')?'text/javascript; charset=utf-8':'application/octet-stream');fs.createReadStream(p).pipe(res);
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
+ try{
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+  for(const viewport of [{width:1440,height:900},{width:1024,height:768}]){
+   const context=await browser.newContext({viewport}),page=await context.newPage(),errors=[],requests=[];
+   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
+   const base='http://127.0.0.1:'+server.address().port;
+   await page.goto(base+'/app/');
+   const more=page.locator('#ds64-more-summary'),menu=page.locator('#ds64-menu'),credits=page.locator('#ds67-credits'),link=page.locator('#ds65-suitcase-help');
+   await more.waitFor({timeout:45000});await link.waitFor();
+   assert.match(await page.title(),/Build 68/);assert.match(await page.locator('#ds-build-label').innerText(),/Build 68/);assert.equal(await page.getByText('Build 68 candidate · DS Data Games concluded · December 25, 2026',{exact:true}).count(),1);
+   assert.equal(await page.locator('.brand').getByText('Developed by Tarjin Rahman & Spock (ChatGPT)',{exact:true}).count(),0);
+   assert.equal(await page.locator('#ds65-attribution-note').count(),0);
+   assert.equal(await page.locator('#ds65-device-note').innerText(),'Designed for desktops and laptops.');
+   assert.equal(await page.locator('#ds65-canada-note').innerText(),'Proudly Canadian');
+   assert.equal(await page.locator('#ds65-canada-note svg').count(),1);
+   assert.match(await page.locator('#ds65-privacy-tagline').innerText(),/^Sovereign by design/);
+   assert.equal(await link.innerText(),'Suitcases');assert.equal(await link.getAttribute('href'),'./how-it-works/');
+   assert.equal(await link.getAttribute('target'),'_blank');
+   assert.equal(await link.evaluate(el=>getComputedStyle(el).color),'rgb(196, 160, 255)');
+   assert.equal(await link.evaluate(el=>getComputedStyle(el).textDecorationLine),'underline');
+   await page.screenshot({path:path.join(qa,`suitcases-${viewport.width}.png`)});
+   assert.equal(await credits.isVisible(),false);
+   await more.click();assert.equal(await menu.isVisible(),true);
+   assert.deepEqual(await menu.locator('button').allTextContents(),['Credits','Donate via PayPal','DS-Portable'],'Credits must appear first in More');
+   assert.equal(await menu.getByRole('button',{name:'Credits',exact:true}).count(),1);
+   assert.equal(await menu.getByRole('button',{name:'Donate via PayPal',exact:true}).count(),1);
+   assert.equal(await menu.getByRole('button',{name:'DS-Portable',exact:true}).count(),1);
+   const reqBefore=requests.length;
+   await menu.getByRole('button',{name:'Credits',exact:true}).click();await credits.waitFor();
+   assert.equal(await menu.isVisible(),false);assert.equal(await credits.evaluate(el=>el.matches(':modal')),true);
+   assert.equal(await page.getByRole('dialog',{name:'T & Spock',exact:true}).count(),1);
+   for(const line of ['RED5SORCERY DATA SCULPTOR · CREDITS','Created by Tarjin Rahman — Red5Sorcery','Developed in collaboration with Spock — ChatGPT by OpenAI','Human-led. AI-assisted. Built through friendship, curiosity, rigor, and a commitment to analytical sovereignty.','Sovereign by design. Made with love.','© 2026 Tarjin Rahman. All rights reserved.','Third-party software retains its respective copyrights and licenses.'])assert.equal(await credits.getByText(line,{exact:true}).count(),1,line);
+   const close=credits.getByRole('button',{name:'Close ×',exact:true});
+   assert.equal(await close.evaluate(el=>document.activeElement===el),true);
+   const rect=await credits.boundingBox();assert(rect.x>=0&&rect.y>=0&&rect.x+rect.width<=viewport.width+1&&rect.y+rect.height<=viewport.height+1,'Credits dialog fits viewport');
+   assert.equal(await credits.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'No horizontal overflow');
+   await page.screenshot({path:path.join(qa,`credits-${viewport.width}.png`)});
+   await close.click();await credits.waitFor({state:'hidden'});await page.waitForFunction(()=>document.activeElement.id==='ds64-more-summary');
+   await more.press('Enter');await menu.getByRole('button',{name:'Credits',exact:true}).press('Enter');await credits.waitFor();
+   await page.keyboard.press('Escape');await credits.waitFor({state:'hidden'});await page.waitForFunction(()=>document.activeElement.id==='ds64-more-summary');
+   await more.click();await menu.getByRole('button',{name:'Credits',exact:true}).click();await credits.waitFor();await page.mouse.click(2,2);await credits.waitFor({state:'hidden'});
+   assert.equal(requests.length,reqBefore,'Credits interactions perform no network requests');
+   await more.click();await menu.getByRole('button',{name:'DS-Portable',exact:true}).click();await page.locator('#ds64-portable').waitFor();assert.equal(await page.getByRole('dialog',{name:'DS-Portable — Coming Soon',exact:true}).count(),1);assert.equal(await page.locator('#ds64-portable').getByText('Not yet available. For inquiries:',{exact:true}).count(),1);await page.keyboard.press('Escape');
+   await more.click();await menu.getByRole('button',{name:'Donate via PayPal',exact:true}).click();await page.locator('#ds64-donate').waitFor();await page.keyboard.press('Escape');
+   const [popup]=await Promise.all([page.waitForEvent('popup'),link.click()]);await popup.waitForLoadState('domcontentloaded');
+   assert.equal(new URL(popup.url()).pathname,'/app/how-it-works/');assert.equal(await popup.locator('body').innerText().then(t=>t.trim().length>200),true,'Real help page loaded');await popup.close();
+   // Build 68: exact order, keyboard traversal, and retained view routing with no Suitcase selected.
+   const nav=page.locator('#ds46-nav-scroll'),workflowNav=nav.locator('#ds65-workflow-nav'),
+     personal=nav.locator('[data-view="Suitcases"]'),prep=nav.locator('#ds65-feature-explorer'),
+     profiles=nav.locator('#ds65-analysis-explorer'),stats=nav.locator('#ds65-stats-nav'),geo=nav.locator('#ds65-geo-nav');
+   assert.equal(await workflowNav.count(),1);assert.equal(await personal.count(),1);
+   assert.deepEqual(await nav.evaluate(el=>Array.from(el.children).filter(x=>x.matches('#ds65-workflow-nav,[data-view="Suitcases"],#ds65-feature-explorer,#ds65-analysis-explorer,#ds65-stats-nav,#ds65-geo-nav')).map(x=>x.id||x.dataset.view)),['ds65-workflow-nav','Suitcases','ds65-feature-explorer','ds65-analysis-explorer','ds65-stats-nav','ds65-geo-nav']);
+   const wy=(await workflowNav.boundingBox()).y,sy=(await personal.boundingBox()).y;
+   assert(wy<sy,'Workflow is visibly above Personal Suitcases');
+   assert(await stats.isDisabled());assert(await geo.isDisabled());
+   assert.equal(await page.locator('#ds46-suitcase').innerText(),'No Suitcase selected');
+   await workflowNav.focus();await page.keyboard.press('Tab');
+   assert.equal(await personal.evaluate(el=>document.activeElement===el),true,'Keyboard order follows visual order');
+   await workflowNav.click();await page.locator('#ds30-workflow').waitFor();
+   assert.equal(await workflowNav.getAttribute('aria-current'),'true');
+   assert.equal(await page.locator('#ds46-suitcase').innerText(),'No Suitcase selected');
+   await page.screenshot({path:path.join(qa,`workflow-first-${viewport.width}.png`)});
+   await personal.click();await link.waitFor();await page.locator('#ds30-workflow').waitFor({state:'hidden'});
+   assert.equal(await workflowNav.getAttribute('aria-current'),'false');
+   assert.equal(await page.locator('#ds46-suitcase').innerText(),'No Suitcase selected');
+   await page.screenshot({path:path.join(qa,`personal-suitcases-${viewport.width}.png`)});
+   assert.equal(await prep.getAttribute('open'),null);assert.equal(await profiles.getAttribute('open'),null);
+   await page.locator('#ds65-features-nav').click();await page.locator('#ds46-catalogue').waitFor();
+   await page.locator('#ds65-analysis-nav').click();await page.locator('#ds65-analysis-catalogue').waitFor();
+   assert.deepEqual(errors,[]);await context.close();
+   console.log(`PASS Build 68 browser acceptance at ${viewport.width}×${viewport.height}: header, Credits content/modal layout, close/Escape/backdrop, focus, no requests, sibling More options, purple Suitcases link, Workflow-first visual and keyboard order, both workspace routes, Data Preparation and Profiles, STATS/GEO disabled`);
+  }
+ }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
+})().catch(e=>{console.error(e);process.exitCode=1});

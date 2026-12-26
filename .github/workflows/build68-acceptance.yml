@@ -1,0 +1,57 @@
+name: Build 68 browser acceptance
+on:
+  push:
+    branches: [feature/build68-workflow-first]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify frozen runtime and candidate composition
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results68
+          git diff --exit-code f1cc56db7ef3ade23e1c8714bdf1e541b26b95ef -- app/build66 app/build67 candidate release67-staging
+          python3 - <<'PY'
+          import subprocess,pathlib
+          base='f1cc56db7ef3ade23e1c8714bdf1e541b26b95ef'
+          read=lambda p:subprocess.check_output(['git','show',base+':'+p]).decode()
+          src=read('app/navigation-ui.js')
+          old='getting.replaceWith(personal,workflowNav,separator(),prep,analysis,stats,geo,separator(),directory,story,separator(),resources);'
+          new='getting.replaceWith(workflowNav,personal,separator(),prep,analysis,stats,geo,separator(),directory,story,separator(),resources);'
+          assert src.count(old)==1
+          assert pathlib.Path('app/navigation-ui.js').read_text()==src.replace(old,new),'Only the approved workspace order may change navigation'
+          for name in ('governance-ui.js','datastory-core.js'):
+            src=read('app/build67/'+name)
+            assert src.count('67-production')==1
+            assert pathlib.Path('app/build68/'+name).read_text()==src.replace('67-production','68-candidate'),'Only candidate provenance labels may change'
+          PY
+          (cd app && sha256sum -c SHA256SUMS.txt) | tee qa-results68/asset-integrity.log
+          node release68-staging/verify-candidate.cjs | tee qa-results68/composition.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM=$(node -p 'require("playwright").chromium.executablePath()')" >> "$GITHUB_ENV"
+      - name: Real Chromium acceptance and Frequency regression
+        run: |
+          set -euo pipefail
+          "$CHROMIUM" --version | tee qa-results68/browser-version.log
+          node release68-staging/browser-acceptance.cjs 2>&1 | tee qa-results68/browser.log
+          node release68-staging/frequency-browser.cjs 2>&1 | tee qa-results68/frequency.log
+      - name: Retain screenshots and check results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build68-browser-acceptance-evidence
+          path: qa-results68/
+          retention-days: 14

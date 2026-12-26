@@ -67,7 +67,7 @@ function ds65FinalizeNav(){
     button.append(icon," "+label);return button;
   };
   const stats=futureModule("STATS","ds65-stats-nav","∑"),geo=futureModule("GEO","ds65-geo-nav","◎");
-  getting.replaceWith(personal,workflowNav,separator(),prep,analysis,stats,geo,separator(),directory,story,separator(),resources);
+  getting.replaceWith(workflowNav,personal,separator(),prep,analysis,stats,geo,separator(),directory,story,separator(),resources);
   // Existing Work Order tree and its native title/controls are not moved or recreated.
 }
 function ds46Install(){
