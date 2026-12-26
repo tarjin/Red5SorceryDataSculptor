@@ -57,7 +57,7 @@ const build={name:'Build output',buildCsv:true,store:'Fixture',columns:['Clean N
       await page.screenshot({path:path.join(qa,'results-'+scenario+'-'+width+'.png')});
       await page.evaluate(()=>qaPut('RefreshProof.csv','A\n1\n'));await id('ds71-result-directory').click();
       await page.waitForFunction(()=>document.getElementById('heading').textContent==='Directory'&&document.getElementById('dirRows')?.textContent.includes('RefreshProof.csv'),{},{timeout:90000});
-      assert(await id('dirRows').isVisible());assert.match(await id('dirRows').innerText(),/RefreshProof.csv/);
+      assert(await id('dirRows').isVisible());const sourceGroup=id('dirRows').locator('summary').filter({hasText:'Source CSV Files'});if(!await sourceGroup.evaluate(e=>e.parentElement.open))await sourceGroup.click();assert.match(await id('dirRows').innerText(),/RefreshProof.csv/);
       await id('ds65-workflow-nav').click();assert.equal(await id('ds69-monitor').getAttribute('data-state'),'completed');
     }
     const beforeClear=await page.evaluate(()=>qaFiles());await id('ds30-unload').click();assert(!await id('ds71-clear-row').isVisible());assert(!await id('ds69-monitor').isVisible());assert(await id('ds30-drop').isVisible());assert.deepEqual(await page.evaluate(()=>qaFiles()),beforeClear,'Clear must preserve all disk artifacts');assert.deepEqual(errors,[]);
