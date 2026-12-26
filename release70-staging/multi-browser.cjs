@@ -1,4 +1,6 @@
 const {chromium}=require("playwright"),http=require("node:http"),fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
+global.ds31NormalizeCore=()=>require("../candidate/cp042-build46-work-order-navigation/normalize-core.js");
+global.ds33BuildCore=()=>require("../candidate/cp042-build46-work-order-navigation/build-csv-core.js");
 const core=require("../app/workflow-core.js"),root=process.cwd(),qa=path.join(root,"qa-results70-staging");fs.mkdirSync(qa,{recursive:true});
 const prep={name:"Select fixture columns",source:"Fixture.csv",store:"Fixture",columns:[{ordinal:1,alias:"Name"},{ordinal:2,alias:"ID"}]};
 const trim={name:"Trim names",normalize:true,store:"Fixture",column:"Name",output:"Clean Name",mode:"trim",arg:"",whitespace:"both"};
@@ -59,9 +61,9 @@ const file=(name,body)=>({name,mimeType:"text/plain",buffer:Buffer.from(body)});
    if(["files","compound"].includes(scenario)){
     assert.equal(outcome,"completed");assert(names.includes("Output.csv"));assert.match(await page.evaluate(()=>qaRead("Output.csv")),/Alpha/);assert.equal(names.filter(n=>n.startsWith("__DS__RCPT__")).length,3);
    }else if(scenario==="failure"){
-    assert.equal(outcome,"failed");assert(!names.includes("Output.csv"));const help=names.find(n=>n.startsWith("__DS__HLP__"));assert(help,"Retained HELP");assert.match(await page.evaluate(n=>qaRead(n),help),/Diagnostic checklist/);assert.match(await page.locator("#ds70-monitor-list").innerText(),/Not Executed/);
+    assert.equal(outcome,"failed");assert(!names.includes("Output.csv"));const help=names.find(n=>n.startsWith("__DS__HELP__"));assert(help,"Retained HELP");assert.match(await page.evaluate(n=>qaRead(n),help),/Diagnostic checklist/);assert.match(await page.locator("#ds70-monitor-list").innerText(),/Not Executed/);
    }else{
-    assert.equal(outcome,scenario==="stop"?"stopped":"cancelled");assert(!names.includes("Output.csv"));assert(!names.some(n=>n.startsWith("__DS__HLP__")));
+    assert.equal(outcome,scenario==="stop"?"stopped":"cancelled");assert(!names.includes("Output.csv"));assert(!names.some(n=>n.startsWith("__DS__HELP__")));
    }
    assert.deepEqual(errors,[],"Browser errors");await page.screenshot({path:path.join(qa,scenario+"-"+width+".png"),fullPage:true});await c.close();
   }

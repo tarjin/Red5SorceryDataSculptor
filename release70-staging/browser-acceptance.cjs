@@ -98,7 +98,7 @@ const root=process.cwd(),qa=path.join(root,'qa-results70-staging');fs.mkdirSync(
    assert.equal(requests.length,reqBefore,'Credits interactions perform no network requests');
    await more.click();await menu.getByRole('button',{name:'DS-Portable',exact:true}).click();await page.locator('#ds64-portable').waitFor();assert.equal(await page.getByRole('dialog',{name:'DS-Portable — Coming Soon',exact:true}).count(),1);assert.equal(await page.locator('#ds64-portable').getByText('Not yet available. For inquiries:',{exact:true}).count(),1);await page.keyboard.press('Escape');
    await more.click();await menu.getByRole('button',{name:'Donate via PayPal',exact:true}).click();await page.locator('#ds64-donate').waitFor();await page.keyboard.press('Escape');
-   const [popup]=await Promise.all([page.waitForEvent('popup'),link.click()]);await popup.waitForLoadState('domcontentloaded');
+   const [popup]=await Promise.all([page.waitForEvent('popup'),link.click()]);await popup.waitForURL('**/app/how-it-works/');await popup.waitForLoadState('domcontentloaded');
    assert.equal(new URL(popup.url()).pathname,'/app/how-it-works/');assert.equal(await popup.locator('body').innerText().then(t=>t.trim().length>200),true,'Real help page loaded');await popup.close();
    // Certification-first nav, real retained legacy Certificate, and canonical new HTML.
    const nav=page.locator('#ds46-nav-scroll'),workflowNav=nav.locator('#ds65-workflow-nav'),personal=nav.locator('[data-view="Suitcases"]'),prep=nav.locator('#ds65-feature-explorer'),profiles=nav.locator('#ds65-analysis-explorer'),stats=nav.locator('#ds65-stats-nav'),geo=nav.locator('#ds65-geo-nav');
@@ -106,7 +106,7 @@ const root=process.cwd(),qa=path.join(root,'qa-results70-staging');fs.mkdirSync(
    assert((await personal.boundingBox()).y<(await workflowNav.boundingBox()).y);
    assert.equal(await nav.locator('#ds69-manual-heading').innerText(),'CREATE WORKFLOW MANUALLY');
    assert(await stats.isDisabled());assert(await geo.isDisabled());
-   const fixtureDir=path.join(root,'release69-staging/fixtures'),legacyName=fs.readdirSync(fixtureDir).sort()[viewport.width===1440?0:1],legacyText=fs.readFileSync(path.join(fixtureDir,legacyName),'utf8');
+   const fixtureDir=path.join(root,'release70-staging/fixtures'),legacyName=fs.readdirSync(fixtureDir).sort()[viewport.width===1440?0:1],legacyText=fs.readFileSync(path.join(fixtureDir,legacyName),'utf8');
    await page.evaluate(async({legacyName,legacyText})=>{await qaPut(legacyName,legacyText);await qaPut('Test.csv','Name,ID\nAlpha,1\nBeta,2\n');qaEnablePicker=true},{legacyName,legacyText});
    await page.locator('#chooseSuitcase').click();await page.locator('#cp040Purpose').waitFor();
    assert.equal(await page.locator('#cp040Purpose').inputValue(),viewport.width===1440?'Legacy Certificate acceptance purpose retained.':'Format two Certificate acceptance purpose retained.');
@@ -116,7 +116,7 @@ const root=process.cwd(),qa=path.join(root,'qa-results70-staging');fs.mkdirSync(
    await buttons.nth(0).click();assert(await ctx.isVisible());assert.equal(await ctx.evaluate(e=>e.open),true,'context remains independently open');
    await buttons.nth(0).click();
    const purpose='Synthetic QA purpose & <evidence>\nSecond line.';
-   await page.locator('#cp040Purpose').fill(purpose);await page.locator('#ds47Certifier').fill('Analyst001');await page.locator('#ds50Project').fill('BUILD69-QA');
+   await page.locator('#cp040Purpose').fill(purpose);await page.locator('#ds47Certifier').fill('Analyst001');await page.locator('#ds50Project').fill('BUILD70-QA');
    await page.locator('#cp040Certify').click();
    await page.waitForFunction(()=>!document.getElementById('ds65-workflow-nav').disabled,{},{timeout:60000});
    assert(await personal.evaluate(e=>e.classList.contains('active')),'certification does not automatically navigate or run');
@@ -126,7 +126,7 @@ const root=process.cwd(),qa=path.join(root,'qa-results70-staging');fs.mkdirSync(
    await certificate.setContent(newText);const meta=certificate.locator('#ds69CertificateMetadata');
    assert.equal(await meta.isVisible(),false);
    const m=JSON.parse(await meta.textContent());
-   assert.equal(m.format,3);assert.equal(m.certificateName,newName);assert.equal(m.suitcaseName,'Build 70 synthetic Suitcase');assert.equal(m.certifierId,'Analyst001');assert.equal(m.projectId,'BUILD69-QA');assert.equal(m.purpose,purpose);assert.equal(m.result,'PASS');assert.equal(m.test,'CREATE_WRITE_CLOSE');
+   assert.equal(m.format,3);assert.equal(m.certificateName,newName);assert.equal(m.suitcaseName,'Build 70 synthetic Suitcase');assert.equal(m.certifierId,'Analyst001');assert.equal(m.projectId,'BUILD70-QA');assert.equal(m.purpose,purpose);assert.equal(m.result,'PASS');assert.equal(m.test,'CREATE_WRITE_CLOSE');
    assert(newName.includes(m.utc)&&newName.includes(m.uuid));assert.equal(m.zip,null);
    assert.equal(await certificate.locator('h1').innerText(),'Personal Suitcase Certificate');
    assert.equal(await certificate.locator('#dsPurpose').innerText(),purpose);

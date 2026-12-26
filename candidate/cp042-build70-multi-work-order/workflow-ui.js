@@ -566,7 +566,7 @@ function ds30Install() {
   }
   el("ds30-view").onclick=()=>{
     if(!viewerAvailable())return;
-    viewerMode=loaded?"original":"current";
+    viewerMode=loaded?.files?.length>1?"current":loaded?"original":"current";
     clearCopyStatus();
     const dialog=el("ds30-workflow-viewer");if(!dialog.open)dialog.showModal();
     refreshCurrentPreview();
@@ -734,7 +734,7 @@ function ds30Install() {
     finally{reading=false;pendingFilename="";update();}
   }
   function setQueue(next){
-    const composed=ds70Compose(next,ds30);queue=next;resetMonitor();executionResult=null;clearGuidance();planStatus=null;
+    let composed;try{composed=ds70Compose(next,ds30);}catch(e){report("Workflow composition refused: "+e.message);throw e;}queue=next;resetMonitor();executionResult=null;clearGuidance();planStatus=null;
     loaded=next.length?{filename:next.length===1?next[0].filename:"Combined Workflow.dsworkflow",text:composed.text,model:composed.model,files:next.slice(),positions:composed.positions,bindings:new WeakMap()}:null;
     report("");if(loaded){outline(loaded.model);ds30PaintPreview(el("ds30-preview"),loaded.text);}
     paintQueue();if(loaded?.model.jobs.length>1)void autoPlan();update();
@@ -953,18 +953,18 @@ function ds30Install() {
     if(target!==suitcase||!certified()||lock())throw Error("Suitcase or execution state changed during dependency preflight");
     return inputs;
   }
-  async function populateWorkspace(ticket,inputs,oneModel=null){
+  async function populateWorkspace(ticket,inputs,oneModel=null,masterMap=null){
     const target=ticket.target,model=oneModel||ticket.workflow.model;
     const existing=oneModel?null:ticket.workflow.bindings.get(target);
     if(existing)return existing;
     const used=new Set(allNames().map(n=>ds30.key(n.name)));let renamed=0;
     function unique(n){let result=n,i=2;while(used.has(ds30.key(result))){const suffix=" ("+(i++)+")";result=n.slice(0,120-suffix.length).trimEnd()+suffix;}if(result!==n)renamed++;used.add(ds30.key(result));return result;}
-    const masters=[];
+    const masters=[],attachments=[];
     // Construct and inspect privately, then append atomically. Never replace
     // existing Workspace drafts or write a Store, Work Order or Receipt.
     for(const name of model.main){
       const master=model.procedures.find(p=>ds30.key(p.name)===ds30.key(name));
-      const order={id:uid(),name:unique(master.name),notes:master.notes,workOrders:[]};masters.push(order);
+      const existingMaster=masterMap?.get(ds30.key(master.name));const order={id:existingMaster?.id||uid(),name:existingMaster?.name||unique(master.name),notes:master.notes,workOrders:[]};masters.push(order);attachments.push({order,existingMaster,logical:ds30.key(master.name)});
       for(const name of master.calls){
         const j=model.subprocedures.find(p=>ds30.key(p.name)===ds30.key(name));
         const node={id:uid(),name:unique(j.name),enabled:true,fxId:j.shape==="vector"?"expandvector":j.shape==="calc"?"calculatedcolumn":j.shape==="merge"?"mergecolumns":j.shape==="split"?"splitcolumns":j.shape==="text"?"replacetext":j.replace?"replacevalues":j.describe?"describe":j.frequency?"frequency":j.buildCsv?"buildcsv":j.mask?(j.mode==="COMBINE"?"combinemasks":"filtermask"):j.normalize?(j.mode==="trim"?"trimwhitespace":"normalizedatetime"):"select",notes:j.notes};order.workOrders.push(node);
@@ -1013,7 +1013,7 @@ function ds30Install() {
     const current=await preflight(target,model);
     for(const [name,prior] of inputs){const live=current.get(name);if(prior.entries){if(!live||live.map.name!==prior.map.name||live.entries.length!==prior.entries.length)throw Error("MASK dependency changed");for(let i=0;i<prior.entries.length;i++){const l=live.entries[i],p=prior.entries[i];if((l.row?.[7]??l.name)!==(p.row?.[7]??p.name)||!await l.handle.isSameEntry(p.handle)||l.file.size!==p.file.size||l.file.lastModified!==p.file.lastModified)throw Error("Governed dependency changed");}continue;}if(prior.dict&&(!live?.dict||!await live.dict.handle.isSameEntry(prior.dict.handle)||live.dict.file.size!==prior.dict.file.size||live.dict.file.lastModified!==prior.dict.file.lastModified))throw Error("Replacement dictionary changed during Workspace population");if(!live||!await live.handle.isSameEntry(prior.handle)||live.file.size!==prior.file.size||live.file.lastModified!==prior.file.lastModified||prior.map&&live.map.name!==prior.map.name||prior.row&&live.row[7]!==prior.row[7])throw Error("Required dependency changed during Workspace population: "+name);}
     if(!contextMatches(ticket)||lock())throw Error("Suitcase changed during Workspace population");
-    orders.push(...masters);
+    for(const {order,existingMaster,logical} of attachments){if(existingMaster)existingMaster.workOrders.push(...order.workOrders);else{orders.push(order);masterMap?.set(logical,order);}}
     const binding={target,masters,renamed};if(!oneModel)ticket.workflow.bindings.set(target,binding);
     return binding;
   }
@@ -1221,7 +1221,13 @@ function ds30Install() {
         else need(st.cols,j.column,"COL");
         for(const c of j.grouping?.columns||[])need(st.cols,c,"COL");
         for(const c of j.expression?ds33Core.inspect(j.expression):[])need(st.masks,c,"MASK");
-        if(st.actual&&!st.changed)native.set(j.name,await preflight(target,m));
+        if(st.actual&&!st.changed){
+          const validated=await preflight(target,m);native.set(j.name,validated);
+          for(const v of validated.values()){
+            const candidates=[v,...(v.entries||[]),...(v.bound||[]),...(v.dict?[v.dict]:[])];
+            for(const e of candidates)if(e.handle&&e.file&&!pins.has(e.file.name))pins.set(e.file.name,{handle:e.handle,file:e.file});
+          }
+        }
         const outputAliases=j.shape?j.outputs:j.normalize||j.replace||j.mask?[j.output]:[];
         for(const a of outputAliases){
           if([...st.cols,...st.masks,"RID"].some(v=>ds30.key(v)===ds30.key(a)))throw Error("Output alias already exists: "+a);
@@ -1262,7 +1268,7 @@ function ds30Install() {
     const list=el("ds70-monitor-list");
     if(!m.rows){m.rows=m.items.map((it,i)=>{const row=document.createElement("div");row.style.cssText="border-top:1px solid var(--line);padding:8px 0;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap";const n=document.createElement("span"),v=document.createElement("strong"),b=document.createElement("button");n.textContent=(i+1)+". "+it.position.filename+" / "+it.job.master+" / "+it.job.name;b.type="button";b.textContent="Consoles";b.onclick=()=>{const d=document.createElement("dialog"),pre=document.createElement("pre"),close=document.createElement("button");pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;max-width:75vw;max-height:60vh;overflow:auto";pre.textContent="Execution Console\n"+(it.log||"Not retained")+"\n\nPerformance Console\n"+(it.perf||"Not retained");close.textContent="Close";close.onclick=()=>d.close();d.addEventListener("close",()=>d.remove());d.append(pre,close);document.body.append(d);d.showModal()};row.append(n,v,b);list.append(row);return {v,b}})}
     for(let i=0;i<m.items.length;i++){const it=m.items[i],{v,b}=m.rows[i];v.textContent=it.status+(it.start?" · "+clock69((it.end??performance.now())-it.start):"");b.hidden=!it.log&&!it.perf;}
-    monitorText("ds69-monitor-detail",finished?done+" completed. Previously committed outputs and Receipts retained.":m.telemetry?.detail||"Checking required files…");
+    monitorText("ds69-monitor-detail",finished?done+" completed. Previously completed Work Orders were not rolled back.":m.telemetry?.detail||"Checking required files…");
     el("ds69-monitor-error").hidden=!m.error;monitorText("ds69-monitor-error",m.error||"");
     el("ds70-cancel").hidden=finished;el("ds70-stop").hidden=finished;el("ds70-cancel").disabled=!!m.request;el("ds70-stop").disabled=!!m.request;
     el("ds70-help").hidden=!m.help;el("ds70-help").textContent=m.help?.filename?"View Help":"View Help (not retained)";
@@ -1275,7 +1281,7 @@ function ds30Install() {
     const html=ds70HelpHtml({identification:{"Build":"70-candidate","UTC":new Date().toISOString(),"Execution attempt":m.id,"Workflow file":it?.position.filename||m.filename,"Work Order":it?.job.name||"Preflight","Execution position":it?String(m.index+1)+" of "+m.items.length:"Not started","Suitcase":target.name,"Certificate":target.certificate||"Unavailable","Retained attempt receipts":it?.receipts?.join(" · ")||"Not confirmed"},checks,error,steps:it?ds30.stepText(it.job):"",log:it?.log||el("log")?.textContent,perf:it?.perf||el("perfLog")?.textContent,outcome:m.items.map(x=>x.job.name+": "+x.status).join("\n")+"\nPreviously completed Work Orders were not rolled back."});
     m.help={html,filename:null};
     try{
-      await DS47UI.verify(target.handle);const filename="__DS__HLP__"+new Date().toISOString().replace(/[-:.]/g,"")+"__"+newUuidV4()+".html";
+      await DS47UI.verify(target.handle);const filename="__DS__"+cp037PhysicalClass("HLP")+"__"+new Date().toISOString().replace(/[-:.]/g,"")+"__"+newUuidV4()+".html";
       try{await target.handle.getFileHandle(filename);throw Error("HELP filename conflict")}catch(e){if(e.name!=="NotFoundError")throw e}
       const h=await target.handle.getFileHandle(filename,{create:true}),w=await h.createWritable();try{await w.write(html);await w.close()}catch(e){try{await w.abort()}catch(_){}throw e}
       if(await(await h.getFile()).text()!==html)throw Error("HELP readback mismatch");
@@ -1299,7 +1305,7 @@ function ds30Install() {
     try{
       await verifySession(ticket);m.certified=true;await scanSuitcase(target);
       if(!contextMatches(ticket)||lock())throw Error("Suitcase or Certificate changed");
-      const plan=await projectedPlan(target,model);m.preflight=true;
+      const plan=await projectedPlan(target,model);m.preflight=true;const masterMap=new Map();
       if(planStatus?.target===target&&planStatus.plan)await checkPins(target,planStatus.plan.pins);
       check.phase="ready";
       for(let i=0;i<m.items.length;i++){
@@ -1309,24 +1315,31 @@ function ds30Install() {
         try{
           await verifySession(ticket);await scanSuitcase(target);await checkPins(target,plan.pins);
           if(!contextMatches(ticket)||lock())throw Error("Suitcase or Certificate changed before Work Order");
-          const inputs=await preflight(target,one);const binding=await populateWorkspace(ticket,inputs,one);it.bound=true;
+          const inputs=await preflight(target,one);const binding=await populateWorkspace(ticket,inputs,one,masterMap);it.bound=true;
           const r=lookup(binding.masters[0].workOrders[0].id);if(!r)throw Error("Native Work Order was not populated");
           if(m.request==="cancel"){it.status="Cancelled";break}
           m.phase=1;it.nativeStarted=true;paintMonitor();
           const receipt=await dispatchMulti(r,j);it.receipts=[receipt];it.status="Completed";
+          // Retain identity observations for newly committed row artifacts and maps.
+          // Receipts remain independent and are never replaced.
+          for(const e of target.files.filter(f=>!before.has(f.name)&&["MAP","COL","MSK","RID","RCP","WKO"].includes(f.type))){
+            const h=await target.handle.getFileHandle(e.name),f=await h.getFile();
+            if(f.size!==e.size||f.lastModified!==e.modified)throw Error("Committed artifact changed after registration: "+e.name);
+            plan.pins.set(e.name,{handle:h,file:f});
+          }
         }catch(e){
           // Only confirmed native cancellation is labelled Cancelled; other
           // execution errors remain failures even when a stop was requested.
           const msg=e?.message||String(e);
           if(m.request==="cancel"&&/cancel|materialization stopped/i.test(msg)){it.status="Cancelled";m.outcome="Cancelled";break;}
-          it.status="Failed";throw e;
+          if(it.status!=="Completed")it.status="Failed";throw e;
         }finally{
           it.end=performance.now();it.log=el("log")?.textContent||"";it.perf=el("perfLog")?.textContent||"";
           if(!it.receipts)it.receipts=target.files.filter(f=>!before.has(f.name)&&/^__DS__RCPT__/.test(f.name)).map(f=>f.name);
           paintMonitor();
         }
       }
-      m.outcome=m.items.every(it=>it.status==="Completed")?"Completed":m.items.some(it=>it.status==="Cancelled")?"Cancelled":"Stopped";
+      m.outcome=m.items.every(it=>it.status==="Completed")?"Completed":m.request==="cancel"||m.items.some(it=>it.status==="Cancelled")?"Cancelled":"Stopped";
     }catch(e){m.error=e.message||String(e);m.outcome="Failed";const it=m.items[m.index];if(it?.status==="Running")it.status="Failed";for(const x of m.items)if(x.status==="Pending")x.status="Not Executed";await retainHelp(target,m,it,m.error);}
     finally{
       for(const it of m.items)if(it.status==="Pending")it.status="Not Executed";
