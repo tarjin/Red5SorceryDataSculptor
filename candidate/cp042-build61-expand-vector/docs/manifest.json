@@ -3,9 +3,9 @@
   "revision": "2026-12-22 d31e",
   "language_revision": "2026-12-22 r32e",
   "language_sha256": {
-    "source_sha256": "d5f85ea9b6e820990e96368c8dc5098bf161972ec27914a78ec76b80463a80dc",
-    "page_sha256": "1012fd48f05172c594c169b634320fafbe89bc0b494afd5ea080b7eec52cb52b",
-    "pdf_sha256": "723708d671d4428e493d548e79283bb3bec2d1b8bf88451cb0bd6eae0fb49e9c"
+    "source_sha256": "f92df15c966af68c35d6f567979d212e5e5a9e13efbcee50a23dc77c15c39467",
+    "page_sha256": "4b45f1ebec0d0e8816970d251e3f326c19238c3b29e5141571e493fa653b9dc6",
+    "pdf_sha256": "76b20da8bcce736a5b6a5e04843e654c7468577da062312b61f7f0948430f30d"
   },
   "feature_count": 41,
   "task_count": 75,

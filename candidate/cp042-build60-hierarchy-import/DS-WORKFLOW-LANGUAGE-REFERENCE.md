@@ -16,11 +16,8 @@ Build 51 is a development candidate. Its qualification results are tracked separ
 
 ## About Red5Sorcery Research Labs
 
-Based in Halifax, Nova Scotia, Canada, Red5Sorcery Research Labs aspires to become a nationally trusted, independent Canadian research institute dedicated to open, rigorous and reproducible scientific research, with an international outlook.
-
 ### Our research interests
 
-- Economics of public safety
 - Poverty and economic inequality
 - Housing affordability
 - Employment and economic mobility
@@ -73,7 +70,7 @@ Data Sculptor is a local-first scientific data preparation, analysis and governa
 
 CSV and the qualified Convert to CSV adapters for TSV, JSON / JSON Lines and Parquet are the active input boundary. Build 60 automatic hierarchy preserves supported logical structure using explicit paths, compact vectors and child-row fallback. Build 61 Expand Vector into Columns is a separate governed positional transformation under development; it is not available in Build 60. FITS and DICOM are deferred indefinitely, without scheduled implementation or coming-soon workspace entries. Retain original specialist files, use appropriate established tools to produce documented structured derivatives, and record conversion provenance, types, units, ordering, null/empty semantics, lineage and limitations. Do not invent FITS or DICOM commands, assume support for all format variants, or claim universal lossless conversion.
 
-Prioritize rigorous statistical analysis, geospatial analysis, governed publication-quality figures, reusable research workflows and the entire reproducible Data Story. Statistics, geospatial analysis, scientific visualization and DS Portable are roadmap capabilities except for specifically documented and qualified operations in this build. Preserve commodity-hardware accessibility, local processing, dictionaries, Work Orders, Certificate-linked Receipts and source/output fingerprints. AI assistance is optional and human-led: use authorized schema, research intent, method, metadata and selected evidence without requiring raw source data or confidential research files. Evidence supports review and reproducibility but does not independently establish scientific validity, identity or regulatory compliance. The flagship Economics of Public Safety in Canada study remains a future research demonstration after statistical and geospatial qualification.
+Prioritize rigorous statistical analysis, geospatial analysis, governed publication-quality figures, reusable research workflows and the entire reproducible Data Story. Statistics, geospatial analysis, scientific visualization and DS Portable are roadmap capabilities except for specifically documented and qualified operations in this build. Preserve commodity-hardware accessibility, local processing, dictionaries, Work Orders, Certificate-linked Receipts and source/output fingerprints. AI assistance is optional and human-led: use authorized schema, research intent, method, metadata and selected evidence without requiring raw source data or confidential research files. Evidence supports review and reproducibility but does not independently establish scientific validity, identity or regulatory compliance.
 
 ## DS-IMPORT — governed ingestion (Build 60)
 
