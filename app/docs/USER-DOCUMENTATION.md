@@ -1,12 +1,12 @@
 # The Data Sculptor Handbook
 
-**Red5Sorcery Data Sculptor | CP042 Build 72 DS Web production**
+**Red5Sorcery Data Sculptor | CP042 Build 73 DS Web production**
 
-Handbook revision: 2026-12-26 h10. One authoritative guide for people and AI.
+Handbook revision: 2026-12-26 h11. One authoritative guide for people and AI.
 
 ## Getting started {#start}
 
-Build 72 is the current public Data Sculptor application, still in development. The new Work Order interaction model is qualified for Select Source and Materialize Columns and Create Filter Mask; 26 remaining feature/utility pages await audit. Existing legacy screens and operations remain present; a Pending UI audit page does not mean a feature has been removed or is newly implemented. Planned and Not supported denote unavailable functionality, not pending documentation.
+Build 73 is the current public Data Sculptor application, still in development. The new Work Order interaction model is qualified for Select Source and Materialize Columns and Create Filter Mask; 26 remaining feature/utility pages await audit. Pending feature/utility entries remain visible but disabled in manual navigation until their UI audit is complete. Existing qualified legacy execution routes remain unchanged; Pending UI audit is not a new engine availability claim. Planned and Not supported denote unavailable functionality, not pending documentation.
 
 **For people and AI:** Treat this edition as the current authoring contract. Do not use historical Build 68 screen instructions, its example ZIP or older standalone workflow samples to generate instructions for pending features. The earlier h08 edition and examples are retained in the [Build 68 archive](https://github.com/tarjin/Red5SorceryDataSculptor/tree/archive/production-build68-2026-12-26/app/docs) for historical reference, not a current authoring authority.
 
@@ -22,9 +22,9 @@ A Work Order is one independently configured operation. A .dsworkflow is a plain
 
 The new user model has no Master Work Order concept. Build 72 still uses the temporary Build 70 grammar bridge; existing legacy editors may expose the older internal hierarchy. Do not interpret the proposed flat language as implemented or introduce unqualified syntax.
 
-### Build 72 navigation {#build65-navigation}
+### Build 73 navigation {#build65-navigation}
 
-Workspaces include Personal Suitcases and Run Workflow. The active Suitcase is shown in the left pane. Create Workflow Manually contains Data Preparation (Filtering & Output, Transformations, Data Management, CSV Utilities, Import & Conversion) and Profiles. Directory and Data Story remain distinct. STATS and GEO remain disabled. The visible navigation ends with Documentation and AI Assistance; R&D and benchmarks remain accessible via LABS. The old Manual Work Orders and Data Preparation shortcuts were removed. There is no requirement for a separate manual container in the new direct editor.
+Workspaces include Personal Suitcases and Run Workflow. The active Suitcase is shown in the left pane. Create Workflow Manually contains Data Preparation (CSV), with Filtering & Output, Transformations, Data Management, CSV Utilities, and Import & Conversion; then Profiles, Stats & Finance and GEO. Directory and Data Story remain distinct. Stats & Finance and GEO remain visible but disabled. The planned Stats & Finance branches are Psychology & Social Sciences and Finance; GEO retains its own planned Analytics branch. The 26 remaining pending manual Work Order/utility labels are visible but disabled, including the import format choices; group disclosures remain browsable after certification. Only Select Source and Materialize Columns and Create Filter Mask are enabled for manual authoring. Windows-1252 CSV to UTF-8 remains a disabled planned label. Existing imported workflow execution, Directory and eligible result previews are unchanged. The visible navigation ends with Documentation and AI Assistance; R&D and benchmarks remain accessible via LABS. The old Manual Work Orders and Data Preparation shortcuts were removed. There is no requirement for a separate manual container in the new direct editor.
 
 ### Direct Work Order interaction {#guided-materialization-workflow}
 
@@ -67,7 +67,7 @@ Directory (DS-DIRECTORY) is the governed catalogue and annotations; Data Story (
 
 ## How-To Guide {#how-to}
 
-This is the task index. A task involving a pending feature remains pending even if another step is qualified. The two audited feature pages contain complete step-by-step procedures. Historical how-to IDs remain navigable; stale recipes are not promoted to h10.
+This is the task index. A task involving a pending feature remains pending even if another step is qualified. The two audited feature pages contain complete step-by-step procedures. Historical how-to IDs remain navigable; stale recipes are not promoted to h11.
 
 ### Inspect and profile
 
@@ -397,7 +397,7 @@ The complete task procedure and its workflow example are awaiting review. Do not
 
 ## Feature Dictionary — Work Order pages {#features}
 
-Each pending feature below has its own named documentation page and a dedicated PDF page. Pending UI audit refers to the unfinished interaction/documentation review, not the availability status of the old implementation. Planned capabilities remain distinct.
+Each pending feature below has its own named documentation page and a dedicated PDF page. Pending UI audit refers to the unfinished interaction/documentation review; the manual navigation label is disabled until qualified, without removing the old implementation. Planned capabilities remain distinct.
 
 ### Filtering & Output
 
@@ -417,7 +417,7 @@ All data rows and their original row identities are preserved. The source CSV re
 
 **Manual procedure**
 
-1. In the left pane expand Data Preparation → Filtering & Output → Select Source and Materialize Columns. No new Master Work Order or Add Work Order dialog is needed.
+1. In the left pane expand Data Preparation (CSV) → Filtering & Output → Select Source and Materialize Columns. No new Master Work Order or Add Work Order dialog is needed.
 2. Choose the Source CSV. Wait for header and Store inspection; use Inspect Headers if offered. Review the Store Alias, including an inherited read-only alias if present.
 3. Select columns by checkbox, inclusive 1-based positions or ranges (e.g. 1-3, 12), or case-insensitive Filter column header names. Select Matching and Deselect Matching operate across all matching pages; Selected only and page navigation do not discard selections. Clear Selection clears the entire selection. Select All is available only when the entire source fits the limit. Up to 32 columns can be materialized per Work Order; neither a bulk action nor a range silently truncates. Invalid, reversed, duplicate-overlap or out-of-bounds input must be reviewed; overlaps are deduplicated in original order, invalid ranges block action.
 4. Review read-only Usage Notes; optionally enter Comments and adjust the name. Check Configuration valid. View Workflow opens a read-only syntax-highlighted definition; Copy Workflow or Export Workflow saves reusable text without materializing. A valid unexecuted draft is not evidence of processing.
@@ -450,7 +450,7 @@ The final Usage Note changes with Comparison Mode: text explains case sensitivit
 
 **Manual procedure**
 
-1. Under Data Preparation → Filtering & Output open Create Filter Mask. Select the Store and Source Column. If the source has not been materialized, use Select Source and Materialize Columns first.
+1. Under Data Preparation (CSV) → Filtering & Output open Create Filter Mask. Select the Store and Source Column. If the source has not been materialized, use Select Source and Materialize Columns first.
 2. Select Text, Numeric, Date and Time, Blank, or Exception and the appropriate Operator. Enter required comparison values, select Case sensitive for text when necessary, or select one or more reserved exception codes for Exception. Between includes both endpoints. Choose Preserve, Trim leading, Trim trailing or Trim both for boundary whitespace. Date/time inputs use canonical YYYY.MM.DD.HH.mm.ss.SSS; the optional date shortcut with Equals changes to a whole-day inclusive range. Confirm literal and whitespace choices; do not assume arbitrary source dates have been normalized.
 3. Review the editable Mask Alias and any collision warning. Review Usage Notes; optionally enter Comments. When Configuration valid, View Workflow and Copy Workflow or Export Workflow author a reusable definition without execution.
 4. Select Create Filter Mask to run explicitly. Review any existing-alias confirmation. Execution displays elapsed time and actual measured progress where available; an unknown total uses an indeterminate bar. Completion reports matched rows / total rows and the committed Receipt.
@@ -466,7 +466,7 @@ The final Usage Note changes with Comparison Mode: text explains case sensitivit
 
 **Pending UI audit**
 
-This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
 
 **To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
 
@@ -477,7 +477,7 @@ This Work Order is awaiting review under the new Data Sculptor interaction model
 
 **Pending UI audit**
 
-This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
 
 **To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
 
@@ -488,7 +488,7 @@ This Work Order is awaiting review under the new Data Sculptor interaction model
 
 **Pending UI audit**
 
-This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
 
 **To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
 
@@ -512,7 +512,7 @@ This feature / utility is awaiting review under the new Data Sculptor interactio
 
 **Pending UI audit**
 
-This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
 
 **To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
 
@@ -523,7 +523,7 @@ This Work Order is awaiting review under the new Data Sculptor interaction model
 
 **Pending UI audit**
 
-This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
 
 **To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
 
@@ -534,7 +534,7 @@ This Work Order is awaiting review under the new Data Sculptor interaction model
 
 **Pending UI audit**
 
-This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
 
 **To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
 
@@ -545,7 +545,7 @@ This Work Order is awaiting review under the new Data Sculptor interaction model
 
 **Pending UI audit**
 
-This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
 
 **To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
 
@@ -556,7 +556,7 @@ This Work Order is awaiting review under the new Data Sculptor interaction model
 
 **Pending UI audit**
 
-This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
 
 **To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
 
@@ -567,7 +567,7 @@ This Work Order is awaiting review under the new Data Sculptor interaction model
 
 **Pending UI audit**
 
-This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
 
 **To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
 
@@ -578,7 +578,7 @@ This Work Order is awaiting review under the new Data Sculptor interaction model
 
 **Pending UI audit**
 
-This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
 
 **To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
 
@@ -589,7 +589,7 @@ This Work Order is awaiting review under the new Data Sculptor interaction model
 
 **Pending UI audit**
 
-This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
 
 **To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
 
@@ -600,7 +600,7 @@ This Work Order is awaiting review under the new Data Sculptor interaction model
 
 **Pending UI audit**
 
-This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
 
 **To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
 
@@ -734,7 +734,7 @@ This feature / utility is awaiting review under the new Data Sculptor interactio
 
 **Pending UI audit**
 
-This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
 
 **To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
 
@@ -745,7 +745,7 @@ This Work Order is awaiting review under the new Data Sculptor interaction model
 
 **Pending UI audit**
 
-This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
 
 **To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
 
@@ -756,7 +756,7 @@ This Work Order is awaiting review under the new Data Sculptor interaction model
 
 **Pending UI audit**
 
-This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
 
 **To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
 
@@ -1010,15 +1010,15 @@ END;
 
 ### AI authoring contract
 
-Read or attach this exact h10 Handbook. Keep data local, ask the analyst for minimal authorized filename, header positions/names, registered Store information and intended output; do not request the entire dataset for authoring. Explain the method, limitations and current documentation status. Produce executable .dsworkflow text only for a documented, qualified operation in the current edition. A draft workflow is a proposal, never a proof. If a feature is Pending UI audit, say that its interface and syntax are awaiting review; ask the analyst to wait for the replacement feature page rather than guessing commands, parameters, GUI steps or example contents. Planned and disabled features must not be represented as executable. Do not infer that the proposed flat grammar is supported. Use the guaranteed structure and validated examples for Select Source and Materialize Columns and Create Filter Mask. For a dependent mask, ask for the exact Store, column alias, comparison, whitespace/case choices and desired output alias; declare the source-producing materialization first if the column is not yet available. For other features, explain the analytical concept in plain language without issuing unqualified DS instructions.
+Read or attach this exact h11 Handbook. Keep data local, ask the analyst for minimal authorized filename, header positions/names, registered Store information and intended output; do not request the entire dataset for authoring. Explain the method, limitations and current documentation status. Produce executable .dsworkflow text only for a documented, qualified operation in the current edition. A draft workflow is a proposal, never a proof. If a feature is Pending UI audit, say that its interface and syntax are awaiting review; ask the analyst to wait for the replacement feature page rather than guessing commands, parameters, GUI steps or example contents. Planned and disabled features must not be represented as executable. Do not infer that the proposed flat grammar is supported. Use the guaranteed structure and validated examples for Select Source and Materialize Columns and Create Filter Mask. For a dependent mask, ask for the exact Store, column alias, comparison, whitespace/case choices and desired output alias; declare the source-producing materialization first if the column is not yet available. For other features, explain the analytical concept in plain language without issuing unqualified DS instructions.
 
-Prompt example: “Use the attached Data Sculptor Handbook h10 for Build 72. Materialize the required source column and create a reusable filter mask. Ask me for exact source filename, header position/name, intended Store alias, comparison mode/operator/values, case and whitespace rules, and mask alias. Write a valid ordered workflow with the current wrapper grammar. Do not invent commands for pending features. Distinguish configuration validity from execution evidence.”
+Prompt example: “Use the attached Data Sculptor Handbook h11 for Build 73. Materialize the required source column and create a reusable filter mask. Ask me for exact source filename, header position/name, intended Store alias, comparison mode/operator/values, case and whitespace rules, and mask alias. Write a valid ordered workflow with the current wrapper grammar. Do not invent commands for pending features. Distinguish configuration validity from execution evidence.”
 
 After opening a generated workflow, review syntax, explicit inputs, execution order, dependency checks and authorizations through Run Workflow. Inspect actual Receipts and outputs. If an error occurs, share only authorized portions of the HELP report and ask the AI to distinguish confirmed checks from possible causes. AI assistance is optional, not the execution engine.
 
 ## Planned capabilities {#roadmap}
 
-The roadmap does not imply that planned features are available today. STATS and GEO remain disabled. DS-TABLE, DS-CHART, DS-REPORT and DS-DASH are planned scientific publication capabilities, not executable commands in Build 72.
+The roadmap does not imply that planned features are available today. Stats & Finance and GEO remain disabled. DS-TABLE, DS-CHART, DS-REPORT and DS-DASH are planned scientific publication capabilities, not executable commands in Build 73.
 
 ### DS-DASH — planned standalone HTML snapshots with full provenance {#ds-dashboard-planned}
 
@@ -1130,7 +1130,7 @@ When assisting with DS-CALC, DS-WORKFLOW or DS-STEPS, choose the simplest suppor
 - **Store:** Registered source and column data representation. **COL / SRID / SMAP:** Column artifacts, source row identities, Store mapping.
 - **HELP:** Structured local diagnostic HTML report for a halted execution when retained.
 - **Directory / Data Story:** Governed catalogue and evidence report. **Show Suitcase:** Physical read-only file/folder list.
-- **Supported:** Documented capability within the stated scope. **Pending UI audit:** Existing feature/utility with unfinished revised documentation, no new runnable instructions. **Partial:** Qualified with limitations. **Planned / Not supported:** Not available in the stated scope.
+- **Supported:** Documented capability within the stated scope. **Pending UI audit:** Disabled manual navigation entry; existing feature/utility with unfinished revised documentation, no new runnable instructions. **Partial:** Qualified with limitations. **Planned / Not supported:** Not available in the stated scope.
 
 ## Verification and documentation version {#verification}
 

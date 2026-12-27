@@ -1,3 +1,7 @@
+# CP042 Build 73 — navigation and audit-status labels
+
+Build 73 revises the manual navigation labels to Data Preparation (CSV), Profiles, Stats & Finance and GEO. Stats & Finance and GEO remain disabled. The 26 remaining pending manual feature/utility entries are visible, disabled, and grouped in their existing categories; the separate planned Windows-1252 CSV conversion remains disabled. Materialization and Create Filter Mask remain the two qualified direct editors. CSV Utilities, Import & Conversion, Directory, Data Story, Workflow and documentation remain accessible according to their existing certification and execution gates. The import category is disclosure-only until a format is qualified. Existing imported workflow semantics and eligible result preview routes are preserved. Handbook and AI Assistance h11 reflect the same state; no analytical kernel or benchmark changes. Prior Build 72 production is retained as the rollback baseline.
+
 # Data Sculptor — public site and LABS app
 
 The public-facing site for **Data Sculptor**, a local-first browser-based analytical workbench built by Red5Sorcery.

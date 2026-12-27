@@ -21,18 +21,18 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:b
 @media(max-width:800px){.layout{grid-template-columns:1fr;gap:16px}}
 @media print{pre,table{color:#111;background:white}h2{break-after:avoid}details{display:block}}
 </style></head>
-<body><header><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div>Data <span>Sculptor</span><div class="release">Red5Sorcery LABS · Build 72</div></div></div><a href="../">Open Data Sculptor</a></header>
+<body><header><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div>Data <span>Sculptor</span><div class="release">Red5Sorcery LABS · Build 73</div></div></div><a href="../">Open Data Sculptor</a></header>
 <div class="layout"><aside aria-label="Handbook navigation"><h2>Handbook</h2><nav>
 <a href="#start">Getting started</a><a href="#governance">Data governance</a><a href="#how-to">How-To Guide</a><a href="#features">Feature Dictionary</a><a href="#language">Technical Reference</a><a href="#working-with-ai">Working with AI</a><a href="#roadmap">Planned capabilities</a><a href="#about">About Data Sculptor</a><a href="#research">R&D &amp; Benchmarks</a><a href="#glossary">Glossary</a><a href="#verification">Verification</a><a href="../ai/">AI Assistance</a>
 </nav><div class="filters"><label for="q">Search handbook</label><input id="q" type="search" placeholder="Search tasks, features, syntax…" autocomplete="off"><label for="status">Support status</label><select id="status"><option value="">All statuses</option><option>Supported</option><option>Pending UI audit</option><option>Partial</option><option>Planned</option><option>Not supported</option></select><button id="clear" type="button">Clear filters</button><div class="results" id="results" role="status" aria-live="polite"></div></div><div id="matches" aria-label="Matching chapters"></div></aside>
 <main><div class="toolbar" aria-label="Handbook formats"><a href="../ai/">AI Assistance</a><a href="DATA-SCULPTOR-HANDBOOK.pdf" download>Download PDF</a><a href="DATA-SCULPTOR-HANDBOOK.md" download>Download Markdown</a><a href="HOW-TO-EXAMPLES.zip" download>Audited examples (ZIP)</a></div>
 <section id="the-data-sculptor-handbook" class="level1">
 <h1>The Data Sculptor Handbook</h1>
-<p><strong>Red5Sorcery Data Sculptor | CP042 Build 72 DS Web production</strong></p>
-<p>Handbook revision: 2026-12-26 h10. One authoritative guide for people and AI.</p>
+<p><strong>Red5Sorcery Data Sculptor | CP042 Build 73 DS Web production</strong></p>
+<p>Handbook revision: 2026-12-26 h11. One authoritative guide for people and AI.</p>
 <section id="start" class="level2">
 <h2>Getting started</h2>
-<p>Build 72 is the current public Data Sculptor application, still in development. The new Work Order interaction model is qualified for Select Source and Materialize Columns and Create Filter Mask; 26 remaining feature/utility pages await audit. Existing legacy screens and operations remain present; a Pending UI audit page does not mean a feature has been removed or is newly implemented. Planned and Not supported denote unavailable functionality, not pending documentation.</p>
+<p>Build 73 is the current public Data Sculptor application, still in development. The new Work Order interaction model is qualified for Select Source and Materialize Columns and Create Filter Mask; 26 remaining feature/utility pages await audit. Pending feature/utility entries remain visible but disabled in manual navigation until their UI audit is complete. Existing qualified legacy execution routes remain unchanged; Pending UI audit is not a new engine availability claim. Planned and Not supported denote unavailable functionality, not pending documentation.</p>
 <p><strong>For people and AI:</strong> Treat this edition as the current authoring contract. Do not use historical Build 68 screen instructions, its example ZIP or older standalone workflow samples to generate instructions for pending features. The earlier h08 edition and examples are retained in the <a href="https://github.com/tarjin/Red5SorceryDataSculptor/tree/archive/production-build68-2026-12-26/app/docs">Build 68 archive</a> for historical reference, not a current authoring authority.</p>
 <p><a href="../">Open Data Sculptor</a> · <a href="../how-it-works/">How Data Sculptor works</a> · <a href="../ai/">AI Assistance</a></p>
 <section id="sovereignty-by-design" class="level3">
@@ -45,8 +45,8 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:b
 <p>The new user model has no Master Work Order concept. Build 72 still uses the temporary Build 70 grammar bridge; existing legacy editors may expose the older internal hierarchy. Do not interpret the proposed flat language as implemented or introduce unqualified syntax.</p>
 </section>
 <section id="build65-navigation" class="level3">
-<h3>Build 72 navigation</h3>
-<p>Workspaces include Personal Suitcases and Run Workflow. The active Suitcase is shown in the left pane. Create Workflow Manually contains Data Preparation (Filtering &amp; Output, Transformations, Data Management, CSV Utilities, Import &amp; Conversion) and Profiles. Directory and Data Story remain distinct. STATS and GEO remain disabled. The visible navigation ends with Documentation and AI Assistance; R&amp;D and benchmarks remain accessible via LABS. The old Manual Work Orders and Data Preparation shortcuts were removed. There is no requirement for a separate manual container in the new direct editor.</p>
+<h3>Build 73 navigation</h3>
+<p>Workspaces include Personal Suitcases and Run Workflow. The active Suitcase is shown in the left pane. Create Workflow Manually contains Data Preparation (CSV), with Filtering &amp; Output, Transformations, Data Management, CSV Utilities, and Import &amp; Conversion; then Profiles, Stats &amp; Finance and GEO. Directory and Data Story remain distinct. Stats &amp; Finance and GEO remain visible but disabled. The planned Stats &amp; Finance branches are Psychology &amp; Social Sciences and Finance; GEO retains its own planned Analytics branch. The 26 remaining pending manual Work Order/utility labels are visible but disabled, including the import format choices; group disclosures remain browsable after certification. Only Select Source and Materialize Columns and Create Filter Mask are enabled for manual authoring. Windows-1252 CSV to UTF-8 remains a disabled planned label. Existing imported workflow execution, Directory and eligible result previews are unchanged. The visible navigation ends with Documentation and AI Assistance; R&amp;D and benchmarks remain accessible via LABS. The old Manual Work Orders and Data Preparation shortcuts were removed. There is no requirement for a separate manual container in the new direct editor.</p>
 </section>
 <section id="guided-materialization-workflow" class="level3">
 <h3>Direct Work Order interaction</h3>
@@ -91,7 +91,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:b
 </section>
 <section id="how-to" class="level2">
 <h2>How-To Guide</h2>
-<p>This is the task index. A task involving a pending feature remains pending even if another step is qualified. The two audited feature pages contain complete step-by-step procedures. Historical how-to IDs remain navigable; stale recipes are not promoted to h10.</p>
+<p>This is the task index. A task involving a pending feature remains pending even if another step is qualified. The two audited feature pages contain complete step-by-step procedures. Historical how-to IDs remain navigable; stale recipes are not promoted to h11.</p>
 <section id="inspect-and-profile" class="level3">
 <h3>Inspect and profile</h3>
 <article class="entry" data-status="Pending UI audit" id="task-inspect-rows"><details><summary><span>Preview rows</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody">
@@ -357,7 +357,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:b
 </section>
 <section id="features" class="level2">
 <h2>Feature Dictionary — Work Order pages</h2>
-<p>Each pending feature below has its own named documentation page and a dedicated PDF page. Pending UI audit refers to the unfinished interaction/documentation review, not the availability status of the old implementation. Planned capabilities remain distinct.</p>
+<p>Each pending feature below has its own named documentation page and a dedicated PDF page. Pending UI audit refers to the unfinished interaction/documentation review; the manual navigation label is disabled until qualified, without removing the old implementation. Planned capabilities remain distinct.</p>
 <section id="filtering-output" class="level3">
 <h3>Filtering &amp; Output</h3>
 <article class="entry" data-status="Supported" id="feature-materialize"><details><summary><span>Select Source and Materialize Columns</span><span class="status supported">Supported</span></summary><div class="entrybody"><a class="feature-page-link" href="features/materialize.html">Open full feature page</a>
@@ -369,7 +369,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:b
 <p><strong>Inputs and configuration:</strong> A currently certified Personal Suitcase, one eligible UTF-8 CSV file, a Work Order Name (defaults to the feature name; editable), a Store Alias (initially the filename; an existing registered source can bind its Store alias), 1–32 original header positions, optional Comments. No column-header renaming here; the separate Data Dictionary feature awaits audit.</p>
 <p><strong>Manual procedure</strong></p>
 <ol type="1">
-<li>In the left pane expand Data Preparation → Filtering &amp; Output → Select Source and Materialize Columns. No new Master Work Order or Add Work Order dialog is needed.</li>
+<li>In the left pane expand Data Preparation (CSV) → Filtering &amp; Output → Select Source and Materialize Columns. No new Master Work Order or Add Work Order dialog is needed.</li>
 <li>Choose the Source CSV. Wait for header and Store inspection; use Inspect Headers if offered. Review the Store Alias, including an inherited read-only alias if present.</li>
 <li>Select columns by checkbox, inclusive 1-based positions or ranges (e.g. 1-3, 12), or case-insensitive Filter column header names. Select Matching and Deselect Matching operate across all matching pages; Selected only and page navigation do not discard selections. Clear Selection clears the entire selection. Select All is available only when the entire source fits the limit. Up to 32 columns can be materialized per Work Order; neither a bulk action nor a range silently truncates. Invalid, reversed, duplicate-overlap or out-of-bounds input must be reviewed; overlaps are deduplicated in original order, invalid ranges block action.</li>
 <li>Review read-only Usage Notes; optionally enter Comments and adjust the name. Check Configuration valid. View Workflow opens a read-only syntax-highlighted definition; Copy Workflow or Export Workflow saves reusable text without materializing. A valid unexecuted draft is not evidence of processing.</li>
@@ -390,7 +390,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:b
 <p><strong>Inputs and configuration:</strong> Certified Personal Suitcase; a registered Store and one materialized Source Column; editable Work Order Name (default Create Filter Mask); Comparison Mode and Operator; required comparison value(s), case sensitivity or exception-code selection where applicable; Whitespace Policy; editable Mask Alias (default source column alias + _Mask); optional Comments. Mask aliases cannot conflict with columns or reserved RID. An existing mask alias is clearly indicated: direct execution asks permission to create a new version without overwriting prior history; cancel leaves existing artifacts unchanged.</p>
 <p><strong>Manual procedure</strong></p>
 <ol type="1">
-<li>Under Data Preparation → Filtering &amp; Output open Create Filter Mask. Select the Store and Source Column. If the source has not been materialized, use Select Source and Materialize Columns first.</li>
+<li>Under Data Preparation (CSV) → Filtering &amp; Output open Create Filter Mask. Select the Store and Source Column. If the source has not been materialized, use Select Source and Materialize Columns first.</li>
 <li>Select Text, Numeric, Date and Time, Blank, or Exception and the appropriate Operator. Enter required comparison values, select Case sensitive for text when necessary, or select one or more reserved exception codes for Exception. Between includes both endpoints. Choose Preserve, Trim leading, Trim trailing or Trim both for boundary whitespace. Date/time inputs use canonical YYYY.MM.DD.HH.mm.ss.SSS; the optional date shortcut with Equals changes to a whole-day inclusive range. Confirm literal and whitespace choices; do not assume arbitrary source dates have been normalized.</li>
 <li>Review the editable Mask Alias and any collision warning. Review Usage Notes; optionally enter Comments. When Configuration valid, View Workflow and Copy Workflow or Export Workflow author a reusable definition without execution.</li>
 <li>Select Create Filter Mask to run explicitly. Review any existing-alias confirmation. Execution displays elapsed time and actual measured progress where available; an unknown total uses an indeterminate bar. Completion reports matched rows / total rows and the committed Receipt.</li>
@@ -402,19 +402,19 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:b
 </div></details></article>
 <article class="entry" data-status="Pending UI audit" id="feature-combine-masks"><details><summary><span>Combine Filter Masks</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody"><a class="feature-page-link" href="features/combine-masks.html">Open full feature page</a>
 <p><strong>Pending UI audit</strong></p>
-<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.</p>
+<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.</p>
 <p><strong>To be finalized</strong> — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.</p>
 <p><strong>AI authoring guidance:</strong> Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.</p>
 </div></details></article>
 <article class="entry" data-status="Pending UI audit" id="feature-filter-text"><details><summary><span>Filter as Text</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody"><a class="feature-page-link" href="features/filter-text.html">Open full feature page</a>
 <p><strong>Pending UI audit</strong></p>
-<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.</p>
+<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.</p>
 <p><strong>To be finalized</strong> — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.</p>
 <p><strong>AI authoring guidance:</strong> Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.</p>
 </div></details></article>
 <article class="entry" data-status="Pending UI audit" id="feature-build-csv"><details><summary><span>Build CSV</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody"><a class="feature-page-link" href="features/build-csv.html">Open full feature page</a>
 <p><strong>Pending UI audit</strong></p>
-<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.</p>
+<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.</p>
 <p><strong>To be finalized</strong> — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.</p>
 <p><strong>AI authoring guidance:</strong> Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.</p>
 </div></details></article>
@@ -429,55 +429,55 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:b
 <h3>Transformations</h3>
 <article class="entry" data-status="Pending UI audit" id="feature-normalize"><details><summary><span>Normalize Date and Time</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody"><a class="feature-page-link" href="features/normalize.html">Open full feature page</a>
 <p><strong>Pending UI audit</strong></p>
-<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.</p>
+<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.</p>
 <p><strong>To be finalized</strong> — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.</p>
 <p><strong>AI authoring guidance:</strong> Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.</p>
 </div></details></article>
 <article class="entry" data-status="Pending UI audit" id="feature-trim"><details><summary><span>Trim Whitespace</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody"><a class="feature-page-link" href="features/trim.html">Open full feature page</a>
 <p><strong>Pending UI audit</strong></p>
-<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.</p>
+<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.</p>
 <p><strong>To be finalized</strong> — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.</p>
 <p><strong>AI authoring guidance:</strong> Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.</p>
 </div></details></article>
 <article class="entry" data-status="Pending UI audit" id="feature-replace-values"><details><summary><span>Replace Values</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody"><a class="feature-page-link" href="features/replace-values.html">Open full feature page</a>
 <p><strong>Pending UI audit</strong></p>
-<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.</p>
+<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.</p>
 <p><strong>To be finalized</strong> — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.</p>
 <p><strong>AI authoring guidance:</strong> Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.</p>
 </div></details></article>
 <article class="entry" data-status="Pending UI audit" id="feature-replace-text"><details><summary><span>Replace Text</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody"><a class="feature-page-link" href="features/replace-text.html">Open full feature page</a>
 <p><strong>Pending UI audit</strong></p>
-<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.</p>
+<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.</p>
 <p><strong>To be finalized</strong> — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.</p>
 <p><strong>AI authoring guidance:</strong> Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.</p>
 </div></details></article>
 <article class="entry" data-status="Pending UI audit" id="feature-letter-case"><details><summary><span>Change Letter Case</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody"><a class="feature-page-link" href="features/letter-case.html">Open full feature page</a>
 <p><strong>Pending UI audit</strong></p>
-<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.</p>
+<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.</p>
 <p><strong>To be finalized</strong> — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.</p>
 <p><strong>AI authoring guidance:</strong> Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.</p>
 </div></details></article>
 <article class="entry" data-status="Pending UI audit" id="feature-merge-columns"><details><summary><span>Merge Columns</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody"><a class="feature-page-link" href="features/merge-columns.html">Open full feature page</a>
 <p><strong>Pending UI audit</strong></p>
-<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.</p>
+<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.</p>
 <p><strong>To be finalized</strong> — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.</p>
 <p><strong>AI authoring guidance:</strong> Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.</p>
 </div></details></article>
 <article class="entry" data-status="Pending UI audit" id="feature-split-columns"><details><summary><span>Split Columns</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody"><a class="feature-page-link" href="features/split-columns.html">Open full feature page</a>
 <p><strong>Pending UI audit</strong></p>
-<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.</p>
+<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.</p>
 <p><strong>To be finalized</strong> — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.</p>
 <p><strong>AI authoring guidance:</strong> Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.</p>
 </div></details></article>
 <article class="entry" data-status="Pending UI audit" id="feature-expand-vector"><details><summary><span>Expand Vector into Columns</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody"><a class="feature-page-link" href="features/expand-vector.html">Open full feature page</a>
 <p><strong>Pending UI audit</strong></p>
-<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.</p>
+<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.</p>
 <p><strong>To be finalized</strong> — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.</p>
 <p><strong>AI authoring guidance:</strong> Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.</p>
 </div></details></article>
 <article class="entry" data-status="Pending UI audit" id="feature-calc"><details><summary><span>Create Calculated Column</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody"><a class="feature-page-link" href="features/calc.html">Open full feature page</a>
 <p><strong>Pending UI audit</strong></p>
-<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.</p>
+<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.</p>
 <p><strong>To be finalized</strong> — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.</p>
 <p><strong>AI authoring guidance:</strong> Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.</p>
 </div></details></article>
@@ -558,19 +558,19 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:b
 <h3>Profiles</h3>
 <article class="entry" data-status="Pending UI audit" id="feature-frequency"><details><summary><span>Frequency Distributions</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody"><a class="feature-page-link" href="features/frequency.html">Open full feature page</a>
 <p><strong>Pending UI audit</strong></p>
-<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.</p>
+<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.</p>
 <p><strong>To be finalized</strong> — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.</p>
 <p><strong>AI authoring guidance:</strong> Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.</p>
 </div></details></article>
 <article class="entry" data-status="Pending UI audit" id="feature-describe"><details><summary><span>Describe Column</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody"><a class="feature-page-link" href="features/describe.html">Open full feature page</a>
 <p><strong>Pending UI audit</strong></p>
-<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.</p>
+<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.</p>
 <p><strong>To be finalized</strong> — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.</p>
 <p><strong>AI authoring guidance:</strong> Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.</p>
 </div></details></article>
 <article class="entry" data-status="Pending UI audit" id="feature-grouped"><details><summary><span>Grouped Describe Column</span><span class="status pending-ui-audit">Pending UI audit</span></summary><div class="entrybody"><a class="feature-page-link" href="features/grouped.html">Open full feature page</a>
 <p><strong>Pending UI audit</strong></p>
-<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.</p>
+<p>This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.</p>
 <p><strong>To be finalized</strong> — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.</p>
 <p><strong>AI authoring guidance:</strong> Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.</p>
 </div></details></article>
@@ -803,14 +803,14 @@ END;</code></pre>
 <h2>Working with AI</h2>
 <section id="ai-authoring-contract" class="level3">
 <h3>AI authoring contract</h3>
-<p>Read or attach this exact h10 Handbook. Keep data local, ask the analyst for minimal authorized filename, header positions/names, registered Store information and intended output; do not request the entire dataset for authoring. Explain the method, limitations and current documentation status. Produce executable .dsworkflow text only for a documented, qualified operation in the current edition. A draft workflow is a proposal, never a proof. If a feature is Pending UI audit, say that its interface and syntax are awaiting review; ask the analyst to wait for the replacement feature page rather than guessing commands, parameters, GUI steps or example contents. Planned and disabled features must not be represented as executable. Do not infer that the proposed flat grammar is supported. Use the guaranteed structure and validated examples for Select Source and Materialize Columns and Create Filter Mask. For a dependent mask, ask for the exact Store, column alias, comparison, whitespace/case choices and desired output alias; declare the source-producing materialization first if the column is not yet available. For other features, explain the analytical concept in plain language without issuing unqualified DS instructions.</p>
-<p>Prompt example: “Use the attached Data Sculptor Handbook h10 for Build 72. Materialize the required source column and create a reusable filter mask. Ask me for exact source filename, header position/name, intended Store alias, comparison mode/operator/values, case and whitespace rules, and mask alias. Write a valid ordered workflow with the current wrapper grammar. Do not invent commands for pending features. Distinguish configuration validity from execution evidence.”</p>
+<p>Read or attach this exact h11 Handbook. Keep data local, ask the analyst for minimal authorized filename, header positions/names, registered Store information and intended output; do not request the entire dataset for authoring. Explain the method, limitations and current documentation status. Produce executable .dsworkflow text only for a documented, qualified operation in the current edition. A draft workflow is a proposal, never a proof. If a feature is Pending UI audit, say that its interface and syntax are awaiting review; ask the analyst to wait for the replacement feature page rather than guessing commands, parameters, GUI steps or example contents. Planned and disabled features must not be represented as executable. Do not infer that the proposed flat grammar is supported. Use the guaranteed structure and validated examples for Select Source and Materialize Columns and Create Filter Mask. For a dependent mask, ask for the exact Store, column alias, comparison, whitespace/case choices and desired output alias; declare the source-producing materialization first if the column is not yet available. For other features, explain the analytical concept in plain language without issuing unqualified DS instructions.</p>
+<p>Prompt example: “Use the attached Data Sculptor Handbook h11 for Build 73. Materialize the required source column and create a reusable filter mask. Ask me for exact source filename, header position/name, intended Store alias, comparison mode/operator/values, case and whitespace rules, and mask alias. Write a valid ordered workflow with the current wrapper grammar. Do not invent commands for pending features. Distinguish configuration validity from execution evidence.”</p>
 <p>After opening a generated workflow, review syntax, explicit inputs, execution order, dependency checks and authorizations through Run Workflow. Inspect actual Receipts and outputs. If an error occurs, share only authorized portions of the HELP report and ask the AI to distinguish confirmed checks from possible causes. AI assistance is optional, not the execution engine.</p>
 </section>
 </section>
 <section id="roadmap" class="level2">
 <h2>Planned capabilities</h2>
-<p>The roadmap does not imply that planned features are available today. STATS and GEO remain disabled. DS-TABLE, DS-CHART, DS-REPORT and DS-DASH are planned scientific publication capabilities, not executable commands in Build 72.</p>
+<p>The roadmap does not imply that planned features are available today. Stats &amp; Finance and GEO remain disabled. DS-TABLE, DS-CHART, DS-REPORT and DS-DASH are planned scientific publication capabilities, not executable commands in Build 73.</p>
 <section id="ds-dashboard-planned" class="level3">
 <h3>DS-DASH — planned standalone HTML snapshots with full provenance</h3>
 <p>DS-DASH is a planned dashboard and infographic publishing module built on the shared DS-REPORT assembly model. Arrange approved DS-TABLE tables and KPIs, DS-CHART SVG figures and human-approved narrative in an original declarative layout with GUI parity and accessible reading order. Publish one self-contained standalone HTML snapshot, with embedded local assets, readable offline without Data Sculptor or a dashboard server. No live connection, automatic refresh or viewer subscription. Any future local interactions must operate only on explicitly approved published aggregates, without exposing suppressed cells, hidden source rows or unsafe differencing. No remote assets, external data fetches or untrusted executable content.</p>
@@ -892,7 +892,7 @@ END;</code></pre>
 <li><strong>Store:</strong> Registered source and column data representation. <strong>COL / SRID / SMAP:</strong> Column artifacts, source row identities, Store mapping.</li>
 <li><strong>HELP:</strong> Structured local diagnostic HTML report for a halted execution when retained.</li>
 <li><strong>Directory / Data Story:</strong> Governed catalogue and evidence report. <strong>Show Suitcase:</strong> Physical read-only file/folder list.</li>
-<li><strong>Supported:</strong> Documented capability within the stated scope. <strong>Pending UI audit:</strong> Existing feature/utility with unfinished revised documentation, no new runnable instructions. <strong>Partial:</strong> Qualified with limitations. <strong>Planned / Not supported:</strong> Not available in the stated scope.</li>
+<li><strong>Supported:</strong> Documented capability within the stated scope. <strong>Pending UI audit:</strong> Disabled manual navigation entry; existing feature/utility with unfinished revised documentation, no new runnable instructions. <strong>Partial:</strong> Qualified with limitations. <strong>Planned / Not supported:</strong> Not available in the stated scope.</li>
 </ul>
 </section>
 <section id="verification" class="level2">
@@ -903,7 +903,7 @@ END;</code></pre>
 </section>
 </section>
 
-<footer>Red5Sorcery Data Sculptor · 2026-12-26 h10 · Handbook search runs locally in your browser.</footer></main></div>
+<footer>Red5Sorcery Data Sculptor · 2026-12-26 h11 · Handbook search runs locally in your browser.</footer></main></div>
 <script>
 "use strict";
 (() => {
