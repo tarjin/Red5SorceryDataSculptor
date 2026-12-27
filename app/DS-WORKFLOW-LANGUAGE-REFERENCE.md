@@ -1,12 +1,12 @@
 # The Data Sculptor Handbook
 
-**Red5Sorcery Data Sculptor | CP042 Build 73 DS Web production**
+**Red5Sorcery Data Sculptor | CP042 Build 74 DS Web production**
 
-Handbook revision: 2026-12-26 h11. One authoritative guide for people and AI.
+Handbook revision: 2026-12-26 h12. One authoritative guide for people and AI.
 
 ## Getting started {#start}
 
-Build 73 is the current public Data Sculptor application, still in development. The new Work Order interaction model is qualified for Select Source and Materialize Columns and Create Filter Mask; 26 remaining feature/utility pages await audit. Pending feature/utility entries remain visible but disabled in manual navigation until their UI audit is complete. Existing qualified legacy execution routes remain unchanged; Pending UI audit is not a new engine availability claim. Planned and Not supported denote unavailable functionality, not pending documentation.
+Build 74 is the current public Data Sculptor application, still in development. The new Work Order interaction model is qualified for Select Source and Materialize Columns and Create Filter Mask; 26 remaining feature/utility pages await audit. Pending feature/utility entries remain visible but disabled in manual navigation until their UI audit is complete. Existing qualified legacy execution routes remain unchanged; Pending UI audit is not a new engine availability claim. Planned and Not supported denote unavailable functionality, not pending documentation.
 
 **For people and AI:** Treat this edition as the current authoring contract. Do not use historical Build 68 screen instructions, its example ZIP or older standalone workflow samples to generate instructions for pending features. The earlier h08 edition and examples are retained in the [Build 68 archive](https://github.com/tarjin/Red5SorceryDataSculptor/tree/archive/production-build68-2026-12-26/app/docs) for historical reference, not a current authoring authority.
 
@@ -22,9 +22,9 @@ A Work Order is one independently configured operation. A .dsworkflow is a plain
 
 The new user model has no Master Work Order concept. Build 72 still uses the temporary Build 70 grammar bridge; existing legacy editors may expose the older internal hierarchy. Do not interpret the proposed flat language as implemented or introduce unqualified syntax.
 
-### Build 73 navigation {#build65-navigation}
+### Build 74 navigation {#build65-navigation}
 
-Workspaces include Personal Suitcases and Run Workflow. The active Suitcase is shown in the left pane. Create Workflow Manually contains Data Preparation (CSV), with Filtering & Output, Transformations, Data Management, CSV Utilities, and Import & Conversion; then Profiles, Stats & Finance and GEO. Directory and Data Story remain distinct. Stats & Finance and GEO remain visible but disabled. The planned Stats & Finance branches are Psychology & Social Sciences and Finance; GEO retains its own planned Analytics branch. The 26 remaining pending manual Work Order/utility labels are visible but disabled, including the import format choices; group disclosures remain browsable after certification. Only Select Source and Materialize Columns and Create Filter Mask are enabled for manual authoring. Windows-1252 CSV to UTF-8 remains a disabled planned label. Existing imported workflow execution, Directory and eligible result previews are unchanged. The visible navigation ends with Documentation and AI Assistance; R&D and benchmarks remain accessible via LABS. The old Manual Work Orders and Data Preparation shortcuts were removed. There is no requirement for a separate manual container in the new direct editor.
+Workspaces include Personal Suitcases and Run Workflow. The active Suitcase is shown in the left pane. Create Workflow Manually contains Data Preparation (CSV), with Filtering & Output, Transformations, Data Management, CSV Utilities, and Import & Conversion; then Profiles, Stats, Finance & Science and GEO. Directory and Data Story remain distinct. Stats, Finance & Science and GEO remain visible but disabled. The planned Stats, Finance & Science branches include Psychology & Social Sciences, Finance, and future Biotechnology & Pharmaceutical Sciences; GEO retains its own planned Analytics branch. These are proposed domain-specific groupings, not available Work Orders or executable commands. The shared numerical and statistical foundation will be qualified incrementally; no pharmaceutical or regulatory suitability is implied. The 26 remaining pending manual Work Order/utility labels are visible but disabled, including the import format choices; group disclosures remain browsable after certification. Only Select Source and Materialize Columns and Create Filter Mask are enabled for manual authoring. Windows-1252 CSV to UTF-8 remains a disabled planned label. Existing imported workflow execution, Directory and eligible result previews are unchanged. The visible navigation ends with Documentation and AI Assistance; R&D and benchmarks remain accessible via LABS. The old Manual Work Orders and Data Preparation shortcuts were removed. There is no requirement for a separate manual container in the new direct editor.
 
 ### Direct Work Order interaction {#guided-materialization-workflow}
 
@@ -67,7 +67,7 @@ Directory (DS-DIRECTORY) is the governed catalogue and annotations; Data Story (
 
 ## How-To Guide {#how-to}
 
-This is the task index. A task involving a pending feature remains pending even if another step is qualified. The two audited feature pages contain complete step-by-step procedures. Historical how-to IDs remain navigable; stale recipes are not promoted to h11.
+This is the task index. A task involving a pending feature remains pending even if another step is qualified. The two audited feature pages contain complete step-by-step procedures. Historical how-to IDs remain navigable; stale recipes are not promoted to h12.
 
 ### Inspect and profile
 
@@ -1010,15 +1010,15 @@ END;
 
 ### AI authoring contract
 
-Read or attach this exact h11 Handbook. Keep data local, ask the analyst for minimal authorized filename, header positions/names, registered Store information and intended output; do not request the entire dataset for authoring. Explain the method, limitations and current documentation status. Produce executable .dsworkflow text only for a documented, qualified operation in the current edition. A draft workflow is a proposal, never a proof. If a feature is Pending UI audit, say that its interface and syntax are awaiting review; ask the analyst to wait for the replacement feature page rather than guessing commands, parameters, GUI steps or example contents. Planned and disabled features must not be represented as executable. Do not infer that the proposed flat grammar is supported. Use the guaranteed structure and validated examples for Select Source and Materialize Columns and Create Filter Mask. For a dependent mask, ask for the exact Store, column alias, comparison, whitespace/case choices and desired output alias; declare the source-producing materialization first if the column is not yet available. For other features, explain the analytical concept in plain language without issuing unqualified DS instructions.
+Read or attach this exact h12 Handbook. Keep data local, ask the analyst for minimal authorized filename, header positions/names, registered Store information and intended output; do not request the entire dataset for authoring. Explain the method, limitations and current documentation status. Produce executable .dsworkflow text only for a documented, qualified operation in the current edition. A draft workflow is a proposal, never a proof. If a feature is Pending UI audit, say that its interface and syntax are awaiting review; ask the analyst to wait for the replacement feature page rather than guessing commands, parameters, GUI steps or example contents. Planned and disabled features must not be represented as executable. Do not infer that the proposed flat grammar is supported. Use the guaranteed structure and validated examples for Select Source and Materialize Columns and Create Filter Mask. For a dependent mask, ask for the exact Store, column alias, comparison, whitespace/case choices and desired output alias; declare the source-producing materialization first if the column is not yet available. For other features, explain the analytical concept in plain language without issuing unqualified DS instructions.
 
-Prompt example: “Use the attached Data Sculptor Handbook h11 for Build 73. Materialize the required source column and create a reusable filter mask. Ask me for exact source filename, header position/name, intended Store alias, comparison mode/operator/values, case and whitespace rules, and mask alias. Write a valid ordered workflow with the current wrapper grammar. Do not invent commands for pending features. Distinguish configuration validity from execution evidence.”
+Prompt example: “Use the attached Data Sculptor Handbook h12 for Build 74. Materialize the required source column and create a reusable filter mask. Ask me for exact source filename, header position/name, intended Store alias, comparison mode/operator/values, case and whitespace rules, and mask alias. Write a valid ordered workflow with the current wrapper grammar. Do not invent commands for pending features. Distinguish configuration validity from execution evidence.”
 
 After opening a generated workflow, review syntax, explicit inputs, execution order, dependency checks and authorizations through Run Workflow. Inspect actual Receipts and outputs. If an error occurs, share only authorized portions of the HELP report and ask the AI to distinguish confirmed checks from possible causes. AI assistance is optional, not the execution engine.
 
 ## Planned capabilities {#roadmap}
 
-The roadmap does not imply that planned features are available today. Stats & Finance and GEO remain disabled. DS-TABLE, DS-CHART, DS-REPORT and DS-DASH are planned scientific publication capabilities, not executable commands in Build 73.
+The roadmap does not imply that planned features are available today. Stats, Finance & Science and GEO remain disabled. DS-TABLE, DS-CHART, DS-REPORT and DS-DASH are planned scientific publication capabilities, not executable commands in Build 74.
 
 ### DS-DASH — planned standalone HTML snapshots with full provenance {#ds-dashboard-planned}
 

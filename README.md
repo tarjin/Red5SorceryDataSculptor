@@ -1,4 +1,8 @@
-# CP042 Build 73 — navigation and audit-status labels
+# CP042 Build 74 — Stats, Finance & Science navigation label
+
+Build 74 renames the disabled Stats & Finance node to Stats, Finance & Science. This is a navigation-label and synchronized h12 Handbook / AI Assistance release only. Psychology & Social Sciences, Finance, and Biotechnology & Pharmaceutical Sciences are planned domain groupings; GEO remains separate and disabled. Build 73’s 26 disabled pending manual feature/utility labels and the two qualified direct Work Orders remain unchanged. No executable feature, numerical kernel, governance schema, workflow language, or benchmark change. Build 73 is preserved as the rollback baseline.
+
+## CP042 Build 73 — historical navigation and audit-status labels
 
 Build 73 revises the manual navigation labels to Data Preparation (CSV), Profiles, Stats & Finance and GEO. Stats & Finance and GEO remain disabled. The 26 remaining pending manual feature/utility entries are visible, disabled, and grouped in their existing categories; the separate planned Windows-1252 CSV conversion remains disabled. Materialization and Create Filter Mask remain the two qualified direct editors. CSV Utilities, Import & Conversion, Directory, Data Story, Workflow and documentation remain accessible according to their existing certification and execution gates. The import category is disclosure-only until a format is qualified. Existing imported workflow semantics and eligible result preview routes are preserved. Handbook and AI Assistance h11 reflect the same state; no analytical kernel or benchmark changes. Prior Build 72 production is retained as the rollback baseline.
 

@@ -1,0 +1,73 @@
+name: Build 74 production package acceptance
+on:
+  push:
+    branches: [release/build74-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify production package and immutable candidate and kernels
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results74-production
+          python3 - <<'PY'
+          import subprocess,pathlib
+          base='f598bdc29086e01dbc609a05aabef966cdc7a986'
+          changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD']).decode().splitlines())
+          fixed={'README.md','index.html','app/index.html','app/README.md','app/SHA256SUMS.txt','app/ai-page.template.html','app/DS-WORKFLOW-LANGUAGE-REFERENCE.md','.github/workflows/build74-production.yml'}
+          assert not [p for p in changed if p not in fixed and not p.startswith(('app/build74/','app/docs/','app/ai/','release74-production/'))],changed
+          for n in ['workflow-ui.js','governance-ui.js','datastory-core.js']:
+              old=pathlib.Path('app/build73',n).read_text().replace('"73-production"','"74-production"')
+              if n=='workflow-ui.js': old=old.replace('Stats & Finance','Stats, Finance & Science')
+              assert pathlib.Path('app/build74',n).read_text()==old,n
+          print('PASS: isolated Build 74 package; unchanged prior modules and kernels; label and release identity only')
+          PY
+          (cd app && grep -E "  (index.html|build74/)" SHA256SUMS.txt | sha256sum -c -) | tee qa-results74-production/asset-integrity.log
+          node release74-production/verify-candidate.cjs | tee qa-results74-production/composition.log
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python app/docs/verify-handbook.py | tee qa-results74-production/handbook.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Public Create Filter Mask browser acceptance
+        run: |
+          set -euo pipefail
+          node release74-production/filter-mask-browser.cjs 2>&1 | tee qa-results74-production/mask-browser.log
+      - name: Public reference materialization regression
+        if: always()
+        run: |
+          set -euo pipefail
+          node release74-production/materialization-browser.cjs 2>&1 | tee qa-results74-production/materialization-browser.log
+      - name: Public workflow outcomes regression
+        if: always()
+        run: |
+          set -euo pipefail
+          node release74-production/workflow-results-browser.cjs 2>&1 | tee qa-results74-production/results-browser.log
+      - name: Handbook examples and AI Assistance browser acceptance
+        if: always()
+        run: |
+          set -euo pipefail
+          node app/docs/handbook-examples-browser.cjs 2>&1 | tee qa-results74-production/handbook-browser.log
+      - name: Verify Frequency offline and reject tampered assets
+        if: always()
+        run: |
+          set -euo pipefail
+          node release74-production/frequency-browser.cjs 2>&1 | tee qa-results74-production/frequency-browser.log
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build74-production-evidence
+          path: qa-results74-production/
+          retention-days: 14

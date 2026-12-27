@@ -12,12 +12,12 @@ const url='http://127.0.0.1:'+server.address().port;
 try{
  b=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  const docs=await b.newContext({viewport:{width:1440,height:900},permissions:['clipboard-read','clipboard-write']});const doc=await docs.newPage();
- await doc.goto(url+'/app/docs/');assert.match(await doc.locator('body').innerText(),/Build 73/);
+ await doc.goto(url+'/app/docs/');assert.match(await doc.locator('body').innerText(),/Build 74/);
  await doc.goto(url+'/app/docs/features/mask.html');assert.equal(await doc.locator('h1').innerText(),'Create Filter Mask');assert.equal(await doc.locator('.status').innerText(),'Supported');assert.match(await doc.locator('article').innerText(),/Preview Result/);
- await doc.goto(url+'/app/ai/');assert.match(await doc.locator('.subtle').innerText(),/h11 · Build 73/);
+ await doc.goto(url+'/app/ai/');assert.match(await doc.locator('.subtle').innerText(),/h12 · Build 74/);
  await doc.locator('#copy-doc').click();await doc.waitForFunction(()=>document.getElementById('copy-status').textContent.length>0);
  assert.equal(await doc.evaluate(()=>navigator.clipboard.readText()),fs.readFileSync(path.join(root,'app/docs/DATA-SCULPTOR-HANDBOOK.md'),'utf8'));
- await docs.close();console.log('PASS: Handbook, qualified feature page, AI clipboard h11 exact source');
+ await docs.close();console.log('PASS: Handbook, qualified feature page, AI clipboard h12 exact source');
  for(const [label,runs,cols,receipts,matches] of [
   ['single',[[names[0]]],2,1,[]],
   ['multiple files',[names.slice(0,2)],4,2,[]],
@@ -31,7 +31,7 @@ try{
  await p.addInitScript(()=>{let folder;const get=async()=>{if(!folder){folder=await(await navigator.storage.getDirectory()).getDirectoryHandle('Handbook example test',{create:true});if(!folder.queryPermission)Object.defineProperty(folder,'queryPermission',{value:async()=> 'granted'});if(!folder.requestPermission)Object.defineProperty(folder,'requestPermission',{value:async()=> 'granted'});}return folder;};window.showDirectoryPicker=get;window.qaPut=async(n,s)=>{const h=await(await get()).getFileHandle(n,{create:true}),w=await h.createWritable();await w.write(s);await w.close();};window.qaFiles=async()=>{const a=[];for await(const n of(await get()).keys())a.push(n);return a.sort()};window.qaRead=async n=>(await(await get()).getFileHandle(n)).getFile().then(f=>f.text());});
  await p.goto(url+'/app/');await p.locator('#ds65-workflow-nav').waitFor({timeout:60000});
  for(const n of ['Example_A.csv','Example_B.csv'])await p.evaluate(([n,s])=>qaPut(n,s),[n,fs.readFileSync(path.join(ex,n),'utf8')]);
- await p.locator('#chooseSuitcase').click();await p.locator('#cp040Purpose').fill('Build 73 Handbook example qualification');await p.locator('#ds47Certifier').fill('Analyst001');await p.locator('#cp040Certify').click();await p.waitForFunction(()=>!document.getElementById('ds65-workflow-nav').disabled,{},{timeout:60000});await p.locator('#ds65-workflow-nav').click();
+ await p.locator('#chooseSuitcase').click();await p.locator('#cp040Purpose').fill('Build 74 Handbook example qualification');await p.locator('#ds47Certifier').fill('Analyst001');await p.locator('#cp040Certify').click();await p.waitForFunction(()=>!document.getElementById('ds65-workflow-nav').disabled,{},{timeout:60000});await p.locator('#ds65-workflow-nav').click();
  for(const files of runs){
   await p.locator('#ds30-file').setInputFiles(files.map(n=>path.join(ex,n)));await p.waitForFunction(()=>!document.getElementById('ds30-run').hidden&&!document.getElementById('ds30-run').disabled,{},{timeout:90000});await p.locator('#ds30-run').click();
   await p.waitForFunction(()=>['completed','failed','stopped','cancelled'].includes(document.getElementById('ds69-monitor').dataset.state)&&!document.getElementById('ds30-unload').disabled,{},{timeout:120000});assert.equal(await p.locator('#ds69-monitor').getAttribute('data-state'),'completed',await p.locator('#ds69-monitor-error').textContent());

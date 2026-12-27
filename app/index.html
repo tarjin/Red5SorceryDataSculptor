@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Sculptor · CP042 Build 73</title><meta name="theme-color" content="#0b0910"><style>:root{color-scheme:dark;background:#0b0910;color:#eee8f4;font:14px/1.5 'Segoe UI',system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center}#status{max-width:min(36rem,calc(100vw - 48px));margin:24px;overflow-wrap:anywhere;text-align:center}.error{color:#ffb5bb}</style></head><body><p id="status" role="status">Opening Build #73…</p><script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Sculptor · CP042 Build 74</title><meta name="theme-color" content="#0b0910"><style>:root{color-scheme:dark;background:#0b0910;color:#eee8f4;font:14px/1.5 'Segoe UI',system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center}#status{max-width:min(36rem,calc(100vw - 48px));margin:24px;overflow-wrap:anywhere;text-align:center}.error{color:#ffb5bb}</style></head><body><p id="status" role="status">Opening Build #74…</p><script>
 "use strict";
 function cp019StreamBridge(bridge,input,wasmBytes){
   let pos=0,tail=new Uint8Array(0);input.validatedBytes=0;input.complete=false;
@@ -551,21 +551,21 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
  runtime=exact(runtime,'s.busy=true;certBusy=true;s.summary="Preparing governed Work Orders…";','ds30ManualStart(r,s);s.busy=true;certBusy=true;s.summary="Preparing governed Work Orders…";');
  runtime=exact(runtime,'p.materializationCommitted=false;p.cleanup=[];','p.materializationCommitted=false;p.ds30ReceiptRetained=false;p.ds30ReceiptFilename=null;p.cleanup=[];');
  runtime=exact(runtime,'maps.add(x.names.MAP.final);j.result=x;p.materializationCommitted=true;','maps.add(x.names.MAP.final);j.result=x;p.materializationCommitted=true;p.ds30CommittedRows=x.rows;');
- // Build 73: certification-first navigation and versioned Certificate presentation.
+ // Build 74: certification-first navigation and versioned Certificate presentation.
  navigationUI=exact(navigationUI,"getting.replaceWith(workflowNav,personal,separator(),prep,analysis,stats,geo,separator(),directory,story,separator(),resources);","getting.replaceWith(personal,workflowNav,separator(),prep,analysis,stats,geo,separator(),directory,story,separator(),resources);");
  navigationUI=exact(navigationUI,"if(view===\"Suitcases\"&&!suitcase&&!cp040Context){view=\"Workflow\";selection=null;}","if(!suitcase){view=\"Suitcases\";selection=null;}");
  governancePatch=exact(governancePatch,"cerName=await allocateAndWriteCER(c.dir,{purpose,zip,...ds47Fields});","cerName=await allocateAndWriteCER(c.dir,{purpose,zip,...ds47Fields,suitcaseName:c.dir.name});");
  governancePatch=exact(governancePatch,"if(verified.certifierId!==ds47Fields.certifierId||","if(verified.suitcaseName!==c.dir.name||verified.certifierId!==ds47Fields.certifierId||");
  navigationUI=exact(navigationUI,'status.hidden=ready&&status.textContent.trim()==="Certified · UTF-8 validation available";','status.hidden=ready&&(status.textContent.trim()===""||status.textContent.trim()==="Certified · UTF-8 validation available");');
  runtime=exact(runtime,"Independent full validation is available in the Workspace.","Independent full validation is available under CSV Utilities.");
- // Build 73: reorganize the inherited controls without altering their route IDs or callbacks.
+ // Build 74: reorganize the inherited controls without altering their route IDs or callbacks.
  navigationUI=exact(navigationUI,'["Data Management",["select","@preview"]]','["Data Management",["@preview"]]');
  navigationUI=exact(navigationUI,'["Filtering & Output",["filtermask","combinemasks","filtertext","buildcsv"]]','["Filtering & Output",["select","filtermask","combinemasks","filtertext","buildcsv"]]');
  navigationUI=exact(navigationUI,'if(label==="Data Management")d.id="ds65-management-group";','if(label==="Data Management")d.id="ds65-management-group";if(label==="Filtering & Output")d.id="ds69-filtering-group";');
  navigationUI=exact(navigationUI,'management.querySelector("summary").after(headers,fingerprint);','management.querySelector("summary").after(headers);find("#ds69-filtering-group").append(fingerprint);headers.textContent="Create/Edit Data Dictionary";');
  navigationUI=exact(navigationUI,'featureExplorer.open=true;$("ds65-management-group").open=true;','featureExplorer.open=true;$("ds69-filtering-group").open=true;');
  governanceUI=exact(governanceUI,'$("crumb").textContent="Personal Suitcase / DS-HEADERS";$("heading").textContent="DS-HEADERS";','$("crumb").textContent="Data Preparation / Data Management";$("heading").textContent="Create/Edit Data Dictionary";');
- // Build 73: observe real native runner phases and counters; no engine or output changes.
+ // Build 74: observe real native runner phases and counters; no engine or output changes.
  runtime=exact(runtime,".replace(tick,\"performance.now()-last>=500\")",".replace(tick,\"performance.now()-last>=100||pos===Math.min(file.size,cap)\")");
  runtime=exact(runtime,"p.lastProgress=now;p.status=detail;p.progress=progress;}","p.lastProgress=now;p.status=detail;p.progress=progress;ds69NativeProgress(p,name,null,null,null,detail);}");
  runtime=exact(runtime,"progress:(phase,pos,total,rows,detail)=>{phaseMark(p,phase,total?pos/total:null,detail||phase+\" · \"+rows.toLocaleString(\"en-US\")+\" rows\");paintProgress(p,i);}","progress:(phase,pos,total,rows,detail)=>{phaseMark(p,phase,total?pos/total:null,detail||phase+\" · \"+rows.toLocaleString(\"en-US\")+\" rows\");ds69NativeProgress(p,phase,pos,total,phase===\"Parsing and writing columns\"?\"source bytes\":phase===\"Writing SRID\"?\"SRID bytes\":phase.startsWith(\"Tier 1 inherited COL \")?\"columns\":null,p.status);paintProgress(p,i);}");
@@ -583,7 +583,7 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
  describeUI=exact(describeUI,"perf.mark(\"Receipt publication\");","ds69NativeProgress(null,\"Retaining execution Receipt\",null,null,null);perf.mark(\"Receipt publication\");");
  replaceUI=exact(replaceUI,"perf.mark(\"Receipt publication\");","ds69NativeProgress(null,\"Retaining execution Receipt\",null,null,null);perf.mark(\"Receipt publication\");");
  shapeUI=exact(shapeUI,"perf.mark(\"Receipt publication\");","ds69NativeProgress(null,\"Retaining execution Receipt\",null,null,null);perf.mark(\"Receipt publication\");");
- // Build 73: cancellation participates only before the native commit boundary.
+ // Build 74: cancellation participates only before the native commit boundary.
  runtime=exact(runtime,'const guard=()=>{if(target!==suitcase||(!lookup(r.node.id)&&!ds30WorkflowRefs.has(r))||!r.node.enabled)throw Error("Suitcase or Work Order changed");};','let ds70Committing=false;const guard=()=>{if(ds70Cancel&&!ds70Committing)throw Error("Materialization stopped by user cancellation");if(target!==suitcase||(!lookup(r.node.id)&&!ds30WorkflowRefs.has(r))||!r.node.enabled)throw Error("Suitcase or Work Order changed");};');
  runtime=exact(runtime,'beginCommit:()=>{phaseMark(p,"Publishing governed Store",null);','beginCommit:()=>{ds70Committing=true;phaseMark(p,"Publishing governed Store",null);');
  const end=runtime.lastIndexOf("})();");
@@ -617,7 +617,7 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
   const candidate=cp027TextOnly(cp020Outer(html).replaceAll("CP042 Build 20","CP042 Build 21")).replaceAll("<title>Data Sculptor · CP042 Build 21","<title>Data Sculptor · CP042 Build 28");
   // Production-only cosmetic footer; the frozen benchmark candidate is unchanged.
   const footerWrite="document.open();document.write(html);document.close();";
-  const decorated=candidate.split(footerWrite).length===2?candidate.replace(footerWrite,()=>"html=html.replace(\"<footer class=\\\"footer\\\">\",\"<footer class=\\\"footer\\\"><span id=\\\"ds-build-label\\\">CP042 · Build 73</span>\");\ndocument.open();document.write(html);document.close();"):candidate;
+  const decorated=candidate.split(footerWrite).length===2?candidate.replace(footerWrite,()=>"html=html.replace(\"<footer class=\\\"footer\\\">\",\"<footer class=\\\"footer\\\"><span id=\\\"ds-build-label\\\">CP042 · Build 74</span>\");\ndocument.open();document.write(html);document.close();"):candidate;
   const assets=await Promise.all([
    ["normalize-core.js","b9b49e254c361b1d8e0826717524f886f26b82d649399640c365318189b6e77a"],
    ["mask-core.js","9481020a075d58b499048ef815fed678c17af86732e14719f4240b0e74ca8c71"],
@@ -626,7 +626,7 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
    ["normalize-ui.js","b7e83b3bc6b41403eaa80384c371a427fb691986195787670f2afa31cddffe43"],
    ["mask-ui.js","3bf85dd082ceec0783dd7c7cf2a42a9deba8eefd6c39997b4d670c0e6c3de5b2"],
    ["build-csv-ui.js","54a64fb708452abe96d7b31f260b02f3562dd76df112030cf915cade71a79b91"],
-   ["workflow-ui.js","4ce1bb4943057c96eea54fa88ce183ddbf82aba93e38cb5d83143612ec7b5b2a"],
+   ["workflow-ui.js","c8613000777262a3102ee223d52c2856cb2f76a545a1432f14be43f15b8fdb35"],
    ["preview-core.js","f692184f549a9499e00a645e2b1451d7a4dec2cc6c33e08fcaf63110da6c4acd"],
    ["preview-ui.js","6669fff5837f8136c19dedb71d6849439a560cf66954bb438e9e4921484f49a5"],
    ["frequency-core.js","ca3d9261f26433166f40542ca18fec4c7329c51f77fca0b13eb0a61628d3c8c3"],
@@ -646,10 +646,10 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
    ["calc-ui.js","93a4223d0767cdd91155c357ba31253e56b63575fa81e44f2d3dbbb3650179e4"],
    ["navigation-ui.js","249e7074ac8e640e19f03aca679b3fdcbdc02c9ceb507fda63fc64772e053c16"],
    ["governance-core.js","28f101f2466dc8a42df1e2510b43b3d71ab0ed7e06a2c3ca08b70d1b4bb16253"],
-   ["governance-ui.js","8e707f7fbd04f5c53dda271251ca085bfb8bae9e28d7d1f5cfa28eac96f917ca"],
+   ["governance-ui.js","2c5a4273c800630c21df63ed8965d58b435350def24467ecd07ea138fd9210a5"],
    ["patch-generated.js","e1ccb563acd9ae37d2dc78c87166bc83c03e01ae7e908600b2254fdd00fce770"],
    ["fingerprint-runtime.js","e6e986771960301f589f5d003d2ee7b8eaf27f50d5b63b2e8c7d8f9a1c9e79c3"],
-   ["datastory-core.js","98a8be21ed28fc02716e3039bf48ebef5059b10d8e3c7c7f47c75e39ea294429"],
+   ["datastory-core.js","700b0679ec704695eb2bbed3f9b04960e5d1c29c60c1d740b758295ed8ac9ff0"],
    ["datastory-ui.js","45b7c950dc796fe0bdf817df462c8e769a94686112c11f332f088d81ccf7d8da"],
    ["directory-core.js","2d4379f7a7d7dccb4a6c578432b9b49378a759c773ca3bf0f41c16e2c4137ceb"],
    ["directory-ui.js","1649f3428d9a6186b6657dffd62fbe9ef1ad4e121f100c8bd5b73ef9d508a023"],
@@ -663,20 +663,20 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
    ["vector-ui.js","8b70c71b4e50c28d1b90974630ceaec16e7e8659939d901395ece2438839ac79"],
    ["letter-case-ui.js","d0caed5fd545ddeaf415d0ff153daa175875a28985e37b1fa7551cbb423673f9"]
   ].map(async ([name,expected])=>{
-   const assetUrl=new URL(["governance-ui.js","datastory-core.js","workflow-ui.js","directory-ui.js","normalize-ui.js","shape-ui.js","build-csv-ui.js","mask-ui.js"].includes(name)?(["governance-ui.js","datastory-core.js","workflow-ui.js"].includes(name)?"/app/build73/":"/app/build71/")+name:["calc-core.js","csv-files-core.js","datastory-core.js","describe-core.js","fingerprint-runtime.js","frequency-core.js","governance-ui.js","grouped-core.js","mask-core.js","normalize-core.js","preview-core.js","replace-core.js","shape-core.js"].includes(name)?"/app/build66/"+name:(["governance-core.js","governance-ui.js","patch-generated.js","fingerprint-runtime.js","datastory-core.js","datastory-ui.js","directory-core.js","directory-ui.js","json-import-core.js","parquet-vendor.js","parquet-import-core.js","hierarchy-import-core.js","parquet-hierarchy-core.js","import-runtime.js","shape-ui.js","workflow-core.js","workflow-ui.js","navigation-ui.js","vector-core.js","vector-ui.js","calc-core.js","letter-case-ui.js"].includes(name)?"/app/"+name:"/candidate/cp042-build46-work-order-navigation/"+name),location.href);
+   const assetUrl=new URL(["governance-ui.js","datastory-core.js","workflow-ui.js","directory-ui.js","normalize-ui.js","shape-ui.js","build-csv-ui.js","mask-ui.js"].includes(name)?(["governance-ui.js","datastory-core.js","workflow-ui.js"].includes(name)?"/app/build74/":"/app/build71/")+name:["calc-core.js","csv-files-core.js","datastory-core.js","describe-core.js","fingerprint-runtime.js","frequency-core.js","governance-ui.js","grouped-core.js","mask-core.js","normalize-core.js","preview-core.js","replace-core.js","shape-core.js"].includes(name)?"/app/build66/"+name:(["governance-core.js","governance-ui.js","patch-generated.js","fingerprint-runtime.js","datastory-core.js","datastory-ui.js","directory-core.js","directory-ui.js","json-import-core.js","parquet-vendor.js","parquet-import-core.js","hierarchy-import-core.js","parquet-hierarchy-core.js","import-runtime.js","shape-ui.js","workflow-core.js","workflow-ui.js","navigation-ui.js","vector-core.js","vector-ui.js","calc-core.js","letter-case-ui.js"].includes(name)?"/app/"+name:"/candidate/cp042-build46-work-order-navigation/"+name),location.href);
    assetUrl.searchParams.set("sha256",expected);
    const r=await fetch(assetUrl,{cache:"no-store"});
-   if(!r.ok)throw Error("Build 73 workflow asset unavailable: "+name);
+   if(!r.ok)throw Error("Build 74 workflow asset unavailable: "+name);
    const bytes=await r.arrayBuffer();
    const actual=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
-   if(actual!==expected)throw Error("Build 73 workflow asset fingerprint mismatch: "+name);
+   if(actual!==expected)throw Error("Build 74 workflow asset fingerprint mismatch: "+name);
    return new TextDecoder("utf-8",{fatal:true}).decode(bytes);
   }));
-  const workflow=cp030WorkflowOuter(decorated,...assets).replaceAll("<title>Data Sculptor · CP042 Build 28","<title>Data Sculptor · CP042 Build 73");
+  const workflow=cp030WorkflowOuter(decorated,...assets).replaceAll("<title>Data Sculptor · CP042 Build 28","<title>Data Sculptor · CP042 Build 74");
   // Current release announcement; all frozen engine and benchmark assets remain unmodified.
-  const announcementWrite="const ds64PriorNotice=\"<summary>Preliminary benchmarks · December 3, 2026</summary><p class=\\\"muted small\\\">Data Sculptor CP036 validated and materialized all 16 columns of a 7.25 GB Statistics Canada CSV (29,014,718 rows) in approximately 3 minutes 26 seconds on an Intel N100 computer with 16 GB RAM. Preliminary comparison with native Polars found a substantially lower sampled incremental private resident memory footprint for the Edge process group, while Polars completed the workload faster. These are workload-specific findings; further validation is ongoing. <a href=\\\"/investors/#benchmarks\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\" style=\\\"color:#c4a0ff;text-decoration:underline\\\">View preliminary benchmark results and methodology notes</a>.</p></details>\";\nconst ds64CurrentNotice=\"<summary>Build 73 · In development</summary><p class=\\\"muted small\\\"><strong>Data Sculptor Build 73 is still in development.</strong> Our focus is improving the user interaction model and updating the documentation to match it.</p></details>\";\nif(html.split(ds64PriorNotice).length===2){html=html.replace(ds64PriorNotice,()=>ds64CurrentNotice);}else{console.warn('Build 73 announcement anchor unavailable');}\n"+footerWrite;
+  const announcementWrite="const ds64PriorNotice=\"<summary>Preliminary benchmarks · December 3, 2026</summary><p class=\\\"muted small\\\">Data Sculptor CP036 validated and materialized all 16 columns of a 7.25 GB Statistics Canada CSV (29,014,718 rows) in approximately 3 minutes 26 seconds on an Intel N100 computer with 16 GB RAM. Preliminary comparison with native Polars found a substantially lower sampled incremental private resident memory footprint for the Edge process group, while Polars completed the workload faster. These are workload-specific findings; further validation is ongoing. <a href=\\\"/investors/#benchmarks\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\" style=\\\"color:#c4a0ff;text-decoration:underline\\\">View preliminary benchmark results and methodology notes</a>.</p></details>\";\nconst ds64CurrentNotice=\"<summary>Build 74 · In development</summary><p class=\\\"muted small\\\"><strong>Data Sculptor Build 74 is still in development.</strong> Our focus is improving the user interaction model and updating the documentation to match it.</p></details>\";\nif(html.split(ds64PriorNotice).length===2){html=html.replace(ds64PriorNotice,()=>ds64CurrentNotice);}else{console.warn('Build 74 announcement anchor unavailable');}\n"+footerWrite;
   const production=workflow.split(footerWrite).length===2?workflow.replace(footerWrite,()=>announcementWrite):workflow;
   document.open();document.write(production);document.close();
- }catch(e){status.className="error";status.setAttribute("role","alert");status.textContent="Build 73 refused to start: "+e.message;}
+ }catch(e){status.className="error";status.setAttribute("role","alert");status.textContent="Build 74 refused to start: "+e.message;}
 })();
 </script></body></html>
