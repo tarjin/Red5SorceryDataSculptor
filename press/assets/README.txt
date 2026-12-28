@@ -1,5 +1,6 @@
 Red5Sorcery Data Sculptor — official media assets
 December 27, 2026
+Developed in Halifax & Dartmouth, Nova Scotia, Canada.
 
 The JPGs are actual public browser captures from the current Build 74 LABS application, its public governance explanation and the published LABS provisional benchmark standings.
 - suitcases.jpg: initial Personal Suitcases workspace, no folder selected.
