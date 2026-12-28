@@ -670,7 +670,15 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
    const bytes=await r.arrayBuffer();
    const actual=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
    if(actual!==expected)throw Error("Build 74 workflow asset fingerprint mismatch: "+name);
-   return new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+   let source=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+   // Production-only public media links; preserve every pinned historical asset.
+   if(name==="navigation-ui.js"){
+    const mediaAnchor="<button type=\"button\" id=\"ds67-credits-open\">Credits</button>";
+    const styleAnchor="#ds64-menu button{text-align:left;width:100%;white-space:nowrap}";
+    if(source.split(mediaAnchor).length!==2||source.split(styleAnchor).length!==2)throw Error("Build 74 media navigation anchor unavailable");
+    source=source.replace(mediaAnchor,()=>mediaAnchor+"<a class=\"ds74-press-link\" href=\"https://www.linkedin.com/in/red5sorcery/\" target=\"_blank\" rel=\"noopener noreferrer\">Inquiries</a><a class=\"ds74-press-link\" href=\"/press/\" target=\"_blank\" rel=\"noopener noreferrer\">Press &amp; Media Kit</a>").replace(styleAnchor,()=>"#ds64-menu button{text-align:left;width:100%;white-space:nowrap}\n    #ds64-menu a.ds74-press-link{display:block;text-align:left;width:100%;white-space:nowrap;padding:8px 13px;border:1px solid var(--line);border-radius:7px;background:var(--raised);color:var(--text);font:inherit;font-weight:600;text-decoration:none;box-sizing:border-box}\n    #ds64-menu a.ds74-press-link:hover{border-color:var(--purple);background:#30213e}\n    #ds64-menu a.ds74-press-link:focus-visible{outline:2px solid var(--purple);outline-offset:2px}");
+   }
+   return source;
   }));
   const workflow=cp030WorkflowOuter(decorated,...assets).replaceAll("<title>Data Sculptor · CP042 Build 28","<title>Data Sculptor · CP042 Build 74");
   // Current release announcement; all frozen engine and benchmark assets remain unmodified.
