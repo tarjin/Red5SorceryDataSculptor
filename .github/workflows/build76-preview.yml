@@ -1,0 +1,63 @@
+name: Build 76 fingerprint navigation candidate acceptance
+on:
+  push:
+    branches: [preview/build76-fingerprint-navigation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [navigation, regression]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify immutable Production, candidate assets and pinned runtime
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results76-preview
+          git diff --exit-code 2a7ee5fb5213d9750b1c52593382408a25c764ca HEAD -- app index.html candidate/cp042-build28 candidate/cp042-build75-combine-filter-masks
+          python - <<'PY'
+          from pathlib import Path
+          d=Path('candidate/cp042-build76-fingerprint-navigation')
+          for n in ['workflow-ui.js','governance-ui.js','datastory-core.js']:
+              assert (d/n).read_text()==(Path('app/build75')/n).read_text().replace('75-production','76-preview'),n
+          assert not (d/'workflow-core.js').exists() and not (d/'mask-ui.js').exists()
+          print('PASS: candidate adapters differ only in release identity; fingerprint navigation is a launcher-only change')
+          PY
+          node release76-preview/verify-candidate.cjs
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Exact navigation inventory and materialization
+        if: matrix.suite == 'navigation'
+        run: |
+          set -euo pipefail
+          node release76-preview/materialization-browser.cjs 2>&1 | tee qa-results76-preview/navigation.log
+      - name: Combine five masks
+        if: matrix.suite == 'navigation' && always()
+        run: |
+          set -euo pipefail
+          node release76-preview/combine-browser.cjs 2>&1 | tee qa-results76-preview/combine.log
+      - name: Create Filter Mask and workflow results regressions
+        if: matrix.suite == 'regression'
+        run: |
+          set -euo pipefail
+          node release76-preview/filter-mask-browser.cjs 2>&1 | tee qa-results76-preview/mask.log
+          node release76-preview/workflow-results-browser.cjs 2>&1 | tee qa-results76-preview/workflow.log
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build76-preview-${{ matrix.suite }}-evidence
+          path: qa-results76-preview/
+          retention-days: 14
