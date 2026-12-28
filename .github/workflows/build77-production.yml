@@ -1,0 +1,78 @@
+name: Build 77 production package acceptance
+on:
+  push:
+    branches: [release/build77-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [navigation, regression, documentation]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify Production package, approved candidate and frozen kernels
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results77-production
+          python - <<'PY'
+          import subprocess,pathlib
+          base='0ad821787ae99b7054453f3ad247c510f942fbae'
+          changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD']).decode().splitlines())
+          fixed={'README.md','index.html','app/index.html','app/README.md','app/SHA256SUMS.txt','app/ai-page.template.html','app/DS-WORKFLOW-LANGUAGE-REFERENCE.md','.github/workflows/build77-production.yml'}
+          assert not [p for p in changed if p not in fixed and not p.startswith(('app/build77/','app/docs/','app/ai/','release77-production/'))],changed
+          for n in ['workflow-ui.js','governance-ui.js','datastory-core.js']:
+              assert pathlib.Path('app/build77',n).read_text()==pathlib.Path('candidate/cp042-build77-retire-filter-text',n).read_text().replace('77-preview','77-production'),n
+          assert not [p for p in changed if p.endswith('.dsworkflow')],changed
+          print('PASS: production-labelled adapters match approved candidate except release identity; all workflow examples and prior kernels unchanged')
+          PY
+          (cd app && grep -E '  (index.html|build77/)' SHA256SUMS.txt | sha256sum -c -)
+          node release77-production/verify-candidate.cjs
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Exact navigation inventory and materialization
+        if: matrix.suite == 'navigation'
+        run: |
+          set -euo pipefail
+          node release77-production/materialization-browser.cjs 2>&1 | tee qa-results77-production/navigation.log
+      - name: Combine Filter Masks
+        if: matrix.suite == 'navigation'
+        run: |
+          set -euo pipefail
+          node release77-production/combine-browser.cjs 2>&1 | tee qa-results77-production/combine.log
+      - name: Create Filter Mask and workflow results regressions
+        if: matrix.suite == 'regression'
+        run: |
+          set -euo pipefail
+          node release77-production/filter-mask-browser.cjs 2>&1 | tee qa-results77-production/mask.log
+          node release77-production/workflow-results-browser.cjs 2>&1 | tee qa-results77-production/workflow.log
+      - name: Frequency offline and asset tamper regression
+        if: matrix.suite == 'regression'
+        run: |
+          set -euo pipefail
+          node release77-production/frequency-browser.cjs 2>&1 | tee qa-results77-production/frequency.log
+      - name: Handbook and AI Assistance integrity and examples
+        if: matrix.suite == 'documentation'
+        run: |
+          set -euo pipefail
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python app/docs/verify-handbook.py | tee qa-results77-production/handbook-integrity.log
+          node app/docs/handbook-examples-browser.cjs 2>&1 | tee qa-results77-production/handbook-browser.log
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build77-production-${{ matrix.suite }}-evidence
+          path: qa-results77-production/
+          retention-days: 14

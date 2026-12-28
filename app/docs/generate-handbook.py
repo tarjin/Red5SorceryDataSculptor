@@ -23,9 +23,9 @@ def main(target):
     # All three renderers use the exact source bytes, without smart-quote conversion.
     fragment=subprocess.check_output(["pandoc","--from=markdown-smart","--to=html5","--section-divs","--no-highlight","--wrap=none"],input=raw).decode()
     tasks=rows(docs/"how-to.tsv");features=rows(docs/"features.tsv")
-    assert len(tasks)==75 and len(features)==46
+    assert len(tasks)==75 and len(features)==45
     pending={r["id"] for r in features if r["status"]=="Pending UI audit"}
-    assert len(pending)==25
+    assert len(pending)==24
     feature_fragments={}
     entries={**{"task-"+r["id"]:(r["task"],r["status"]) for r in tasks},**{"feature-"+r["id"]:(r["name"],r["status"]) for r in features}}
     seen=set()

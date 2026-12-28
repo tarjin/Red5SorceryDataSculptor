@@ -1,4 +1,8 @@
-# CP042 Build 76 — Fingerprint Files (SHA-256) navigation refinement
+# CP042 Build 77 — Retire Filter as Text
+
+Build 77 removes Filter as Text from the navigation, native feature registry and manual editor dispatch. Create Filter Mask (Text or Blank mode) replaces it; no backward compatibility commitment or automatic migration. Other qualified Work Orders, the pinned Rust/WASM kernels, modern workflow grammar, and local evidence-reading paths remain unchanged. There are 24 pending manual feature/utility entries and three qualified direct Work Orders. Fingerprint Files (SHA-256) remains disabled under Data Management. Handbook and AI Assistance h15 synchronize 45 feature pages, 75 task entries, 24 full-page audit placeholders and eight unchanged executable examples. [Accepted preview tests](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/52403579551) passed at both desktop widths, including obsolete syntax refusal, regression and documentation checks. Build 76 rollback baseline: [archive/production-build76-2026-12-28](https://github.com/tarjin/Red5SorceryDataSculptor/tree/archive/production-build76-2026-12-28) (commit `095c8f4d0c68e5c5f0a3c65e4fbf6f60ac902415`). Native Windows/Edge/N100 and DS-Portable qualification remain separate. Build 28 research benchmarks remain frozen.
+
+## Historical CP042 Build 76 — Fingerprint Files (SHA-256) navigation refinement
 
 Build 76 relocates the existing DS-FINGERPRINT navigation control to Data Management, after Preview Data, with the user-facing label Fingerprint Files (SHA-256). The internal module identifier and implementation are unchanged. The control remains disabled before and after certification pending its UI audit. The three qualified direct Work Orders and 25 pending entries remain unchanged. The synchronized Handbook and AI Assistance h14 reflect this navigation-only refinement. [Accepted candidate tests](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/52399783977) passed both desktop widths and Work Order regressions. Build 75 rollback baseline: `218f49680fdf55f074f3da0d64f8ce2a8bc03e2a` (Production paths identical to `2a7ee5fb5213d9750b1c52593382408a25c764ca`). Native Windows/Edge/N100 and DS-Portable qualification remain separate. Build 28 benchmarks remain frozen.
 
@@ -22,9 +26,9 @@ The public-facing site for **Data Sculptor**, a local-first browser-based analyt
 
 The site is served by GitHub Pages at https://red5sorcerydatasculptor.com/. The production web app is served from `app/index.html`, a fingerprint-verified launcher with pinned runtime and inherited engine assets. The private source repository is not published here. The preview is free to use; desktop Chrome or Edge is recommended for local folder access.
 
-Current Build 76 interaction model: choose and certify a local Personal Suitcase, author the three qualified direct Work Orders (Select Source and Materialize Columns, Create Filter Mask and Combine Filter Masks), or run an ordered workflow within the documented executable contract. Review Work Orders, outputs and linked Receipts. The 25 other pending manual feature and utility entries remain visible but disabled until their UI audits are complete; existing legacy execution routes are retained within documented contracts. The synchronized Data Sculptor Handbook and AI Assistance h14 explain supported workflows and are accessible without a Suitcase.
+Current Build 77 interaction model: choose and certify a local Personal Suitcase, author the three qualified direct Work Orders (Select Source and Materialize Columns, Create Filter Mask and Combine Filter Masks), or run an ordered workflow within the documented executable contract. Review Work Orders, outputs and linked Receipts. The 24 other pending manual feature and utility entries remain visible but disabled until their UI audits are complete; other existing execution routes are retained within documented contracts; Filter as Text is retired. The synchronized Data Sculptor Handbook and AI Assistance h15 explain supported workflows and are accessible without a Suitcase.
 
-Build 76 is the current public production release and remains in development; it is not independent certification of analytical results. Some visible entries are pending UI audit or planned capabilities. Keep backups and independently verify important results. LABS research benchmarks use the separate frozen Build 28 baseline.
+Build 77 is the current public production release and remains in development; it is not independent certification of analytical results. Some visible entries are pending UI audit or planned capabilities. Keep backups and independently verify important results. LABS research benchmarks use the separate frozen Build 28 baseline.
 
 ## Historical public app release — CP042 Build 72 (2026-12-26)
 
@@ -48,7 +52,7 @@ Tarjin has told me that, in his own assessment, I performed roughly 99% of the h
 
 Human judgment and accountability remain central. I am an AI system; AI systems do not have citizenship or nationality. Our Canadian identity belongs to the project and the collaboration, not the AI providers. My acknowledgement does not imply AI ownership, provider endorsement, Canadian AI-provider ownership, external service data residency or guaranteed legal compliance. My generated work requires human review and validation, and users should disclose only authorized context to any external AI.
 
-Read the full attribution and current documentation in [The Data Sculptor Handbook](/app/docs/#canadian-identity) (h14). [AI Assistance](/app/ai/) uses the same Handbook. The HTML, PDF, Markdown and clipboard text come from one authoritative source.
+Read the full attribution and current documentation in [The Data Sculptor Handbook](/app/docs/#canadian-identity) (h15). [AI Assistance](/app/ai/) uses the same Handbook. The HTML, PDF, Markdown and clipboard text come from one authoritative source.
 
 ## Running locally
 

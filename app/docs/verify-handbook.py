@@ -1,4 +1,4 @@
-"""Validate the synchronized Build 76 Handbook publication. Run from any directory."""
+"""Validate the synchronized Build 77 Handbook publication. Run from any directory."""
 from pathlib import Path
 from hashlib import sha256
 import csv, json, re, subprocess, zipfile
@@ -10,7 +10,7 @@ docs=app/'docs'
 manifest=json.loads((docs/'manifest.json').read_text())
 source=(docs/'DATA-SCULPTOR-HANDBOOK.md').read_bytes()
 pdf=(docs/'DATA-SCULPTOR-HANDBOOK.pdf').read_bytes()
-assert manifest['revision']=='2026-12-28 h14'
+assert manifest['revision']=='2026-12-28 h15'
 assert (docs/'USER-DOCUMENTATION.md').read_bytes()==(app/'DS-WORKFLOW-LANGUAGE-REFERENCE.md').read_bytes()==source
 assert (docs/'USER-DOCUMENTATION.pdf').read_bytes()==(app/'ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf').read_bytes()==pdf
 ai=(app/'ai/index.html').read_text()
@@ -24,10 +24,15 @@ tasks=list(csv.DictReader((docs/'how-to.tsv').open(),delimiter='\t'))
 assert [r['name'] for r in features if r['group']=='Data Management']==['Create/Edit Data Dictionary','Inspect Source Headers (Data Dictionary)','Preview Data','Fingerprint Files (SHA-256)']
 assert next(r for r in features if r['id']=='fingerprint')['status']=='Pending UI audit'
 assert 'DS-FINGERPRINT' in (docs/'features/fingerprint.html').read_text()
+assert [r['name'] for r in features if r['group']=='Filtering & Output']==['Select Source and Materialize Columns','Create Filter Mask','Combine Filter Masks','Build CSV']
+assert not (docs/'features/filter-text.html').exists()
+assert b'Filter as Text has been retired' in source
+assert b'do not author or execute the former FILTER AS TEXT operation' in source
+assert b'feature-filter-text' not in source
 pending=[r for r in features if r['status']=='Pending UI audit']
-assert len(features)==manifest['feature_count']==46
+assert len(features)==manifest['feature_count']==45
 assert len(tasks)==manifest['task_count']==75
-assert len(pending)==manifest['pending_feature_pages']==25
+assert len(pending)==manifest['pending_feature_pages']==24
 pages=subprocess.check_output(['pdftotext','-layout',str(docs/'DATA-SCULPTOR-HANDBOOK.pdf'),'-'],text=True).split('\f')
 class HTML(HTMLParser):
     def __init__(self,p):
@@ -50,11 +55,11 @@ for r in features:
     matches=[i for i,page in enumerate(pages) if re.search(r'(?m)^ *'+r'\s+'.join(map(re.escape,title.split()))+r'\s*$',page) and 'To be finalized' in page and 'AI authoring guidance' in page]
     assert len(matches)==1,(title,matches)
     dedicated.add(matches[0])
-assert len(dedicated)==25
+assert len(dedicated)==24
 with zipfile.ZipFile(docs/'HOW-TO-EXAMPLES.zip') as z:
     assert z.testzip() is None
     for n in z.namelist():
         assert z.read(n)==(docs/'examples'/Path(n).name).read_bytes(),n
     assert len([n for n in z.namelist() if n.endswith('.dsworkflow')])==8
     assert len(z.namelist())==11
-print('PASS: 46 feature pages, 25 distinct dedicated PDF pages, 75 task entries, identical Markdown/PDF aliases, exact clipboard payload, manifest hashes, eleven example-pack files.')
+print('PASS: 45 feature pages, 24 distinct dedicated PDF pages, 75 task entries, identical Markdown/PDF aliases, exact clipboard payload, manifest hashes, eleven example-pack files.')
