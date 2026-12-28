@@ -1,0 +1,75 @@
+name: Build 77 retired Filter as Text candidate acceptance
+on:
+  push:
+    branches: [preview/build77-retire-filter-text]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [navigation, regression, documentation]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify immutable Production, candidate assets and pinned runtime
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results77-preview
+          git diff --exit-code 095c8f4d0c68e5c5f0a3c65e4fbf6f60ac902415 HEAD -- app index.html candidate/cp042-build28 candidate/cp042-build75-combine-filter-masks candidate/cp042-build76-fingerprint-navigation
+          python - <<'PY'
+          from pathlib import Path
+          d=Path('candidate/cp042-build77-retire-filter-text')
+          for n in ['workflow-ui.js','governance-ui.js','datastory-core.js']:
+              expected=(Path('app/build76')/n).read_text().replace('76-production','77-preview')
+              if n=='workflow-ui.js':
+                  expected=expected.replace('filtertext:"filter-text",buildcsv:"build-csv",','buildcsv:"build-csv",').replace('pending.size!==25','pending.size!==24')
+              assert (d/n).read_text()==expected,n
+          assert not (d/'workflow-core.js').exists() and not (d/'mask-ui.js').exists()
+          for p in (d/'docs/examples').glob('*.dsworkflow'):
+              assert p.read_bytes()==(Path('app/docs/examples')/p.name).read_bytes(),p
+          print('PASS: three qualified editors and all workflow examples use the pinned Build 76 runtime and unchanged Build 75 grammar')
+          PY
+          node release77-preview/verify-candidate.cjs
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Exact navigation inventory and materialization
+        if: matrix.suite == 'navigation'
+        run: |
+          set -euo pipefail
+          node release77-preview/materialization-browser.cjs 2>&1 | tee qa-results77-preview/navigation.log
+      - name: Combine five masks
+        if: matrix.suite == 'navigation'
+        run: |
+          set -euo pipefail
+          node release77-preview/combine-browser.cjs 2>&1 | tee qa-results77-preview/combine.log
+      - name: Create Filter Mask and workflow results regressions
+        if: matrix.suite == 'regression'
+        run: |
+          set -euo pipefail
+          node release77-preview/filter-mask-browser.cjs 2>&1 | tee qa-results77-preview/mask.log
+          node release77-preview/workflow-results-browser.cjs 2>&1 | tee qa-results77-preview/workflow.log
+      - name: Handbook and AI Assistance integrity and examples
+        if: matrix.suite == 'documentation'
+        run: |
+          set -euo pipefail
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python release77-preview/verify-handbook.py | tee qa-results77-preview/handbook-integrity.log
+          node release77-preview/handbook-examples-browser.cjs 2>&1 | tee qa-results77-preview/handbook-browser.log
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build77-preview-${{ matrix.suite }}-evidence
+          path: qa-results77-preview/
+          retention-days: 14

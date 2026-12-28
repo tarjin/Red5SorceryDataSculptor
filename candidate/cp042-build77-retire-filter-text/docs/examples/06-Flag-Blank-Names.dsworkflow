@@ -1,0 +1,17 @@
+REQUIRES
+    STORE 'Example_A.csv';
+
+BEGIN
+    EXECUTE 'Workflow definition';
+END;
+
+MASTER WORK ORDER 'Workflow definition';
+BEGIN
+    EXECUTE 'Flag blank names';
+END;
+
+WORK ORDER 'Flag blank names';
+BEGIN
+    USE STORE 'Example_A.csv';
+    FILTER BLANK COLUMN 'Name' IS_BLANK AS 'Name_Blank_Mask' WHITESPACE PRESERVE;
+END;
