@@ -1,4 +1,4 @@
-let ds71FinalizeMaterialization=()=>{},ds72FinalizeFilterMask=()=>{},ds75FinalizeCombineMasks=()=>{};
+let ds71FinalizeMaterialization=()=>{},ds72FinalizeFilterMask=()=>{},ds75FinalizeCombineMasks=()=>{},ds78FinalizeBuildCsv=()=>{};
 let ds71FinalizeSuitcaseFiles=()=>{},ds71SyncSuitcaseFiles=()=>{};
 // Build 70 plan and local HELP renderer. Existing native operation kernels remain unchanged.
 let ds70Cancel=false,ds70AuthorizedRun=false;
@@ -2145,6 +2145,122 @@ ds75FinalizeCombineMasks=()=>{
   render=function(...args){const result=inheritedRender(...args);if(view===routeView){$('viewstatus').hidden=true;button.setAttribute('aria-current','true');$('ds46-master').hidden=true;$('ds46-jump-orders').hidden=true;$('ds46-jump-features').hidden=true}return result};
 };
 
+// Build 78: standalone governed CSV projection; one optional pre-existing mask.
+ds78FinalizeBuildCsv=()=>{
+  const routeView='DS78 Direct Build CSV',featureName='Build CSV';
+  const button=document.querySelector('[data-ds46-feature="buildcsv"]');
+  if(!button)throw Error('Build CSV navigation anchor missing');
+  let session=null,executing=false;
+  const blocked=()=>executing||busy||reading||choosing||lock()||validation?.phase==='checking';
+  const by=id=>document.getElementById('ds78-'+id);
+  const mapFor=d=>ds33Currents().find(m=>m.store===d.store);
+  const option=(v,t,selected)=>'<option value="'+esc(v)+'"'+(v===selected?' selected':'')+'>'+esc(t)+'</option>';
+  const colsFor=d=>(mapFor(d)?.rows||[]).filter(cp032IsCol);
+  const matches=d=>colsFor(d).filter(row=>row[6].toLocaleLowerCase().includes(d.search.toLocaleLowerCase()));
+  function draft(){
+    if(session?.target!==suitcase)session={target:suitcase,store:'',search:'',mask:'',filtered:false,ref:{kind:'procedure',order:{name:'Build CSV workflow'},node:{id:newUuidV4(),fxId:'buildcsv',name:featureName,notes:'',enabled:true}},previous:null,notice:''};
+    return session;
+  }
+  function config(d){
+    if(!certified())throw Error('Certify the active Suitcase.');
+    const map=mapFor(d),p=ds33State(d.ref);
+    if(!map)throw Error('Choose an available Store.');
+    if(d.filtered&&!d.mask)throw Error('Select one compatible filter mask.');
+    p.map=map.name;p.expr=d.filtered?ds33Core.quote(d.mask):'';
+    ds30.name(d.ref.node.name);
+    const model=ds33Model(d.ref);ds33Draft(d.ref);
+    const master=ds30.key(model.name)==='workflow definition'?'Build CSV workflow':'Workflow definition';
+    return {model,text:ds30.serialize({main:[master],procedures:[{name:master,calls:[model.name]}],subprocedures:[model]})};
+  }
+  function paint(d){
+    const p=ds33State(d.ref);let valid=null,error='';
+    try{valid=config(d)}catch(e){error=e.message}
+    const found=matches(d),chosen=new Set(p.chosen),unselected=found.filter(row=>!chosen.has(row[7]));
+    by('count').textContent=p.chosen.length+' / 32 selected';
+    by('matches').textContent=found.length+' matching columns';
+    by('all').disabled=blocked()||!unselected.length||p.chosen.length+unselected.length>32;
+    by('clear').disabled=blocked()||!p.chosen.length;
+    by('limit').textContent=p.chosen.length+unselected.length>32?'Selecting all matching columns would exceed 32. Narrow the search or choose individually.':'';
+    by('list').innerHTML=found.map(row=>'<label class="ds78-column"><input type="checkbox" data-ds78-col="'+esc(row[7])+'"'+(chosen.has(row[7])?' checked':'')+disabled(blocked()||(!chosen.has(row[7])&&p.chosen.length>=32))+'><span>'+esc(row[6])+'</span></label>').join('')||'<p class="small muted">No matching columns.</p>';
+    by('list').querySelectorAll('[data-ds78-col]').forEach(el=>el.onchange=()=>{if(blocked())return;if(el.checked&&p.chosen.length<32&&!p.chosen.includes(el.dataset.ds78Col))p.chosen.push(el.dataset.ds78Col);else if(!el.checked)p.chosen=p.chosen.filter(x=>x!==el.dataset.ds78Col);paint(d)});
+    const columns=colsFor(d);
+    by('order').innerHTML=p.chosen.map((id,i)=>'<div class="ds72-row ds78-ordered"><span>'+esc(columns.find(r=>r[7]===id)?.[6]||'Unavailable column')+'</span><div class="actions"><button type="button" data-ds78-move="'+i+':-1" aria-label="Move column '+(i+1)+' up"'+disabled(blocked()||i===0)+'>↑</button><button type="button" data-ds78-move="'+i+':1" aria-label="Move column '+(i+1)+' down"'+disabled(blocked()||i===p.chosen.length-1)+'>↓</button></div></div>').join('')||'<p class="small muted">No columns selected.</p>';
+    by('order').querySelectorAll('[data-ds78-move]').forEach(el=>el.onclick=()=>{if(blocked())return;const [i,delta]=el.dataset.ds78Move.split(':').map(Number),j=i+delta;if(j>=0&&j<p.chosen.length)[p.chosen[i],p.chosen[j]]=[p.chosen[j],p.chosen[i]];paint(d)});
+    by('configuration').textContent=valid?'Configuration valid':error;
+    for(const id of ['view','export','run'])by(id).disabled=!valid||blocked();
+    by('execution').textContent=d.previous?(valid?.text===d.previous.text?'Executed; Receipt: ':'Previous configuration executed; Receipt: ')+d.previous.receipt:'Not executed';
+    by('summary').textContent=d.previous?d.previous.summary:'';
+    by('preview').hidden=!d.previous;by('preview').disabled=blocked()||!d.previous?.file;
+  }
+  const style=document.createElement('style');style.textContent='#ds78-list,#ds78-order{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}#ds78-list .ds78-column{display:flex;align-items:center;gap:10px;padding:6px;overflow-wrap:anywhere}#ds78-list input{width:auto}#ds78-order .ds78-ordered{border-bottom:1px solid var(--line);padding:4px;overflow-wrap:anywhere}#ds78-order .actions{flex-wrap:nowrap}';document.head.append(style);
+  const previous=renderContent;
+  renderContent=function(...args){
+    if(view!==routeView)return previous(...args);
+    if(!certified()&&!lock()&&!executing){view='Suitcases';return previous(...args)}
+    const d=draft(),r=d.ref,p=ds33State(r),map=mapFor(d),off=blocked();
+    const maps=ds33Currents(),masks=(map?.rows||[]).filter(cp032IsMask);
+    document.querySelector('.workhead').hidden=false;$('crumb').textContent='Data Preparation (CSV) / Build CSV';$('heading').textContent=featureName;$('viewstatus').textContent='';
+    $('content').innerHTML=`<section id="ds78-editor" class="section wo-section"><div class="sectionbody ds72-fields">
+      <label class="field"><span>Work Order Name</span><input id="ds78-name" maxlength="120" value="${esc(r.node.name)}"${disabled(off)}></label>
+      <label class="field"><span>Store</span><select id="ds78-store"${disabled(off)}>${option('','Choose Store…',d.store)+maps.map(m=>option(m.store,m.store,d.store)).join('')}</select></label>
+      <div class="ds72-row"><strong>Select Output Columns</strong><span id="ds78-count" class="small muted"></span></div>
+      <label class="field"><span>Search columns</span><input id="ds78-search" value="${esc(d.search)}"${disabled(off||!map)}></label>
+      <div class="ds72-row"><button type="button" id="ds78-all">Select All Matching</button><button type="button" id="ds78-clear">Clear Selection</button><span class="small muted" id="ds78-matches"></span></div>
+      <p id="ds78-limit" class="small muted" role="status"></p><div id="ds78-list" aria-label="Available output columns"></div>
+      <strong>Output Column Order</strong><div id="ds78-order" aria-label="Output column order"></div>
+      <label class="field"><span>Row Selection</span><select id="ds78-mode"${disabled(off||!map)}>${option('all','All rows',d.filtered?'mask':'all')+option('mask','Apply a filter mask',d.filtered?'mask':'all')}</select></label>
+      <label class="field"><span>Select Filter Mask</span><select id="ds78-mask"${disabled(off||!map||!d.filtered)}>${option('','Choose compatible mask…',d.mask)+masks.map(row=>option(row[7],row[6],d.mask)).join('')}</select></label>
+      <label class="field"><span>Output CSV Filename</span><input id="ds78-output" maxlength="200" placeholder="Result.csv" value="${esc(p.output)}"${disabled(off)}></label>
+      <section class="ds71-usage-notes"><h3>Usage Notes</h3><p>Choose 1–32 materialized columns from one Store. Output headers use column aliases in the specified order. All rows are exported in source order unless one compatible mask is selected.</p><p>Use Combine Filter Masks first for multiple conditions. Creates a new verified UTF-8 CSV in the active Suitcase without changing the source, Store or masks. An existing filename is never overwritten.</p></section>
+      <label class="field"><span>Comments (optional)</span><textarea id="ds78-comments" maxlength="10000" rows="3"${disabled(off)}>${esc(r.node.notes||'')}</textarea></label>
+      <div class="ds72-row"><span id="ds78-configuration" aria-live="polite"></span><span id="ds78-execution" class="small muted"></span></div>
+      <div class="actions"><button type="button" id="ds78-view">View Workflow</button><button type="button" id="ds78-export">Export Workflow</button><button type="button" class="primary" id="ds78-run">Build CSV</button><button type="button" data-execution-console>View Execution Console</button></div>
+      ${ds72DirectMarkup(d)}
+      <p id="ds33Status" role="status" class="small">${esc(d.notice||p.mat?.text||'No CSV generated yet.')}</p>
+      <p id="ds78-summary" role="status"></p><button type="button" id="ds78-preview" hidden disabled>Preview Result</button>
+      <dialog id="ds78-viewer"><div class="ds72-row"><h2>View Workflow</h2><button type="button" id="ds78-close" autofocus>Close</button></div><pre class="ds30-code-preview" id="ds78-text" tabindex="0"></pre><div class="actions"><button type="button" id="ds78-copy">Copy Workflow</button><span id="ds78-copy-status" role="status"></span></div></dialog>
+      <dialog id="ds78-result"><div class="ds72-row"><h2>Preview Result</h2><button type="button" id="ds78-result-close" autofocus>Close</button></div><p id="ds78-result-note" role="status"></p><pre class="ds30-code-preview" id="ds78-result-text" tabindex="0"></pre></dialog>
+    </div></section>`;
+    by('name').oninput=e=>{r.node.name=e.target.value;paint(d)};
+    by('comments').oninput=e=>{r.node.notes=e.target.value;paint(d)};
+    by('output').oninput=e=>{p.output=e.target.value;paint(d)};
+    by('store').onchange=e=>{d.store=e.target.value;d.search='';d.mask='';d.filtered=false;p.chosen=[];p.expr='';render()};
+    by('search').oninput=e=>{d.search=e.target.value;paint(d)};
+    by('all').onclick=()=>{if(blocked())return;const selected=new Set(p.chosen),add=matches(d).filter(row=>!selected.has(row[7])).map(row=>row[7]);if(p.chosen.length+add.length<=32)p.chosen.push(...add);paint(d)};
+    by('clear').onclick=()=>{if(!blocked()){p.chosen=[];paint(d)}};
+    by('mode').onchange=e=>{d.filtered=e.target.value==='mask';if(!d.filtered)d.mask='';render()};
+    by('mask').onchange=e=>{d.mask=e.target.value;paint(d)};
+    by('view').onclick=()=>{if(blocked())return;try{ds30PaintPreview(by('text'),config(d).text);by('copy-status').textContent='';by('viewer').showModal()}catch(e){paint(d)}};
+    by('close').onclick=()=>by('viewer').close();
+    by('copy').onclick=async()=>{try{await navigator.clipboard.writeText(by('text').textContent);by('copy-status').textContent='Workflow copied.'}catch(e){by('text').focus();by('copy-status').textContent='Copy unavailable; select and copy the workflow text.'}};
+    by('export').onclick=()=>{if(!blocked())try{downloadWorkflow(config(d).text,'Build CSV.dsworkflow')}catch(e){paint(d)}};
+    by('result-close').onclick=()=>by('result').close();
+    by('preview').onclick=async()=>{
+      if(blocked()||!d.previous?.file)return;const result=d.previous;
+      try{const handle=await d.target.handle.getFileHandle(result.published),file=await handle.getFile();if(d.target!==suitcase||!certified()||!await handle.isSameEntry(result.handle)||file.size!==result.file.size||file.lastModified!==result.file.lastModified)throw Error('The exported CSV changed; preview refused.');
+        const cap=65536,bytes=await file.slice(0,cap).arrayBuffer();if(d.target!==suitcase||blocked()||d.previous!==result)return;
+        by('result-text').textContent=new TextDecoder('utf-8',{fatal:true}).decode(bytes,{stream:file.size>cap});by('result-note').textContent=result.published+(file.size>cap?' — first 64 KiB of original CSV (may end mid-record).':' — complete CSV text.');by('result').showModal();
+      }catch(e){d.notice=e.message;by('result-text').textContent='';by('result-note').textContent=e.message;by('result').showModal()}
+    };
+    by('run').onclick=async()=>{
+      if(blocked())return;let current;try{current=config(d)}catch(e){paint(d);return}
+      const target=d.target;executing=true;busy=true;d.notice='';ds72StartDirect(d);update();render();
+      try{
+        await verifySession({target,name:target.certificate});if(target!==suitcase||!certified())throw Error('Suitcase changed.');
+        const facts=await ds33Run(r);if(facts?.result!=='SUCCESS'||!facts.receipt)throw Error('Build CSV did not retain a successful Receipt.');
+        const s=facts.stats;d.previous={text:current.text,receipt:facts.receipt,published:facts.published,summary:facts.published+' · '+current.model.columns.length+' columns · '+s.rows.toLocaleString()+' rows examined · '+s.exported.toLocaleString()+' exported · '+(s.rows-s.exported).toLocaleString()+' excluded · '+s.output.toLocaleString()+' bytes'};
+        try{const handle=await target.handle.getFileHandle(facts.published);d.previous.handle=handle;d.previous.file=await handle.getFile()}catch(e){d.notice='CSV and Receipt retained; preview unavailable.'}
+        ds72FinishDirect(true);
+      }catch(e){ds72FinishDirect(false,e.message);d.notice='Execution refused: '+e.message;appendLog('[Build CSV] '+e.message)}
+      finally{executing=false;busy=false;await scanSuitcase(target).catch(()=>{});render();if(loaded?.model.jobs.length>1&&certified())void autoPlan()}
+    };
+    cp031BindConsoleShortcut();paint(d);ds72PaintDirect();
+  };
+  button.onclick=()=>{if(!blocked()&&certified()){draft();view=routeView;selection=null;render();$('heading')?.focus?.({preventScroll:true})}};
+  const inheritedExport=dsWorkspaceExportBind;dsWorkspaceExportBind=function(...args){if(view===routeView)return;return inheritedExport(...args)};
+  const inheritedRender=render;render=function(...args){const result=inheritedRender(...args);if(view===routeView){$('viewstatus').hidden=true;button.setAttribute('aria-current','true');$('ds46-master').hidden=true;$('ds46-jump-orders').hidden=true;$('ds46-jump-features').hidden=true}return result};
+};
+
 // Build 71: a read-only physical file navigator, independent of the governed
 // Directory. Only enumerate names/entry kinds; never read or write file data.
 ds71FinalizeSuitcaseFiles=()=>{
@@ -2533,120 +2649,4 @@ function ds73FinalizeNavigation(){
   // pending node; no new route or Work Order dispatch is introduced.
   root.addEventListener("click",event=>{if(event.target.closest("[data-ds73-pending]")){event.preventDefault();event.stopImmediatePropagation();}},true);
   sync();
-}
-
-// Build 78: standalone governed CSV projection; one optional pre-existing mask.
-function ds78FinalizeBuildCsv(){
-  const routeView='DS78 Direct Build CSV',featureName='Build CSV';
-  const button=document.querySelector('[data-ds46-feature="buildcsv"]');
-  if(!button)throw Error('Build CSV navigation anchor missing');
-  let session=null,executing=false;
-  const blocked=()=>executing||busy||reading||choosing||lock()||validation?.phase==='checking';
-  const by=id=>document.getElementById('ds78-'+id);
-  const mapFor=d=>ds33Currents().find(m=>m.store===d.store);
-  const option=(v,t,selected)=>'<option value="'+esc(v)+'"'+(v===selected?' selected':'')+'>'+esc(t)+'</option>';
-  const colsFor=d=>(mapFor(d)?.rows||[]).filter(cp032IsCol);
-  const matches=d=>colsFor(d).filter(row=>row[6].toLocaleLowerCase().includes(d.search.toLocaleLowerCase()));
-  function draft(){
-    if(session?.target!==suitcase)session={target:suitcase,store:'',search:'',mask:'',filtered:false,ref:{kind:'procedure',order:{name:'Build CSV workflow'},node:{id:newUuidV4(),fxId:'buildcsv',name:featureName,notes:'',enabled:true}},previous:null,notice:''};
-    return session;
-  }
-  function config(d){
-    if(!certified())throw Error('Certify the active Suitcase.');
-    const map=mapFor(d),p=ds33State(d.ref);
-    if(!map)throw Error('Choose an available Store.');
-    if(d.filtered&&!d.mask)throw Error('Select one compatible filter mask.');
-    p.map=map.name;p.expr=d.filtered?ds33Core.quote(d.mask):'';
-    ds30.name(d.ref.node.name);
-    const model=ds33Model(d.ref);ds33Draft(d.ref);
-    const master=ds30.key(model.name)==='workflow definition'?'Build CSV workflow':'Workflow definition';
-    return {model,text:ds30.serialize({main:[master],procedures:[{name:master,calls:[model.name]}],subprocedures:[model]})};
-  }
-  function paint(d){
-    const p=ds33State(d.ref);let valid=null,error='';
-    try{valid=config(d)}catch(e){error=e.message}
-    const found=matches(d),chosen=new Set(p.chosen),unselected=found.filter(row=>!chosen.has(row[7]));
-    by('count').textContent=p.chosen.length+' / 32 selected';
-    by('matches').textContent=found.length+' matching columns';
-    by('all').disabled=blocked()||!unselected.length||p.chosen.length+unselected.length>32;
-    by('clear').disabled=blocked()||!p.chosen.length;
-    by('limit').textContent=p.chosen.length+unselected.length>32?'Selecting all matching columns would exceed 32. Narrow the search or choose individually.':'';
-    by('list').innerHTML=found.map(row=>'<label class="ds78-column"><input type="checkbox" data-ds78-col="'+esc(row[7])+'"'+(chosen.has(row[7])?' checked':'')+disabled(blocked()||(!chosen.has(row[7])&&p.chosen.length>=32))+'><span>'+esc(row[6])+'</span></label>').join('')||'<p class="small muted">No matching columns.</p>';
-    by('list').querySelectorAll('[data-ds78-col]').forEach(el=>el.onchange=()=>{if(blocked())return;if(el.checked&&p.chosen.length<32&&!p.chosen.includes(el.dataset.ds78Col))p.chosen.push(el.dataset.ds78Col);else if(!el.checked)p.chosen=p.chosen.filter(x=>x!==el.dataset.ds78Col);paint(d)});
-    const columns=colsFor(d);
-    by('order').innerHTML=p.chosen.map((id,i)=>'<div class="ds72-row ds78-ordered"><span>'+esc(columns.find(r=>r[7]===id)?.[6]||'Unavailable column')+'</span><div class="actions"><button type="button" data-ds78-move="'+i+':-1" aria-label="Move column '+(i+1)+' up"'+disabled(blocked()||i===0)+'>↑</button><button type="button" data-ds78-move="'+i+':1" aria-label="Move column '+(i+1)+' down"'+disabled(blocked()||i===p.chosen.length-1)+'>↓</button></div></div>').join('')||'<p class="small muted">No columns selected.</p>';
-    by('order').querySelectorAll('[data-ds78-move]').forEach(el=>el.onclick=()=>{if(blocked())return;const [i,delta]=el.dataset.ds78Move.split(':').map(Number),j=i+delta;if(j>=0&&j<p.chosen.length)[p.chosen[i],p.chosen[j]]=[p.chosen[j],p.chosen[i]];paint(d)});
-    by('configuration').textContent=valid?'Configuration valid':error;
-    for(const id of ['view','export','run'])by(id).disabled=!valid||blocked();
-    by('execution').textContent=d.previous?(valid?.text===d.previous.text?'Executed; Receipt: ':'Previous configuration executed; Receipt: ')+d.previous.receipt:'Not executed';
-    by('summary').textContent=d.previous?d.previous.summary:'';
-    by('preview').hidden=!d.previous;by('preview').disabled=blocked()||!d.previous?.file;
-  }
-  const style=document.createElement('style');style.textContent='#ds78-list,#ds78-order{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}#ds78-list .ds78-column{display:flex;align-items:center;gap:10px;padding:6px;overflow-wrap:anywhere}#ds78-list input{width:auto}#ds78-order .ds78-ordered{border-bottom:1px solid var(--line);padding:4px;overflow-wrap:anywhere}#ds78-order .actions{flex-wrap:nowrap}';document.head.append(style);
-  const previous=renderContent;
-  renderContent=function(...args){
-    if(view!==routeView)return previous(...args);
-    if(!certified()&&!lock()&&!executing){view='Suitcases';return previous(...args)}
-    const d=draft(),r=d.ref,p=ds33State(r),map=mapFor(d),off=blocked();
-    const maps=ds33Currents(),masks=(map?.rows||[]).filter(cp032IsMask);
-    document.querySelector('.workhead').hidden=false;$('crumb').textContent='Data Preparation (CSV) / Build CSV';$('heading').textContent=featureName;$('viewstatus').textContent='';
-    $('content').innerHTML=`<section id="ds78-editor" class="section wo-section"><div class="sectionbody ds72-fields">
-      <label class="field"><span>Work Order Name</span><input id="ds78-name" maxlength="120" value="${esc(r.node.name)}"${disabled(off)}></label>
-      <label class="field"><span>Store</span><select id="ds78-store"${disabled(off)}>${option('','Choose Store…',d.store)+maps.map(m=>option(m.store,m.store,d.store)).join('')}</select></label>
-      <div class="ds72-row"><strong>Select Output Columns</strong><span id="ds78-count" class="small muted"></span></div>
-      <label class="field"><span>Search columns</span><input id="ds78-search" value="${esc(d.search)}"${disabled(off||!map)}></label>
-      <div class="ds72-row"><button type="button" id="ds78-all">Select All Matching</button><button type="button" id="ds78-clear">Clear Selection</button><span class="small muted" id="ds78-matches"></span></div>
-      <p id="ds78-limit" class="small muted" role="status"></p><div id="ds78-list" aria-label="Available output columns"></div>
-      <strong>Output Column Order</strong><div id="ds78-order" aria-label="Output column order"></div>
-      <label class="field"><span>Row Selection</span><select id="ds78-mode"${disabled(off||!map)}>${option('all','All rows',d.filtered?'mask':'all')+option('mask','Apply a filter mask',d.filtered?'mask':'all')}</select></label>
-      <label class="field"><span>Select Filter Mask</span><select id="ds78-mask"${disabled(off||!map||!d.filtered)}>${option('','Choose compatible mask…',d.mask)+masks.map(row=>option(row[7],row[6],d.mask)).join('')}</select></label>
-      <label class="field"><span>Output CSV Filename</span><input id="ds78-output" maxlength="200" placeholder="Result.csv" value="${esc(p.output)}"${disabled(off)}></label>
-      <section class="ds71-usage-notes"><h3>Usage Notes</h3><p>Choose 1–32 materialized columns from one Store. Output headers use column aliases in the specified order. All rows are exported in source order unless one compatible mask is selected.</p><p>Use Combine Filter Masks first for multiple conditions. Creates a new verified UTF-8 CSV in the active Suitcase without changing the source, Store or masks. An existing filename is never overwritten.</p></section>
-      <label class="field"><span>Comments (optional)</span><textarea id="ds78-comments" maxlength="10000" rows="3"${disabled(off)}>${esc(r.node.notes||'')}</textarea></label>
-      <div class="ds72-row"><span id="ds78-configuration" aria-live="polite"></span><span id="ds78-execution" class="small muted"></span></div>
-      <div class="actions"><button type="button" id="ds78-view">View Workflow</button><button type="button" id="ds78-export">Export Workflow</button><button type="button" class="primary" id="ds78-run">Build CSV</button><button type="button" data-execution-console>View Execution Console</button></div>
-      ${ds72DirectMarkup(d)}
-      <p id="ds33Status" role="status" class="small">${esc(d.notice||p.mat?.text||'No CSV generated yet.')}</p>
-      <p id="ds78-summary" role="status"></p><button type="button" id="ds78-preview" hidden disabled>Preview Result</button>
-      <dialog id="ds78-viewer"><div class="ds72-row"><h2>View Workflow</h2><button type="button" id="ds78-close" autofocus>Close</button></div><pre class="ds30-code-preview" id="ds78-text" tabindex="0"></pre><div class="actions"><button type="button" id="ds78-copy">Copy Workflow</button><span id="ds78-copy-status" role="status"></span></div></dialog>
-      <dialog id="ds78-result"><div class="ds72-row"><h2>Preview Result</h2><button type="button" id="ds78-result-close" autofocus>Close</button></div><p id="ds78-result-note" role="status"></p><pre class="ds30-code-preview" id="ds78-result-text" tabindex="0"></pre></dialog>
-    </div></section>`;
-    by('name').oninput=e=>{r.node.name=e.target.value;paint(d)};
-    by('comments').oninput=e=>{r.node.notes=e.target.value;paint(d)};
-    by('output').oninput=e=>{p.output=e.target.value;paint(d)};
-    by('store').onchange=e=>{d.store=e.target.value;d.search='';d.mask='';d.filtered=false;p.chosen=[];p.expr='';render()};
-    by('search').oninput=e=>{d.search=e.target.value;paint(d)};
-    by('all').onclick=()=>{if(blocked())return;const selected=new Set(p.chosen),add=matches(d).filter(row=>!selected.has(row[7])).map(row=>row[7]);if(p.chosen.length+add.length<=32)p.chosen.push(...add);paint(d)};
-    by('clear').onclick=()=>{if(!blocked()){p.chosen=[];paint(d)}};
-    by('mode').onchange=e=>{d.filtered=e.target.value==='mask';if(!d.filtered)d.mask='';render()};
-    by('mask').onchange=e=>{d.mask=e.target.value;paint(d)};
-    by('view').onclick=()=>{if(blocked())return;try{ds30PaintPreview(by('text'),config(d).text);by('copy-status').textContent='';by('viewer').showModal()}catch(e){paint(d)}};
-    by('close').onclick=()=>by('viewer').close();
-    by('copy').onclick=async()=>{try{await navigator.clipboard.writeText(by('text').textContent);by('copy-status').textContent='Workflow copied.'}catch(e){by('text').focus();by('copy-status').textContent='Copy unavailable; select and copy the workflow text.'}};
-    by('export').onclick=()=>{if(!blocked())try{downloadWorkflow(config(d).text,'Build CSV.dsworkflow')}catch(e){paint(d)}};
-    by('result-close').onclick=()=>by('result').close();
-    by('preview').onclick=async()=>{
-      if(blocked()||!d.previous?.file)return;const result=d.previous;
-      try{const handle=await d.target.handle.getFileHandle(result.published),file=await handle.getFile();if(d.target!==suitcase||!certified()||!await handle.isSameEntry(result.handle)||file.size!==result.file.size||file.lastModified!==result.file.lastModified)throw Error('The exported CSV changed; preview refused.');
-        const cap=65536,bytes=await file.slice(0,cap).arrayBuffer();if(d.target!==suitcase||blocked()||d.previous!==result)return;
-        by('result-text').textContent=new TextDecoder('utf-8',{fatal:true}).decode(bytes,{stream:file.size>cap});by('result-note').textContent=result.published+(file.size>cap?' — first 64 KiB of original CSV (may end mid-record).':' — complete CSV text.');by('result').showModal();
-      }catch(e){d.notice=e.message;by('result-text').textContent='';by('result-note').textContent=e.message;by('result').showModal()}
-    };
-    by('run').onclick=async()=>{
-      if(blocked())return;let current;try{current=config(d)}catch(e){paint(d);return}
-      const target=d.target;executing=true;busy=true;d.notice='';ds72StartDirect(d);update();render();
-      try{
-        await verifySession({target,name:target.certificate});if(target!==suitcase||!certified())throw Error('Suitcase changed.');
-        const facts=await ds33Run(r);if(facts?.result!=='SUCCESS'||!facts.receipt)throw Error('Build CSV did not retain a successful Receipt.');
-        const s=facts.stats;d.previous={text:current.text,receipt:facts.receipt,published:facts.published,summary:facts.published+' · '+current.model.columns.length+' columns · '+s.rows.toLocaleString()+' rows examined · '+s.exported.toLocaleString()+' exported · '+(s.rows-s.exported).toLocaleString()+' excluded · '+s.output.toLocaleString()+' bytes'};
-        try{const handle=await target.handle.getFileHandle(facts.published);d.previous.handle=handle;d.previous.file=await handle.getFile()}catch(e){d.notice='CSV and Receipt retained; preview unavailable.'}
-        ds72FinishDirect(true);
-      }catch(e){ds72FinishDirect(false,e.message);d.notice='Execution refused: '+e.message;appendLog('[Build CSV] '+e.message)}
-      finally{executing=false;busy=false;await scanSuitcase(target).catch(()=>{});render();if(loaded?.model.jobs.length>1&&certified())void autoPlan()}
-    };
-    cp031BindConsoleShortcut();paint(d);ds72PaintDirect();
-  };
-  button.onclick=()=>{if(!blocked()&&certified()){draft();view=routeView;selection=null;render();$('heading')?.focus?.({preventScroll:true})}};
-  const inheritedExport=dsWorkspaceExportBind;dsWorkspaceExportBind=function(...args){if(view===routeView)return;return inheritedExport(...args)};
-  const inheritedRender=render;render=function(...args){const result=inheritedRender(...args);if(view===routeView){$('viewstatus').hidden=true;button.setAttribute('aria-current','true');$('ds46-master').hidden=true;$('ds46-jump-orders').hidden=true;$('ds46-jump-features').hidden=true}return result};
 }

@@ -19,7 +19,7 @@ const expected=(columns,indices)=>columns.join(',')+'\n'+indices.map(i=>columns.
  try{browser=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  for(const width of [1440,1024]){
   const context=await browser.newContext({viewport:{width,height:900},permissions:['clipboard-read','clipboard-write']}),page=await context.newPage(),errors=[];
-  page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR',e.message)});page.on('dialog',d=>d.accept());
   try{
    await page.addInitScript(()=>{let folder;const get=async()=>{if(!folder){folder=await(await navigator.storage.getDirectory()).getDirectoryHandle('Build78 disposable',{create:true});if(!folder.queryPermission)Object.defineProperty(folder,'queryPermission',{value:async()=> 'granted'});if(!folder.requestPermission)Object.defineProperty(folder,'requestPermission',{value:async()=> 'granted'})}return folder};window.showDirectoryPicker=get;window.qaPut=async(n,s)=>{const h=await(await get()).getFileHandle(n,{create:true}),w=await h.createWritable();await w.write(s);await w.close()};window.qaFiles=async()=>{const a=[];for await(const n of(await get()).keys())a.push(n);return a.sort()};window.qaRead=async n=>(await(await(await get()).getFileHandle(n)).getFile()).text();window.qaBytes=async n=>Array.from(new Uint8Array(await(await(await get()).getFileHandle(n)).getFile().then(f=>f.arrayBuffer())));});
    await page.goto('http://127.0.0.1:'+server.address().port+route);await page.locator('#ds65-workflow-nav').waitFor({timeout:60000});
@@ -29,7 +29,7 @@ const expected=(columns,indices)=>columns.join(',')+'\n'+indices.map(i=>columns.
    await page.waitForFunction(()=>!document.getElementById('ds30-run').hidden&&!document.getElementById('ds30-run').disabled,{},{timeout:90000});await page.locator('#ds30-run').click();
    await page.waitForFunction(()=>['completed','failed','stopped','cancelled'].includes(document.getElementById('ds69-monitor').dataset.state)&&!document.getElementById('ds30-unload').disabled,{},{timeout:180000});assert.equal(await page.locator('#ds69-monitor').getAttribute('data-state'),'completed');await page.locator('#ds30-unload').click();
    const original=await page.evaluate(()=>qaFiles());const snapshot=await page.evaluate(async ns=>Object.fromEntries(await Promise.all(ns.map(async n=>[n,await qaRead(n)]))),original);
-   if(!await page.locator('#ds65-feature-explorer').evaluate(x=>x.open))await page.locator('#ds65-features-nav').click();if(!await page.locator('#ds69-filtering-group').evaluate(x=>x.open))await page.locator('#ds69-filtering-group > summary').click();await nav.click();
+   if(!await page.locator('#ds65-feature-explorer').evaluate(x=>x.open))await page.locator('#ds65-features-nav').click();if(!await page.locator('#ds69-filtering-group').evaluate(x=>x.open))await page.locator('#ds69-filtering-group > summary').click();await nav.click();await page.locator('#ds78-editor').waitFor({timeout:30000});
    assert.equal(await page.locator('#heading').textContent(),'Build CSV');assert(await id('run').isDisabled());await id('store').selectOption({label:'Fixture'});
    assert.equal(await id('list').locator('input').count(),33);assert(await id('all').isDisabled());assert.match(await id('limit').textContent(),/exceed 32/);
    for(let i=0;i<32;i++)await id('list').locator('input').nth(i).check();
