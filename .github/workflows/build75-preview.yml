@@ -1,0 +1,40 @@
+name: Build 75 Combine Filter Masks candidate acceptance
+on:
+  push:
+    branches: [preview/build75-combine-filter-masks]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify Production untouched and all pinned kernels
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results75-preview
+          git diff --exit-code f3546d2322f4c4a0aed7e97f9f4d621337fd4db7 -- app index.html candidate/cp042-build28
+          node release75-preview/verify-candidate.cjs | tee qa-results75-preview/composition.log
+          node release75-preview/chain-contract.cjs | tee qa-results75-preview/chain-contract.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Combine Filter Masks browser acceptance
+        run: |
+          set -euo pipefail
+          node release75-preview/combine-browser.cjs 2>&1 | tee qa-results75-preview/combine-browser.log
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build75-preview-evidence
+          path: qa-results75-preview/
+          retention-days: 14
