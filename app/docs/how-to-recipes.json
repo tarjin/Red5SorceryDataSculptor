@@ -579,7 +579,7 @@
   "fingerprint-files": {
     "steps": [
       {
-        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Fingerprint](#feature-fingerprint)."
+        "text": "The Fingerprint Files (SHA-256) label is under Data Preparation (CSV) → Data Management, disabled pending its UI audit. Its internal identifier DS-FINGERPRINT is unchanged. The complete task procedure and workflow example await review; do not infer syntax or parameters. Related feature page: [Fingerprint Files (SHA-256)](#feature-fingerprint)."
       }
     ],
     "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",

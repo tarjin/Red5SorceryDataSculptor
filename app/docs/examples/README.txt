@@ -1,4 +1,4 @@
-Build 75 / Handbook h13 — audited materialization, mask creation and mask composition examples
+Build 76 / Handbook h14 — audited materialization, mask creation and mask composition examples
 The Statistics Canada example expects the user's authentic file 35100178.csv with verified
 positions 1 REF_DATE, 2 GEO and 12 VALUE. The 29,014,718-row research file is not included.
 Example_A.csv and Example_B.csv are small ORIGINAL synthetic teaching fixtures, not Statistics Canada data.
@@ -12,4 +12,5 @@ Do not include duplicate constituent workflows unless intentional. Verify actual
 07 creates the Store, five named input masks and one combined MASK (Alpha matches).
 Run 07 alone in a fresh disposable Suitcase containing Example_A.csv. Expect seven Receipts,
 six masks and one match in Combined_Mask. The combined mask uses a left-nested expression.
-Only materialization, Create Filter Mask and Combine Filter Masks are qualified in h13; pending features have no active examples.
+Only materialization, Create Filter Mask and Combine Filter Masks are qualified in h14; pending features have no active examples.
+Fingerprint Files (SHA-256) is a disabled Data Management label pending UI audit.

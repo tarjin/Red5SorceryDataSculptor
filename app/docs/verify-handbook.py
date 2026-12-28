@@ -1,4 +1,4 @@
-"""Validate the synchronized Build 75 Handbook publication. Run from any directory."""
+"""Validate the synchronized Build 76 Handbook publication. Run from any directory."""
 from pathlib import Path
 from hashlib import sha256
 import csv, json, re, subprocess, zipfile
@@ -10,7 +10,7 @@ docs=app/'docs'
 manifest=json.loads((docs/'manifest.json').read_text())
 source=(docs/'DATA-SCULPTOR-HANDBOOK.md').read_bytes()
 pdf=(docs/'DATA-SCULPTOR-HANDBOOK.pdf').read_bytes()
-assert manifest['revision']=='2026-12-28 h13'
+assert manifest['revision']=='2026-12-28 h14'
 assert (docs/'USER-DOCUMENTATION.md').read_bytes()==(app/'DS-WORKFLOW-LANGUAGE-REFERENCE.md').read_bytes()==source
 assert (docs/'USER-DOCUMENTATION.pdf').read_bytes()==(app/'ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf').read_bytes()==pdf
 ai=(app/'ai/index.html').read_text()
@@ -21,6 +21,9 @@ for n,h in [('source_sha256',source),('page_sha256',ai.encode()),('pdf_sha256',p
     assert sha256(h).hexdigest()==manifest['language_sha256'][n],n
 features=list(csv.DictReader((docs/'features.tsv').open(),delimiter='\t'))
 tasks=list(csv.DictReader((docs/'how-to.tsv').open(),delimiter='\t'))
+assert [r['name'] for r in features if r['group']=='Data Management']==['Create/Edit Data Dictionary','Inspect Source Headers (Data Dictionary)','Preview Data','Fingerprint Files (SHA-256)']
+assert next(r for r in features if r['id']=='fingerprint')['status']=='Pending UI audit'
+assert 'DS-FINGERPRINT' in (docs/'features/fingerprint.html').read_text()
 pending=[r for r in features if r['status']=='Pending UI audit']
 assert len(features)==manifest['feature_count']==46
 assert len(tasks)==manifest['task_count']==75
