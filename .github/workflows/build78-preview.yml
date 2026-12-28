@@ -1,0 +1,64 @@
+name: Build 78 governed CSV and 32-mask candidate acceptance
+on:
+  push:
+    branches: [preview/build78-build-csv]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [navigation, csv, regression, documentation]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify immutable production, candidate pins and acceptance contracts
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results78-preview
+          git diff --exit-code 82dbd531b5b66de9a2ebe4796caaff50cea415c8 HEAD -- app index.html candidate/cp042-build28 candidate/cp042-build75-combine-filter-masks candidate/cp042-build76-fingerprint-navigation candidate/cp042-build77-retire-filter-text
+          node release78-preview/verify-candidate.cjs | tee qa-results78-preview/pins.log
+          node release78-preview/contracts.cjs | tee qa-results78-preview/contracts.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Direct navigation and composition
+        if: matrix.suite == 'navigation'
+        run: |
+          set -euo pipefail
+          node release78-preview/materialization-browser.cjs 2>&1 | tee qa-results78-preview/navigation.log
+          node release78-preview/combine-browser.cjs 2>&1 | tee qa-results78-preview/combine.log
+      - name: Direct Build CSV
+        if: matrix.suite == 'csv'
+        run: |
+          set -euo pipefail
+          node release78-preview/build-csv-browser.cjs 2>&1 | tee qa-results78-preview/build-csv.log
+      - name: Filter and imported workflow regression
+        if: matrix.suite == 'regression'
+        run: |
+          set -euo pipefail
+          node release78-preview/filter-mask-browser.cjs 2>&1 | tee qa-results78-preview/filter-mask.log
+          node release78-preview/workflow-results-browser.cjs 2>&1 | tee qa-results78-preview/workflow.log
+      - name: Handbook integrity, exact clipboard and runnable examples
+        if: matrix.suite == 'documentation'
+        run: |
+          set -euo pipefail
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python release78-preview/verify-handbook.py | tee qa-results78-preview/handbook-integrity.log
+          node release78-preview/handbook-examples-browser.cjs 2>&1 | tee qa-results78-preview/handbook-browser.log
+      - name: Retain acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build78-preview-${{ matrix.suite }}-evidence
+          path: qa-results78-preview/
+          retention-days: 14

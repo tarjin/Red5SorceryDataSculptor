@@ -1,0 +1,18 @@
+Build 78 candidate / Handbook h16-candidate — audited materialization, mask creation and mask composition examples
+The Statistics Canada example expects the user's authentic file 35100178.csv with verified
+positions 1 REF_DATE, 2 GEO and 12 VALUE. The 29,014,718-row research file is not included.
+Example_A.csv and Example_B.csv are small ORIGINAL synthetic teaching fixtures, not Statistics Canada data.
+Unzip into a fresh disposable local folder and certify it. To test independent materializations,
+open 01 and 02 together, or open 03 by itself. Do not load both versions of the same plan.
+To test a dependent mask, open 01 and 04 together in that order, or open 05 by itself.
+04 alone requires the registered Example_A.csv Store with Name already materialized.
+Expect Alpha to match (one of two rows); Preview Result shows the source column and mask.
+06 flags blank names and also requires the materialized Example_A.csv Store; zero matches on this fixture.
+Do not include duplicate constituent workflows unless intentional. Verify actual outputs and Receipts.
+07 creates the Store, five named input masks and one combined MASK (Alpha matches).
+Run 07 alone in a fresh disposable Suitcase containing Example_A.csv. Expect seven Receipts,
+six masks and one match in Combined_Mask. The combined mask uses a left-nested expression.
+Only materialization, Create Filter Mask, Combine Filter Masks and Build CSV are documented for the Build 78 candidate; pending features have no active examples.
+Fingerprint Files (SHA-256) is a disabled Data Management label pending UI audit.
+Filter as Text is retired. Use Create Filter Mask with Text or Blank mode.
+08 extends 07 with Build CSV: ID,Name and 1,Alpha; eight Receipts; acceptance pending.
