@@ -63,10 +63,10 @@ const chain={masks:aliases,operators:['AND','OR','AND_NOT','XOR']};
    await page.screenshot({path:path.join(qa,'editor-'+width+'.png'),fullPage:true});
    const checkRun=async(before,bits,expectedInputs)=>{
     const after=await page.evaluate(()=>qaFiles()),added=after.filter(n=>!before.includes(n)),mask=added.find(n=>n.startsWith('__DS__MASK__')),receipt=added.find(n=>n.startsWith('__DS__RCPT__'));
-    assert(mask&&receipt);assert.equal(added.filter(n=>n.startsWith('__DS__MASK__')).length,1);assert.equal(added.filter(n=>n.startsWith('__DS__SMAP__')).length,1);assert(!added.some(n=>/^__DS__(?:SRID|COLM|SCRT)__/.test(n)));
+    assert(mask&&receipt);assert.equal(added.filter(n=>n.startsWith('__DS__MASK__')).length,1);assert.equal(added.filter(n=>n.startsWith('__DS__SMAP__')).length,2,'one registry SMAP and one Store successor SMAP');assert(!added.some(n=>/^__DS__(?:SRID|COLM|SCRT)__/.test(n)));
     const actual=await page.evaluate(n=>qaBytes(n),mask);assert.deepEqual(actual,[239,187,191,...Buffer.from(maskText(bits))]);
     const text=await page.evaluate(n=>qaRead(n),receipt);assert.match(text,/RESULT: SUCCESS/);assert.match(text,new RegExp('INPUT_COUNT: '+expectedInputs));assert.match(text,new RegExp('ROWS_PROCESSED: '+bits.length));assert.match(text,new RegExp('MATCHED_ROWS: '+bits.reduce((a,b)=>a+b,0)));assert.match(text,new RegExp('NONMATCHED_ROWS: '+bits.filter(x=>!x).length));
-    if(expectedInputs>2){assert.match(text,/ORDERED_LEFT_FOLD_V1/);assert.match(text,/"operators":\["AND","OR","AND_NOT","XOR"\]/);}
+    if(expectedInputs>2){assert.match(text,/ORDERED_LEFT_FOLD_V1/);assert.match(text,/"operators":\["AND","OR","AND_NOT","XOR"\]/);const work=JSON.parse(/^WORK_ORDER_FILENAME: (.+)$/m.exec(text)[1]);const wt=await page.evaluate(n=>qaRead(n),work);const physical=JSON.parse(/^PREDICATE (.+)$/m.exec(wt)[1]).chain;assert.equal(physical.masks.length,5);assert.deepEqual(physical.operators,chain.operators);for(let i=0;i<5;i++)assert.equal(JSON.parse(new RegExp('^INPUT_'+(i+1)+': (.+)$','m').exec(text)[1]),physical.masks[i]);}
     for(const [n,c] of Object.entries(originals))assert.equal(await page.evaluate(n=>qaRead(n),n),c,'original artifact unchanged '+n);
     return {after,receipt};
    };

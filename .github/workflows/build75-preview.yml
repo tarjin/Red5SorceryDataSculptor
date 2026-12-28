@@ -31,6 +31,16 @@ jobs:
         run: |
           set -euo pipefail
           node release75-preview/combine-browser.cjs 2>&1 | tee qa-results75-preview/combine-browser.log
+      - name: Create Filter Mask regression
+        if: always()
+        run: |
+          set -euo pipefail
+          node release75-preview/filter-mask-browser.cjs 2>&1 | tee qa-results75-preview/filter-mask-regression.log
+      - name: Workflow results and legacy binary composition regression
+        if: always()
+        run: |
+          set -euo pipefail
+          node release75-preview/workflow-results-browser.cjs 2>&1 | tee qa-results75-preview/workflow-regression.log
       - name: Retain evidence
         if: always()
         uses: actions/upload-artifact@v4
