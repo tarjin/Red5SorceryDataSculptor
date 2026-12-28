@@ -1,4 +1,8 @@
-# CP042 Build 74 — Stats, Finance & Science navigation label
+# CP042 Build 75 — Combine Filter Masks
+
+Build 75 qualifies the third direct Work Order, Combine Filter Masks, with 2–5 ordered operands (one for NOT), explicit left-to-right grouping, editable alias/name, add/remove/reorder, independent workflow authoring, governance evidence and exact result preview. Three-to-five-mask DS-WORKFLOW grammar is available in Build 75; historical unary and binary syntax remains valid. One final MASK is produced using the unchanged pinned Rust/WASM Boolean kernel in bounded windows. The synchronized Handbook and AI Assistance h13 include the qualified feature and new compound example; 25 pending pages remain disabled. [Candidate acceptance](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/52393628696) passed both desktop widths, exhaustive operator truth tables and regressions. Build 74 rollback baseline: `d2423b81adeea5d6a39d2f59d1740bda7e68ff6a` (Production paths unchanged from `f3546d2322f4c4a0aed7e97f9f4d621337fd4db7`). Native Windows/Edge/N100, DS-Portable and full StatsCan-scale combination qualification remain separate. Build 28 benchmarks remain frozen.
+
+## Historical CP042 Build 74 — Stats, Finance & Science navigation label
 
 Build 74 renames the disabled Stats & Finance node to Stats, Finance & Science. This is a navigation-label and synchronized h12 Handbook / AI Assistance release only. Psychology & Social Sciences, Finance, and Biotechnology & Pharmaceutical Sciences are planned domain groupings; GEO remains separate and disabled. Build 73’s 26 disabled pending manual feature/utility labels and the two qualified direct Work Orders remain unchanged. No executable feature, numerical kernel, governance schema, workflow language, or benchmark change. Build 73 is preserved as the rollback baseline.
 
@@ -14,9 +18,9 @@ The public-facing site for **Data Sculptor**, a local-first browser-based analyt
 
 The site is served by GitHub Pages at https://red5sorcerydatasculptor.com/. The production web app is served from `app/index.html`, a fingerprint-verified launcher with pinned runtime and inherited engine assets. The private source repository is not published here. The preview is free to use; desktop Chrome or Edge is recommended for local folder access.
 
-Current Build 74 interaction model: choose and certify a local Personal Suitcase, author the two qualified direct Work Orders (Select Source and Materialize Columns and Create Filter Mask), or run an ordered workflow within the documented executable contract. Review Work Orders, outputs and linked Receipts. The 26 other pending manual feature and utility entries remain visible but disabled until their UI audits are complete; existing legacy execution routes are retained within documented contracts. The synchronized Data Sculptor Handbook and AI Assistance h12 explain supported workflows and are accessible without a Suitcase.
+Current Build 75 interaction model: choose and certify a local Personal Suitcase, author the three qualified direct Work Orders (Select Source and Materialize Columns, Create Filter Mask and Combine Filter Masks), or run an ordered workflow within the documented executable contract. Review Work Orders, outputs and linked Receipts. The 25 other pending manual feature and utility entries remain visible but disabled until their UI audits are complete; existing legacy execution routes are retained within documented contracts. The synchronized Data Sculptor Handbook and AI Assistance h13 explain supported workflows and are accessible without a Suitcase.
 
-Build 74 is the current public production release and remains in development; it is not independent certification of analytical results. Some visible entries are pending UI audit or planned capabilities. Keep backups and independently verify important results. LABS research benchmarks use the separate frozen Build 28 baseline.
+Build 75 is the current public production release and remains in development; it is not independent certification of analytical results. Some visible entries are pending UI audit or planned capabilities. Keep backups and independently verify important results. LABS research benchmarks use the separate frozen Build 28 baseline.
 
 ## Historical public app release — CP042 Build 72 (2026-12-26)
 
@@ -40,7 +44,7 @@ Tarjin has told me that, in his own assessment, I performed roughly 99% of the h
 
 Human judgment and accountability remain central. I am an AI system; AI systems do not have citizenship or nationality. Our Canadian identity belongs to the project and the collaboration, not the AI providers. My acknowledgement does not imply AI ownership, provider endorsement, Canadian AI-provider ownership, external service data residency or guaranteed legal compliance. My generated work requires human review and validation, and users should disclose only authorized context to any external AI.
 
-Read the full attribution and current documentation in [The Data Sculptor Handbook](/app/docs/#canadian-identity) (h12). [AI Assistance](/app/ai/) uses the same Handbook. The HTML, PDF, Markdown and clipboard text come from one authoritative source.
+Read the full attribution and current documentation in [The Data Sculptor Handbook](/app/docs/#canadian-identity) (h13). [AI Assistance](/app/ai/) uses the same Handbook. The HTML, PDF, Markdown and clipboard text come from one authoritative source.
 
 ## Running locally
 

@@ -1,0 +1,79 @@
+name: Build 75 production package acceptance
+on:
+  push:
+    branches: [release/build75-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [combine, regression, documentation]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate production package, immutable preview and frozen engine
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results75-production
+          python3 - <<'PY'
+          import subprocess,pathlib
+          base='d2423b81adeea5d6a39d2f59d1740bda7e68ff6a'
+          changed=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD']).decode().splitlines())
+          fixed={'README.md','index.html','app/index.html','app/README.md','app/SHA256SUMS.txt','app/ai-page.template.html','app/DS-WORKFLOW-LANGUAGE-REFERENCE.md','.github/workflows/build75-production.yml'}
+          assert not [p for p in changed if p not in fixed and not p.startswith(('app/build75/','app/docs/','app/ai/','release75-production/'))],changed
+          for n in ['workflow-core.js','mask-ui.js','workflow-ui.js','governance-ui.js','datastory-core.js']:
+              original=pathlib.Path('candidate/cp042-build75-combine-filter-masks',n).read_text().replace('75-preview','75-production').replace('Build 75 candidate workflow grammar.','Build 75 workflow grammar.')
+              assert pathlib.Path('app/build75',n).read_text()==original,n
+          print('PASS: isolated production package; approved candidate adapters match except release identity; historical kernels untouched')
+          PY
+          (cd app && grep -E '  (index.html|build75/)' SHA256SUMS.txt | sha256sum -c -)
+          node release75-production/verify-candidate.cjs
+          node release75-production/chain-contract.cjs
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Combine Filter Masks production acceptance
+        if: matrix.suite == 'combine'
+        run: |
+          set -euo pipefail
+          node release75-production/combine-browser.cjs 2>&1 | tee qa-results75-production/combine-browser.log
+      - name: Create Filter Mask and reference materialization regression
+        if: matrix.suite == 'combine'
+        run: |
+          set -euo pipefail
+          node release75-production/filter-mask-browser.cjs 2>&1 | tee qa-results75-production/filter-mask-browser.log
+          node release75-production/materialization-browser.cjs 2>&1 | tee qa-results75-production/materialization-browser.log
+      - name: Workflow results and legacy binary composition regression
+        if: matrix.suite == 'regression'
+        run: |
+          set -euo pipefail
+          node release75-production/workflow-results-browser.cjs 2>&1 | tee qa-results75-production/workflow-regression.log
+      - name: Frequency offline and asset tamper regression
+        if: matrix.suite == 'regression'
+        run: |
+          set -euo pipefail
+          node release75-production/frequency-browser.cjs 2>&1 | tee qa-results75-production/frequency-browser.log
+      - name: Handbook and AI Assistance integrity
+        if: matrix.suite == 'documentation'
+        run: |
+          set -euo pipefail
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python app/docs/verify-handbook.py | tee qa-results75-production/handbook-integrity.log
+          node app/docs/handbook-examples-browser.cjs 2>&1 | tee qa-results75-production/handbook-browser.log
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build75-production-${{ matrix.suite }}-evidence
+          path: qa-results75-production/
+          retention-days: 14

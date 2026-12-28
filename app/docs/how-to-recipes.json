@@ -326,19 +326,20 @@
   "compound": {
     "steps": [
       {
-        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Combine Filter Masks](#feature-combine-masks), [Build CSV](#feature-build-csv)."
+        "text": "Create a mask for each condition; combine 2–5 in the same Store using explicit left-to-right grouping, or one for NOT. Set output alias, execute and verify Preview Result and Receipt. Build CSV remains pending."
       }
     ],
-    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
-    "note": "Pending UI audit"
+    "outcome": "One reusable row-aligned MASK; original data unchanged.",
+    "note": "Supported",
+    "example": "07-Compound-Combine-Five-Masks.dsworkflow"
   },
   "in-list": {
     "steps": [
       {
-        "text": "Create Filter Mask supports a single comparison condition; combining masks or exporting rows awaits the corresponding audits. The complete end-to-end task remains pending. Related feature pages: [Create Filter Mask](#feature-mask), [Combine Filter Masks](#feature-combine-masks), [Build CSV](#feature-build-csv)."
+        "text": "Create Filter Mask supports a single condition; Combine Filter Masks can OR up to five existing row-aligned masks. Exporting rows remains pending via Build CSV."
       }
     ],
-    "outcome": "End-to-end procedure remains pending; only qualified mask creation is documented.",
+    "outcome": "Mask composition is supported; end-to-end row export remains pending.",
     "note": "Pending UI audit"
   },
   "drop-blank": {
