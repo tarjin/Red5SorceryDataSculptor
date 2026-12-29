@@ -1,0 +1,65 @@
+"use strict";
+const {chromium}=require("playwright"),http=require("node:http"),fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
+const root=path.resolve(__dirname,".."),candidate="/candidate/cp042-build83-linux-bundle/",manifest=JSON.parse(fs.readFileSync(path.join(root,candidate,"build-manifest.json"),"utf8"));
+fs.mkdirSync(path.join(root,".build83-test"),{recursive:true});
+const server=http.createServer((req,res)=>{
+ let p=path.resolve(root,"."+new URL(req.url,"http://localhost").pathname);if(!p.startsWith(root+path.sep)){res.writeHead(403).end();return;}
+ if(fs.existsSync(p)&&fs.statSync(p).isDirectory())p=path.join(p,"index.html");if(!fs.existsSync(p)){res.writeHead(404).end();return;}
+ res.setHeader("Content-Type",p.endsWith(".html")?"text/html; charset=utf-8":p.endsWith(".js")?"application/javascript; charset=utf-8":"application/octet-stream");fs.createReadStream(p).pipe(res);
+});
+(async()=>{
+ await new Promise(r=>server.listen(0,"127.0.0.1",r));let browser;
+ try{
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
+  const context=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true}),page=await context.newPage(),errors=[];page.on("pageerror",e=>{errors.push(e.message);console.error("PAGE ERROR:",e.message)});page.on("dialog",d=>d.accept());
+  await page.addInitScript(()=>{let folder;const get=async()=>{if(!folder){folder=await(await navigator.storage.getDirectory()).getDirectoryHandle("Build82 disposable",{create:true});if(!folder.queryPermission)Object.defineProperty(folder,"queryPermission",{value:async()=>"granted"});if(!folder.requestPermission)Object.defineProperty(folder,"requestPermission",{value:async()=>"granted"});}return folder;};window.showDirectoryPicker=get;window.qaPut=async(n,s)=>{const w=await(await(await get()).getFileHandle(n,{create:true})).createWritable();await w.write(s);await w.close()};window.qaFiles=async()=>{const a=[];for await(const n of(await get()).keys())a.push(n);return a.sort()};window.qaRead=async n=>(await(await(await get()).getFileHandle(n)).getFile()).text();window.qaScratch=async()=>{const a=[];for await(const n of(await navigator.storage.getDirectory()).keys())if(n.startsWith("ds82-sort-"))a.push(n);return a};});
+  const fixtureHeader=["Group","Date","ID","Note",...Array.from({length:496},(_,i)=>"H"+i)].join(",")+"\r\n";
+  const record=(g,d,id,n)=>[g,d,id,n,...Array.from({length:496},(_,i)=>id+"-"+i)].join(",")+"\r\n";
+  const rows=[record("b","2026.01.01","1",'"line\r\nwith, comma"'),record("a","2026.01.03","2",'"double ""quote"""'),record("a","2026.01.01","3","text"),record("a","2026.01.03","4","text"),record("b","2026.01.01","5","text"),record("a","2026.01.03","2","stable duplicate")];
+  const source="\uFEFF"+fixtureHeader+rows.join(""),expected=fixtureHeader+[rows[1],rows[5],rows[3],rows[2],rows[0],rows[4]].join("");
+  await page.goto("http://127.0.0.1:"+server.address().port+candidate);
+  try{await page.locator("#ds65-workflow-nav").waitFor({timeout:60000})}catch(e){console.error("Startup status:",(await page.locator("body").innerText()).slice(0,1200));throw e}
+  assert.match(await page.title(),/Build 83/);assert.equal(await page.evaluate(()=>DS81BuildDetails.current.build),83);
+  assert.equal(await page.evaluate(()=>DS81BuildDetails.current.sourceRevision),manifest.sourceRevision);
+  const nav=page.locator('[data-ds46-feature="sortbuildcsv"]');assert(await nav.isDisabled());
+  await page.evaluate(s=>qaPut("Wide.csv",s),source);await page.locator("#chooseSuitcase").click();
+  await page.locator("#cp040Purpose").fill("Build 83 governed sorting acceptance");await page.locator("#ds47Certifier").fill("Analyst001");await page.locator("#cp040Certify").click();
+  await page.waitForFunction(()=>!document.querySelector('[data-ds46-feature="select"]').disabled,{},{timeout:60000});
+  const group=page.locator("#ds69-filtering-group");if(!await page.locator("#ds65-feature-explorer").evaluate(x=>x.open))await page.locator("#ds65-features-nav").click();if(!await group.evaluate(x=>x.open))await group.locator(":scope > summary").click();
+  assert.deepEqual(await group.locator(":scope > button").allTextContents(),["Select Source and Materialize Columns","Sort & Build CSV","Create Filter Mask","Combine Filter Masks","Filter & Build CSV"]);
+  assert.equal(await nav.evaluate(n=>n.nextElementSibling.id),"ds82-divider");
+  assert(await nav.isEnabled());assert.equal(await page.locator("[data-ds73-pending]").count(),23);
+  await group.locator('[data-ds46-feature="select"]').click();await page.locator("#ds71-source").selectOption("Wide.csv");
+  await page.waitForFunction(()=>document.getElementById("ds71-store")&&!document.getElementById("ds71-store").disabled&&!document.getElementById("ds71-selectors").hidden,{},{timeout:60000});
+  console.log("PASS navigation and wide-source headers inspected");await page.locator("#ds71-store").fill("Wide");await page.locator("#ds71-ranges").fill("1-3");await page.locator("#ds71-run").click();
+  await page.waitForFunction(()=>document.getElementById("ds71-execution")?.textContent.includes("Receipt:"),{},{timeout:120000});
+  const base=await page.evaluate(()=>qaFiles());assert.equal(base.filter(n=>n.startsWith("__DS__SRID__")).length,1);assert.equal(base.filter(n=>n.startsWith("__DS__COLM__")).length,3);
+  const retained=await page.evaluate(ns=>Promise.all(ns.map(qaRead)),base.filter(n=>/^__DS__(SRID|COLM|SMAP)__/.test(n)));
+  await nav.click();assert.equal(await page.locator("#heading").innerText(),"Sort & Build CSV");
+  const store=page.locator("#ds82-store");await store.selectOption({label:"Wide"});
+  await page.locator("#ds82-key-0").selectOption({label:"Group"});
+  assert.equal(await page.locator("#ds82-key-1 option").filter({hasText:/^Group$/}).count(),0);
+  await page.locator("#ds82-key-1").selectOption({label:"Date"});await page.locator("#ds82-dir-1").selectOption("DESC");await page.locator("#ds82-key-2").selectOption({label:"ID"});
+  await page.locator("#ds82-output").fill("Sorted.csv");await page.locator("#ds82-comments").fill("Full-width stable sort");
+  assert(await page.locator("#ds82-run").isEnabled());await page.locator("#ds82-view").click();
+  const workflow=await page.locator("#ds82-text").textContent();assert.match(workflow,/SORT TEXT;\s*COLUMN 'Group' ASC;\s*COLUMN 'Date' DESC;\s*COLUMN 'ID' ASC;/);await page.locator("#ds82-close").click();
+  const dl=page.waitForEvent("download");await page.locator("#ds82-export").click();assert.equal(fs.readFileSync(await(await dl).path(),"utf8"),workflow);
+  await page.screenshot({path:path.join(root,".build83-test","sort-editor.png")});
+  await page.locator("#ds82-run").click();await page.waitForFunction(()=>document.getElementById("ds82-summary")?.textContent.includes("Executed ·"),{},{timeout:120000}).catch(async e=>{console.error("Sort status:",await page.locator("#ds82-status").innerText());throw e});
+  const names=await page.evaluate(()=>qaFiles());assert(names.includes("Sorted.csv"));assert.equal(await page.evaluate(()=>qaRead("Sorted.csv")),expected);assert.equal(await page.evaluate(()=>qaRead("Wide.csv")),source.slice(1));
+  assert.deepEqual(await page.evaluate(()=>qaScratch()),[]);assert.deepEqual(await page.evaluate(ns=>Promise.all(ns.map(qaRead)),base.filter(n=>/^__DS__(SRID|COLM|SMAP)__/.test(n))),retained);
+  const additions=names.filter(n=>!base.includes(n));console.log("Sort additions:",additions);const w=additions.find(n=>n.startsWith("__DS__WORK__")),r=additions.find(n=>n.startsWith("__DS__RCPT__"));assert(w&&r);const ordinary=additions.filter(n=>![w,r,"Sorted.csv"].includes(n));for(const n of ordinary){assert.match(n,/^__DS__SMAP__/,"Only ordinary Work Order registry evidence may be added");assert.match(await page.evaluate(n=>qaRead(n),n),/wko_status,wko_alias,wko_filename/i,"Sort must not create a new Store map");}assert(ordinary.length<=1);assert.match(await page.evaluate(n=>qaRead(n),w),/SORT AND BUILD CSV/);const receipt=await page.evaluate(n=>qaRead(n),r);assert.match(receipt,/OPERATION: SORT AND BUILD CSV/);assert.match(receipt,/RESULT: SUCCESS/);assert.match(receipt,/ORIGINAL_SOURCE_WIDTH: 500/);assert.match(receipt,/ROWS_EXPORTED: 6/);assert.match(receipt,/PERSISTENT_SORT_INDEX_FILES: 0/);
+  await page.locator("#ds82-preview").click();await page.locator("#ds82-viewer").waitFor();assert.equal(await page.locator("#ds82-text").textContent(),expected);await page.locator("#ds82-close").click();
+  console.log("PASS certified browser materialization of three out of 500 columns; stable full-width sort, exact bytes, one SRID, Work Order/Receipt and temporary disk cleanup, preview and workflow export");
+  // Existing production workflow importer must recognise and run the sort order.
+  await page.locator("#ds65-workflow-nav").click();await page.locator("#ds30-file").setInputFiles({name:"Sort.dsworkflow",mimeType:"text/plain",buffer:Buffer.from(workflow)});
+  await page.waitForFunction(()=>document.getElementById("ds30-drop").textContent.includes("Workflow syntax valid"),{},{timeout:60000});
+  await page.locator("#ds30-run").click();
+  await page.waitForFunction(()=>["Completed","Failed"].includes(document.getElementById("ds69-monitor-state")?.textContent),{},{timeout:120000});
+  assert.equal(await page.locator("#ds69-monitor-state").textContent(),"Completed",await page.locator("#ds69-monitor-error").textContent());
+  const after=await page.evaluate(()=>qaFiles()),version=after.find(n=>/^Sorted_.*\.csv$/.test(n));assert(version,"Expected unique versioned output");assert.equal(await page.evaluate(n=>qaRead(n),version),expected);assert.equal(await page.evaluate(()=>qaRead("Sorted.csv")),expected);assert.deepEqual(await page.evaluate(()=>qaScratch()),[]);
+  assert.equal(after.filter(n=>n.startsWith("__DS__SRID__")).length,1);
+  assert.deepEqual(errors,[]);console.log("PASS exported workflow replay, collision versioning, exact output, no additional SRID or scratch, Build 83 manifest and navigation verified");
+  await context.close();
+ }finally{if(browser)await browser.close();server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

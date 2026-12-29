@@ -1,0 +1,50 @@
+name: Build 83 Linux bundle menu candidate acceptance
+on:
+  push:
+    branches: [preview/build83-linux-bundle]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [menu, sort, handbook]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify unchanged Production and synchronized candidate
+        run: |
+          set -euo pipefail
+          git diff --exit-code 100504a87fd6d8a24e07acb25f8c752ad6f896f0 HEAD -- app index.html
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python candidate/cp042-build83-linux-bundle/docs/verify-handbook.py
+          node release83-preview/verify.cjs
+      - name: Install pinned Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Menu and AI clipboard acceptance
+        if: matrix.suite == 'menu'
+        run: node release83-preview/browser.cjs
+      - name: Inherited governed sort regression
+        if: matrix.suite == 'sort'
+        run: node release83-preview/sort-regression.cjs
+      - name: Inherited governed Handbook example regressions
+        if: matrix.suite == 'handbook'
+        run: node release83-preview/handbook-regression.cjs
+      - name: Retain acceptance evidence
+        if: always() && matrix.suite != 'handbook'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build83-${{ matrix.suite }}-evidence
+          path: .build83-test/
+          include-hidden-files: true
+          if-no-files-found: ignore
