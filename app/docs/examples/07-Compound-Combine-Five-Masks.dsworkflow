@@ -1,20 +1,7 @@
-REQUIRES
-    FILE 'Example_A.csv';
+DS-WORKFLOW 1.0;
+WORKFLOW 'Data Sculptor Workflow';
 
-BEGIN
-    EXECUTE 'Workflow definition';
-END;
-
-MASTER WORK ORDER 'Workflow definition';
-BEGIN
-    EXECUTE 'Materialize example A';
-    EXECUTE 'Select Alpha';
-    EXECUTE 'Select ID one';
-    EXECUTE 'Select Beta';
-    EXECUTE 'Select ID two';
-    EXECUTE 'Flag blank names';
-    EXECUTE 'Combine five masks';
-END;
+REQUIRES FILE 'Example_A.csv';
 
 WORK ORDER 'Materialize example A';
 BEGIN
@@ -60,4 +47,10 @@ WORK ORDER 'Combine five masks';
 BEGIN
     USE STORE 'Example_A.csv';
     COMBINE MASKS (((('A_Mask' AND 'B_Mask') OR 'C_Mask') AND_NOT 'D_Mask') XOR 'E_Mask') AS 'Combined_Mask';
+END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Demonstrate the documented example on an authorized local Suitcase.';
+    CERTIFIER ID 'Example Analyst';
 END;

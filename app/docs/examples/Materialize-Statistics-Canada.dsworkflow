@@ -1,14 +1,7 @@
-REQUIRES
-    FILE '35100178.csv';
+DS-WORKFLOW 1.0;
+WORKFLOW 'Materialize crime reference columns';
 
-BEGIN
-    EXECUTE 'Workflow definition';
-END;
-
-MASTER WORK ORDER 'Workflow definition';
-BEGIN
-    EXECUTE 'Materialize crime reference columns';
-END;
+REQUIRES FILE '35100178.csv';
 
 WORK ORDER 'Materialize crime reference columns';
 {
@@ -22,4 +15,10 @@ BEGIN
         COLUMN 2 AS 'GEO';
         COLUMN 12 AS 'VALUE';
     MATERIALIZE;
+END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Demonstrate the documented example on an authorized local Suitcase.';
+    CERTIFIER ID 'Example Analyst';
 END;

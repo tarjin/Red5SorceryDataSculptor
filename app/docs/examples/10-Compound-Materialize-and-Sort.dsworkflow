@@ -1,15 +1,7 @@
-REQUIRES
-    FILE 'Example_A.csv';
+DS-WORKFLOW 1.0;
+WORKFLOW 'Data Sculptor Workflow';
 
-BEGIN
-    EXECUTE 'Workflow definition';
-END;
-
-MASTER WORK ORDER 'Workflow definition';
-BEGIN
-    EXECUTE 'Materialize example A sort key';
-    EXECUTE 'Sort example A';
-END;
+REQUIRES FILE 'Example_A.csv';
 
 WORK ORDER 'Materialize example A sort key';
 BEGIN
@@ -28,4 +20,10 @@ BEGIN
     USING 'DS_SORT_TEXT_V1';
     OUTPUT 'Sorted_Example.csv';
     BUILD CSV;
+END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Demonstrate the documented example on an authorized local Suitcase.';
+    CERTIFIER ID 'Example Analyst';
 END;

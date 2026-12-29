@@ -1,15 +1,7 @@
-REQUIRES
-    FILE 'Example_A.csv';
+DS-WORKFLOW 1.0;
+WORKFLOW 'Data Sculptor Workflow';
 
-BEGIN
-    EXECUTE 'Workflow definition';
-END;
-
-MASTER WORK ORDER 'Workflow definition';
-BEGIN
-    EXECUTE 'Materialize example A';
-    EXECUTE 'Sample one row';
-END;
+REQUIRES FILE 'Example_A.csv';
 
 WORK ORDER 'Materialize example A';
 BEGIN
@@ -25,4 +17,10 @@ WORK ORDER 'Sample one row';
 BEGIN
     USE STORE 'Example_A.csv';
     SAMPLE ROWS 1 SEED 'Example-A-2026' USING 'DS_SAMPLE_V1' AS 'Random_Sample_Mask';
+END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Demonstrate the documented example on an authorized local Suitcase.';
+    CERTIFIER ID 'Example Analyst';
 END;

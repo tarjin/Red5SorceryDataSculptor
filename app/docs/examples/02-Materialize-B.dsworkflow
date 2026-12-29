@@ -1,14 +1,7 @@
-REQUIRES
-    FILE 'Example_B.csv';
+DS-WORKFLOW 1.0;
+WORKFLOW 'Materialize example B';
 
-BEGIN
-    EXECUTE 'Workflow definition';
-END;
-
-MASTER WORK ORDER 'Workflow definition';
-BEGIN
-    EXECUTE 'Materialize example B';
-END;
+REQUIRES FILE 'Example_B.csv';
 
 WORK ORDER 'Materialize example B';
 BEGIN
@@ -18,4 +11,10 @@ BEGIN
         COLUMN 1 AS 'Name';
         COLUMN 2 AS 'ID';
     MATERIALIZE;
+END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Demonstrate the documented example on an authorized local Suitcase.';
+    CERTIFIER ID 'Example Analyst';
 END;

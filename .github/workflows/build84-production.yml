@@ -1,0 +1,39 @@
+name: Build 84 production package acceptance
+on:
+  push:
+    branches: [release/build84-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify candidate parity, parser, receipts and documentation
+        run: |
+          node release84-production/verify.cjs
+          node release84-production/compose-test.cjs
+          node release84-production/core-test.cjs
+          node release84-production/formats-test.cjs
+          python app/docs/verify-handbook.py
+      - name: Install pinned Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Browser acceptance — Production governance and fresh replay
+        run: node release84-production/browser.cjs
+      - name: Browser acceptance — Production Handbook, clipboard and examples
+        if: always()
+        run: node release84-production/handbook-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build84-production-acceptance
+          path: .build84-test/
+          include-hidden-files: true
+          retention-days: 14

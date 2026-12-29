@@ -1,16 +1,16 @@
 # The Data Sculptor Handbook
 
-**Red5Sorcery Data Sculptor | CP042 Build 83 DS Web production**
+**Red5Sorcery Data Sculptor | CP042 Build 84 DS-Web Production**
 
-Handbook revision: 2026-12-29 h24. One authoritative guide for people and AI.
+Handbook revision: 2026-12-29 h27. One authoritative guide for people and AI.
 
 ## Getting started {#start}
 
-Build 83 is the current menu-only Production release, still in development; the pricing copy now identifies C$100 CAD as introductory. The analytical runtime, Work Orders, governance and executable workflow grammar are unchanged. Five direct Work Order editors are qualified: Select Source and Materialize Columns, Sort & Build CSV, Create Filter Mask, Combine Filter Masks and Filter & Build CSV. Combine Filter Masks supports up to 32 operands. Filter & Build CSV supports up to 32 selected materialized columns or masked filtering of all original source columns using the Rust/WASM streaming path. Create Filter Mask now supports reproducible random row sampling without replacement. Build 81 introduced Data Sculptor Build Details in More and immutable software provenance in every new Certificate. Build 82 adds Sort & Build CSV and renames Build CSV to Filter & Build CSV (its existing modes and executable BUILD CSV grammar remain unchanged). The established Rust/WASM kernels are unchanged. The 23 remaining feature/utility pages await audit. Pending feature/utility entries remain visible but disabled in manual navigation until their UI audit is complete. Other existing qualified execution routes remain unchanged; Pending UI audit is not a new engine availability claim. Planned and Not supported denote unavailable functionality, not pending documentation.
+Build 84 is the current DS-Web Production release. Build 84 introduces DS-WORKFLOW 1.0 and governed automatic preservation of each explicitly started workflow, including one direct GUI Work Order. The analytical kernels and existing certification and transaction identity semantics are unchanged. The Linux bundle remains planned, at an introductory C$100 CAD. Five direct Work Order editors are qualified: Select Source and Materialize Columns, Sort & Build CSV, Create Filter Mask, Combine Filter Masks and Filter & Build CSV. Combine Filter Masks supports up to 32 operands. Filter & Build CSV supports up to 32 selected materialized columns or masked filtering of all original source columns using the Rust/WASM streaming path. Create Filter Mask now supports reproducible random row sampling without replacement. Build 81 introduced Data Sculptor Build Details in More and immutable software provenance in every new Certificate. Build 82 adds Sort & Build CSV and renames Build CSV to Filter & Build CSV (its existing modes and executable BUILD CSV grammar remain unchanged). The established Rust/WASM kernels are unchanged. The 23 remaining feature/utility pages await audit. Pending feature/utility entries remain visible but disabled in manual navigation until their UI audit is complete. Other existing qualified execution routes remain unchanged; Pending UI audit is not a new engine availability claim. Planned and Not supported denote unavailable functionality, not pending documentation.
 
 **For people and AI:** Treat this edition as the current authoring contract. Do not use historical Build 68 screen instructions, its example ZIP or older standalone workflow samples to generate instructions for pending features. The earlier h08 edition and examples are retained in the [Build 68 archive](https://github.com/tarjin/Red5SorceryDataSculptor/tree/archive/production-build68-2026-12-26/app/docs) for historical reference, not a current authoring authority.
 
-[Open Data Sculptor Build 83](https://red5sorcerydatasculptor.com/app/) · [How Data Sculptor works](https://red5sorcerydatasculptor.com/app/how-it-works/) · [AI Assistance](https://red5sorcerydatasculptor.com/app/ai/)
+[Open Data Sculptor Build 84](../) · [How Data Sculptor works](../how-it-works/) · [AI Assistance](../ai/)
 
 ### Sovereignty by Design {#sovereignty-by-design}
 
@@ -20,21 +20,21 @@ Your data, your private Suitcases, local processing. DS Web distributes software
 
 A Work Order is one independently configured operation. A .dsworkflow is a plain-text reusable definition of one or more ordered Work Orders. Use the GUI or an AI of your choice to author intent; local authorization, validation and governed execution remain the same. The language is declarative, not a general script or shell. No live AI connection or MCP server is required. MCP is a deferred optional interoperability adapter, not a foundational dependency.
 
-The new user model has no Master Work Order concept. Build 83 still uses the temporary Build 70 grammar bridge; existing legacy editors may expose the older internal hierarchy. Do not interpret the proposed flat language as implemented or introduce unqualified syntax.
+Author new definitions in DS-WORKFLOW 1.0, with a flat, ordered sequence of named Work Orders. The old Master Work Order wrapper is no longer needed; the legacy grammar is import-compatible. Do not introduce unqualified operation syntax.
 
-### Build 83 navigation {#build65-navigation}
+### Build 84 navigation {#build65-navigation}
 
 Workspaces include Personal Suitcases and Run Workflow. The active Suitcase is shown in the left pane. Create Workflow Manually contains Data Preparation (CSV), with Filtering & Output, Transformations, Data Management, CSV Utilities, and Import & Conversion; then Profiles, Stats, Finance & Science and GEO. Directory and Data Story remain distinct. Stats, Finance & Science and GEO remain visible but disabled. The planned Stats, Finance & Science branches include Psychology & Social Sciences, Finance, and future Biotechnology & Pharmaceutical Sciences; GEO retains its own planned Analytics branch. These are proposed domain-specific groupings, not available Work Orders or executable commands. The shared numerical and statistical foundation will be qualified incrementally; no pharmaceutical or regulatory suitability is implied. The 23 remaining pending manual Work Order/utility labels are visible but disabled, including the import format choices; group disclosures remain browsable after certification. Filtering & Output lists Select Source and Materialize Columns, Sort & Build CSV, a subtle divider, Create Filter Mask, Combine Filter Masks and Filter & Build CSV, in that order. These five audited editors are enabled for manual authoring. Filter as Text has been retired in Build 77; use Create Filter Mask (Text or Blank mode) instead. There is no separate legacy authoring or execution route and no compatibility commitment for the retired operation. Data Management lists Create/Edit Data Dictionary, Inspect Source Headers (Data Dictionary), Preview Data and Fingerprint Files (SHA-256), in that order. Fingerprint Files (SHA-256) was relocated from Filtering & Output and renamed from DS-FINGERPRINT; its internal technical identifier is unchanged. It remains disabled pending its UI audit; no executable feature or language change is implied. Windows-1252 CSV to UTF-8 remains a disabled planned label. Qualified imported workflow execution, Directory and eligible result previews are unchanged. The visible navigation ends with Documentation and AI Assistance; R&D and benchmarks remain accessible via LABS. The old Manual Work Orders and Data Preparation shortcuts were removed. There is no requirement for a separate manual container in the new direct editor.
 
 ### Direct Work Order interaction {#guided-materialization-workflow}
 
-The standard interaction model is Select → Configure → View and/or Export Workflow → explicitly execute if desired. The Work Order Name defaults to the feature name and can be edited. Each feature owns its specific controls, read-only Usage Notes and optional Comments. The notes explain purpose, behaviour, boundaries and assumptions; comments preserve analyst context. In all five qualified editors, Comments spans the available editor width, opens with four lines, resizes vertically only and retains its optional 10,000-character limit. View Workflow and Export Workflow are available for a valid configuration before or after execution. No governed analytical artifacts are written merely by authoring, inspecting or exporting. Execution creates the actual governed results and independent Receipt when successful. The new pattern is implemented for [Select Source and Materialize Columns](#feature-materialize), [Sort & Build CSV](#feature-sort), [Create Filter Mask](#feature-mask), [Combine Filter Masks](#feature-combine-masks) and [Filter & Build CSV](#feature-build-csv). Preview Result becomes available after an eligible successful execution; the teal left-arrow Return to Work Order preserves the draft and previous execution evidence for row-aligned previews. Sort & Build CSV and Filter & Build CSV open a bounded read-only text preview of the actual exported file; Close returns to the unchanged editor. A later edit does not change the previously executed result.
+The standard interaction model is Select → Configure → View and/or Export Workflow → explicitly execute if desired. The Work Order Name defaults to the feature name and can be edited. Each feature owns its specific controls, read-only Usage Notes and optional Comments. The notes explain purpose, behaviour, boundaries and assumptions; comments preserve analyst context. In all five qualified editors, Comments spans the available editor width, opens with four lines, resizes vertically only and retains its optional 10,000-character limit. View Workflow and Export Workflow are available for a valid configuration before or after execution. No governed analytical artifacts are written merely by authoring, inspecting or exporting. Explicit execution first preserves a verified workflow snapshot in the Suitcase; successful operations create individual governed results and Receipts linked to that snapshot. The new pattern is implemented for [Select Source and Materialize Columns](#feature-materialize), [Sort & Build CSV](#feature-sort), [Create Filter Mask](#feature-mask), [Combine Filter Masks](#feature-combine-masks) and [Filter & Build CSV](#feature-build-csv). Preview Result becomes available after an eligible successful execution; the teal left-arrow Return to Work Order preserves the draft and previous execution evidence for row-aligned previews. Sort & Build CSV and Filter & Build CSV open a bounded read-only text preview of the actual exported file; Close returns to the unchanged editor. A later edit does not change the previously executed result.
 
 ### Run Workflow: author, order, inspect, execute {#run-workflow-guide}
 
 1. Navigate to Run Workflow. Choose Open Workflow Files or drop one or multiple .dsworkflow files. Use Add Workflow Files to extend the loaded plan. Each file can already contain multiple Work Orders.
-2. Inspect Execution Order. Use the up/down arrows to reorder files, Remove to exclude a file, and the disclosure controls to inspect its constituent Work Orders. Internal order is determined by the file's explicit EXECUTE statements. Do not include both a compound file and the same constituent files unless duplicate execution is intended and its dependencies validate.
-3. View Workflow shows the combined plan; Export Workflow saves one reusable combined .dsworkflow. Syntax validity alone does not mean the required files, Stores or artifacts are available.
+2. Inspect Execution Order. Use the up/down arrows to reorder files, Remove to exclude a file, and the disclosure controls to inspect its constituent Work Orders. In DS-WORKFLOW 1.0, physical Work Order declaration order is execution order. Legacy files use their existing EXECUTE order. Do not include both a compound file and the same constituent files unless duplicate execution is intended and its dependencies validate.
+3. View Workflow shows the combined plan; manual Export Workflow saves one reusable combined DS-WORKFLOW 1.0 definition without a run ID or historical evidence. Syntax validity alone does not mean the required files, Stores or artifacts are available.
 4. Select/certify the intended Personal Suitcase as required. Review exact required files, Store bindings, input identities, anticipated outputs and dependency validation before Run Workflow. An invalid ordering, missing file, ambiguous binding or changed artifact can cause refusal. The planner recognizes declared outputs of earlier Work Orders even before they physically exist. For example, materialize the column before creating its mask; the reversed order is refused if the required Store/column is absent. Preflight and runtime checks still verify actual committed artifacts. Each Work Order declares its inputs; there is no implicit use of the prior Work Order's output.
 5. Explicitly select Run Workflow. The monitor tracks Work Orders completed, current operation and stage, total elapsed time, and actual measured phase progress where available (otherwise an indeterminate indicator). Short executions may finish before intermediate progress is noticeable.
 6. Review the aligned results table for either a single or compound workflow: Work Order name and original workflow filename, status, elapsed time for each attempted Work Order, Consoles, and Preview Result where eligible. Consoles opens the retained Execution Console and Performance Console for that Work Order. Preview Result opens a read-only preview of that exact committed row-aligned result; use the teal left-arrow Return to Workflow Results to return without executing again. A stale input/output version is refused, not silently substituted. A file-only output or an unexecuted Work Order has no row-aligned preview. Inspect individual Receipts and use View Directory; physical files remain accessible through More → Show Suitcase. Clear Workflow sits on its own row and clears the loaded plan/transient state before or after execution, not local committed data or evidence. It is unavailable during execution.
@@ -47,7 +47,7 @@ Cancel Immediately requests cancellation at the safe native boundary; an operati
 
 ### HELP: troubleshooting a halted execution {#help}
 
-For an execution failure, Build 83 attempts to retain a local governed HTML HELP file and presents View Help if available; retention itself can fail and is explicitly reported. Preflight refusal or user stop/cancellation is not necessarily a HELP-producing execution failure. One HTML report includes identifiers, failed operation, checklist of checks actually performed or not checked, error details, retained outcome and available DS-STEPS, Execution Console and Performance Console sections. It is a structured troubleshooting record, not an AI-generated diagnosis. No blanket coverage of every failure mode is claimed. Read confirmed checks before inferring causes. Inspect the retained prior outputs and Receipts; fix the underlying issue and choose a new run only after review. Ask your AI of choice to explain the report if appropriate, after removing sensitive details as necessary. Nothing is transmitted automatically.
+For an execution failure, Build 84 attempts to retain a local governed HTML HELP file and presents View Help if available; retention itself can fail and is explicitly reported. Preflight refusal or user stop/cancellation is not necessarily a HELP-producing execution failure. One HTML report includes identifiers, failed operation, checklist of checks actually performed or not checked, error details, retained outcome and available DS-STEPS, Execution Console and Performance Console sections. It is a structured troubleshooting record, not an AI-generated diagnosis. No blanket coverage of every failure mode is claimed. Read confirmed checks before inferring causes. Inspect the retained prior outputs and Receipts; fix the underlying issue and choose a new run only after review. Ask your AI of choice to explain the report if appropriate, after removing sensitive details as necessary. Nothing is transmitted automatically.
 
 ### Show Suitcase {#show-suitcase}
 
@@ -63,11 +63,11 @@ Select Personal Suitcases or Choose Suitcase in the header. Choose a local writa
 
 In More, choose Data Sculptor Build Details (immediately after Credits). The branded HTML report is available before certification. Select Download HTML to save a standalone, script-free copy to a location of your choice. Viewing and downloading this report make no additional network requests and do not write any files into the Suitcase automatically.
 
-The build-generated snapshot records the build number, UTC build timestamp, immutable source revision, Rust / WebAssembly / JavaScript architecture, retained Rust compiler version and compilation target, bundled third-party component versions and licences, and retained non-Rust kernel provenance. Build 83 retains Rust 1.101.0, wasm32-unknown-unknown, fzstd 0.1.1, hyparquet 1.35.3 and hyparquet-compressors 1.1.5 (the three bundled dependencies are MIT-licensed). The retained Clang SIMD kernel is identified by its SHA-256; its historical compiler version was not recorded and is not guessed. This is build metadata, not evidence that every listed component was used in a particular operation.
+The build-generated snapshot records the build number, UTC build timestamp, immutable source revision, Rust / WebAssembly / JavaScript architecture, retained Rust compiler version and compilation target, bundled third-party component versions and licences, and retained non-Rust kernel provenance. Build 84 retains Rust 1.101.0, wasm32-unknown-unknown, fzstd 0.1.1, hyparquet 1.35.3 and hyparquet-compressors 1.1.5 (the three bundled dependencies are MIT-licensed). The retained Clang SIMD kernel is identified by its SHA-256; its historical compiler version was not recorded and is not guessed. This is build metadata, not evidence that every listed component was used in a particular operation.
 
-Every newly issued Build 83 session Certificate embeds the identical snapshot in a visible Data Sculptor Build Details section and canonical certificate metadata (format 4). It is part of the existing Certificate, not a second Suitcase file. Historical Certificates are retained and verified against their original formats; a format-4 Certificate is reconstructed from its own recorded snapshot rather than the current build. Older Certificates do not gain new details retroactively. A differing or noncanonical Certificate is rejected by normal verification; a Certificate is not a cryptographic signature or proof of scientific correctness. Record and retain the exact Certificate linked to each Receipt for institutional handover. The More report, current build, and historical session Certificate may legitimately differ after upgrades.
+Every newly issued Build 84 session Certificate embeds the identical snapshot in a visible Data Sculptor Build Details section and canonical certificate metadata (format 4). It is part of the existing Certificate, not a second Suitcase file. Historical Certificates are retained and verified against their original formats; a format-4 Certificate is reconstructed from its own recorded snapshot rather than the current build. Older Certificates do not gain new details retroactively. A differing or noncanonical Certificate is rejected by normal verification; a Certificate is not a cryptographic signature or proof of scientific correctness. Record and retain the exact Certificate linked to each Receipt for institutional handover. The More report, current build, and historical session Certificate may legitimately differ after upgrades.
 
-Build Details is GUI-only, not a Work Order, a .dsworkflow command, or an analytical Receipt. Do not request private Certifier IDs, datasets or environment observations merely to inspect public build details. No additional analytical algorithms, stores, SRIDs, or workflow grammar are introduced.
+The More-menu Build Details report is GUI-only, not a Work Order or analytical Receipt. Generated DS-WORKFLOW snapshots preserve the recorded Build Details in a readable block; do not author that block in a draft. Do not request private Certifier IDs, datasets or environment observations merely to inspect public build details. No additional analytical algorithms, Stores or SRIDs are introduced.
 
 ### Evidence and review {#receipt-evidence-guide}
 
@@ -77,7 +77,7 @@ Directory (DS-DIRECTORY) is the governed catalogue and annotations; Data Story (
 
 ## How-To Guide {#how-to}
 
-This is the task index. A task involving a pending feature remains pending even if another step is qualified. The five documented direct feature pages contain complete step-by-step procedures. Historical how-to IDs remain navigable; stale recipes are not promoted to h24.
+This is the task index. A task involving a pending feature remains pending even if another step is qualified. The five documented direct feature pages contain complete step-by-step procedures. Historical how-to IDs remain navigable; stale recipes are not promoted to h27.
 
 ### Inspect and profile
 
@@ -435,7 +435,7 @@ All data rows and their original row identities are preserved. The source CSV re
 
 **Outputs and provenance:** Registered Store map, selected independently stored column files, retained original row identities (SRID), Work Order and success Receipt linked to the current Certificate as applicable. Retain originals; inspect outputs, source identity and Receipt rather than relying on a validated configuration. Repeated materialization uses native governed registration and safe reuse; do not assume a second Store with a conflicting alias.
 
-**Syntax / example:** A temporary Master Work Order wrapper is still required by the unchanged Build 83 grammar, not the direct UI mental model. The actual Work Order explicitly specifies SOURCE, STORE AS, KEEP COLUMN ordinal AS original header, and MATERIALIZE. Review the exact complete example in [Technical Reference](#language). Never invent a new flat grammar.
+**Syntax / example:** DS-WORKFLOW 1.0 declares the Work Order directly, without a Master Work Order wrapper. It explicitly specifies SOURCE, STORE AS, KEEP COLUMN ordinal AS original header, and MATERIALIZE. Review the complete example in [Technical Reference](#language).
 
 **Primary example:** Statistics Canada crime CSV 35100178.csv, the 29,014,718-row, 16-column research dataset (7,250,808,204 bytes in the recorded benchmark snapshot). Choose positions 1 REF_DATE, 2 GEO and 12 VALUE after verifying the actual header sequence. [Materialize-Statistics-Canada.dsworkflow](examples/Materialize-Statistics-Canada.dsworkflow). The full dataset is not bundled. The definition is parser/serializer-validated; its 29-million-row execution has not been rerun for this documentation edition.
 
@@ -504,7 +504,7 @@ The final Usage Note changes with Comparison Mode: text explains case sensitivit
 
 **Theoretical row-count ceiling:** The algorithm permits any positive sample size k up to the ordered Store population N, but this implementation holds all N row indices in one contiguous Rust `Vec<u32>`. Rust limits a vector allocation to `isize::MAX` bytes (2,147,483,647 bytes on the current wasm32 target), so the theoretical allocation ceiling is floor(2,147,483,647 / 4) = **536,870,911 population rows**. The maximum possible sample size is consequently also 536,870,911 rows, provided that the Store contains that many rows and allocation succeeds.
 
-**Configuration versus usable capacity:** The unchanged Build 83 configuration validator separately accepts up to 1,073,741,823 population positions; this is a validation bound, not an executable capacity claim. Actual browser/WASM memory and other resource constraints can reduce the usable population below the theoretical vector ceiling; even a small sample needs the full population vector. Allocation exhaustion or an oversized vector is refused.
+**Configuration versus usable capacity:** The unchanged Build 84 configuration validator separately accepts up to 1,073,741,823 population positions; this is a validation bound, not an executable capacity claim. Actual browser/WASM memory and other resource constraints can reduce the usable population below the theoretical vector ceiling; even a small sample needs the full population vector. Allocation exhaustion or an oversized vector is refused.
 
 **Boundary verification (not a benchmark):** The exact banked Build 80 WASM rejected 536,870,912 and 1,073,741,823 positions before memory growth, and rejected 1,073,741,824 at the configuration gate. These boundary refusal checks establish neither performance nor successful maximum-size allocation. See the [Rust vector allocation contract](https://doc.rust-lang.org/std/vec/).
 
@@ -856,7 +856,7 @@ See [Run Workflow and composition](#workflow-language-first) and [Technical Refe
 
 #### Personal Suitcase certification — Supported {#feature-personal-certification}
 
-See [Certification and Suitcase custody](#certification-ui-refinement). The user must explicitly authorize a local folder and retain a Certificate. Identity is self-declared, not authentication. Build 83 Certificates use canonical format 4 and retain the same immutable build details as the downloadable More report. Historical formats remain verifiable; never replace an old Certificate with the current report. See [Data Sculptor Build Details](#build-details).
+See [Certification and Suitcase custody](#certification-ui-refinement). The user must explicitly authorize a local folder and retain a Certificate. Identity is self-declared, not authentication. Build 84 Certificates use canonical format 4 and retain the same immutable build details as the downloadable More report. Historical formats remain verifiable; never replace an old Certificate with the current report. See [Data Sculptor Build Details](#build-details).
 
 #### Certificate-linked Receipt evidence — Supported {#feature-receipt-evidence}
 
@@ -929,11 +929,31 @@ Data Story is a governed evidence report built from retained local artifacts. It
 
 ## Technical Reference {#language}
 
-### Build 83 executable contract — temporary grammar
+### Build 84 executable contract — DS-WORKFLOW 1.0
 
 DS-WORKFLOW is the complete .dsworkflow file; DS-STEPS describes the operation statements within it; DS-CALC is a distinct calculation language whose feature contract is awaiting audit. This edition authorizes documentation-based workflow examples for materialization, Sort & Build CSV, Create Filter Mask, Combine Filter Masks and Filter & Build CSV. The native parser still supports existing qualified legacy operations; this document intentionally withholds their commands and examples until their individual review. Do not use placeholder headings as executable commands.
 
-Use a UTF-8 plain-text .dsworkflow with a REQUIRES manifest of exact ordinary local CSV filenames and, when needed for a qualified operation, declared external Store aliases. The main BEGIN / END; block calls named MASTER WORK ORDER declarations through EXECUTE. Each wrapper calls declared WORK ORDER names in the intended order. The wrapper is temporary compatibility syntax and not something the direct editor asks a user to create. File and Store aliases are single-quoted; double an embedded single quote, use semicolons as shown, and retain exact case/spelling of filenames and original source headers. Comments are brace-delimited; a literal closing brace is escaped by doubling it. No path traversal, arbitrary shell, model calls, hosted execution or unqualified commands. The current workflow language limit is 1 MiB (including combined text). Use the actual parser and runtime checks; do not treat this explanatory summary as an exhaustive grammar.
+Use UTF-8 plain text, beginning with DS-WORKFLOW 1.0; then WORKFLOW followed by a single-quoted name and semicolon. Declare each external input as REQUIRES FILE or REQUIRES STORE with its exact local logical identity and a semicolon. Then write named WORK ORDER blocks, in execution order, each with an optional brace-delimited comment and one existing operation. End with SUITCASE CERTIFICATION; BEGIN, PURPOSE (at least 10 characters), CERTIFIER ID (8–150 characters), optional PROJECT ID, and END;. Double embedded single quotes; double closing braces within comments. PURPOSE alone supports multiline quoted text. No absolute paths, shell commands, hosted execution or invented operations. The combined workflow is limited to 1 MiB UTF-8. Unknown format versions are refused. Existing legacy files remain import-compatible but new manual exports use 1.0. Use the actual parser and runtime checks.
+
+### Workflow preservation and receipt linkage
+
+**Authored definition:** Human or AI authored, ordered Work Orders and certification intent. Do not assign a run UUID, execution timestamp, certificate hash, execution evidence or embedded ZIP. Manual View/Copy/Export is authoring only. The optional supporting ZIP is selected through Suitcase certification, not imported from the definition.
+
+**Execution snapshot:** Immediately before analytical dispatch, Data Sculptor verifies the active Suitcase Certificate and optional governed ZIP, assigns a fresh Workflow Run ID (UUID v4), and writes a new immutable snapshot named YYYYMMDDTHHMMSSmmmZ__UUID.dsworkflow in the active Suitcase. The filename's UUID is the WORKFLOW RUN ID; the filename UTC is allocated at workflow preservation, not at certification. The snapshot includes the exact intent and order, actual Suitcase name, Purpose, Certifier ID, optional Project ID, certificate ID and UTC, HTML filename and SHA-256, recorded Build Details, and optional SUPPORTING ZIP FILE with filename, byte count and SHA-256. No ZIP base64, certificate HTML or historical data file contents are embedded. Staging, rename and exact-byte readback must succeed before analytical execution. If preservation fails, no Work Order starts. A snapshot is the approved intent, not evidence of success.
+
+**Readable Build Details:** Generated DS-WORKFLOW 1.0 snapshots retain the versioned Build Details as named statements in a BUILD DETAILS; BEGIN ... END; block. Schema version, build, generated UTC, source revision, architecture, Rust version, target, retained kernel compiler and digest, and dependency versions/licences are separate fields. Earlier Build 84 snapshots with quoted JSON Build Details remain readable for fresh replay. Draft definitions contain no Build Details.
+
+**Standalone Work Order:** DS-WORK-ORDER 1.0; records the WORKFLOW RUN ID, one-based WORK ORDER POSITION and SUITCASE '.'; followed by the same named WORK ORDER and BEGIN ... END; instructions as the preserved workflow. When physical Store, column or mask bindings, collision-resolved names or other runtime instructions are necessary, RESOLVED EXECUTION; BEGIN ... END; records those separately. Canonical structured arguments use indented OBJECT, ARRAY and FIELD statements. The existing Work Order registry and independent UTC/UUID naming remain authoritative. Historical standalone Work Orders are not rewritten.
+
+**Receipts:** New governed Work Order Receipts use DS-RECEIPT 2.0; with a distinct Receipt ID, UTC and filename. The WORKFLOW section records RUN ID, workflow FILE and SHA256, one-based WORK ORDER POSITION, and WORK ORDER FILE and SHA256. Both hashes are computed over the exact persisted UTF-8 bytes and checked before receipt publication. EXECUTION SUMMARY, SUITCASE CERTIFICATION, SOURCE, VALIDATION, MATERIALIZATION, CREATED ARTIFACTS, EXECUTION ENVIRONMENT, BROWSER-REPORTED METADATA, ENGINE IDENTITIES, PERFORMANCE MEASUREMENTS and operation-specific details retain applicable existing facts. The readable EXECUTION ENVIRONMENT summary uses the same labels and values as the linked Certificate, including the Windows version family when the browser-reported platformVersion supports that interpretation. Its observation UTC is the certification observation time, not a new measurement. BROWSER-REPORTED METADATA retains all original browser observations (including platform, platformVersion, all reported browser brands, architecture, capability values, status and any unavailable reason); ENGINE IDENTITIES retains original engine identity observations separately. Browser-reported metadata is evidence, not independently verified hardware or OS identification. Earlier DS-RECEIPT 2.0 files with the raw-only environment block remain readable. Structured observations use indented OBJECT, ARRAY and FIELD statements, preserving status and value, not inline JSON blobs. Embedded apostrophes are doubled; structured audit strings use backslash escapes for JSON string control characters. Existing version-1 Receipt files remain readable and are not rewritten. A missing or changed referenced file is not proof of the recorded execution.
+
+**Independent identities:** Certificates, PURP ZIPs, SRIDs, COLs, SMAP versions, individual Work Orders, transactions and Receipts keep the independent native naming and timestamp semantics already established in DS-Web; they do not inherit the parent workflow UUID or timestamp. Verify both exact-byte hashes and retain the actual artifacts, not merely the references. Draft or imported historical evidence is not an authorization or result.
+
+**Qualification boundary:** The standalone legacy Split/Combine CSV Files importer uses a separate output-folder and JSON-receipt pathway; it remains pending audit and is not qualified for Build 84 workflow snapshot/Receipt linkage. Use the governed Run Workflow and five supported direct Work Order editors for the qualified Build 84 governance scope.
+
+**Replay:** Importing a previously executed workflow is authoring a fresh run; ignore its historical generated identity, certificate reference, ZIP reference and runtime evidence. The current verified DS-Web session controls certification. Import alone creates nothing; a new explicit run creates a new snapshot and independent Receipts. No prior certificate or prior ZIP is required for replay. Source files are never modified merely by import.
+
+**Planned DS-CLI:** ds-cli workflow.dsworkflow [optional.zip] runs in the current working directory, which is the Suitcase. Both positional filenames resolve there; the directory containing the executable is not the Suitcase unless it is also the current working directory. The CLI will automatically issue a new HTML Suitcase Certificate, with its own normal UTC and UUID, using the authored intent and optional external ZIP. It will then preserve the executed workflow and link individual Receipts with the same naming semantics as DS-Web. DS-PortableWeb and WSL 2 compatibility are planned, not included or qualified in Build 84.
 
 ### Original source materialization
 
@@ -942,17 +962,10 @@ Use exactly one SOURCE per Work Order, explicit STORE AS, KEEP with distinct one
 **Statistics Canada example:** [Materialize-Statistics-Canada.dsworkflow](examples/Materialize-Statistics-Canada.dsworkflow). Confirm the source and actual schema; the file is not included. Parser/serializer validation does not prove successful execution on the full dataset.
 
 ```text
-REQUIRES
-    FILE '35100178.csv';
+DS-WORKFLOW 1.0;
+WORKFLOW 'Materialize crime reference columns';
 
-BEGIN
-    EXECUTE 'Workflow definition';
-END;
-
-MASTER WORK ORDER 'Workflow definition';
-BEGIN
-    EXECUTE 'Materialize crime reference columns';
-END;
+REQUIRES FILE '35100178.csv';
 
 WORK ORDER 'Materialize crime reference columns';
 {
@@ -967,28 +980,26 @@ BEGIN
         COLUMN 12 AS 'VALUE';
     MATERIALIZE;
 END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Demonstrate the documented example on an authorized local Suitcase.';
+    CERTIFIER ID 'Example Analyst';
+END;
 ```
 
 ### Single files and ordered compound workflows
 
 Try the [example pack](HOW-TO-EXAMPLES.zip) in a new disposable Suitcase, not in a real research workspace. It contains two small synthetic CSVs (Example_A.csv and Example_B.csv), the two independent single-file workflows [01-Materialize-A.dsworkflow](examples/01-Materialize-A.dsworkflow) and [02-Materialize-B.dsworkflow](examples/02-Materialize-B.dsworkflow), a compound definition [03-Compound-Materialization.dsworkflow](examples/03-Compound-Materialization.dsworkflow), and the separate Statistics Canada example. The pack additionally includes three Create Filter Mask workflows, one compound five-mask workflow, compound Filter & Build CSV export, random sample and compound Sort & Build CSV examples described below. The two small CSVs are not Statistics Canada source data.
 
-Open 01 and 02 together and arrange them in that order; or open 03 by itself to execute both Work Orders in order. Do not select all three files simultaneously, since 03 already contains both. Both operations explicitly declare their own inputs and Stores; no dependency on the previous output. Inspect two completed Work Orders and their respective Receipts. The files are parser/serializer-validated and browser-qualified against Build 79. Use actual validation and review results each time.
+Open 01 and 02 together and arrange them in that order; or open 03 by itself to execute both Work Orders in order. Do not select all three files simultaneously, since 03 already contains both. Both operations explicitly declare their own inputs and Stores; no dependency on the previous output. Inspect two completed Work Orders and their respective Receipts. The operations were browser-qualified against Build 79. These converted DS-WORKFLOW 1.0 files are parser/serializer validated; Build 84 browser acceptance is pending. Use actual validation and review results each time.
 
 ```text
-REQUIRES
-    FILE 'Example_A.csv';
-    FILE 'Example_B.csv';
+DS-WORKFLOW 1.0;
+WORKFLOW 'Data Sculptor Workflow';
 
-BEGIN
-    EXECUTE 'Workflow definition';
-END;
-
-MASTER WORK ORDER 'Workflow definition';
-BEGIN
-    EXECUTE 'Materialize example A';
-    EXECUTE 'Materialize example B';
-END;
+REQUIRES FILE 'Example_A.csv';
+REQUIRES FILE 'Example_B.csv';
 
 WORK ORDER 'Materialize example A';
 BEGIN
@@ -1008,6 +1019,12 @@ BEGIN
         COLUMN 1 AS 'Name';
         COLUMN 2 AS 'ID';
     MATERIALIZE;
+END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Demonstrate the documented example on an authorized local Suitcase.';
+    CERTIFIER ID 'Example Analyst';
 END;
 ```
 
@@ -1030,17 +1047,10 @@ Filter as Text is retired: do not author or execute the former FILTER AS TEXT op
 **Standalone example:** [04-Create-Filter-Mask.dsworkflow](examples/04-Create-Filter-Mask.dsworkflow). After 01-Materialize-A, run this in the same disposable certified Suitcase. It expects two rows and one match (Alpha). The external Store is declared in REQUIRES.
 
 ```text
-REQUIRES
-    STORE 'Example_A.csv';
+DS-WORKFLOW 1.0;
+WORKFLOW 'Select Alpha';
 
-BEGIN
-    EXECUTE 'Workflow definition';
-END;
-
-MASTER WORK ORDER 'Workflow definition';
-BEGIN
-    EXECUTE 'Select Alpha';
-END;
+REQUIRES STORE 'Example_A.csv';
 
 WORK ORDER 'Select Alpha';
 BEGIN
@@ -1048,23 +1058,21 @@ BEGIN
     FILTER TEXT COLUMN 'Name' EQUALS 'Alpha'
         CASE INSENSITIVE AS 'Name_Mask' WHITESPACE PRESERVE;
 END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Demonstrate the documented example on an authorized local Suitcase.';
+    CERTIFIER ID 'Example Analyst';
+END;
 ```
 
 **Dependent compound example:** [05-Compound-Materialize-and-Mask.dsworkflow](examples/05-Compound-Materialize-and-Mask.dsworkflow). Alternatively open 01 and 04 together, with 01 first, or run 05 alone in a fresh disposable Suitcase containing Example_A.csv. The REQUIRES manifest declares the external source CSV, not a Store produced by an earlier Work Order. The planner validates the projected Store and column; the mask runs only after the committed materialization exists. Reversing the two files when the Store does not yet exist must be refused. Expect two completed Work Orders, two independent Receipts, and one mask matching Alpha. Verify Preview Result for each Work Order.
 
 ```text
-REQUIRES
-    FILE 'Example_A.csv';
+DS-WORKFLOW 1.0;
+WORKFLOW 'Data Sculptor Workflow';
 
-BEGIN
-    EXECUTE 'Workflow definition';
-END;
-
-MASTER WORK ORDER 'Workflow definition';
-BEGIN
-    EXECUTE 'Materialize example A';
-    EXECUTE 'Select Alpha';
-END;
+REQUIRES FILE 'Example_A.csv';
 
 WORK ORDER 'Materialize example A';
 BEGIN
@@ -1082,13 +1090,19 @@ BEGIN
     FILTER TEXT COLUMN 'Name' EQUALS 'Alpha'
         CASE INSENSITIVE AS 'Name_Mask' WHITESPACE PRESERVE;
 END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Demonstrate the documented example on an authorized local Suitcase.';
+    CERTIFIER ID 'Example Analyst';
+END;
 ```
 
 **Blank example:** [06-Flag-Blank-Names.dsworkflow](examples/06-Flag-Blank-Names.dsworkflow) uses the same registered Store, BLANK mode, IS_BLANK and an independent alias. It yields zero matches on the bundled two non-blank names. Inspect the output rather than assuming that zero matches are a failure.
 
 ### Create Filter Mask (reproducible random sample; Build 82)
 
-The random sampling method requires a registered Store, but no source column or comparison. In a complete workflow declare the existing Store in REQUIRES (or materialize it in an earlier Work Order); use the usual temporary wrapper grammar.
+The random sampling method requires a registered Store, but no source column or comparison. In a complete workflow declare the existing Store in REQUIRES (or materialize it in an earlier Work Order); use DS-WORKFLOW 1.0.
 
 ```text
 WORK ORDER 'Sample public safety rows';
@@ -1098,13 +1112,13 @@ BEGIN
 END;
 ```
 
-Replace the example Store alias with the actual registered alias. The sample size must be an integer from 1 through the governed row count. For Build 83, the entire population must also fit the theoretical wasm32 Rust vector ceiling of 536,870,911 rows (4 bytes per position), and available browser memory can impose a lower practical limit. Do not interpret the validator ceiling of 1,073,741,823 as executable capacity. Quote the exact case-sensitive seed (double an embedded apostrophe); no whitespace normalization, column comparison, or WHITESPACE option applies. A fixed seed, unmodified ordered Store population and DS_SAMPLE_V1 yield the same selected positions; a larger sample with the same seed contains the smaller sample's positions. The ordinary row-aligned mask may be combined or used with Build CSV. The governed Work Order and Receipt retain the sample configuration and algorithm identity. No shuffled source-row index or source SHA-256 binding is written. For a runnable compound example, use [09-Compound-Materialize-and-Random-Sample.dsworkflow](examples/09-Compound-Materialize-and-Random-Sample.dsworkflow). See [Create Filter Mask](#feature-mask) for implementation limits and privacy guidance.
+Replace the example Store alias with the actual registered alias. The sample size must be an integer from 1 through the governed row count. For Build 84, the entire population must also fit the theoretical wasm32 Rust vector ceiling of 536,870,911 rows (4 bytes per position), and available browser memory can impose a lower practical limit. Do not interpret the validator ceiling of 1,073,741,823 as executable capacity. Quote the exact case-sensitive seed (double an embedded apostrophe); no whitespace normalization, column comparison, or WHITESPACE option applies. A fixed seed, unmodified ordered Store population and DS_SAMPLE_V1 yield the same selected positions; a larger sample with the same seed contains the smaller sample's positions. The ordinary row-aligned mask may be combined or used with Build CSV. The governed Work Order and Receipt retain the sample configuration and algorithm identity. No shuffled source-row index or source SHA-256 binding is written. For a runnable compound example, use [09-Compound-Materialize-and-Random-Sample.dsworkflow](examples/09-Compound-Materialize-and-Random-Sample.dsworkflow). See [Create Filter Mask](#feature-mask) for implementation limits and privacy guidance.
 
 ### Combine Filter Masks (ordered existing masks)
 
 Use the exact registered Store and current logical MASK aliases. Binary operators are AND, OR, AND_NOT and XOR. The left-hand accumulated result is combined with the next mask. Unary NOT is a separate one-operand operation and is not a binary operator. Alias values are single-quoted; double embedded single quotes. The expanded grammar accepts exactly 2–32 operands, with explicit left-nested parentheses for three or more. No operator precedence inference, right nesting or 33-mask expression is supported.
 
-These are DS-STEPS inside a WORK ORDER BEGIN / END; block (include USE STORE and the usual complete DS-WORKFLOW wrapper); the examples below are alternatives, not a single executable Work Order.
+These are DS-STEPS inside a WORK ORDER BEGIN / END; block (include USE STORE and a complete DS-WORKFLOW 1.0 file); the examples below are alternatives, not a single executable Work Order.
 
 ```text
 USE STORE 'Example_A.csv';
@@ -1125,13 +1139,13 @@ BEGIN
 END;
 ```
 
-REQUIRES declares the external source file; order all mask-producing Work Orders before the consuming Work Order. A standalone combination of pre-existing masks instead declares the external Store in REQUIRES. The planner projects every ordered operand and checks the actual committed physical identities at run time. The Receipt keeps the legacy operation identifier CREATE FILTER MASK for compatibility; for expanded chains CONDITION_JSON includes the ordered logical masks/operators and ORDERED_LEFT_FOLD_V1, and INPUT_1 through INPUT_n name the ordered physical versions. A proposed expression is not execution evidence. Build 74 cannot import expanded grammar; unary/binary workflows remain compatible.
+REQUIRES declares the external source file; order all mask-producing Work Orders before the consuming Work Order. A standalone combination of pre-existing masks instead declares the external Store in REQUIRES. The planner projects every ordered operand and checks the actual committed physical identities at run time. The Receipt keeps the legacy operation identifier CREATE FILTER MASK for compatibility; for expanded chains the CONDITION JSON evidence block (legacy CONDITION_JSON field) includes the ordered logical masks/operators and ORDERED_LEFT_FOLD_V1, and INPUT 1 through INPUT n name the ordered physical versions. A proposed expression is not execution evidence. Build 74 cannot import expanded grammar; unary/binary workflows remain compatible.
 
 ### Filter & Build CSV (governed projection or full-width original-source filtering)
 
 The GUI label changed in Build 82; the executable BUILD CSV grammar and output modes are unchanged.
 
-Inside a Work Order, declare USE STORE, KEEP with 1–32 distinct logical column aliases in output order (optional APPLY MASKS), or KEEP ALL SOURCE COLUMNS; (required APPLY MASKS). APPLY MASKS accepts exactly one existing logical MASK alias. Declare OUTPUT with an ordinary .csv filename, then BUILD CSV. Omit APPLY MASKS only for selected columns. No Boolean operators or compound masks expression is accepted in Filter & Build CSV; first create the combined mask as a separate Work Order. Use the standard REQUIRES and ordered EXECUTE wrapper.
+Inside a Work Order, declare USE STORE, KEEP with 1–32 distinct logical column aliases in output order (optional APPLY MASKS), or KEEP ALL SOURCE COLUMNS; (required APPLY MASKS). APPLY MASKS accepts exactly one existing logical MASK alias. Declare OUTPUT with an ordinary .csv filename, then BUILD CSV. Omit APPLY MASKS only for selected columns. No Boolean operators or compound masks expression is accepted in Filter & Build CSV; first create the combined mask as a separate Work Order. Use the standard REQUIRES declarations and physical Work Order order.
 
 ```text
 WORK ORDER 'Export selected rows';
@@ -1167,7 +1181,7 @@ This alternative was browser-qualified in Build 79; it preserves all original so
 
 ### Sort & Build CSV (universal text ordering)
 
-Use the standard wrapper and REQUIRES STORE for an existing Store, or earlier materialization of the same Store in a compound workflow. Specify USE STORE, SORT TEXT, one to three distinct COLUMN aliases with explicit ASC or DESC in priority order, USING 'DS_SORT_TEXT_V1', OUTPUT and BUILD CSV. The sort operation uses no KEEP or APPLY MASKS. Output is always all original columns and all rows. In this compound example only Name is materialized from the two-column source fixture; output retains ID and puts Beta before Alpha.
+Use DS-WORKFLOW 1.0 and REQUIRES STORE for an existing Store, or earlier materialization of the same Store in a compound workflow. Specify USE STORE, SORT TEXT, one to three distinct COLUMN aliases with explicit ASC or DESC in priority order, USING 'DS_SORT_TEXT_V1', OUTPUT and BUILD CSV. The sort operation uses no KEEP or APPLY MASKS. Output is always all original columns and all rows. In this compound example only Name is materialized from the two-column source fixture; output retains ID and puts Beta before Alpha.
 
 ```text
 WORK ORDER 'Sort example A';
@@ -1181,21 +1195,21 @@ BEGIN
 END;
 ```
 
-Download [10-Compound-Materialize-and-Sort.dsworkflow](examples/10-Compound-Materialize-and-Sort.dsworkflow) and run it alone in a fresh disposable Suitcase with Example_A.csv. Expect Name,ID header, Beta,2 then Alpha,1; two successful Receipts. For a standalone sort use REQUIRES STORE 'Example_A.csv'; and the standard ordered wrapper. Check actual output and Receipt.
+Download [10-Compound-Materialize-and-Sort.dsworkflow](examples/10-Compound-Materialize-and-Sort.dsworkflow) and run it alone in a fresh disposable Suitcase with Example_A.csv. Expect Name,ID header, Beta,2 then Alpha,1; two successful Receipts. For a standalone sort use REQUIRES STORE 'Example_A.csv'; and the flat ordered Work Order format. Check actual output and Receipt.
 
 ### AI authoring contract
 
-DS-CLI is planned primarily for autonomous AI agents to execute governed .dsworkflow files, with human command-line use also supported by design. Until DS-CLI and its portable certification contract are implemented and qualified, do not invent CLI invocation syntax, agent self-certification behavior or a new workflow format. Build 83 documents the existing DS Web execution contract only.
+DS-CLI is planned primarily for autonomous AI agents to execute governed .dsworkflow files, with human command-line use also supported by design. Build 84 implements the DS-Web side of a shared portable 1.0 specification. The planned CLI invocation and certification semantics are described above; do not claim Linux executables or agent execution readiness are already available.
 
-Read or attach this exact h24 Handbook. Keep data local, ask the analyst for minimal authorized filename, header positions/names, registered Store information and intended output; do not request the entire dataset for authoring. Explain the method, limitations and current documentation status. Produce executable .dsworkflow text only for a documented operation in the current edition. Random sample was qualified in Build 80 and remains unchanged in Build 82; it is not available in Build 79 or earlier. For software provenance, ask the analyst to consult the Certificate linked to the session, or the current More → Data Sculptor Build Details report when only the current release is relevant. Never infer historical dependency versions from a current report, and do not fabricate a workflow command for this GUI-only report. A draft workflow is a proposal, never a proof. If a feature is Pending UI audit, say that its interface and syntax are awaiting review; ask the analyst to wait for the replacement feature page rather than guessing commands, parameters, GUI steps or example contents. Planned and disabled features must not be represented as executable. Do not infer that the proposed flat grammar is supported. Use the guaranteed structure and validated examples for Select Source and Materialize Columns, Sort & Build CSV, Create Filter Mask, Combine Filter Masks and Filter & Build CSV. For a condition mask, ask for the exact Store, column alias, comparison, whitespace/case choices and desired output alias; declare source-producing materialization first if the column is not yet available. For a random sample, ask for the Store, its available population, exact positive sample size within that population, exact nonblank case-sensitive seed (at most 256 UTF-8 bytes), and output alias. Do not propose a Build 82 sample for a Store population above 536,870,911 rows: that is the theoretical single-vector allocation ceiling (not a tested capacity); actual available browser memory may limit it further. The configuration validator ceiling of 1,073,741,823 is not the usable capacity. Use DS_SAMPLE_V1, no column, comparison or whitespace option, and verify that the same ordered Store population is available. Do not use passwords as seeds. For mask composition, obtain the same Store, ordered 2–32 mask aliases and exact binary operator slots (or one alias for NOT), output alias and intended left-to-right semantics. Ask the analyst to confirm grouping, NOT treatment of invalid nonmatches, and dependencies. Do not invent parentheses or combine more than 32 operands in one Work Order. For Sort & Build CSV, obtain the current Store, one to three distinct materialized logical aliases and their priority/directions, exact output filename and confirmation that the original source is unchanged. Treat every key as text; use DS_SORT_TEXT_V1 with no specialized numerical or date/time mode, and no KEEP or APPLY MASKS. All original columns and records must be output. Check documented guardrails, but do not claim large-scale capacity or performance. For Filter & Build CSV, obtain the Store, selected 1–32 aliases and row selection, or all original source columns and one required compatible mask, plus output filename. Confirm with the analyst that the original source remains unchanged for full-width mode; no source fingerprint is computed. Use the qualified full-width syntax only within the documented source, mask and width constraints. Do not issue a compound APPLY MASKS expression; generate an earlier Combine Filter Masks Work Order instead. For other features, explain the analytical concept in plain language without issuing unqualified DS instructions. Fingerprint Files (SHA-256) under Data Management retains its Pending UI audit status; the new label does not authorize fingerprint instructions, parameters or examples.
+Read or attach this exact h27 Handbook. Keep data local, ask the analyst for minimal authorized filename, header positions/names, registered Store information and intended output; do not request the entire dataset for authoring. Explain the method, limitations and current documentation status. Produce executable .dsworkflow text only for a documented operation in the current edition. Random sample was qualified in Build 80 and remains unchanged in Build 84; it is not available in Build 79 or earlier. For software provenance, ask the analyst to consult the Certificate linked to the session, or the current More → Data Sculptor Build Details report when only the current release is relevant. Never infer historical dependency versions from a current report, and do not fabricate a workflow command for this GUI-only report. A draft workflow is a proposal, never a proof. If a feature is Pending UI audit, say that its interface and syntax are awaiting review; ask the analyst to wait for the replacement feature page rather than guessing commands, parameters, GUI steps or example contents. Planned and disabled features must not be represented as executable. Author only the documented DS-WORKFLOW 1.0 grammar. Never fabricate DS-WORK-ORDER 1.0 or DS-RECEIPT 2.0 execution evidence; those are generated by the application. Read the workflow and Work Order references and verify their SHA-256 digests when auditing an executed run. Use the guaranteed structure and validated examples for Select Source and Materialize Columns, Sort & Build CSV, Create Filter Mask, Combine Filter Masks and Filter & Build CSV. For a condition mask, ask for the exact Store, column alias, comparison, whitespace/case choices and desired output alias; declare source-producing materialization first if the column is not yet available. For a random sample, ask for the Store, its available population, exact positive sample size within that population, exact nonblank case-sensitive seed (at most 256 UTF-8 bytes), and output alias. Do not propose a Build 82 sample for a Store population above 536,870,911 rows: that is the theoretical single-vector allocation ceiling (not a tested capacity); actual available browser memory may limit it further. The configuration validator ceiling of 1,073,741,823 is not the usable capacity. Use DS_SAMPLE_V1, no column, comparison or whitespace option, and verify that the same ordered Store population is available. Do not use passwords as seeds. For mask composition, obtain the same Store, ordered 2–32 mask aliases and exact binary operator slots (or one alias for NOT), output alias and intended left-to-right semantics. Ask the analyst to confirm grouping, NOT treatment of invalid nonmatches, and dependencies. Do not invent parentheses or combine more than 32 operands in one Work Order. For Sort & Build CSV, obtain the current Store, one to three distinct materialized logical aliases and their priority/directions, exact output filename and confirmation that the original source is unchanged. Treat every key as text; use DS_SORT_TEXT_V1 with no specialized numerical or date/time mode, and no KEEP or APPLY MASKS. All original columns and records must be output. Check documented guardrails, but do not claim large-scale capacity or performance. For Filter & Build CSV, obtain the Store, selected 1–32 aliases and row selection, or all original source columns and one required compatible mask, plus output filename. Confirm with the analyst that the original source remains unchanged for full-width mode; no source fingerprint is computed. Use the qualified full-width syntax only within the documented source, mask and width constraints. Do not issue a compound APPLY MASKS expression; generate an earlier Combine Filter Masks Work Order instead. For other features, explain the analytical concept in plain language without issuing unqualified DS instructions. Fingerprint Files (SHA-256) under Data Management retains its Pending UI audit status; the new label does not authorize fingerprint instructions, parameters or examples.
 
-Prompt example: “Use the attached Data Sculptor Handbook h24 for Build 83. Materialize required source columns, create reusable masks, and combine up to 32 with explicit left-to-right grouping. Ask me for exact source filename, header position/name, intended Store alias, mask method, comparison mode/operator/values and case/whitespace rules when using Column condition, or Store population, sample size and exact seed when using Random sample. Ask for mask aliases, ordered operators and combined output alias. Write a valid ordered workflow with the current wrapper grammar. Do not invent commands for pending features. Distinguish configuration validity from execution evidence.”
+Prompt example: “Use the attached Data Sculptor Handbook h27 for Build 84. Materialize required source columns, create reusable masks, and combine up to 32 with explicit left-to-right grouping. Ask me for exact source filename, header position/name, intended Store alias, mask method, comparison mode/operator/values and case/whitespace rules when using Column condition, or Store population, sample size and exact seed when using Random sample. Ask for mask aliases, ordered operators and combined output alias. Write a valid ordered workflow with the DS-WORKFLOW 1.0 flat grammar. Do not invent commands for pending features. Distinguish configuration validity from execution evidence.”
 
 After opening a generated workflow, review syntax, explicit inputs, execution order, dependency checks and authorizations through Run Workflow. Inspect actual Receipts and outputs. If an error occurs, share only authorized portions of the HELP report and ask the AI to distinguish confirmed checks from possible causes. AI assistance is optional, not the execution engine.
 
 ## Planned capabilities {#roadmap}
 
-The roadmap does not imply that planned features are available today. Reproducible random row sampling was qualified in Build 80 and remains available in Build 83 Production; use the documented DS_SAMPLE_V1 syntax. Sort & Build CSV is qualified in Build 82: one universal text engine, up to three materialized keys, mandatory full-width CSV, one canonical SRID per Store. It will inform future ordered DS-TABLE summaries; DS-TABLE itself remains planned. Horizontal CSV merging (planned side-by-side stitching with equal logical row counts and explicit row alignment checks) remains planned, not implemented. Do not author syntax for planned capabilities. Stats, Finance & Science and GEO remain disabled. DS-TABLE, DS-CHART, DS-REPORT and DS-DASH are planned scientific publication capabilities, not executable commands in Build 82.
+The roadmap does not imply that planned features are available today. Reproducible random row sampling was qualified in Build 80 and remains available in Build 84 Production; use the documented DS_SAMPLE_V1 syntax. Sort & Build CSV is qualified in Build 82: one universal text engine, up to three materialized keys, mandatory full-width CSV, one canonical SRID per Store. It will inform future ordered DS-TABLE summaries; DS-TABLE itself remains planned. Horizontal CSV merging (planned side-by-side stitching with equal logical row counts and explicit row alignment checks) remains planned, not implemented. Do not author syntax for planned capabilities. Stats, Finance & Science and GEO remain disabled. DS-TABLE, DS-CHART, DS-REPORT and DS-DASH are planned scientific publication capabilities, not executable commands in Build 84.
 
 ### DS-DASH — planned standalone HTML snapshots with full provenance {#ds-dashboard-planned}
 
@@ -1295,7 +1309,7 @@ R&D & Benchmarks remains accessible directly from LABS and this guide; it is no 
 
 **DS-STEPS makes each analytical operation reviewable.** Individual Work Order statements and matching GUI instructions support step-by-step authoring, learning and review.
 
-A proposed program is not execution evidence. Build 83 executes one or more supported Work Orders sequentially with explicit dependency checks; materialization, Sort & Build CSV, Create Filter Mask, Combine Filter Masks and Filter & Build CSV have the new audited interaction and runnable examples in this edition. Retained snapshots, Receipts and Certificates distinguish the intended method from what ran. AI should explain the purpose, assumptions and checks before generating code; human judgment and authorization remain essential.
+A proposed program is not execution evidence. Build 84 executes one or more supported Work Orders sequentially with explicit dependency checks; materialization, Sort & Build CSV, Create Filter Mask, Combine Filter Masks and Filter & Build CSV have the new audited interaction and runnable examples in this edition. Retained snapshots, Receipts and Certificates distinguish the intended method from what ran. AI should explain the purpose, assumptions and checks before generating code; human judgment and authorization remain essential.
 
 **R&D & Benchmarks** is accessible via the public [Red5Sorcery LABS research](https://red5sorcerydatasculptor.com/labs/) in a separate tab, without leaving the active Suitcase or Work Order. The documentation also links to LABS. Research includes benchmark methodology, commodity-hardware Speed, Effort and Greed results, championship rankings, retained evidence and publications as available. Results are workload-specific; distinguish benchmarked Build 28 from the Build 82 DS Web production. This is explicitly user-initiated web navigation, requires connectivity for LABS, and does not transmit Suitcase data, Work Orders, Certificates or Receipts as part of opening the link. It is not an executable command or analytical operation. An unavailable research page does not prevent local analytical work.
 
@@ -1317,7 +1331,7 @@ When assisting with DS-CALC, DS-WORKFLOW or DS-STEPS, choose the simplest suppor
 - **Certifier ID:** Self-declared identity, not authentication. **Project ID:** Optional project identifier.
 - **Certificate:** Retained record of declared certification context.
 - **Work Order:** Independent, named analytical operation with explicit configuration.
-- **Workflow:** Ordered collection of one or more Work Orders; portable .dsworkflow file. **Master Work Order:** Deprecated user concept; temporary wrapper still required by the current parser, with historical records preserved.
+- **Workflow:** Ordered collection of one or more Work Orders; portable .dsworkflow file. **Master Work Order:** Deprecated user concept; legacy import-only compatibility wrapper, with historical records preserved.
 - **Usage Notes:** Read-only feature guidance. **Comments:** Optional analyst-authored context.
 - **Receipt:** Individual retained evidence of actual execution, including applicable Certificate linkage.
 - **Store:** Registered source and column data representation. **COL / SRID / SMAP:** Column artifacts, source row identities, Store mapping.
@@ -1327,7 +1341,7 @@ When assisting with DS-CALC, DS-WORKFLOW or DS-STEPS, choose the simplest suppor
 
 ## Verification and documentation version {#verification}
 
-Canonical source: DATA-SCULPTOR-HANDBOOK.md. HTML, PDF, Markdown, exact Copy Handbook for AI and legacy download aliases are synchronized from it. The manifest fingerprints the files and example pack. All pending feature pages must be replaced only after approval of the screen, actual analytical semantics, Usage Notes, input/output boundaries, workflow representation or GUI-only declaration and a validated example where applicable. Use the Statistics Canada 35100178.csv research source as the principal example where appropriate; use small purpose-built fixtures for other tasks such as date/time. Each page may be finalized independently; the flat grammar remains future work.
+Canonical source: DATA-SCULPTOR-HANDBOOK.md. HTML, PDF, Markdown, exact Copy Handbook for AI and legacy download aliases are synchronized from it. The manifest fingerprints the files and example pack. All pending feature pages must be replaced only after approval of the screen, actual analytical semantics, Usage Notes, input/output boundaries, workflow representation or GUI-only declaration and a validated example where applicable. Use the Statistics Canada 35100178.csv research source as the principal example where appropriate; use small purpose-built fixtures for other tasks such as date/time. Each page may be finalized independently; DS-WORKFLOW 1.0 is the current Production authoring grammar.
 
 Historical Build 71 public release commit: [6b5335b2b9f67a317e418f5161d7843642f12ce6](https://github.com/tarjin/Red5SorceryDataSculptor/commit/6b5335b2b9f67a317e418f5161d7843642f12ce6). [Production acceptance](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/51984143370) verified the reference editor and seven workflow outcomes, 41 asset pins, 22 embedded WASM fingerprints and exact offline Frequency output/tamper rejection. [Production deployment](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/51984401955) succeeded. Rust 1.101.0; new Certificates, Data Stories and HELP identify 71-production. The historical h09 edition documented that build. Build 72 candidate [acceptance](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/52008337459) passed Chromium 1440px/1024px, mask modes and collision handling, progress, single and compound aligned results, exact previews, console retention, dependency order refusal/reorder and failure/cancel/stop. Tarjin approved the candidate after hands-on review. New Certificates, Data Stories and HELP identify 72-production. The production-labelled package is gated separately. Full native Windows/Edge/N100 and DS-Portable qualification remain separate. Build 28 remains the frozen benchmark. Build 75 candidate [acceptance](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/52393628696) passed 1440px and 1024px Chromium, 336 three-to-five-operand operator sequences over 32 truth-table rows, bounded multi-window 2,097,169-row execution, direct/imported parity and regression testing. Tarjin approved Production qualification on December 28, 2026. New Certificates, Data Stories and HELP identify 75-production; the production package passed [acceptance](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/52397381420). Build 76 candidate [acceptance](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/52399783977) passed the relocated disabled fingerprint control and existing Work Order regressions at both tested desktop widths. Tarjin approved Build 76 Production qualification; new Certificates, Data Stories and HELP identify 76-production. That was a navigation-only release with unchanged analytical kernels and workflow grammar.
 
@@ -1342,4 +1356,6 @@ Build 82 [candidate acceptance](https://github.com/tarjin/Red5SorceryDataSculpto
 [Historical Build 68 archive](https://github.com/tarjin/Red5SorceryDataSculptor/tree/archive/production-build68-2026-12-26), rollback commit 6c236d1bcc88075a4f421369e25dba4490549345; h08 and historical executable examples remain available there but are not a current authoring contract. Prior direct standalone example URLs are historical and are excluded from this edition's active example pack.
 
 
-Build 83 is a menu-only Production release derived from Build 82. [Candidate browser acceptance](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/52542673817) passed menu and keyboard acceptance at 1440 and 1024 px, certified Suitcase preservation, inherited full-width stable sort and Handbook examples. The approved candidate h23 documentation clarified DS-CLI is primarily for autonomous AI agents and also for humans. h24 Production uses the same 45 feature pages, 75 tasks, 23 pending pages and eleven unchanged executable examples; the exact accepted build manifest is retained and new Certificates identify 83-production. [Build 82 rollback](https://github.com/tarjin/Red5SorceryDataSculptor/tree/archive/production-build82-2026-12-29). The Build 83 introductory-price copy revision and h24 documentation leave the engine, governed execution and certificate build identity unchanged. Neither standalone Linux edition nor a new workflow/certification format is implemented.
+Historical Build 83 was the menu-only Production release derived from Build 82. [Candidate browser acceptance](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/52542673817) passed menu and keyboard acceptance at 1440 and 1024 px, certified Suitcase preservation, inherited full-width stable sort and Handbook examples. The approved candidate h23 documentation clarified DS-CLI is primarily for autonomous AI agents and also for humans. h24 Production uses the same 45 feature pages, 75 tasks, 23 pending pages and eleven unchanged executable examples; the exact accepted build manifest is retained and new Certificates identify 83-production. [Build 82 rollback](https://github.com/tarjin/Red5SorceryDataSculptor/tree/archive/production-build82-2026-12-29). The Build 83 introductory-price copy revision and h24 documentation leave the engine, governed execution and certificate build identity unchanged. Neither standalone Linux edition nor a new workflow/certification format is implemented.
+
+Build 84 [candidate qualification](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/52579035180) passed the pinned composer, parser, artifact round-trip and compatibility checks; direct GUI and imported multi-Work-Order execution, linked SHA-256 evidence, supporting ZIP reference, fresh replay, preservation-failure refusal, and all governed Handbook scenarios in Chromium. The readable DS-RECEIPT 2.0 environment summary matches its linked Certificate; original browser observations and engine identities are retained. The Windows version display branch was tested using synthetic Windows client hints in Linux Chromium; this is not native Windows or Linux standalone qualification. Build 84 Production preserves the accepted analytical assets and exact manifest, with release identity changes only in the application. The eleven flat DS-WORKFLOW 1.0 examples, 45 feature pages, 75 tasks and 23 pending pages are synchronized in h27. [Build 83 rollback](https://github.com/tarjin/Red5SorceryDataSculptor/tree/archive/production-build83-2026-12-29). No CLI or PortableWeb package is released, and frozen benchmark results remain unchanged.

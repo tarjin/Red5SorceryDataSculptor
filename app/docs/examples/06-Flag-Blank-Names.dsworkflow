@@ -1,17 +1,16 @@
-REQUIRES
-    STORE 'Example_A.csv';
+DS-WORKFLOW 1.0;
+WORKFLOW 'Flag blank names';
 
-BEGIN
-    EXECUTE 'Workflow definition';
-END;
-
-MASTER WORK ORDER 'Workflow definition';
-BEGIN
-    EXECUTE 'Flag blank names';
-END;
+REQUIRES STORE 'Example_A.csv';
 
 WORK ORDER 'Flag blank names';
 BEGIN
     USE STORE 'Example_A.csv';
     FILTER BLANK COLUMN 'Name' IS_BLANK AS 'Name_Blank_Mask' WHITESPACE PRESERVE;
+END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Demonstrate the documented example on an authorized local Suitcase.';
+    CERTIFIER ID 'Example Analyst';
 END;
