@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Assistance | Build 82 Preview</title><style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b0910;color:#eee8f4;font:16px/1.6 system-ui,sans-serif}main{max-width:820px;margin:auto;padding:36px 24px 70px}h1{line-height:1.15;font-size:clamp(28px,5vw,40px)}a{color:#c4a0ff}textarea{width:100%;min-height:540px;resize:vertical;background:#18131f;color:#eee8f4;border:1px solid #503963;border-radius:8px;padding:16px;font:14px/1.5 ui-monospace,monospace}button{background:#8052ce;color:white;border:0;border-radius:6px;padding:10px 15px;font:600 15px system-ui;cursor:pointer}.brand{font-size:14px;letter-spacing:.08em;color:#c4a0ff;font-weight:750}a:focus-visible,button:focus-visible{outline:2px solid #c4a0ff;outline-offset:4px}</style></head><body><main><div class="brand">RED5SORCERY / LABS</div><h1>AI Assistance: Build 82 Preview</h1><p>Use the unchanged <a href="/app/ai/">Production AI Assistance (Build 81)</a> and append the following review-candidate addendum. The production Handbook is not yet updated for Build 82.</p><p><a href="../docs/">Build 82 preview guide</a> · <a href="../">Open Build 82</a></p><button type="button" id="copy">Copy Build 82 addendum</button> <span role="status" id="status"></span><p><textarea id="addendum" aria-label="Build 82 AI Assistance addendum" readonly>CP042 BUILD 82 REVIEW CANDIDATE — SORT &amp; BUILD CSV
+Build 81 remains Production. Treat these instructions as an addendum for Build 82 only. Do not claim 29-million-row performance or capacity qualification.
+
+Feature: Sort &amp; Build CSV. It is the second option under Data Preparation (CSV) / Filtering &amp; Output, after Select Source and Materialize Columns and before the divider. Existing Build CSV is renamed Filter &amp; Build CSV; existing filtering workflows and three output modes are unchanged.
+
+Prerequisites: certified active Suitcase, current Store, unchanged accessible original source CSV, one canonical SRID, and one to three distinct materialized COL aliases. Choose each key direction (ASC or DESC) in priority order and a new ordinary CSV filename. No filter mask and no output-column selection. The output contains every original source column, original source field values, and every logical row in computed order, not derived/transformed key values. The sorted CSV can become a new Store source.
+
+Policy DS_SORT_TEXT_V1: compare unescaped UTF-8 text bytes lexicographically, case sensitive, whitespace preserved, no normalization, locale or numeric coercion; empty text before nonempty ascending; reverse for descending. On complete ties, original SRID ascending. Comparable fixed-width normalized date/time text sorts chronologically under that same rule. A moved final record without a terminator receives the header's line ending; other record bytes are preserved.
+
+Candidate guardrails: 50 million rows, 1 GiB per key COL, sufficient RAM and local browser disk quota for a temporary full-width CSV. The local JavaScript worker uses temporary ranks/order/offsets and origin-private disk scratch; no extra canonical SRID or persistent sort-index files in the Suitcase. Publish only the verified full-width CSV with ordinary Work Order/Receipt evidence, and never overwrite an existing filename. Source unchanged since materialization remains analyst responsibility; no source fingerprint is calculated.
+
+Exact temporary language bridge example (replace Store and aliases with verified logical names):
+REQUIRES
+    STORE 'Research Store';
+
+BEGIN
+    EXECUTE 'Workflow definition';
+END;
+
+MASTER WORK ORDER 'Workflow definition';
+BEGIN
+    EXECUTE 'Sort &amp; Build CSV';
+END;
+
+WORK ORDER 'Sort &amp; Build CSV';
+BEGIN
+    USE STORE 'Research Store';
+    SORT TEXT;
+    COLUMN 'Region' ASC;
+    COLUMN 'Normalized Date' DESC;
+    COLUMN 'Record ID' ASC;
+    USING 'DS_SORT_TEXT_V1';
+    OUTPUT 'Sorted Research.csv';
+    BUILD CSV;
+END;
+
+Do not invent an alternative sort statement, natural/numeric sort, standalone sorted Store, new SRID, filter or output projection. View and export are non-executing. Explicit certified human execution is required. The candidate passed automatic workflow round-trip and replay, and a 500-column browser fixture with three materialized key columns. No Production promotion has occurred.</textarea></p><script>document.getElementById("copy").onclick=async()=>{const area=document.getElementById("addendum"),status=document.getElementById("status");try{await navigator.clipboard.writeText(area.value);status.textContent="Addendum copied."}catch(e){area.focus();area.select();status.textContent="Select and copy the addendum."}};</script></main></body></html>

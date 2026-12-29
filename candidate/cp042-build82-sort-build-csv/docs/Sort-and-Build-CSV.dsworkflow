@@ -1,0 +1,27 @@
+REQUIRES
+    STORE 'Research Store';
+
+BEGIN
+    EXECUTE 'Workflow definition';
+END;
+
+MASTER WORK ORDER 'Workflow definition';
+BEGIN
+    EXECUTE 'Sort & Build CSV';
+END;
+
+WORK ORDER 'Sort & Build CSV';
+{
+Use original source columns in a new sorted CSV. Replace the example Store and
+column aliases with the materialized aliases in the active certified Suitcase.
+}
+BEGIN
+    USE STORE 'Research Store';
+    SORT TEXT;
+    COLUMN 'Region' ASC;
+    COLUMN 'Normalized Date' DESC;
+    COLUMN 'Record ID' ASC;
+    USING 'DS_SORT_TEXT_V1';
+    OUTPUT 'Sorted Research.csv';
+    BUILD CSV;
+END;
