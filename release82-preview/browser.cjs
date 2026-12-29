@@ -29,8 +29,8 @@ const server=http.createServer((req,res)=>{
   assert.equal(await nav.evaluate(n=>n.nextElementSibling.id),"ds82-divider");
   assert(await nav.isEnabled());assert.equal(await page.locator("[data-ds73-pending]").count(),23);
   await group.locator('[data-ds46-feature="select"]').click();await page.locator("#ds71-source").selectOption("Wide.csv");
-  await page.waitForFunction(()=>document.getElementById("ds71-all")&&!document.getElementById("ds71-all").disabled,{},{timeout:60000});
-  await page.locator("#ds71-store").fill("Wide");await page.locator("#ds71-ranges").fill("1-3");await page.locator("#ds71-run").click();
+  await page.waitForFunction(()=>document.getElementById("ds71-store")&&!document.getElementById("ds71-store").disabled&&!document.getElementById("ds71-selectors").hidden,{},{timeout:60000});
+  console.log("PASS navigation and wide-source headers inspected");await page.locator("#ds71-store").fill("Wide");await page.locator("#ds71-ranges").fill("1-3");await page.locator("#ds71-run").click();
   await page.waitForFunction(()=>document.getElementById("ds71-execution")?.textContent.includes("Receipt:"),{},{timeout:120000});
   const base=await page.evaluate(()=>qaFiles());assert.equal(base.filter(n=>n.startsWith("__DS__SRID__")).length,1);assert.equal(base.filter(n=>n.startsWith("__DS__COLM__")).length,3);
   const retained=await page.evaluate(ns=>Promise.all(ns.map(qaRead)),base.filter(n=>/^__DS__(SRID|COLM|SMAP)__/.test(n)));
@@ -53,7 +53,12 @@ const server=http.createServer((req,res)=>{
   // Existing production workflow importer must recognise and run the sort order.
   await page.locator("#ds65-workflow-nav").click();await page.locator("#ds30-file").setInputFiles({name:"Sort.dsworkflow",mimeType:"text/plain",buffer:Buffer.from(workflow)});
   await page.waitForFunction(()=>document.getElementById("ds30-drop").textContent.includes("Workflow syntax valid"),{},{timeout:60000});
-  assert.deepEqual(errors,[]);console.log("PASS direct export is accepted by native workflow importer; Build 82 manifest and navigation verified");
+  await page.locator("#ds30-run").click();
+  await page.waitForFunction(()=>["Completed","Failed"].includes(document.getElementById("ds69-monitor-state")?.textContent),{},{timeout:120000});
+  assert.equal(await page.locator("#ds69-monitor-state").textContent(),"Completed",await page.locator("#ds69-monitor-error").textContent());
+  const after=await page.evaluate(()=>qaFiles()),version=after.find(n=>/^Sorted_.*\.csv$/.test(n));assert(version,"Expected unique versioned output");assert.equal(await page.evaluate(n=>qaRead(n),version),expected);assert.equal(await page.evaluate(()=>qaRead("Sorted.csv")),expected);assert.deepEqual(await page.evaluate(()=>qaScratch()),[]);
+  assert.equal(after.filter(n=>n.startsWith("__DS__SRID__")).length,1);
+  assert.deepEqual(errors,[]);console.log("PASS exported workflow replay, collision versioning, exact output, no additional SRID or scratch, Build 82 manifest and navigation verified");
   await context.close();
  }finally{if(browser)await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

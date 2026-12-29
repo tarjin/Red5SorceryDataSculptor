@@ -4,7 +4,7 @@
  */
 (function(root){
 "use strict";
-const POLICY="DS_SORT_TEXT_V1",MAX_ROWS=50_000_000,MAX_KEY_BYTES=512*1024*1024,WINDOW=8*1024*1024;
+const POLICY="DS_SORT_TEXT_V1",MAX_ROWS=50_000_000,MAX_KEY_BYTES=1024*1024*1024,WINDOW=8*1024*1024;
 function count(n){if(!Number.isSafeInteger(n)||n<0||n>MAX_ROWS)throw Error("Sort supports up to "+MAX_ROWS.toLocaleString("en-US")+" rows in this build");return n;}
 function keys(k){if(!Array.isArray(k)||k.length<1||k.length>3||k.some(x=>!x||Object.keys(x).length!==2||typeof x.column!=="string"||!x.column.trim()||!["ASC","DESC"].includes(x.direction))||new Set(k.map(x=>x.column.normalize("NFC").toLocaleLowerCase("en-US"))).size!==k.length)throw Error("Choose one to three distinct text sort columns and directions");return k.map(x=>({column:x.column,direction:x.direction}));}
 /* Strict byte scanner: CRLF/LF, escaped double quotes, embedded line breaks,
@@ -69,7 +69,7 @@ async function build({source,columns,directions,n,width,handle,report=()=>{}}){
  count(n);if(!Array.isArray(columns)||columns.length<1||columns.length>3||directions.length!==columns.length||directions.some(x=>!["ASC","DESC"].includes(x)))throw Error("Invalid sort inputs");
  if(!Number.isSafeInteger(source.size)||source.size<1||!Number.isInteger(width)||width<1||width>16384)throw Error("Invalid original CSV geometry");
  const ranks=[];
- for(let i=0;i<columns.length;i++){const c=columns[i];if(c.size>MAX_KEY_BYTES)throw Error("Sort key exceeds 512 MiB in this build; choose a smaller materialized key");report("Ranking text key "+(i+1),i,columns.length);ranks.push(rankKey(new Uint8Array(await c.arrayBuffer()),n));}
+ for(let i=0;i<columns.length;i++){const c=columns[i];if(c.size>MAX_KEY_BYTES)throw Error("Sort key exceeds 1 GiB in this build; choose a smaller materialized key");report("Ranking text key "+(i+1),i,columns.length);ranks.push(rankKey(new Uint8Array(await c.arrayBuffer()),n));}
  report("Ordering rows",0,n);const order=permutation(ranks,directions,n);ranks.length=0;
  const {ends,headerEnd,headerTerm,lastTerm}=await sourceIndex(source,n,width,report);
  const dest=new Float64Array(n);const repair=n>0&&lastTerm===0&&order[n-1]!==n-1;const lf=Uint8Array.of(10),crlf=Uint8Array.of(13,10),newline=headerTerm===2?crlf:lf;

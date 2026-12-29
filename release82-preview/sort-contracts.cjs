@@ -32,3 +32,5 @@ assert.equal(workflow.serialize(p),text);assert.throws(()=>workflow.parse(text.r
 assert.throws(()=>workflow.parse(text.replace("COLUMN 'ID' ASC;","COLUMN 'ID' ASC;\n    COLUMN 'Extra' ASC;")),/one to three/);
 assert.throws(()=>workflow.parse(text.replace("DS_SORT_TEXT_V1","DS_SORT_TEXT_V2")),/Unsupported sort policy/);
 console.log("PASS workflow round-trip, stable ordered text keys, duplicate/fourth key and unsupported policy refusal");
+assert.deepEqual(Array.from(S.rankKey(enc("Key\nliquid\ncostarring\nliquid\n"),3)),[1,0,1]);
+const count=1048578,unique=Array.from({length:count},(_,i)=>String(count-i).padStart(8,"0")),ranks=S.rankKey(enc("Key\n"+unique.join("\n")+"\n"),count);for(let i=0;i<count;i++)assert.equal(ranks[i],count-1-i);console.log("PASS exact hash collision handling and high-cardinality fallback");

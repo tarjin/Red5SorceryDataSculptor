@@ -37,7 +37,7 @@ ds33Preflight=async function(dir,p,guard=()=>{},strictOutput=false){
  if(initial.names.some(n=>/^__DS__(RID|SRID|COL|COLM|MSK|MASK)__/i.test(n)&&!refs.has(n)))throw Error("Unassociated governed artifact");
  const source=await ds79Source(dir,map,guard);const requested=cp031Output(p.output),output=strictOutput?requested:ds70CsvName(initial.names,requested);
  if(initial.names.some(n=>n.toLowerCase()===output.toLowerCase()))throw Error("Output filename appeared after allocation: "+output);
- const entries=[];for(const row of selected){guard();const handle=await dir.getFileHandle(row[7]),file=await handle.getFile();if(file.name!==row[7]||file.size>DS82SortCore.MAX_KEY_BYTES)throw Error("Sort key exceeds the 512 MiB key-file limit or changed identity: "+row[6]);
+ const entries=[];for(const row of selected){guard();const handle=await dir.getFileHandle(row[7]),file=await handle.getFile();if(file.name!==row[7]||file.size>DS82SortCore.MAX_KEY_BYTES)throw Error("Sort key exceeds the 1 GiB key-file limit or changed identity: "+row[6]);
   const header=cp025Encoder.encode("\uFEFF"+(row[5]===""?'""':cp025Quote(row[5]))+"\n"),head=new Uint8Array(await file.slice(0,header.length).arrayBuffer());if(!cp025Equal(header,head))throw Error("COL header mismatch: "+row[6]);entries.push({row,handle,file});
  }
  return {initial,map,selected,masks:[],expression:null,entries,source,output,sortKeys:keys.map((k,i)=>({column:selected[i][7],direction:k.direction}))};
