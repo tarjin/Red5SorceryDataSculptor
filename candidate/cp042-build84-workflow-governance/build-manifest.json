@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "build": 84,
+  "generatedUtc": "2026-12-29T16:43:37.000Z",
+  "sourceRevision": "cd4e7d8fe8093e1b775e3d10c98fba91bf2a2e99",
+  "architecture": "Rust / WebAssembly / JavaScript",
+  "rust": "1.101.0",
+  "target": "wasm32-unknown-unknown",
+  "retainedKernel": {
+    "component": "clang-simd",
+    "compiler": "Clang",
+    "compilerVersion": "Not recorded in retained build evidence",
+    "sha256": "3193231e9bee1a2937ff46d318e0705c3b62a13c9390698df003bcce83d8b10a"
+  },
+  "dependencies": [
+    {
+      "component": "fzstd",
+      "version": "0.1.1",
+      "licence": "MIT"
+    },
+    {
+      "component": "hyparquet",
+      "version": "1.35.3",
+      "licence": "MIT"
+    },
+    {
+      "component": "hyparquet-compressors",
+      "version": "1.1.5",
+      "licence": "MIT"
+    }
+  ]
+}

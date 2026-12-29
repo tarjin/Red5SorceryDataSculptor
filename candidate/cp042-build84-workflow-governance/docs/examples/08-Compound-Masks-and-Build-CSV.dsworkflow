@@ -1,0 +1,67 @@
+DS-WORKFLOW 1.0;
+WORKFLOW 'Data Sculptor Workflow';
+
+REQUIRES FILE 'Example_A.csv';
+
+WORK ORDER 'Materialize example A';
+BEGIN
+    SOURCE 'Example_A.csv';
+    STORE AS 'Example_A.csv';
+    KEEP
+        COLUMN 1 AS 'Name';
+        COLUMN 2 AS 'ID';
+    MATERIALIZE;
+END;
+
+WORK ORDER 'Select Alpha';
+BEGIN
+    USE STORE 'Example_A.csv';
+    FILTER TEXT COLUMN 'Name' EQUALS 'Alpha' CASE INSENSITIVE AS 'A_Mask' WHITESPACE PRESERVE;
+END;
+
+WORK ORDER 'Select ID one';
+BEGIN
+    USE STORE 'Example_A.csv';
+    FILTER TEXT COLUMN 'ID' EQUALS '1' CASE INSENSITIVE AS 'B_Mask' WHITESPACE PRESERVE;
+END;
+
+WORK ORDER 'Select Beta';
+BEGIN
+    USE STORE 'Example_A.csv';
+    FILTER TEXT COLUMN 'Name' EQUALS 'Beta' CASE INSENSITIVE AS 'C_Mask' WHITESPACE PRESERVE;
+END;
+
+WORK ORDER 'Select ID two';
+BEGIN
+    USE STORE 'Example_A.csv';
+    FILTER TEXT COLUMN 'ID' EQUALS '2' CASE INSENSITIVE AS 'D_Mask' WHITESPACE PRESERVE;
+END;
+
+WORK ORDER 'Flag blank names';
+BEGIN
+    USE STORE 'Example_A.csv';
+    FILTER BLANK COLUMN 'Name' IS_BLANK AS 'E_Mask' WHITESPACE PRESERVE;
+END;
+
+WORK ORDER 'Combine five masks';
+BEGIN
+    USE STORE 'Example_A.csv';
+    COMBINE MASKS (((('A_Mask' AND 'B_Mask') OR 'C_Mask') AND_NOT 'D_Mask') XOR 'E_Mask') AS 'Combined_Mask';
+END;
+
+WORK ORDER 'Export selected rows';
+BEGIN
+    USE STORE 'Example_A.csv';
+    KEEP
+        COLUMN 'ID';
+        COLUMN 'Name';
+    APPLY MASKS 'Combined_Mask';
+    OUTPUT 'Selected.csv';
+    BUILD CSV;
+END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Demonstrate the documented example on an authorized local Suitcase.';
+    CERTIFIER ID 'Example Analyst';
+END;
