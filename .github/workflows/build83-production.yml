@@ -1,0 +1,49 @@
+name: Build 83 production package and documentation acceptance
+on:
+  push:
+    branches: [release/build83-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [menu, sort, handbook]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact qualified runtime, prior assets and Handbook integrity
+        run: |
+          set -euo pipefail
+          node release83-production/verify.cjs --remote
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python app/docs/verify-handbook.py
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Production menu and AI clipboard acceptance
+        if: matrix.suite == 'menu'
+        run: node release83-production/browser.cjs
+      - name: Production full-width stable sort and workflow replay acceptance
+        if: matrix.suite == 'sort'
+        run: node release83-production/sort-regression.cjs
+      - name: Exact AI clipboard, feature pages and runnable Handbook examples
+        if: matrix.suite == 'handbook'
+        run: node app/docs/handbook-examples-browser.cjs
+      - name: Retain browser evidence
+        if: always() && matrix.suite != 'handbook'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build83-production-${{ matrix.suite }}-evidence
+          path: .build83-test/
+          include-hidden-files: true
+          if-no-files-found: ignore

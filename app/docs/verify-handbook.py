@@ -1,4 +1,4 @@
-"""Validate the synchronized Build 82 Handbook publication. Run from any directory."""
+"""Validate the synchronized Build 83 Handbook publication. Run from any directory."""
 from pathlib import Path
 from hashlib import sha256
 import csv, json, re, subprocess, zipfile
@@ -10,9 +10,9 @@ docs=app/'docs'
 manifest=json.loads((docs/'manifest.json').read_text())
 source=(docs/'DATA-SCULPTOR-HANDBOOK.md').read_bytes()
 pdf=(docs/'DATA-SCULPTOR-HANDBOOK.pdf').read_bytes()
-assert manifest['revision']=='2026-12-29 h21'
+assert manifest['revision']=='2026-12-29 h23'
 assert b'h18-candidate' not in source and b'Build 80 candidate' not in source and b'Build 79 remains Production' not in source
-assert b'Data Sculptor Build Details' in source and b'format 4' in source and b'82-production' in source
+assert b'Data Sculptor Build Details' in source and b'format 4' in source and b'83-production' in source
 assert b'Data Sculptor Build Details' in (docs/'features/personal-certification.html').read_bytes()
 assert b'536,870,911 population rows' in source and b'1,073,741,823' in source and b'not an executable capacity claim' in source
 assert b'DS_SAMPLE_V1' in source and b'Random sample' in (docs/'features.tsv').read_bytes()
@@ -35,6 +35,7 @@ assert b'DS_SORT_TEXT_V1' in source and b'29,014,718-row N100' in source
 assert next(r for r in features if r['id']=='sort')['status']=='Supported'
 assert next(r for r in tasks if r['id']=='sort-rows')['status']=='Supported'
 assert not (docs/'features/filter-text.html').exists()
+assert b'designed primarily for autonomous AI agents' in source and b'Humans can also use DS-CLI directly' in source
 assert b'Filter as Text has been retired' in source
 assert b'do not author or execute the former FILTER AS TEXT operation' in source
 assert b'feature-filter-text' not in source
