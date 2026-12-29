@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parent.parent
 app=root/'candidate/cp042-build84-workflow-governance'
 docs=app/'docs';manifest=json.loads((docs/'manifest.json').read_text())
 source=(docs/'DATA-SCULPTOR-HANDBOOK.md').read_bytes();pdf=(docs/'DATA-SCULPTOR-HANDBOOK.pdf').read_bytes()
-assert manifest['revision']=='2026-12-29 h26-candidate'
+assert manifest['revision']=='2026-12-29 h27-candidate'
 assert (docs/'USER-DOCUMENTATION.md').read_bytes()==(app/'DS-WORKFLOW-LANGUAGE-REFERENCE.md').read_bytes()==source
 assert (docs/'USER-DOCUMENTATION.pdf').read_bytes()==(app/'ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf').read_bytes()==pdf
 ai=(app/'ai/index.html').read_text()

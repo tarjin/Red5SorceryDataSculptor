@@ -1,7 +1,7 @@
 "use strict";
 const {chromium}=require("playwright"),http=require("node:http"),fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
 const {createHash}=require("node:crypto");
-const codec=require("node:vm").runInNewContext(fs.readFileSync(path.join(__dirname,"format-codec.js"),"utf8")+"\n({ds84ReceiptLegacy})");
+const codec=require("node:vm").runInNewContext(fs.readFileSync(path.join(__dirname,"format-codec.js"),"utf8")+"\n({ds84ReceiptLegacy,ds84Q})");
 const root=path.resolve(__dirname,".."),candidate="/candidate/cp042-build84-workflow-governance/",manifest=JSON.parse(fs.readFileSync(path.join(root,candidate,"build-manifest.json"),"utf8"));
 fs.mkdirSync(path.join(root,".build84-test"),{recursive:true});
 const server=http.createServer((req,res)=>{
@@ -15,6 +15,8 @@ const server=http.createServer((req,res)=>{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
   const context=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true}),page=await context.newPage(),errors=[];page.on("pageerror",e=>{errors.push(e.message);console.error("PAGE ERROR:",e.message)});page.on("dialog",d=>d.accept());
   await page.addInitScript(()=>{let folder;const get=async()=>{if(!folder){folder=await(await navigator.storage.getDirectory()).getDirectoryHandle("Build84 disposable",{create:true});if(!folder.queryPermission)Object.defineProperty(folder,"queryPermission",{value:async()=>"granted"});if(!folder.requestPermission)Object.defineProperty(folder,"requestPermission",{value:async()=>"granted"});}return folder;};window.showDirectoryPicker=get;const getFile=FileSystemDirectoryHandle.prototype.getFileHandle;FileSystemDirectoryHandle.prototype.getFileHandle=async function(n,opt){if(window.qaRefuseWorkflow&&opt?.create&&/^__DS__SCRT__.*\.dsworkflow$/.test(n))throw new DOMException("Injected workflow preservation failure","NotAllowedError");return getFile.call(this,n,opt)};window.qaPut=async(n,s)=>{const w=await(await(await get()).getFileHandle(n,{create:true})).createWritable();await w.write(s);await w.close()};window.qaFiles=async()=>{const a=[];for await(const n of(await get()).keys())a.push(n);return a.sort()};window.qaRead=async n=>(await(await(await get()).getFileHandle(n)).getFile()).text();window.qaScratch=async()=>{const a=[];for await(const n of(await navigator.storage.getDirectory()).keys())if(n.startsWith("ds82-sort-"))a.push(n);return a};});
+  // Synthetic client hints exercise the Windows display mapping in real Chromium on Linux.
+  await page.addInitScript(()=>Object.defineProperty(navigator,"userAgentData",{configurable:true,value:{platform:"Windows",brands:[{brand:"Microsoft Edge",version:"159"},{brand:"Not/A)Brand",version:"8"},{brand:"Chromium",version:"159"}],getHighEntropyValues:async()=>({architecture:"x86",bitness:"64",platformVersion:"19.0.0"})}}));
   const fixtureHeader=["Group","Date","ID","Note",...Array.from({length:496},(_,i)=>"H"+i)].join(",")+"\r\n";
   const record=(g,d,id,n)=>[g,d,id,n,...Array.from({length:496},(_,i)=>id+"-"+i)].join(",")+"\r\n";
   const rows=[record("b","2026.01.01","1",'"line\r\nwith, comma"'),record("a","2026.01.03","2",'"double ""quote"""'),record("a","2026.01.01","3","text"),record("a","2026.01.03","4","text"),record("b","2026.01.01","5","text"),record("a","2026.01.03","2","stable duplicate")];
@@ -52,6 +54,13 @@ const server=http.createServer((req,res)=>{
     assert(wf.includes(wt.split("\n\n")[1].split("\nRESOLVED EXECUTION;")[0].trimEnd()),"Portable Work Order instructions must appear in snapshot");
     const c=wf.match(/CERTIFICATE FILE '([^']+)' SHA256 '([a-f0-9]{64})';/);
     assert(c);const cert=await page.evaluate(n=>qaRead(n),c[1]);assert.equal(c[2],createHash("sha256").update(cert).digest("hex"));
+    const certData=await page.evaluate(html=>{const d=new DOMParser().parseFromString(html,"text/html");return {metadata:JSON.parse(d.getElementById("ds69CertificateMetadata").textContent),rows:[...d.querySelectorAll('section[aria-label="Execution environment"] tr')].map(x=>[x.querySelector('th').textContent,x.querySelector('td').textContent])}},cert);
+    assert.deepEqual(JSON.parse(/^DS47_EXECUTION_ENVIRONMENT: (.+)$/m.exec(rc)[1]),certData.metadata.environment);
+    const summary=raw.match(/(?:^|\n)EXECUTION ENVIRONMENT;\nBEGIN\n([\s\S]*?)\nEND;\n/)[1];
+    assert.equal(summary,certData.rows.map(([label,value])=>"    "+label.toUpperCase()+" "+codec.ds84Q(value)+";").join("\n"));
+    assert.match(summary,/OPERATING SYSTEM \/ PLATFORM 'Windows 11 or later';/);
+    assert.match(summary,/BROWSER 'Microsoft Edge 159';/);
+    assert(raw.includes("BROWSER-REPORTED METADATA;\nBEGIN"));
     const z=wf.match(/SUPPORTING ZIP FILE '([^']+)' BYTES (\d+) SHA256 '([a-f0-9]{64})';/);
     assert(z,"Expected optional governed ZIP reference");
     const actual=fs.readFileSync(path.join(root,candidate,"docs/HOW-TO-EXAMPLES.zip"));

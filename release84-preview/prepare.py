@@ -85,6 +85,16 @@ patch('ui','ds30WorkflowRefs.add(r);await materializeBatch(r,s);\n        if(!p.
 # repeated anchors depend on exact count, replace via scoped regex in composer.
 patch('governanceCore','].map(([k,v])=>k+": "+JSON.stringify(v)).join("\\n")+"\\n";','].map(([k,v])=>k+": "+JSON.stringify(v)).join("\\n")+"\\n"+ds84ReceiptFields(record);')
 patch('governanceUI','globalThis.DS47UI={observe,validId,validProject,setActive,clearActive,isActive,panel,bind,verify,preparePicker,materializationMetrics};','globalThis.DS47UI={observe,validId,validProject,setActive,clearActive,isActive,panel,bind,verify,preparePicker,materializationMetrics,draftIntent(target){if(!isActive(target))return null;return {certifierId:active.record.certifierId,projectId:active.record.projectId};}};')
+# Share the exact canonical Certificate presentation with Receipt 2.0.
+# The helper is declared in the common runtime (function declarations are hoisted).
+# Retain the historical engine table and its reported() helper for format 2.
+g=(app/'build80/governance-ui.js').read_text()
+start=g.index(' const bool=item=>')
+end=g.index(' const engines=',start)
+patch('governanceUI',g[start:end],'')
+start=g.index(' const os=reported(env.platform);',end)
+end=g.index(' const table=rows.map',start)
+patch('governanceUI',g[start:end],' const rows=ds84EnvironmentRows(env,format);\n')
 # Build 82 sort overrides the common Receipt builder after governance installs.
 # Attach certificate and workflow evidence in that override exactly once.
 patch('importRuntime','return cp025Encoder.encode(pairs.map(([a,b])=>a+": "+b).join("\\n")+"\\n");\n};\nds33Run=async function(r){','if(!f.ds47Evidence)throw Error("Operation certificate evidence missing");\n return cp025Encoder.encode(pairs.map(([a,b])=>a+": "+b).join("\\n")+"\\n"+globalThis.DS47.receiptEvidence(f.ds47Evidence.record,f.ds47Evidence.measurements));\n};\nds33Run=async function(r){')

@@ -19,10 +19,10 @@ try{
  const retired=await doc.request.get(url+'/candidate/cp042-build84-workflow-governance/docs/features/filter-text.html');assert.equal(retired.status(),404);
  await doc.goto(url+'/candidate/cp042-build84-workflow-governance/docs/features/personal-certification.html');assert.match(await doc.locator('article').innerText(),/Data Sculptor Build Details/);
  await doc.goto(url+'/candidate/cp042-build84-workflow-governance/docs/features/sort.html');assert.equal(await doc.locator('h1').innerText(),'Sort & Build CSV');assert.equal(await doc.locator('.status').innerText(),'Supported');assert.match(await doc.locator('article').innerText(),/DS_SORT_TEXT_V1/);
- await doc.goto(url+'/candidate/cp042-build84-workflow-governance/ai/');assert.match(await doc.locator('.subtle').innerText(),/h26-candidate · Build 84 candidate/);
+ await doc.goto(url+'/candidate/cp042-build84-workflow-governance/ai/');assert.match(await doc.locator('.subtle').innerText(),/h27-candidate · Build 84 candidate/);
  await doc.locator('#copy-doc').click();await doc.waitForFunction(()=>document.getElementById('copy-status').textContent.length>0);
  assert.equal(await doc.evaluate(()=>navigator.clipboard.readText()),fs.readFileSync(path.join(root,'candidate/cp042-build84-workflow-governance/docs/DATA-SCULPTOR-HANDBOOK.md'),'utf8'));
- await docs.close();console.log('PASS: Handbook, qualified feature page, AI clipboard h26-candidate exact source');
+ await docs.close();console.log('PASS: Handbook, qualified feature page, AI clipboard h27-candidate exact source');
  for(const [label,runs,cols,receipts,matches] of [
   ['single',[[names[0]]],2,1,[]],
   ['multiple files',[names.slice(0,2)],4,2,[]],

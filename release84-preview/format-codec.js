@@ -7,6 +7,28 @@ function ds84Unq(s){
  if(!/^'(?:''|[^'])*'$/.test(s))throw Error("Invalid quoted artifact value");
  return JSON.parse('"'+s.slice(1,-1).replaceAll("''","'")+'"');
 }
+// Shared Certificate/Receipt presentation. No inference beyond the canonical Certificate's existing rules.
+// Historical Certificate formats use their original display mode; Receipts use the current mode.
+function ds84EnvironmentRows(env,format=4){
+ const reported=(item,format=v=>String(v))=>item?.status==="REPORTED"?format(item.value):"Unavailable"+(item?.reason?" · "+String(item.reason):"");
+ const bool=item=>reported(item,v=>v===true?"Supported":v===false?"Not supported":"Unavailable");
+ const brands=reported(env.browserBrands,v=>Array.isArray(v)?v.map(b=>String(b.brand)+" "+String(b.version)).join(" · "):"Unavailable");
+ const os=reported(env.platform);
+ const major=env.platformVersion?.status==="REPORTED"?Number(String(env.platformVersion.value).split(".")[0]):-1;
+ const platform=format===2?os:os==="Windows"?(major>=13?"Windows 11 or later":major>=1&&major<=10?"Windows 10":major===0?"Windows (before Windows 10)":"Windows (version unavailable)"):os;
+ const primaryBrands=reported(env.browserBrands,v=>{
+  if(!Array.isArray(v))return "Unavailable";
+  const known=v.filter(b=>/^(Microsoft Edge|Google Chrome|Opera|Brave|Vivaldi|Chromium|Firefox|Safari)$/i.test(b.brand));
+  const real=known.filter(b=>b.brand!=="Chromium");
+  return (real.length?real:known).map(b=>String(b.brand)+" "+String(b.version)).join(" · ")||"Unavailable";
+ });
+ const arch=reported(env.architecture),bits=reported(env.bitness);
+ const architecture=format===2?arch:arch==="x86"&&bits==="64"?"x86-64":arch==="arm"&&bits==="64"?"ARM64":arch;
+ return [["Data Sculptor build",env.build],["Observed UTC",env.observedUtc],["Operating system / platform",platform],[format===2?"Browser brands":"Browser",format===2?brands:primaryBrands],["Architecture",architecture],["Bitness",reported(env.bitness,v=>String(v)+"-bit")],["Logical processors",reported(env.logicalProcessors)],["Reported device memory",reported(env.approximateDeviceMemoryGiB,v=>String(v)+" GiB (approx.)")],["WebAssembly SIMD",bool(env.wasmSimd)],["WebAssembly threads",bool(env.wasmThreads)]];
+}
+function ds84EnvironmentSummary(env){
+ return ds84EnvironmentRows(env).map(([label,value])=>"    "+label.toUpperCase()+" "+ds84Q(String(value))+";\n").join("");
+}
 function ds84Tree(label,value,indent="    "){
  const pad=indent;
  if(value!==null&&typeof value==="object"){
@@ -75,7 +97,7 @@ function ds84ReceiptText(raw){
  if(!id)throw Error("Invalid Receipt filename");
  let out="DS-RECEIPT 2.0;\nRECEIPT ID "+ds84Q(id)+";\n"+rawField("RECEIPT_FILENAME",file,"")+rawField("RECEIPT_UTC",utc,"");
  for(const [title,keys] of ds84ReceiptSections){
-  let body="",engines="";
+  let body="",engines="",observations="";
   const ordered=[...keys.filter(x=>typeof x==="string"&&a.has(x)),...[...a.keys()].filter(k=>!keys.includes(k))];
   for(const k of ordered){
    if(!a.has(k)||!keys.some(x=>typeof x==="string"?x===k:x.test(k)))continue;
@@ -87,10 +109,12 @@ function ds84ReceiptText(raw){
    if(k==="DS47_EXECUTION_ENVIRONMENT"){
     const env=JSON.parse(v);
     if(Object.hasOwn(env,"engineVariants")){engines=ds84Tree("engineVariants",env.engineVariants);delete env.engineVariants;}
-    body+=ds84Tree(label(k),env);
+    body+=ds84EnvironmentSummary(env);
+    observations=ds84Tree(label(k),env);
    }else body+=rawField(k,v);
   }
   out+=block(title,body);
+  if(observations)out+=block("BROWSER-REPORTED METADATA",observations);
   if(engines)out+=block("ENGINE IDENTITIES",engines);
  }
  if(a.size)out+=block("OPERATION DETAILS",[...a].map(([k,v])=>rawField(k,v)).join(""));
@@ -101,7 +125,8 @@ function ds84ReceiptLegacy(raw){
  const lines=raw.trimEnd().split("\n").map(s=>s.trim()),c={i:1},a=new Map([["RECEIPT_VERSION","1"]]);
  const inverse=Object.fromEntries(Object.entries(ds84ReceiptLabels).map(([k,v])=>[v,k]));
  const key=x=>inverse[x]||x.replaceAll(" ","_");
- let id,engines;
+ let id,engines,summary;
+ let metadataSection=false;
  function put(k,v){if(a.has(k))throw Error("Duplicate receipt fact "+k);a.set(k,v);}
  function field(line){
   const pair=/^(FILE|WORK ORDER FILE|CERTIFICATE FILE) ('(?:''|[^'])*') SHA256 ('(?:''|[^'])*');$/.exec(line||"");
@@ -124,7 +149,23 @@ function ds84ReceiptLegacy(raw){
  }
  field(lines[c.i++]);field(lines[c.i++]);field(lines[c.i++]);
  while(c.i<lines.length){if(!lines[c.i]){c.i++;continue;}
-  const section=lines[c.i++];if(![...ds84ReceiptSections.map(x=>x[0]),"OPERATION DETAILS","ENGINE IDENTITIES"].some(x=>section===x+";")||lines[c.i++]!=="BEGIN")throw Error("Invalid receipt section "+section);
+  const section=lines[c.i++];if(![...ds84ReceiptSections.map(x=>x[0]),"OPERATION DETAILS","ENGINE IDENTITIES","BROWSER-REPORTED METADATA"].some(x=>section===x+";")||lines[c.i++]!=="BEGIN")throw Error("Invalid receipt section "+section);
+  // Earlier 2.0 Receipts stored the raw object directly in EXECUTION ENVIRONMENT.
+  // New Receipts add a readable, derived summary and move the unchanged raw object
+  // to BROWSER-REPORTED METADATA. Never infer raw values from display strings.
+  if(section==="EXECUTION ENVIRONMENT;"&&!lines[c.i]?.startsWith("OBJECT 'ENVIRONMENT'")){
+   if(summary!==undefined)throw Error("Duplicate environment summary");
+   const start=c.i;while(c.i<lines.length&&lines[c.i]!=="END;")c.i++;
+   if(c.i>=lines.length)throw Error("Unterminated environment summary");
+   summary=lines.slice(start,c.i);c.i++;continue;
+  }
+  if(section==="BROWSER-REPORTED METADATA;"){
+   if(metadataSection)throw Error("Duplicate browser-reported metadata");
+   metadataSection=true;
+   const [k,v]=ds84ReadTree(lines,c);
+   if(k!=="ENVIRONMENT"||!v||typeof v!=="object"||Array.isArray(v)||lines[c.i++]!=="END;")throw Error("Invalid browser-reported metadata block");
+   put("DS47_EXECUTION_ENVIRONMENT",JSON.stringify(v));continue;
+  }
   while(lines[c.i]!=="END;"){
    if(c.i>=lines.length)throw Error("Unterminated receipt section");
    if(/^(?:OBJECT|ARRAY|FIELD) '/.test(lines[c.i])){
@@ -134,6 +175,11 @@ function ds84ReceiptLegacy(raw){
   c.i++;
  }
  if(engines!==undefined){const env=JSON.parse(a.get("DS47_EXECUTION_ENVIRONMENT"));env.engineVariants=engines;a.set("DS47_EXECUTION_ENVIRONMENT",JSON.stringify(env));}
+ if(summary!==undefined||metadataSection){
+  if(summary===undefined||!metadataSection)throw Error("Environment summary or original observations missing");
+  const expected=ds84EnvironmentSummary(JSON.parse(a.get("DS47_EXECUTION_ENVIRONMENT"))).trimEnd().split("\n").map(s=>s.trim());
+  if(JSON.stringify(summary)!==JSON.stringify(expected))throw Error("Execution environment summary differs from browser-reported metadata");
+ }
  if(!id||!a.get("RECEIPT_FILENAME")||!JSON.parse(a.get("RECEIPT_FILENAME")).endsWith("__"+id+".txt")||!a.get("RECEIPT_UTC"))throw Error("Receipt identity mismatch");
  return [...a].map(([k,v])=>k+": "+v).join("\n")+"\n";
 }

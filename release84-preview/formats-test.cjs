@@ -16,3 +16,18 @@ assert(native);const wko=c.ds84WkoText(job,id,1,native);assert(!wko.includes("RE
 const derived='SUITCASE: .\nWORK ORDER AS "Example"\nMAP "example.csv"\nCONFIGURATION '+JSON.stringify({nested:{test:[1,"two",true,null]}})+'\nSORT AND BUILD CSV\n';
 const other=c.ds84WkoText(job,id,2,derived);assert.match(other,/RESOLVED EXECUTION;/);assert(!other.includes('{"'));assert.equal(c.ds84WkoEnvelope(other).native,derived);
 console.log("PASS readable Work Order and Receipt round trips, typed nested values, legacy receipt, both SHA-256 references");
+
+const reported=value=>({status:"REPORTED",value});
+const env={version:1,observedUtc:"2026-01-01T00:00:00.000Z",build:"84-preview",platform:reported("Windows"),platformVersion:reported("19.0.0"),browserBrands:reported([{brand:"Microsoft Edge",version:"159"},{brand:"Not/A)Brand",version:"8"},{brand:"Chromium",version:"159"}]),architecture:reported("x86"),bitness:reported("64"),logicalProcessors:reported(4),approximateDeviceMemoryGiB:reported(16),wasmSimd:reported(true),wasmThreads:reported(false),engineVariants:reported([{variant:"P",sha256:"c".repeat(64),meaning:"identity, not proof of use"}])};
+const richRaw=raw.replace(/^DS47_EXECUTION_ENVIRONMENT: .*$/m,"DS47_EXECUTION_ENVIRONMENT: "+JSON.stringify(env));
+const rich=c.ds84ReceiptText(richRaw);
+for(const line of ["OPERATING SYSTEM / PLATFORM 'Windows 11 or later';","BROWSER 'Microsoft Edge 159';","ARCHITECTURE 'x86-64';","BITNESS '64-bit';","REPORTED DEVICE MEMORY '16 GiB (approx.)';","WEBASSEMBLY SIMD 'Supported';","WEBASSEMBLY THREADS 'Not supported';","BROWSER-REPORTED METADATA;","FIELD 'value' '19.0.0';","FIELD 'brand' 'Not/A)Brand';"])assert(rich.includes(line),line);
+assert.deepEqual(facts(c.ds84ReceiptLegacy(rich)),facts(richRaw));
+const legacy2=rich.replace(/EXECUTION ENVIRONMENT;\nBEGIN\n[\s\S]*?\nEND;\n\nBROWSER-REPORTED METADATA;\nBEGIN/,"EXECUTION ENVIRONMENT;\nBEGIN");
+assert.notEqual(legacy2,rich);assert.deepEqual(facts(c.ds84ReceiptLegacy(legacy2)),facts(richRaw));
+assert.throws(()=>c.ds84ReceiptLegacy(rich.replace("Windows 11 or later","Windows 10")));
+for(const [version,expected] of [["10.0.0","Windows 10"],["0.0.0","Windows (before Windows 10)"],["12.0.0","Windows (version unavailable)"]])assert.equal(c.ds84EnvironmentRows({...env,platformVersion:reported(version)})[2][1],expected);
+assert.equal(c.ds84EnvironmentRows({...env,platformVersion:{status:"UNAVAILABLE"}})[2][1],"Windows (version unavailable)");
+const linux=c.ds84EnvironmentRows({...env,platform:reported("Linux"),architecture:reported("arm"),browserBrands:reported([{brand:"Chromium",version:"159"}])});
+assert.equal(linux[2][1],"Linux");assert.equal(linux[3][1],"Chromium 159");assert.equal(linux[4][1],"ARM64");
+console.log("PASS Certificate-equivalent display, Windows version mapping, lossless browser metadata, legacy 2.0 receipt and tamper detection");
