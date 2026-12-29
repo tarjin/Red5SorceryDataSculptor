@@ -25,6 +25,9 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Browser acceptance — direct execution, workflow export and fresh replay
         run: node release84-preview/browser.cjs
+      - name: Browser acceptance — Handbook, clipboard and governed examples
+        if: always()
+        run: node release84-preview/handbook-browser.cjs
       - name: Retain candidate evidence
         if: always()
         uses: actions/upload-artifact@v4

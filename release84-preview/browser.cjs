@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
  try{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
   const context=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true}),page=await context.newPage(),errors=[];page.on("pageerror",e=>{errors.push(e.message);console.error("PAGE ERROR:",e.message)});page.on("dialog",d=>d.accept());
-  await page.addInitScript(()=>{let folder;const get=async()=>{if(!folder){folder=await(await navigator.storage.getDirectory()).getDirectoryHandle("Build84 disposable",{create:true});if(!folder.queryPermission)Object.defineProperty(folder,"queryPermission",{value:async()=>"granted"});if(!folder.requestPermission)Object.defineProperty(folder,"requestPermission",{value:async()=>"granted"});}return folder;};window.showDirectoryPicker=get;window.qaPut=async(n,s)=>{const w=await(await(await get()).getFileHandle(n,{create:true})).createWritable();await w.write(s);await w.close()};window.qaFiles=async()=>{const a=[];for await(const n of(await get()).keys())a.push(n);return a.sort()};window.qaRead=async n=>(await(await(await get()).getFileHandle(n)).getFile()).text();window.qaScratch=async()=>{const a=[];for await(const n of(await navigator.storage.getDirectory()).keys())if(n.startsWith("ds82-sort-"))a.push(n);return a};});
+  await page.addInitScript(()=>{let folder;const get=async()=>{if(!folder){folder=await(await navigator.storage.getDirectory()).getDirectoryHandle("Build84 disposable",{create:true});if(!folder.queryPermission)Object.defineProperty(folder,"queryPermission",{value:async()=>"granted"});if(!folder.requestPermission)Object.defineProperty(folder,"requestPermission",{value:async()=>"granted"});}return folder;};window.showDirectoryPicker=get;const getFile=FileSystemDirectoryHandle.prototype.getFileHandle;FileSystemDirectoryHandle.prototype.getFileHandle=async function(n,opt){if(window.qaRefuseWorkflow&&opt?.create&&/^__DS__SCRT__.*\.dsworkflow$/.test(n))throw new DOMException("Injected workflow preservation failure","NotAllowedError");return getFile.call(this,n,opt)};window.qaPut=async(n,s)=>{const w=await(await(await get()).getFileHandle(n,{create:true})).createWritable();await w.write(s);await w.close()};window.qaFiles=async()=>{const a=[];for await(const n of(await get()).keys())a.push(n);return a.sort()};window.qaRead=async n=>(await(await(await get()).getFileHandle(n)).getFile()).text();window.qaScratch=async()=>{const a=[];for await(const n of(await navigator.storage.getDirectory()).keys())if(n.startsWith("ds82-sort-"))a.push(n);return a};});
   const fixtureHeader=["Group","Date","ID","Note",...Array.from({length:496},(_,i)=>"H"+i)].join(",")+"\r\n";
   const record=(g,d,id,n)=>[g,d,id,n,...Array.from({length:496},(_,i)=>id+"-"+i)].join(",")+"\r\n";
   const rows=[record("b","2026.01.01","1",'"line\r\nwith, comma"'),record("a","2026.01.03","2",'"double ""quote"""'),record("a","2026.01.01","3","text"),record("a","2026.01.03","4","text"),record("b","2026.01.01","5","text"),record("a","2026.01.03","2","stable duplicate")];
@@ -44,6 +44,8 @@ const server=http.createServer((req,res)=>{
     assert(rc.includes("WORKFLOW_RUN_ID: "+JSON.stringify(id)));assert(rc.includes("WORKFLOW_FILENAME: "+JSON.stringify(name)));
     assert(rc.includes("WORKFLOW_SHA256: "+JSON.stringify(hash)));assert(rc.includes("WORK_ORDER_POSITION: "+position));
     assert(wf.includes("CERTIFICATE FILE")&&wf.includes("BUILD DETAILS"));
+    const c=wf.match(/CERTIFICATE FILE '([^']+)' SHA256 '([a-f0-9]{64})';/);
+    assert(c);const cert=await page.evaluate(n=>qaRead(n),c[1]);assert.equal(c[2],createHash("sha256").update(cert).digest("hex"));
     const z=wf.match(/SUPPORTING ZIP FILE '([^']+)' BYTES (\d+) SHA256 '([a-f0-9]{64})';/);
     assert(z,"Expected optional governed ZIP reference");
     const actual=fs.readFileSync(path.join(root,candidate,"docs/HOW-TO-EXAMPLES.zip"));
@@ -106,6 +108,16 @@ const server=http.createServer((req,res)=>{
   const positions=[];
   for(const r of receipts){const t=await page.evaluate(n=>qaRead(n),r);const p=Number(t.match(/WORK_ORDER_POSITION: (\d+)/)?.[1]);positions.push(p);await verifyLink(compoundFiles[0],r,p);}
   assert.deepEqual(positions.sort(),[1,2]);console.log("PASS compound workflow: one snapshot, two receipts, distinct one-based positions, ZIP metadata without base64");
+  // Refuse the write before dispatch: no snapshot or analytical receipt/output should exist.
+  await page.locator("#ds30-unload").click();
+  await page.locator("#ds30-file").setInputFiles({name:"Refuse.dsworkflow",mimeType:"text/plain",buffer:Buffer.from(workflow)});
+  await page.waitForFunction(()=>!document.getElementById("ds30-run").disabled,{},{timeout:90000});
+  const beforeRefusal=await page.evaluate(()=>qaFiles());await page.evaluate(()=>{window.qaRefuseWorkflow=true});
+  await page.locator("#ds30-run").click();
+  await page.waitForFunction(()=>["Completed","Failed"].includes(document.getElementById("ds69-monitor-state")?.textContent),{},{timeout:120000});
+  assert.equal(await page.locator("#ds69-monitor-state").textContent(),"Failed");
+  const refused=await page.evaluate(()=>qaFiles()),unexpected=refused.filter(n=>!beforeRefusal.includes(n)&&!/^__DS__HELP__/.test(n));assert.deepEqual(unexpected,[]);
+  console.log("PASS forced snapshot staging refusal prevents analytical dispatch");
   assert.deepEqual(errors,[]);console.log("PASS exported workflow replay, collision versioning, exact output, no additional SRID or scratch, Build 84 manifest and navigation verified");
   await context.close();
  }finally{if(browser)await browser.close();server.close()}

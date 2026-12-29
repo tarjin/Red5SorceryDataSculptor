@@ -73,6 +73,9 @@ patch('ui','ds30WorkflowRefs.add(r);await materializeBatch(r,s);\n        if(!p.
 # repeated anchors depend on exact count, replace via scoped regex in composer.
 patch('governanceCore','].map(([k,v])=>k+": "+JSON.stringify(v)).join("\\n")+"\\n";','].map(([k,v])=>k+": "+JSON.stringify(v)).join("\\n")+"\\n"+ds84ReceiptFields(record);')
 patch('governanceUI','globalThis.DS47UI={observe,validId,validProject,setActive,clearActive,isActive,panel,bind,verify,preparePicker,materializationMetrics};','globalThis.DS47UI={observe,validId,validProject,setActive,clearActive,isActive,panel,bind,verify,preparePicker,materializationMetrics,draftIntent(target){if(!isActive(target))return null;return {certifierId:active.record.certifierId,projectId:active.record.projectId};}};')
+# Build 82 sort overrides the common Receipt builder after governance installs.
+# Attach certificate and workflow evidence in that override exactly once.
+patch('importRuntime','return cp025Encoder.encode(pairs.map(([a,b])=>a+": "+b).join("\\n")+"\\n");\n};\nds33Run=async function(r){','if(!f.ds47Evidence)throw Error("Operation certificate evidence missing");\n return cp025Encoder.encode(pairs.map(([a,b])=>a+": "+b).join("\\n")+"\\n"+globalThis.DS47.receiptEvidence(f.ds47Evidence.record,f.ds47Evidence.measurements));\n};\nds33Run=async function(r){')
 # Generate candidate composer after the prior builds' exact anchors have applied.
 js='\n // Build 84 changes the versioned workflow adapter, not any analytical kernel.\n'
 for var,a,b in rules:js+=f' {var}=exact({var},{json.dumps(a)},{json.dumps(b)});\n'

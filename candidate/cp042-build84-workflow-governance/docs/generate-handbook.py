@@ -11,7 +11,7 @@ from reportlab.platypus.tableofcontents import TableOfContents
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.pagesizes import letter
 SOURCE_DIR=Path(__file__).resolve().parent
-spec=importlib.util.spec_from_file_location("ds_pdf_renderer",SOURCE_DIR.parent.parent/"candidate/cp042-build65-ui-polish/generate-ai-docs.py")
+spec=importlib.util.spec_from_file_location("ds_pdf_renderer",SOURCE_DIR.parent.parent.parent/"candidate/cp042-build65-ui-polish/generate-ai-docs.py")
 renderer=importlib.util.module_from_spec(spec);spec.loader.exec_module(renderer)
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def rows(p):return list(csv.DictReader(p.open(encoding="utf-8"),delimiter="\t"))

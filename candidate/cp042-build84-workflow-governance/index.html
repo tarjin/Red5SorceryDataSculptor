@@ -622,6 +622,7 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
  ui=exact(ui,"ds30WorkflowRefs.add(r);await materializeBatch(r,s);\n        if(!p.materializationCommitted","await ds84StartRun(target,current.text);ds30WorkflowRefs.add(r);await materializeBatch(r,s);\n        if(!p.materializationCommitted");
  governanceCore=exact(governanceCore,"].map(([k,v])=>k+\": \"+JSON.stringify(v)).join(\"\\n\")+\"\\n\";","].map(([k,v])=>k+\": \"+JSON.stringify(v)).join(\"\\n\")+\"\\n\"+ds84ReceiptFields(record);");
  governanceUI=exact(governanceUI,"globalThis.DS47UI={observe,validId,validProject,setActive,clearActive,isActive,panel,bind,verify,preparePicker,materializationMetrics};","globalThis.DS47UI={observe,validId,validProject,setActive,clearActive,isActive,panel,bind,verify,preparePicker,materializationMetrics,draftIntent(target){if(!isActive(target))return null;return {certifierId:active.record.certifierId,projectId:active.record.projectId};}};");
+ importRuntime=exact(importRuntime,"return cp025Encoder.encode(pairs.map(([a,b])=>a+\": \"+b).join(\"\\n\")+\"\\n\");\n};\nds33Run=async function(r){","if(!f.ds47Evidence)throw Error(\"Operation certificate evidence missing\");\n return cp025Encoder.encode(pairs.map(([a,b])=>a+\": \"+b).join(\"\\n\")+\"\\n\"+globalThis.DS47.receiptEvidence(f.ds47Evidence.record,f.ds47Evidence.measurements));\n};\nds33Run=async function(r){");
 
  // Direct editor run handlers, including the Build 82 Sort & Build CSV editor.
  let ds84Direct=0;
