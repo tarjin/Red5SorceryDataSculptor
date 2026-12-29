@@ -1,0 +1,44 @@
+name: Build 82 sort and build CSV candidate acceptance
+on:
+  push:
+    branches: [preview/build82-sort-build-csv]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify frozen Build 81 and regenerate the exact candidate
+        run: |
+          set -euo pipefail
+          git diff --exit-code 42972ca7b73e3792bd42efdcc69fdbd1c2cdc13e HEAD -- app index.html
+          export DS82_SOURCE_REVISION="$(node -p "require('./candidate/cp042-build82-sort-build-csv/build-manifest.json').sourceRevision")"
+          export DS82_GENERATED_UTC="$(node -p "require('./candidate/cp042-build82-sort-build-csv/build-manifest.json').generatedUtc")"
+          git merge-base --is-ancestor "$DS82_SOURCE_REVISION" HEAD
+          git diff --exit-code "$DS82_SOURCE_REVISION" HEAD -- release82-preview app .github/workflows/build82-preview.yml
+          node release82-preview/generate.cjs
+          git diff --exit-code -- candidate/cp042-build82-sort-build-csv
+          node release82-preview/sort-contracts.cjs
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Browser acceptance, certified sort, publication and workflow
+        run: node release82-preview/browser.cjs
+      - name: Retain preview and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build82-preview-evidence
+          path: |
+            candidate/cp042-build82-sort-build-csv/
+            .build82-test/sort-editor.png
+          include-hidden-files: true
