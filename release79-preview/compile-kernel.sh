@@ -16,4 +16,5 @@ p=d/'index.html';t=p.read_text()
 t=re.sub(r'\["build-csv-ui\.js","[a-f0-9]{64}"\]',lambda _: '["build-csv-ui.js","'+hashlib.sha256((d/'build-csv-ui.js').read_bytes()).hexdigest()+'"]',t)
 p.write_text(t)
 print('Rust/WASM SHA-256',hashlib.sha256(b).hexdigest(), 'bytes',len(b))
+print('DS79_COMPILED_WASM_BASE64='+base64.b64encode(b).decode())
 PY

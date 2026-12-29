@@ -63,7 +63,7 @@ jobs:
           python release79-preview/verify-handbook.py | tee qa-results79-preview/handbook-integrity.log
           node release79-preview/handbook-examples-browser.cjs 2>&1 | tee qa-results79-preview/handbook-browser.log
       - name: Retain exact compiled candidate runtime
-        if: matrix.suite == 'csv'
+        if: always() && matrix.suite == 'csv'
         uses: actions/upload-artifact@v4
         with:
           name: build79-compiled-runtime

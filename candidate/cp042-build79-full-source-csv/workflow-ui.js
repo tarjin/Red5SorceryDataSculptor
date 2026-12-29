@@ -2231,7 +2231,7 @@ ds78FinalizeBuildCsv=()=>{
       <div class="actions"><button type="button" id="ds78-view">View Workflow</button><button type="button" id="ds78-export">Export Workflow</button><button type="button" class="primary" id="ds78-run">Build CSV</button><button type="button" data-execution-console>View Execution Console</button></div>
       ${ds72DirectMarkup(d)}
       <p id="ds33Status" role="status" class="small">${esc(d.notice||p.mat?.text||'No CSV generated yet.')}</p>
-      <p id="ds78-summary" role="status"></p><button type="button" id="ds79-preview" hidden disabled>Preview Result</button>
+      <p id="ds78-summary" role="status"></p><button type="button" id="ds78-preview" hidden disabled>Preview Result</button>
       <dialog id="ds78-viewer"><div class="ds72-row"><h2>View Workflow</h2><button type="button" id="ds78-close" autofocus>Close</button></div><pre class="ds30-code-preview" id="ds78-text" tabindex="0"></pre><div class="actions"><button type="button" id="ds78-copy">Copy Workflow</button><span id="ds78-copy-status" role="status"></span></div></dialog>
       <dialog id="ds78-result"><div class="ds72-row"><h2>Preview Result</h2><button type="button" id="ds78-result-close" autofocus>Close</button></div><p id="ds78-result-note" role="status"></p><pre class="ds30-code-preview" id="ds78-result-text" tabindex="0"></pre></dialog>
     </div></section>`;
@@ -2263,7 +2263,7 @@ ds78FinalizeBuildCsv=()=>{
       try{
         await verifySession({target,name:target.certificate});if(target!==suitcase||!certified())throw Error('Suitcase changed.');
         const facts=await ds33Run(r);if(facts?.result!=='SUCCESS'||!facts.receipt)throw Error('Build CSV did not retain a successful Receipt.');
-        const s=facts.stats;d.previous={text:current.text,receipt:facts.receipt,published:facts.published,summary:facts.published+' · '+current.model.columns.length+' columns · '+s.rows.toLocaleString()+' rows examined · '+s.exported.toLocaleString()+' exported · '+(s.rows-s.exported).toLocaleString()+' excluded · '+s.output.toLocaleString()+' bytes'};
+        const s=facts.stats;d.previous={text:current.text,receipt:facts.receipt,published:facts.published,summary:facts.published+' · '+(facts.fullSource?facts.sourceWidth:current.model.columns.length)+' columns · '+s.rows.toLocaleString()+' rows examined · '+s.exported.toLocaleString()+' exported · '+(s.rows-s.exported).toLocaleString()+' excluded · '+s.output.toLocaleString()+' bytes'};
         try{const handle=await target.handle.getFileHandle(facts.published);d.previous.handle=handle;d.previous.file=await handle.getFile()}catch(e){d.notice='CSV and Receipt retained; preview unavailable.'}
         ds72FinishDirect(true);
       }catch(e){ds72FinishDirect(false,e.message);d.notice='Execution refused: '+e.message;appendLog('[Build CSV] '+e.message)}
