@@ -10,8 +10,9 @@ docs=app/'docs'
 manifest=json.loads((docs/'manifest.json').read_text())
 source=(docs/'DATA-SCULPTOR-HANDBOOK.md').read_bytes()
 pdf=(docs/'DATA-SCULPTOR-HANDBOOK.pdf').read_bytes()
-assert manifest['revision']=='2026-12-28 h18'
+assert manifest['revision']=='2026-12-28 h19'
 assert b'h18-candidate' not in source and b'Build 80 candidate' not in source and b'Build 79 remains Production' not in source
+assert b'536,870,911 population rows' in source and b'1,073,741,823' in source and b'not an executable capacity claim' in source
 assert b'DS_SAMPLE_V1' in source and b'Random sample' in (docs/'features.tsv').read_bytes()
 assert b'09-Compound-Materialize-and-Random-Sample.dsworkflow' in source
 assert (docs/'USER-DOCUMENTATION.md').read_bytes()==(app/'DS-WORKFLOW-LANGUAGE-REFERENCE.md').read_bytes()==source
@@ -37,6 +38,9 @@ assert len(features)==manifest['feature_count']==45
 assert len(tasks)==manifest['task_count']==75
 assert len(pending)==manifest['pending_feature_pages']==23
 pages=subprocess.check_output(['pdftotext','-layout',str(docs/'DATA-SCULPTOR-HANDBOOK.pdf'),'-'],text=True).split('\f')
+assert any('536,870,911 population rows' in ' '.join(page.split()) for page in pages)
+assert '536,870,911 population rows' in (docs/'features/mask.html').read_text()
+assert '536,870,911 population rows' in ai
 class HTML(HTMLParser):
     def __init__(self,p):
         super().__init__();self.ids=set();self.hrefs=[];self.feed(p.read_text())

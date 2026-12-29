@@ -14,14 +14,14 @@ try{
  b=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  const docs=await b.newContext({viewport:{width:1440,height:900},permissions:['clipboard-read','clipboard-write']});const doc=await docs.newPage();
  await doc.goto(url+'/app/docs/');assert.match(await doc.locator('body').innerText(),/Build 80/);assert.equal(await doc.locator('#feature-filter-text').count(),0);assert.match(await doc.locator('body').innerText(),/Filter as Text has been retired/);
- await doc.goto(url+'/app/docs/features/mask.html');assert.equal(await doc.locator('h1').innerText(),'Create Filter Mask');assert.equal(await doc.locator('.status').innerText(),'Supported');assert.match(await doc.locator('article').innerText(),/Preview Result/);assert.match(await doc.locator('article').innerText(),/replaces the retired Filter as Text editor/);
+ await doc.goto(url+'/app/docs/features/mask.html');assert.equal(await doc.locator('h1').innerText(),'Create Filter Mask');assert.equal(await doc.locator('.status').innerText(),'Supported');assert.match(await doc.locator('article').innerText(),/Preview Result/);assert.match(await doc.locator('article').innerText(),/536,870,911 population rows/);assert.match(await doc.locator('article').innerText(),/replaces the retired Filter as Text editor/);
  await doc.goto(url+'/app/docs/features/combine-masks.html');assert.equal(await doc.locator('.status').innerText(),'Supported');assert.match(await doc.locator('article').innerText(),/2–32 current MASK/);assert.match(await doc.locator('article').innerText(),/07-Compound-Combine-Five-Masks/);
  await doc.goto(url+'/app/docs/features/fingerprint.html');assert.equal(await doc.locator('h1').innerText(),'Fingerprint Files (SHA-256)');assert.equal(await doc.locator('.status').innerText(),'Pending UI audit');assert.match(await doc.locator('article').innerText(),/Data Management.*Fingerprint Files/);assert.match(await doc.locator('article').innerText(),/DS-FINGERPRINT/);
  const retired=await doc.request.get(url+'/app/docs/features/filter-text.html');assert.equal(retired.status(),404);
- await doc.goto(url+'/app/ai/');assert.match(await doc.locator('.subtle').innerText(),/h18 · Build 80/);
+ await doc.goto(url+'/app/ai/');assert.match(await doc.locator('.subtle').innerText(),/h19 · Build 80/);
  await doc.locator('#copy-doc').click();await doc.waitForFunction(()=>document.getElementById('copy-status').textContent.length>0);
  assert.equal(await doc.evaluate(()=>navigator.clipboard.readText()),fs.readFileSync(path.join(root,'app/docs/DATA-SCULPTOR-HANDBOOK.md'),'utf8'));
- await docs.close();console.log('PASS: Handbook, qualified feature page, AI clipboard h18 exact source');
+ await docs.close();console.log('PASS: Handbook, qualified feature page, AI clipboard h19 exact source');
  for(const [label,runs,cols,receipts,matches] of [
   ['single',[[names[0]]],2,1,[]],
   ['multiple files',[names.slice(0,2)],4,2,[]],

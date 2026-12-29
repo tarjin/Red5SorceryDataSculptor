@@ -1,4 +1,4 @@
-Build 80 Production / Handbook h18 — qualified materialization, condition and random sample masks, mask composition and CSV output examples
+Build 80 Production / Handbook h19 — qualified materialization, condition and random sample masks, mask composition and CSV output examples
 The Statistics Canada example expects the user's authentic file 35100178.csv with verified
 positions 1 REF_DATE, 2 GEO and 12 VALUE. The 29,014,718-row research file is not included.
 Example_A.csv and Example_B.csv are small ORIGINAL synthetic teaching fixtures, not Statistics Canada data.
@@ -18,4 +18,4 @@ Filter as Text is retired. Use Create Filter Mask with Text or Blank mode.
 08 extends 07 with Build CSV: ID,Name and 1,Alpha; eight Receipts; browser-qualified in Build 80 Production.
 Build CSV also supports All original source columns with one required existing MASK (see Handbook); the original source must remain unchanged.
 
-09-Compound-Materialize-and-Random-Sample.dsworkflow: materializes Example_A.csv and creates one exact random sample position (DS_SAMPLE_V1). Qualified in Build 80 Production; exactly one selected original row, two Receipts. Repeat the same seed and unchanged ordered Store to reproduce the mask.
+09-Compound-Materialize-and-Random-Sample.dsworkflow: materializes Example_A.csv and creates one exact random sample position (DS_SAMPLE_V1). Qualified in Build 80 Production; exactly one selected original row, two Receipts. Repeat the same seed and unchanged ordered Store to reproduce the mask. In Build 80 the theoretical Rust/WASM vector allocation ceiling is 536,870,911 population rows; actual browser memory may impose lower limits. This is not a qualified sample capacity or performance result.
