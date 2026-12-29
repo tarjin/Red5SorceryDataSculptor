@@ -1,0 +1,678 @@
+{
+  "inspect-rows": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Preview Data](#feature-preview)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "profile": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Describe Column](#feature-describe)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "count-values": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Frequency Distributions](#feature-frequency)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "outliers": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Describe Column](#feature-describe)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "by-group": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Grouped Describe Column](#feature-grouped)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "select-columns": {
+    "steps": [
+      {
+        "text": "Materialize required source columns. Open [Filter & Build CSV](#feature-build-csv), choose the Store, select up to 32 columns and set their output order. Select All Matching only when every matching column fits. Enter a new CSV filename; view/export the workflow or explicitly execute it."
+      }
+    ],
+    "outcome": "Verified CSV and individual successful Receipt after execution.",
+    "note": "Supported and browser-qualified in Build 79."
+  },
+  "rename-column": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Select Source and Materialize Columns](#feature-materialize), [Create Calculated Column](#feature-calc), [Rename an existing column](#feature-rename)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "split-delimiter": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Split Columns](#feature-split-columns)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "split-width": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Split Columns](#feature-split-columns)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "split-transition": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Split Columns](#feature-split-columns)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "merge": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Merge Columns](#feature-merge-columns)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "extract": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc), [Split Columns](#feature-split-columns), [Pattern-based text transformations](#feature-patterns)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "trim-text": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Trim Whitespace](#feature-trim)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "interior-space": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc), [Additional text, numeric and date helpers](#feature-helpers)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "case": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Change Letter Case](#feature-letter-case), [Create Calculated Column](#feature-calc)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "replace-substring": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Replace Text](#feature-replace-text)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "recode": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Replace Values](#feature-replace-values)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "stray": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Replace Text](#feature-replace-text), [Pattern-based text transformations](#feature-patterns)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "punctuation": {
+    "steps": [
+      {
+        "text": "This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Pattern-based text transformations](#feature-patterns)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Planned"
+  },
+  "markers": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Replace Values](#feature-replace-values), [Describe Column](#feature-describe), [Create Calculated Column](#feature-calc)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "default": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "flag": {
+    "steps": [
+      {
+        "text": "Materialize the source column first. Open [Create Filter Mask](#feature-mask), select the registered Store and column, choose Blank, select Is empty for zero-length values or Is blank for blank values under the chosen Whitespace Policy, and give the mask a descriptive alias. Review the condition; explicitly create the mask. Preview the unchanged source column alongside its 0/1 mask. No row is deleted. For missing markers stored as reserved exception codes, use Exception instead; do not treat an arbitrary text marker as an exception without verifying its meaning.\n\nExample: after 01-Materialize-A, [06-Flag-Blank-Names.dsworkflow](examples/06-Flag-Blank-Names.dsworkflow) produces a mask with zero matching rows in the included two non-blank names. Test actual missing-value rules on your own authorized Store."
+      }
+    ],
+    "outcome": "Governed mask; source and original rows preserved. In the bundled blank example zero rows match.",
+    "note": "Supported"
+  },
+  "fill-missing": {
+    "steps": [
+      {
+        "text": "This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Fill Down / Fill Up](#feature-fill)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Planned"
+  },
+  "parse-number": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc), [Replace Text](#feature-replace-text), [Additional text, numeric and date helpers](#feature-helpers)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "conversion-errors": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc), [Describe Column](#feature-describe)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "convert": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "mixed-dates": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Normalize Date and Time](#feature-normalize)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "day-month": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Normalize Date and Time](#feature-normalize)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "known-format": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Normalize Date and Time](#feature-normalize)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "excel-date": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Normalize Date and Time](#feature-normalize)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "bad-dates": {
+    "steps": [
+      {
+        "text": "Create Filter Mask can test reserved exception codes in an already registered column; the date normalization procedure is still pending. The complete end-to-end task remains pending. Related feature pages: [Create Filter Mask](#feature-mask), [Normalize Date and Time](#feature-normalize)."
+      }
+    ],
+    "outcome": "End-to-end procedure remains pending; only qualified mask creation is documented.",
+    "note": "Pending UI audit"
+  },
+  "date-parts": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc), [Normalize Date and Time](#feature-normalize)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "date-days": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc), [Normalize Date and Time](#feature-normalize)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "date-months": {
+    "steps": [
+      {
+        "text": "This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Additional text, numeric and date helpers](#feature-helpers)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Planned"
+  },
+  "timezone": {
+    "steps": [
+      {
+        "text": "This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Normalize Date and Time](#feature-normalize)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Not supported"
+  },
+  "filter-rows": {
+    "steps": [
+      {
+        "text": "Create a [Filter Mask](#feature-mask) for the condition. In [Filter & Build CSV](#feature-build-csv), choose selected materialized columns and Apply a filter mask, or All original source columns (one mask required). Select that MASK; run and inspect counts, output and Receipt. For original-source filtering, confirm the source has not changed since materialization."
+      }
+    ],
+    "outcome": "Verified CSV and individual successful Receipt after execution.",
+    "note": "Supported and browser-qualified in Build 79."
+  },
+  "compound": {
+    "steps": [
+      {
+        "text": "Create a mask for each condition; combine 2–5 in the same Store using explicit left-to-right grouping, or one for NOT. Set output alias, execute and verify Preview Result and Receipt. Build CSV remains pending."
+      }
+    ],
+    "outcome": "One reusable row-aligned MASK; original data unchanged.",
+    "note": "Supported",
+    "example": "07-Compound-Combine-Five-Masks.dsworkflow"
+  },
+  "in-list": {
+    "steps": [
+      {
+        "text": "Create one equality mask per value. Use [Combine Filter Masks](#feature-combine-masks) to OR up to 32 operand positions in one Work Order (or compose additional Work Orders). Apply the final combined mask in [Filter & Build CSV](#feature-build-csv)."
+      }
+    ],
+    "outcome": "Verified CSV and individual successful Receipt after execution.",
+    "note": "Supported and browser-qualified in Build 79."
+  },
+  "drop-blank": {
+    "steps": [
+      {
+        "text": "Use [Create Filter Mask](#feature-mask) Blank mode, Is not empty, on the required column. Select that mask in [Filter & Build CSV](#feature-build-csv) and execute. The original data remains unchanged."
+      }
+    ],
+    "outcome": "Verified CSV and individual successful Receipt after execution.",
+    "note": "Supported and browser-qualified in Build 79."
+  },
+  "index": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "first-n": {
+    "steps": [
+      {
+        "text": "Create Filter Mask can evaluate a materialized column; the required calculated-column and CSV export operations remain pending. The complete end-to-end task remains pending. Related feature pages: [Create Calculated Column](#feature-calc), [Create Filter Mask](#feature-mask), [Filter & Build CSV](#feature-build-csv)."
+      }
+    ],
+    "outcome": "End-to-end procedure remains pending; only qualified mask creation is documented.",
+    "note": "Pending UI audit"
+  },
+  "duplicates-find": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Frequency Distributions](#feature-frequency), [Describe Column](#feature-describe), [Remove Duplicate Rows](#feature-dedup)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "duplicates-remove": {
+    "steps": [
+      {
+        "text": "This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Remove Duplicate Rows](#feature-dedup)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Planned"
+  },
+  "sort-rows": {
+    "steps": [
+      {
+        "text": "Materialize only the required sort keys. Open [Sort & Build CSV](#feature-sort), choose the current Store, select one to three distinct materialized columns in priority order, assign ASC or DESC to each, name the output CSV and execute. Every original column and row is written; inspect the Receipt and Preview Result. Materialize the newly sorted CSV as a new Store to continue in sorted order. [Runnable example](examples/10-Compound-Materialize-and-Sort.dsworkflow)."
+      }
+    ],
+    "outcome": "New full-width CSV sorted by one to three text keys; original Store/SRID unchanged.",
+    "note": "Supported — Build 82; 29M-row N100 sorting unvalidated."
+  },
+  "calculate": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "conditional": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "bin": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc), [Frequency Distributions](#feature-frequency)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "count-group": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Frequency Distributions](#feature-frequency)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "summary-group": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Grouped Describe Column](#feature-grouped), [Group-wise DS-CALC](#feature-group-calc)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "within-group": {
+    "steps": [
+      {
+        "text": "This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Group-wise DS-CALC](#feature-group-calc)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Planned"
+  },
+  "running": {
+    "steps": [
+      {
+        "text": "This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Sequential DS-CALC](#feature-sequence)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Planned"
+  },
+  "stack": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Combine CSV Files](#feature-combine-files)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "split-large": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Split CSV Files](#feature-split-files)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "lookup": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Replace Values](#feature-replace-values), [Vector Joins](#feature-joins)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "join": {
+    "steps": [
+      {
+        "text": "This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Vector Joins](#feature-joins)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Planned"
+  },
+  "wide-long": {
+    "steps": [
+      {
+        "text": "This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Unpivot](#feature-unpivot)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Planned"
+  },
+  "long-wide": {
+    "steps": [
+      {
+        "text": "This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Pivot](#feature-pivot)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Planned"
+  },
+  "export-csv": {
+    "steps": [
+      {
+        "text": "Open [Filter & Build CSV](#feature-build-csv) for a current Store. Choose 1–32 materialized columns in order with all rows or one compatible MASK, or All original source columns with one required individual/combined MASK. Enter an ordinary CSV filename, review the workflow, run, and inspect the published CSV and Receipt."
+      }
+    ],
+    "outcome": "Verified CSV and individual successful Receipt after execution.",
+    "note": "Supported and browser-qualified in Build 79."
+  },
+  "keep-record": {
+    "steps": [
+      {
+        "text": "Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Run Workflow (DS-WORKFLOW)](#feature-workflow)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Supported"
+  },
+  "certify-personal": {
+    "steps": [
+      {
+        "text": "Select and certify the intended local Personal Suitcase using the current [Data governance](#governance) instructions. Open the newly retained Certificate HTML and inspect its Data Sculptor Build Details section; the same current build snapshot is available from More → Data Sculptor Build Details → Download HTML. Preserve the original Certificate and linked Receipts. Related feature pages: [Personal Suitcase certification](#feature-personal-certification) and [Data Sculptor Build Details](#build-details)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Supported"
+  },
+  "inspect-wide": {
+    "steps": [
+      {
+        "text": "The task includes a feature awaiting its audit. For selecting and storing source columns only, use [Select Source and Materialize Columns](#feature-materialize). The complete end-to-end task remains pending. Related feature pages: [Inspect Source Headers (Data Dictionary)](#feature-header-inventory), [Select Source and Materialize Columns](#feature-materialize)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "export-dictionary": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create/Edit Data Dictionary](#feature-data-dictionary), [Inspect Source Headers (Data Dictionary)](#feature-header-inventory)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "import-dictionary": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create/Edit Data Dictionary](#feature-data-dictionary)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "audit-receipt": {
+    "steps": [
+      {
+        "text": "Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Certificate-linked Receipt evidence](#feature-receipt-evidence), [Personal Suitcase certification](#feature-personal-certification)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Supported"
+  },
+  "fingerprint-files": {
+    "steps": [
+      {
+        "text": "The Fingerprint Files (SHA-256) label is under Data Preparation (CSV) → Data Management, disabled pending its UI audit. Its internal identifier DS-FINGERPRINT is unchanged. The complete task procedure and workflow example await review; do not infer syntax or parameters. Related feature page: [Fingerprint Files (SHA-256)](#feature-fingerprint)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "generate-datastory": {
+    "steps": [
+      {
+        "text": "Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Data Story (DS-DATASTORY)](#feature-datastory)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Partial"
+  },
+  "handover-personal-suitcase": {
+    "steps": [
+      {
+        "text": "Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Data Story (DS-DATASTORY)](#feature-datastory), [Personal Suitcase certification](#feature-personal-certification), [Certificate-linked Receipt evidence](#feature-receipt-evidence)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Partial"
+  },
+  "review-regulated-evidence": {
+    "steps": [
+      {
+        "text": "Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Data Story (DS-DATASTORY)](#feature-datastory), [Certificate-linked Receipt evidence](#feature-receipt-evidence), [Personal Suitcase certification](#feature-personal-certification)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Partial"
+  },
+  "reorient-project": {
+    "steps": [
+      {
+        "text": "Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Data Story (DS-DATASTORY)](#feature-datastory), [Personal Suitcase certification](#feature-personal-certification), [Certificate-linked Receipt evidence](#feature-receipt-evidence)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Partial"
+  },
+  "annotate-directory": {
+    "steps": [
+      {
+        "text": "Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Directory (DS-DIRECTORY)](#feature-directory)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Supported"
+  },
+  "import-tsv": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Convert to CSV — TSV](#feature-import-tsv)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "import-json": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Convert to CSV — JSON / JSON Lines](#feature-import-json)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "import-parquet": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Convert to CSV — Parquet](#feature-import-parquet)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "import-hierarchy": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Convert to CSV — Automatic Hierarchy](#feature-import-hierarchy)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  },
+  "expand-vector": {
+    "steps": [
+      {
+        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Expand Vector into Columns](#feature-expand-vector)."
+      }
+    ],
+    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
+    "note": "Pending UI audit"
+  }
+}

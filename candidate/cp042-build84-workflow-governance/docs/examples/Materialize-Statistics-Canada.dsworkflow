@@ -1,0 +1,24 @@
+DS-WORKFLOW 1.0;
+WORKFLOW 'Materialize crime reference columns';
+
+REQUIRES FILE '35100178.csv';
+
+WORK ORDER 'Materialize crime reference columns';
+{
+Select reference date, geography and observation value; preserve all rows.
+}
+BEGIN
+    SOURCE '35100178.csv';
+    STORE AS '35100178.csv';
+    KEEP
+        COLUMN 1 AS 'REF_DATE';
+        COLUMN 2 AS 'GEO';
+        COLUMN 12 AS 'VALUE';
+    MATERIALIZE;
+END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Demonstrate the documented example on an authorized local Suitcase.';
+    CERTIFIER ID 'Example Analyst';
+END;

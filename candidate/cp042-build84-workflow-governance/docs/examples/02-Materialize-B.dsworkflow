@@ -1,0 +1,20 @@
+DS-WORKFLOW 1.0;
+WORKFLOW 'Materialize example B';
+
+REQUIRES FILE 'Example_B.csv';
+
+WORK ORDER 'Materialize example B';
+BEGIN
+    SOURCE 'Example_B.csv';
+    STORE AS 'Example_B.csv';
+    KEEP
+        COLUMN 1 AS 'Name';
+        COLUMN 2 AS 'ID';
+    MATERIALIZE;
+END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Demonstrate the documented example on an authorized local Suitcase.';
+    CERTIFIER ID 'Example Analyst';
+END;

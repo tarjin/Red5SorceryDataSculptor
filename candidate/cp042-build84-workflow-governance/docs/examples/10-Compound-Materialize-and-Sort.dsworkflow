@@ -1,0 +1,29 @@
+DS-WORKFLOW 1.0;
+WORKFLOW 'Data Sculptor Workflow';
+
+REQUIRES FILE 'Example_A.csv';
+
+WORK ORDER 'Materialize example A sort key';
+BEGIN
+    SOURCE 'Example_A.csv';
+    STORE AS 'Example_A.csv';
+    KEEP
+        COLUMN 1 AS 'Name';
+    MATERIALIZE;
+END;
+
+WORK ORDER 'Sort example A';
+BEGIN
+    USE STORE 'Example_A.csv';
+    SORT TEXT;
+    COLUMN 'Name' DESC;
+    USING 'DS_SORT_TEXT_V1';
+    OUTPUT 'Sorted_Example.csv';
+    BUILD CSV;
+END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Demonstrate the documented example on an authorized local Suitcase.';
+    CERTIFIER ID 'Example Analyst';
+END;
