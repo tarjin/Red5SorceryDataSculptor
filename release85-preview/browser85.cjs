@@ -60,7 +60,7 @@ const server=http.createServer((req,res)=>{
     assert(c);const cert=await page.evaluate(n=>qaRead(n),c[1]);assert.equal(c[2],createHash("sha256").update(cert).digest("hex"));
     const bytes=new TextEncoder().encode(cert),result=DS85.structure(c[1],bytes);assert.equal(result.status,"VALID");const certData=result.metadata;
     assert.equal(certData.format,5);assert.equal(certData.buildDetails.edition,"DS-Web");assert.equal(certData.buildDetails.build,85);assert.equal(certData.buildDetails.channel,"PREVIEW");
-    assert.deepEqual(JSON.parse(/^DS47_EXECUTION_ENVIRONMENT: (.+)$/m.exec(rc)[1]),certData.environment);
+    assert.equal(DS85.jcs(JSON.parse(/^DS47_EXECUTION_ENVIRONMENT: (.+)$/m.exec(rc)[1])),DS85.jcs(certData.environment));
     const summary=raw.match(/(?:^|\n)EXECUTION ENVIRONMENT;\nBEGIN\n([\s\S]*?)\nEND;\n/)[1];
     assert.equal(summary,DS85.environmentRows(certData.environment).map(([label,value])=>"    "+label.toUpperCase()+" "+codec.ds84Q(value)+";").join("\n"));
     assert.match(summary,/PLATFORM DISPLAY 'Windows 11 or later \(browser-reported version hint; not independently verified\)';/);
