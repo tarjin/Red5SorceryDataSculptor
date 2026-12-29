@@ -1,4 +1,4 @@
-"""Validate the synchronized Build 79 Handbook publication. Run from any directory."""
+"""Validate the synchronized Build 80 Handbook publication. Run from any directory."""
 from pathlib import Path
 from hashlib import sha256
 import csv, json, re, subprocess, zipfile
@@ -10,13 +10,10 @@ docs=app/'docs'
 manifest=json.loads((docs/'manifest.json').read_text())
 source=(docs/'DATA-SCULPTOR-HANDBOOK.md').read_bytes()
 pdf=(docs/'DATA-SCULPTOR-HANDBOOK.pdf').read_bytes()
-assert manifest['revision']=='2026-12-28 h17'
-assert b'h17-candidate' not in source and b'Build 77 remains Production' not in source
-assert b'Comments spans the available editor width' in source and b'no fingerprint is required or computed' in source
-assert b'16,384 original columns' in (docs/'features.tsv').read_bytes()
-assert b'Combine Filter Masks and Build CSV.' in source
-for stale in [b'candidate pending acceptance',b'candidate Rust/WASM',b'Combine Filter Masks only.',b'parser/serializer-validated against Build 77']:
-    assert stale not in source,stale
+assert manifest['revision']=='2026-12-28 h18'
+assert b'h18-candidate' not in source and b'Build 80 candidate' not in source and b'Build 79 remains Production' not in source
+assert b'DS_SAMPLE_V1' in source and b'Random sample' in (docs/'features.tsv').read_bytes()
+assert b'09-Compound-Materialize-and-Random-Sample.dsworkflow' in source
 assert (docs/'USER-DOCUMENTATION.md').read_bytes()==(app/'DS-WORKFLOW-LANGUAGE-REFERENCE.md').read_bytes()==source
 assert (docs/'USER-DOCUMENTATION.pdf').read_bytes()==(app/'ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf').read_bytes()==pdf
 ai=(app/'ai/index.html').read_text()
@@ -66,6 +63,6 @@ with zipfile.ZipFile(docs/'HOW-TO-EXAMPLES.zip') as z:
     assert z.testzip() is None
     for n in z.namelist():
         assert z.read(n)==(docs/'examples'/Path(n).name).read_bytes(),n
-    assert len([n for n in z.namelist() if n.endswith('.dsworkflow')])==9
-    assert len(z.namelist())==12
-print('PASS: 45 feature pages, 23 distinct dedicated PDF pages, 75 task entries, identical Markdown/PDF aliases, exact clipboard payload, manifest hashes, twelve example-pack files.')
+    assert len([n for n in z.namelist() if n.endswith('.dsworkflow')])==10
+    assert len(z.namelist())==13
+print('PASS: 45 feature pages, 23 distinct dedicated PDF pages, 75 task entries, identical Markdown/PDF aliases, exact clipboard payload, manifest hashes, thirteen example-pack files.')

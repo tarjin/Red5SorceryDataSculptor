@@ -1,0 +1,103 @@
+name: Build 80 reproducible random sampling production package acceptance
+on:
+  push:
+    branches: [release/build80-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [sampling, navigation, csv, regression, documentation]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the retained exact Rust 1.101.0 sampling kernel
+        run: |
+          set -euo pipefail
+          # The exact binary was compiled successfully in acceptance run 52422795022.
+          # Once banked, test the bytes that will actually be published rather than
+          # downloading the compiler again in every browser runner.
+          node - <<'JS'
+          const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+          const src=fs.readFileSync('app/build80/mask-ui.js','utf8');
+          const raw=Buffer.from(src.match(/const DS80_WASM_B64="([^"]+)"/)[1],'base64');
+          const sha=crypto.createHash('sha256').update(raw).digest('hex');
+          assert.equal(sha,'b31c8ec3a6c2f80c43fafcab6786107504e205fdf45cacbf3fe630dcafc1a459');
+          assert.equal(src.match(/const DS80_WASM_SHA="([^"]+)"/)[1],sha);
+          console.log('PASS: exact compiled and retained Rust/WASM sampler',sha,raw.length,'bytes');
+          JS
+      - name: Verify approved runtime, immutable prior releases and acceptance contracts
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results80-production
+          python release80-production/verify-production.py --remote | tee qa-results80-production/production-parity.log
+          (cd app && grep -E '  (index.html|build80/)' SHA256SUMS.txt | sha256sum -c -)
+          DS79_REQUIRE_KERNEL=1 DS80_REQUIRE_KERNEL=1 node release80-production/verify-candidate.cjs | tee qa-results80-production/pins.log
+          node release80-production/contracts.cjs | tee qa-results80-production/contracts.log
+          node release80-production/kernel-contracts.cjs | tee qa-results80-production/streaming-kernel.log
+      - name: Random sample kernel correctness (no time benchmark)
+        if: matrix.suite == 'sampling'
+        run: |
+          set -euo pipefail
+          DS80_REQUIRE_KERNEL=1 node release80-production/sample-contracts.cjs | tee qa-results80-production/sampling-kernel.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Direct Random sample editor
+        if: matrix.suite == 'sampling'
+        run: |
+          set -euo pipefail
+          node release80-production/sample-browser.cjs 2>&1 | tee qa-results80-production/sampling-browser.log
+      - name: Direct navigation and composition
+        if: matrix.suite == 'navigation'
+        run: |
+          set -euo pipefail
+          node release80-production/comments-browser.cjs 2>&1 | tee qa-results80-production/comments.log
+          node release80-production/materialization-browser.cjs 2>&1 | tee qa-results80-production/navigation.log
+          node release80-production/combine-browser.cjs 2>&1 | tee qa-results80-production/combine.log
+      - name: Direct Build CSV
+        if: matrix.suite == 'csv'
+        run: |
+          set -euo pipefail
+          node release80-production/build-csv-browser.cjs 2>&1 | tee qa-results80-production/build-csv.log
+          node release80-production/wide-source-browser.cjs 2>&1 | tee qa-results80-production/wide-source.log
+      - name: Filter and imported workflow regression
+        if: matrix.suite == 'regression'
+        run: |
+          set -euo pipefail
+          node release80-production/filter-mask-browser.cjs 2>&1 | tee qa-results80-production/filter-mask.log
+          node release80-production/workflow-results-browser.cjs 2>&1 | tee qa-results80-production/workflow.log
+          node release80-production/frequency-browser.cjs 2>&1 | tee qa-results80-production/frequency.log
+      - name: Handbook integrity, exact clipboard and runnable examples
+        if: matrix.suite == 'documentation'
+        run: |
+          set -euo pipefail
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python app/docs/verify-handbook.py | tee qa-results80-production/handbook-integrity.log
+          node app/docs/handbook-examples-browser.cjs 2>&1 | tee qa-results80-production/handbook-browser.log
+      - name: Retain exact compiled production runtime
+        if: always() && matrix.suite == 'sampling'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build80-production-compiled-runtime
+          path: |
+            app/index.html
+            app/build80/mask-ui.js
+          retention-days: 14
+      - name: Retain acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build80-production-${{ matrix.suite }}-evidence
+          path: qa-results80-production/
+          retention-days: 14

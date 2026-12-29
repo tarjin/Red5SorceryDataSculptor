@@ -49,7 +49,7 @@ def main(target):
     # Use the existing verified ZIP, so individual downloads are identical to the bulk examples.
     with zipfile.ZipFile(docs/"HOW-TO-EXAMPLES.zip") as z:
         files={Path(n).name:z.read(n) for n in z.namelist() if n.endswith(".dsworkflow")}
-    assert len(files)==9
+    assert len(files)==10
     used=set()
     def download(m):
         name=m[1];used.add(name);assert (docs/'examples'/name).read_bytes()==files[name]

@@ -1,4 +1,4 @@
-Build 79 Production / Handbook h17 — qualified materialization, mask creation, mask composition and CSV output examples
+Build 80 Production / Handbook h18 — qualified materialization, condition and random sample masks, mask composition and CSV output examples
 The Statistics Canada example expects the user's authentic file 35100178.csv with verified
 positions 1 REF_DATE, 2 GEO and 12 VALUE. The 29,014,718-row research file is not included.
 Example_A.csv and Example_B.csv are small ORIGINAL synthetic teaching fixtures, not Statistics Canada data.
@@ -12,8 +12,10 @@ Do not include duplicate constituent workflows unless intentional. Verify actual
 07 creates the Store, five named input masks and one combined MASK (Alpha matches).
 Run 07 alone in a fresh disposable Suitcase containing Example_A.csv. Expect seven Receipts,
 six masks and one match in Combined_Mask. The combined mask uses a left-nested expression.
-Only materialization, Create Filter Mask, Combine Filter Masks and Build CSV are documented in Build 79; pending features have no active examples.
+Only materialization, Create Filter Mask, Combine Filter Masks and Build CSV are documented in Build 80 Production; pending features have no active examples.
 Fingerprint Files (SHA-256) is a disabled Data Management label pending UI audit.
 Filter as Text is retired. Use Create Filter Mask with Text or Blank mode.
-08 extends 07 with Build CSV: ID,Name and 1,Alpha; eight Receipts; browser-qualified in Build 79.
+08 extends 07 with Build CSV: ID,Name and 1,Alpha; eight Receipts; browser-qualified in Build 80 Production.
 Build CSV also supports All original source columns with one required existing MASK (see Handbook); the original source must remain unchanged.
+
+09-Compound-Materialize-and-Random-Sample.dsworkflow: materializes Example_A.csv and creates one exact random sample position (DS_SAMPLE_V1). Qualified in Build 80 Production; exactly one selected original row, two Receipts. Repeat the same seed and unchanged ordered Store to reproduce the mask.
