@@ -1,7 +1,7 @@
 function ds85PatchHtml(html,core,adapter,manifest){
  const exact=(a,b)=>{if(html.split(a).length!==2)throw Error("Build 85 patch anchor mismatch: "+a.slice(0,90));html=html.replace(a,()=>b)};
  const span=(a,b,v)=>{const i=html.indexOf(a),j=html.indexOf(b,i+a.length);if(i<0||j<0||html.indexOf(a,i+1)>=0)throw Error("Build 85 patch span mismatch: "+a);html=html.slice(0,i)+v+"\n"+html.slice(j)};
- exact("/* Build 81 — immutable",core+"\nconst DS85_MANIFEST="+JSON.stringify(manifest)+";\n"+adapter+"\n/* Build 81 — immutable");
+ exact("const $=id=>document.getElementById(id);",core+"\nconst DS85_MANIFEST="+JSON.stringify(manifest)+";\n"+adapter+"\nconst $=id=>document.getElementById(id);");
  exact('const source=html(snapshot),frame=', 'const source=ds85BuildDetailsHtml(DS85_BUILD),frame=');
  exact('snapshot.build+"_Details.html"','DS85_BUILD.build+"_Details.html"');
  exact('current:snapshot,validate,section,html,attach','current:DS85_BUILD,validate,section,html,attach');
@@ -9,7 +9,7 @@ function ds85PatchHtml(html,core,adapter,manifest){
  exact("cp040ParseCertificate=function(name,text){","cp040ParseCertificate=function(name,text){\n const format5=ds85Dispatch(name,text);if(format5)return format5;");
  exact("function snapshotJson(snapshot) {","function snapshotJson(snapshot) {\n if(snapshot?.version===2){DS85.validateEnvironment(snapshot,snapshot.observationSource===\"NATIVE_OS\"?\"DS-CLI\":\"DS-Web\");return DS85.jcs(snapshot)}");
  exact("function certificateFields(id,snapshot,project) {","function certificateFields(id,snapshot,project) {\n if(snapshot?.version===2)return {certifierId:DS85.certifierId(id),environment:JSON.parse(snapshotJson(snapshot)),projectId:DS85.projectId(project)};");
- span('async function observe(id,project=""){','function markup(fields)', 'async function observe(id,project=""){return D.certificateFields(id.trim(),await ds85Observe(),project)}');
+ span('async function observe(id,project=""){','function markup(fields)', 'async function observe(id,project=""){return D.certificateFields(id.trim(),await ds85Observe([CP022_WASM_SHA256,CP025_WASM_SHA256,CP031_WASM_SHA256,CP032_WASM_SHA256]),project)}');
  exact("c.purpose.trim()!==c.savedPurpose.trim()","c.purpose.replace(/\\r\\n?/g,\"\\n\")!==c.savedPurpose");
  exact("const purpose=c.purpose.trim();let zip=null,info=null;","const purpose=c.purpose.replace(/\\r\\n?/g,\"\\n\");await ds85Probe(c.dir);let zip=null,info=null;");
  exact("try{await w.write(new Blob([cp040CerHtml(name,utc,uuid,ctx)],{type:'text/html;charset=utf-8'}));await w.close()}","const expected=new TextEncoder().encode(cp040CerHtml(name,utc,uuid,ctx));const expectedDigest=await DS85.sha256(expected);\n   try{await w.write(expected);await w.close();const saved=new Uint8Array(await(await f.getFile()).arrayBuffer());await ds85Verify(dir,name,saved,expectedDigest)}");
