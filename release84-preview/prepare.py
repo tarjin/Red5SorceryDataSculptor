@@ -48,7 +48,19 @@ patch('core','const main=calls(), procedures=[], subprocedures=[], byName=new Ma
         expect("CERTIFICATE");expect("ID");certification.certificateId=str();expect(";");
         expect("CERTIFICATION");expect("UTC");certification.utc=str(x=>{if(!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/.test(x)||!Number.isFinite(Date.parse(x)))fail("Invalid certification UTC");return x;});expect(";");
         expect("CERTIFICATE");expect("FILE");certification.certificateName=str(local);expect("SHA256");certification.certificateSha256=str(hash);expect(";");
-        if(is("BUILD")){expect("BUILD");expect("DETAILS");certification.buildDetails=JSON.parse(str(x=>x));if(!certification.buildDetails||typeof certification.buildDetails!=="object"||Array.isArray(certification.buildDetails))fail("Invalid Build Details");expect(";");}
+        if(is("BUILD")){
+          expect("BUILD");expect("DETAILS");
+          if(peek().type==="string"){certification.buildDetails=JSON.parse(str(x=>x));if(!certification.buildDetails||typeof certification.buildDetails!=="object"||Array.isArray(certification.buildDetails))fail("Invalid Build Details");expect(";");}
+          else {
+            expect(";");expect("BEGIN");
+            const field=(...words)=>{for(const w of words)expect(w);const v=str(x=>x);expect(";");return v;};
+            const integer=(...words)=>{for(const w of words)expect(w);const t=peek();if(t.type!=="number"||!Number.isSafeInteger(Number(t.value)))fail("Expected integer Build Detail");i++;expect(";");return Number(t.value);};
+            const b={schemaVersion:integer("SCHEMA","VERSION"),build:integer("BUILD"),generatedUtc:field("GENERATED","UTC"),sourceRevision:field("SOURCE","REVISION"),architecture:field("ARCHITECTURE"),rust:field("RUST","VERSION"),target:field("TARGET")};
+            if(is("RETAINED")){expect("RETAINED");expect("KERNEL");const component=str(x=>x);expect(";");expect("BEGIN");b.retainedKernel={component,compiler:field("COMPILER"),compilerVersion:field("COMPILER","VERSION"),sha256:field("SHA256")};hash(b.retainedKernel.sha256);expect("END");expect(";");}
+            b.dependencies=[];while(is("DEPENDENCY")){expect("DEPENDENCY");const component=str(x=>x);expect("VERSION");const version=str(x=>x);expect("LICENCE");const licence=str(x=>x);expect(";");b.dependencies.push({component,version,licence});}
+            expect("END");expect(";");certification.buildDetails=b;
+          }
+        }
         if(is("SUPPORTING")){expect("SUPPORTING");expect("ZIP");expect("FILE");const n=str(local);expect("BYTES");const t=peek();if(t.type!=="number")fail("Expected ZIP bytes");i++;const size=Number(t.value);if(!Number.isSafeInteger(size)||size<22||size>40000000||!/\\.zip$/i.test(n))fail("Invalid ZIP reference");expect("SHA256");const sha=str(hash);expect(";");certification.zip={name:n,size,sha};}
       }
       expect("END");expect(";");if(peek().type!=="eof")fail("Unexpected text after certification");
@@ -101,6 +113,9 @@ js+=r'''
  governanceUI=governanceUI.replaceAll('83-production','84-preview');
  storyCore=storyCore.replaceAll('83-production','84-preview');
 '''
+# Install versioned artifact writers after all operation-specific runtime overrides.
+js+='\n importRuntime=importRuntime+"\\n"+'+json.dumps((root/'release84-preview/format-codec.js').read_text()+'\n'+(root/'release84-preview/runtime-formats.js').read_text())+';\n'
+js+='\n storyCore=exact(storyCore,'+json.dumps('function receipt(name,raw,identify=identity){')+','+json.dumps('function receipt(name,raw,identify=identity){\n if(raw.startsWith("DS-RECEIPT 2.0;\\n"))raw=ds84ReceiptLegacy(raw);')+');\n'
 src=src.replace(' const end=runtime.lastIndexOf("})();");',js+'\n const end=runtime.lastIndexOf("})();");',1)
 # Outer title/status/candidate links; do not change previous composer patch anchors.
 src=src.replace('CP042 Build 83</title>','CP042 Build 84 Preview</title>').replace('CP042 · Build 83</span>','CP042 · Build 84 Preview</span>').replace('Build 83 refused to start:','Build 84 refused to start:').replace('<title>Data Sculptor · CP042 Build 83"','<title>Data Sculptor · CP042 Build 84 Preview"')

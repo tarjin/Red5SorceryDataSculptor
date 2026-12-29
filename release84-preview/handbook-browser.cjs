@@ -1,6 +1,7 @@
 const {chromium}=require('playwright'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=process.cwd(),ex=path.join(root,'candidate/cp042-build84-workflow-governance/docs/examples');
 const vm=require('node:vm'),{createHash}=require('node:crypto'),ctx={TextEncoder,TextDecoder,console};vm.createContext(ctx);for(const n of [5,6,7,0])vm.runInContext(fs.readFileSync(path.join(root,'.build84-test','component-'+n+'.js'),'utf8'),ctx);const core=vm.runInContext('ds30Core()',ctx);
+vm.runInContext(fs.readFileSync(path.join(root,"release84-preview/format-codec.js"),"utf8"),ctx);
 const names=['01-Materialize-A.dsworkflow','02-Materialize-B.dsworkflow','03-Compound-Materialization.dsworkflow','04-Create-Filter-Mask.dsworkflow','05-Compound-Materialize-and-Mask.dsworkflow','06-Flag-Blank-Names.dsworkflow','07-Compound-Combine-Five-Masks.dsworkflow','08-Compound-Masks-and-Build-CSV.dsworkflow','09-Compound-Materialize-and-Random-Sample.dsworkflow'];
 for(const n of [...names,'Materialize-Statistics-Canada.dsworkflow']){
  const t=fs.readFileSync(path.join(ex,n),'utf8'),m=core.parse(t);assert.deepEqual(core.parse(core.serialize(m)).jobs,m.jobs,n);
@@ -18,10 +19,10 @@ try{
  const retired=await doc.request.get(url+'/candidate/cp042-build84-workflow-governance/docs/features/filter-text.html');assert.equal(retired.status(),404);
  await doc.goto(url+'/candidate/cp042-build84-workflow-governance/docs/features/personal-certification.html');assert.match(await doc.locator('article').innerText(),/Data Sculptor Build Details/);
  await doc.goto(url+'/candidate/cp042-build84-workflow-governance/docs/features/sort.html');assert.equal(await doc.locator('h1').innerText(),'Sort & Build CSV');assert.equal(await doc.locator('.status').innerText(),'Supported');assert.match(await doc.locator('article').innerText(),/DS_SORT_TEXT_V1/);
- await doc.goto(url+'/candidate/cp042-build84-workflow-governance/ai/');assert.match(await doc.locator('.subtle').innerText(),/h25-candidate · Build 84 candidate/);
+ await doc.goto(url+'/candidate/cp042-build84-workflow-governance/ai/');assert.match(await doc.locator('.subtle').innerText(),/h26-candidate · Build 84 candidate/);
  await doc.locator('#copy-doc').click();await doc.waitForFunction(()=>document.getElementById('copy-status').textContent.length>0);
  assert.equal(await doc.evaluate(()=>navigator.clipboard.readText()),fs.readFileSync(path.join(root,'candidate/cp042-build84-workflow-governance/docs/DATA-SCULPTOR-HANDBOOK.md'),'utf8'));
- await docs.close();console.log('PASS: Handbook, qualified feature page, AI clipboard h25-candidate exact source');
+ await docs.close();console.log('PASS: Handbook, qualified feature page, AI clipboard h26-candidate exact source');
  for(const [label,runs,cols,receipts,matches] of [
   ['single',[[names[0]]],2,1,[]],
   ['multiple files',[names.slice(0,2)],4,2,[]],
@@ -48,9 +49,12 @@ try{
   await p.locator('#ds30-unload').click();
  }
  const list=await p.evaluate(()=>qaFiles());assert.equal(list.filter(n=>n.startsWith('__DS__RCPT__')).length,receipts);assert.equal(list.filter(n=>n.startsWith('__DS__COLM__')).length,cols);assert.equal(list.filter(n=>n.startsWith('__DS__MASK__')).length,matches.length);
- const rcpts=await p.evaluate(ns=>Promise.all(ns.map(qaRead)),list.filter(n=>n.startsWith('__DS__RCPT__')));
+ const rawRcpts=await p.evaluate(ns=>Promise.all(ns.map(qaRead)),list.filter(n=>n.startsWith('__DS__RCPT__')));
+ const rcpts=rawRcpts.map(t=>{assert.match(t,/^DS-RECEIPT 2\.0;/);return ctx.ds84ReceiptLegacy(t)});
  const snapshots=list.filter(n=>/^\d{8}T\d{9}Z__[0-9a-f-]{36}\.dsworkflow$/.test(n));assert.equal(snapshots.length,runs.length);
- for(const n of snapshots){const text=await p.evaluate(n=>qaRead(n),n),model=core.parse(text),hash=createHash('sha256').update(text).digest('hex');const group=rcpts.filter(t=>t.includes('WORKFLOW_FILENAME: '+JSON.stringify(n)));assert.equal(group.length,model.jobs.length);for(const r of group){assert(r.includes('WORKFLOW_RUN_ID: '+JSON.stringify(model.runId)));assert(r.includes('WORKFLOW_SHA256: '+JSON.stringify(hash)));}assert.deepEqual(group.map(t=>Number(t.match(/WORK_ORDER_POSITION: (\d+)/)[1])).sort((a,b)=>a-b),Array.from({length:group.length},(_,i)=>i+1));}
+ for(const n of snapshots){const text=await p.evaluate(n=>qaRead(n),n),model=core.parse(text),hash=createHash('sha256').update(text).digest('hex');const group=rcpts.filter(t=>t.includes('WORKFLOW_FILENAME: '+JSON.stringify(n)));assert.equal(group.length,model.jobs.length);for(const r of group){assert(r.includes('WORKFLOW_RUN_ID: '+JSON.stringify(model.runId)));assert(r.includes('WORKFLOW_SHA256: '+JSON.stringify(hash)));
+ const wn=JSON.parse(/^WORK_ORDER_FILENAME: (.+)$/m.exec(r)[1]),w=await p.evaluate(n=>qaRead(n),wn),pos=Number(/^WORK_ORDER_POSITION: (\d+)$/m.exec(r)[1]);
+ assert.match(w,/^DS-WORK-ORDER 1\.0;/);assert(w.includes("WORKFLOW RUN ID '"+model.runId+"';"));assert(w.includes("WORK ORDER POSITION "+pos+";"));assert.equal(JSON.parse(/^WORK_ORDER_SHA256: (.+)$/m.exec(r)[1]),createHash('sha256').update(w).digest('hex'));}assert.deepEqual(group.map(t=>Number(t.match(/WORK_ORDER_POSITION: (\d+)/)[1])).sort((a,b)=>a-b),Array.from({length:group.length},(_,i)=>i+1));}
  const found=rcpts.flatMap(t=>[...t.matchAll(/^MATCHED_ROWS: (\d+)\s*$/gm)].map(m=>Number(m[1]))).sort((a,b)=>a-b);assert.deepEqual(found,[...matches].sort((a,b)=>a-b));
  if(label==='five-mask compound'){const combined=rcpts.find(t=>t.includes('ORDERED_LEFT_FOLD_V1'));assert(combined);assert.match(combined,/INPUT_COUNT: 5/);assert.match(combined,/MATCHED_ROWS: 1/);const output=JSON.parse(/^PUBLISHED_MSK_FILENAME: (.+)$/m.exec(combined)[1]);assert.equal(await p.evaluate(n=>qaRead(n),output),'MSK\n1\n0\n');}
  if(label==='compound sort')assert.equal(await p.evaluate(()=>qaRead('Sorted_Example.csv')),'Name,ID\nBeta,2\nAlpha,1\n');

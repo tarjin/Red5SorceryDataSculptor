@@ -18,6 +18,7 @@ jobs:
         run: |
           node release84-preview/compose-test.cjs
           node release84-preview/core-test.cjs
+          node release84-preview/formats-test.cjs
           python release84-preview/verify-docs.py
       - name: Install pinned Chromium
         run: |

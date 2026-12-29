@@ -35,7 +35,7 @@ async function ds84StartRun(target,text){
   await h.move(filename);moved=true;
   const saved=new Uint8Array(await(await(await dir.getFileHandle(filename)).getFile()).arrayBuffer());
   if(await D.sha256(saved)!==sha)throw Error("Workflow final readback failed.");
-  ds84Run={id,filename,sha,position:1,certificateSha256:record.certificateSha256};
+  ds84Run={id,filename,sha,position:1,jobs:ds30.parse(body).jobs,workEvidence:new Map(),certificateSha256:record.certificateSha256};
   appendLog("[DS-WORKFLOW] Preserved "+filename+" · SHA-256 "+sha);
   return ds84Run;
  }catch(e){

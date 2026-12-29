@@ -18,5 +18,6 @@ const context={console,TextEncoder,TextDecoder,URL,crypto:webcrypto,location:{hr
  for(let i=0;i<parts.length;i++)fs.writeFileSync(path.join(root,'.build84-test','component-'+i+'.js'),parts[i]);
  console.log('PASS pinned runtime and all composer anchors');
  for(let i=0;i<parts.length;i++)new vm.Script(parts[i]);
- console.log('PASS composed JS component syntax');
+ for(const m of written.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
+ console.log('PASS composed JS component and outer runtime syntax');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const c={TextEncoder,TextDecoder,console};vm.createContext(c);
+for(const i of [5,6,7,0])vm.runInContext(fs.readFileSync(path.join('.build84-test','component-'+i+'.js'),'utf8'),c);
+vm.runInContext("const ds30=ds30Core();let cp029ParseWko=()=>{},cp030SaveOrReuse=()=>{},cp030Publish=()=>{},cp030Receipt=()=>{},cp030InspectReceipts=()=>{};",c);
+for(const n of ['format-codec.js','runtime-formats.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,n),'utf8'),c);
+const raw="RECEIPT_VERSION: 1\nRECEIPT_FILENAME: \"__DS__RCPT__20261229T170133986Z__87d11791-27cb-4f4a-992d-869047bcea3b.txt\"\nRECEIPT_UTC: 2026-12-29T17:01:33.986Z\nOPERATION: SORT AND BUILD CSV\nRESULT: SUCCESS\nWORKFLOW_RUN_ID: \"79b14fcc-72a7-44a8-bde5-4a02db9e6bd9\"\nWORKFLOW_FILENAME: \"workflow.dsworkflow\"\nWORKFLOW_SHA256: "+JSON.stringify("a".repeat(64))+"\nWORK_ORDER_FILENAME: \"work.txt\"\nWORK_ORDER_SHA256: "+JSON.stringify("b".repeat(64))+"\nWORK_ORDER_POSITION: 2\nDS47_EXECUTION_ENVIRONMENT: "+JSON.stringify({version:1,platform:{status:"REPORTED",value:"Windows"},engineVariants:{status:"REPORTED",value:[{variant:"P",sha256:"c".repeat(64),meaning:"identity, not proof of use"}]}})+"\nDS47_OPERATION_MEASUREMENTS: "+JSON.stringify({scope:"Browser observations",rows:500,elapsed:2.123})+"\n";
+const receipt=c.ds84ReceiptText(raw);
+assert.match(receipt,/^DS-RECEIPT 2\.0;/);assert.match(receipt,/ENGINE IDENTITIES;/);assert(!receipt.includes('{"'));
+const facts=s=>Object.fromEntries(s.trimEnd().split('\n').map(l=>{const i=l.indexOf(': ');let v=l.slice(i+2);try{v=JSON.parse(v)}catch{}return [l.slice(0,i),v]}));
+assert.deepEqual(facts(c.ds84ReceiptLegacy(receipt)),facts(raw));assert.equal(c.ds84ReceiptLegacy(raw),raw);
+const q="apostrophe's, double \" quote, slash \\, newline\n\u0000";
+assert.equal(c.ds84Unq(c.ds84Q(q)),q);
+const core=vm.runInContext('ds30',c),job=core.parse(fs.readFileSync('candidate/cp042-build84-workflow-governance/docs/examples/01-Materialize-A.dsworkflow','utf8')).jobs[0];
+const id="79b14fcc-72a7-44a8-bde5-4a02db9e6bd9",block="WORK ORDER '"+job.name+"';\n"+core.stepText(job),native=c.ds84MatNative(block);
+assert(native);const wko=c.ds84WkoText(job,id,1,native);assert(!wko.includes("RESOLVED EXECUTION"));assert.equal(c.ds84WkoEnvelope(wko).native,native);
+const derived='SUITCASE: .\nWORK ORDER AS "Example"\nMAP "example.csv"\nCONFIGURATION '+JSON.stringify({nested:{test:[1,"two",true,null]}})+'\nSORT AND BUILD CSV\n';
+const other=c.ds84WkoText(job,id,2,derived);assert.match(other,/RESOLVED EXECUTION;/);assert(!other.includes('{"'));assert.equal(c.ds84WkoEnvelope(other).native,derived);
+console.log("PASS readable Work Order and Receipt round trips, typed nested values, legacy receipt, both SHA-256 references");

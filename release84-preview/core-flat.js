@@ -13,7 +13,15 @@
     if(cert.projectId)t+="    PROJECT ID "+q(cert.projectId)+";\n";
     if(evidence){
       t+="    SUITCASE NAME "+q(evidence.suitcaseName)+";\n    CERTIFICATE ID "+q(evidence.certificateId)+";\n    CERTIFICATION UTC "+q(evidence.utc)+";\n    CERTIFICATE FILE "+q(evidence.certificateName)+" SHA256 "+q(evidence.certificateSha256)+";\n";
-      if(evidence.buildDetails)t+="    BUILD DETAILS "+q(JSON.stringify(evidence.buildDetails))+";\n";
+      if(evidence.buildDetails){
+        const b=evidence.buildDetails,k=b.retainedKernel;
+        t+="    BUILD DETAILS;\n    BEGIN\n"+
+          "        SCHEMA VERSION "+b.schemaVersion+";\n        BUILD "+b.build+";\n"+
+          [["GENERATED UTC",b.generatedUtc],["SOURCE REVISION",b.sourceRevision],["ARCHITECTURE",b.architecture],["RUST VERSION",b.rust],["TARGET",b.target]].map(([n,v])=>"        "+n+" "+q(v)+";\n").join("");
+        if(k)t+="        RETAINED KERNEL "+q(k.component)+";\n        BEGIN\n"+[["COMPILER",k.compiler],["COMPILER VERSION",k.compilerVersion],["SHA256",k.sha256]].map(([n,v])=>"            "+n+" "+q(v)+";\n").join("")+"        END;\n";
+        for(const d of b.dependencies||[])t+="        DEPENDENCY "+q(d.component)+" VERSION "+q(d.version)+" LICENCE "+q(d.licence)+";\n";
+        t+="    END;\n";
+      }
       if(evidence.zip)t+="    SUPPORTING ZIP FILE "+q(evidence.zip.name)+" BYTES "+evidence.zip.size+" SHA256 "+q(evidence.zip.sha)+";\n";
     }
     t+="END;\n";
