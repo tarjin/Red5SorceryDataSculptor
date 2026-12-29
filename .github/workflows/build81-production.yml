@@ -1,0 +1,48 @@
+name: Build 81 production package and documentation acceptance
+on:
+  push:
+    branches: [release/build81-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [provenance, handbook]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact qualified runtime, prior assets and Handbook integrity
+        run: |
+          set -euo pipefail
+          node release81-production/verify.cjs --remote
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python app/docs/verify-handbook.py
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Production build-details and historical certification browser acceptance
+        if: matrix.suite == 'provenance'
+        run: |
+          set -euo pipefail
+          git show 26d2d62b1a96abdd8a602c6c2eeda7538b8c3684:app/index.html > release81-production/build80-baseline.html
+          node release81-production/browser.cjs
+      - name: Exact AI clipboard, feature pages and runnable Handbook examples
+        if: matrix.suite == 'handbook'
+        run: node app/docs/handbook-examples-browser.cjs
+      - name: Retain browser evidence
+        if: always() && matrix.suite == 'provenance'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build81-production-evidence
+          path: qa-results81-production/
+          retention-days: 14

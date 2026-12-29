@@ -1,4 +1,4 @@
-"""Validate the synchronized Build 80 Handbook publication. Run from any directory."""
+"""Validate the synchronized Build 81 Handbook publication. Run from any directory."""
 from pathlib import Path
 from hashlib import sha256
 import csv, json, re, subprocess, zipfile
@@ -10,8 +10,10 @@ docs=app/'docs'
 manifest=json.loads((docs/'manifest.json').read_text())
 source=(docs/'DATA-SCULPTOR-HANDBOOK.md').read_bytes()
 pdf=(docs/'DATA-SCULPTOR-HANDBOOK.pdf').read_bytes()
-assert manifest['revision']=='2026-12-28 h19'
+assert manifest['revision']=='2026-12-29 h20'
 assert b'h18-candidate' not in source and b'Build 80 candidate' not in source and b'Build 79 remains Production' not in source
+assert b'Data Sculptor Build Details' in source and b'format 4' in source and b'81-production' in source
+assert b'Data Sculptor Build Details' in (docs/'features/personal-certification.html').read_bytes()
 assert b'536,870,911 population rows' in source and b'1,073,741,823' in source and b'not an executable capacity claim' in source
 assert b'DS_SAMPLE_V1' in source and b'Random sample' in (docs/'features.tsv').read_bytes()
 assert b'09-Compound-Materialize-and-Random-Sample.dsworkflow' in source

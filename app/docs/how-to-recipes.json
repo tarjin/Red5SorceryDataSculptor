@@ -534,7 +534,7 @@
   "certify-personal": {
     "steps": [
       {
-        "text": "Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Personal Suitcase certification](#feature-personal-certification)."
+        "text": "Select and certify the intended local Personal Suitcase using the current [Data governance](#governance) instructions. Open the newly retained Certificate HTML and inspect its Data Sculptor Build Details section; the same current build snapshot is available from More → Data Sculptor Build Details → Download HTML. Preserve the original Certificate and linked Receipts. Related feature pages: [Personal Suitcase certification](#feature-personal-certification) and [Data Sculptor Build Details](#build-details)."
       }
     ],
     "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
