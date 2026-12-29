@@ -6,7 +6,7 @@ Handbook revision: 2026-12-28 h18-candidate. One authoritative guide for people 
 
 ## Getting started {#start}
 
-Build 80 is a development candidate; Build 79 remains Production until Build 80 passes acceptance and is explicitly promoted. Four direct Work Order editors were qualified in Build 79 and are carried into Build 80 acceptance: Select Source and Materialize Columns, Create Filter Mask, Combine Filter Masks and Build CSV. Combine Filter Masks supports up to 32 operands. Build CSV supports up to 32 selected materialized columns or masked filtering of all original source columns using the Rust/WASM streaming path. Create Filter Mask now includes a new Random sample method, pending Build 80 browser acceptance. The 23 remaining feature/utility pages await audit. Pending feature/utility entries remain visible but disabled in manual navigation until their UI audit is complete. Other existing qualified execution routes remain unchanged; Pending UI audit is not a new engine availability claim. Planned and Not supported denote unavailable functionality, not pending documentation.
+Build 80 is a development candidate; Build 79 remains Production until Build 80 passes acceptance and is explicitly promoted. Four direct Work Order editors were qualified in Build 79 and are carried into Build 80 acceptance: Select Source and Materialize Columns, Create Filter Mask, Combine Filter Masks and Build CSV. Combine Filter Masks supports up to 32 operands. Build CSV supports up to 32 selected materialized columns or masked filtering of all original source columns using the Rust/WASM streaming path. Create Filter Mask now includes a new Random sample method in the Build 80 candidate. The 23 remaining feature/utility pages await audit. Pending feature/utility entries remain visible but disabled in manual navigation until their UI audit is complete. Other existing qualified execution routes remain unchanged; Pending UI audit is not a new engine availability claim. Planned and Not supported denote unavailable functionality, not pending documentation.
 
 **For people and AI:** Treat this edition as the current authoring contract. Do not use historical Build 68 screen instructions, its example ZIP or older standalone workflow samples to generate instructions for pending features. The earlier h08 edition and examples are retained in the [Build 68 archive](https://github.com/tarjin/Red5SorceryDataSculptor/tree/archive/production-build68-2026-12-26/app/docs) for historical reference, not a current authoring authority.
 
@@ -67,7 +67,7 @@ Directory (DS-DIRECTORY) is the governed catalogue and annotations; Data Story (
 
 ## How-To Guide {#how-to}
 
-This is the task index. A task involving a pending feature remains pending even if another step is qualified. The four documented direct feature pages contain complete step-by-step procedures. Historical how-to IDs remain navigable; stale recipes are not promoted to h17.
+This is the task index. A task involving a pending feature remains pending even if another step is qualified. The four documented direct feature pages contain complete step-by-step procedures. Historical how-to IDs remain navigable; stale recipes are not promoted to h18-candidate.
 
 ### Inspect and profile
 
@@ -467,7 +467,7 @@ The final Usage Note changes with Comparison Mode: text explains case sensitivit
 3. Create Filter Mask. The mask selects exactly the requested count of unique original row positions, without replacement; duplicate *data values* can still exist at different positions. The output is an ordinary row-aligned MASK: 1 for selected rows, 0 otherwise. Preview Result shows original Row Number and the mask. Combine Filter Masks and Build CSV accept it like any other compatible mask.
 4. Reuse the exact seed, unchanged ordered Store population and DS_SAMPLE_V1 algorithm to reproduce the same positions. With a fixed seed and population, a larger sample contains every selected position from a smaller sample. A different seed is not a guarantee of a different set (especially for tiny populations or full samples). Sampling the entire population produces all ones.
 
-**Implementation and limits:** DS_SAMPLE_V1 uses SHA-256 of the exact UTF-8 seed text (first eight digest bytes, little-endian u64), SplitMix64 with unbiased rejection for the bounded draw, and partial Fisher–Yates over distinct zero-based positions. For each of the first k positions, swap with a uniformly drawn position from the remaining suffix. Sort the selected prefix and stream mask values in original order. The temporary u32 population vector uses approximately 4 bytes per row (about 111 MiB for 29 million rows); no shuffled SRID is saved. Population must fit the WASM vector limit (1,073,741,823 positions) and actual browser memory; exhaustion is refused. Existing Store/SRID validations and MASK byte/count readback remain in force. Seed hashing is not source binding; no original CSV is hashed or read to generate a random mask. The analyst is responsible for the unchanged source. Work Order and Receipt retain the exact seed, size, algorithm version and kernel fingerprint; the Receipt reconciles matched and excluded rows. This feature is undergoing Build 80 acceptance; no performance benchmark or production qualification is claimed.
+**Implementation and limits:** DS_SAMPLE_V1 uses SHA-256 of the exact UTF-8 seed text (first eight digest bytes, little-endian u64), SplitMix64 with unbiased rejection for the bounded draw, and partial Fisher–Yates over distinct zero-based positions. For each of the first k positions, swap with a uniformly drawn position from the remaining suffix. Sort the selected prefix and stream mask values in original order. The temporary u32 population vector uses approximately 4 bytes per row (about 111 MiB for 29 million rows); no shuffled SRID is saved. Population must fit the WASM vector limit (1,073,741,823 positions) and actual browser memory; exhaustion is refused. Existing Store/SRID validations and MASK byte/count readback remain in force. Seed hashing is not source binding; no original CSV is hashed or read to generate a random mask. The analyst is responsible for the unchanged source. Work Order and Receipt retain the exact seed, size, algorithm version and kernel fingerprint; the Receipt reconciles matched and excluded rows. This feature is covered by Build 80 candidate acceptance; no performance benchmark or production qualification is claimed.
 
 **Workflow:** [09-Compound-Materialize-and-Random-Sample.dsworkflow](examples/09-Compound-Materialize-and-Random-Sample.dsworkflow) creates a Store and samples one row without a column dependency. The statement within a USE STORE block is:
 
@@ -1050,6 +1050,20 @@ END;
 
 **Blank example:** [06-Flag-Blank-Names.dsworkflow](examples/06-Flag-Blank-Names.dsworkflow) uses the same registered Store, BLANK mode, IS_BLANK and an independent alias. It yields zero matches on the bundled two non-blank names. Inspect the output rather than assuming that zero matches are a failure.
 
+### Create Filter Mask (reproducible random sample; Build 80 candidate)
+
+The random sampling method requires a registered Store, but no source column or comparison. In a complete workflow declare the existing Store in REQUIRES (or materialize it in an earlier Work Order); use the usual temporary wrapper grammar.
+
+```text
+WORK ORDER 'Sample public safety rows';
+BEGIN
+    USE STORE 'CrimeFixture.csv';
+    SAMPLE ROWS 1000 SEED 'PublicSafety2026' USING 'DS_SAMPLE_V1' AS 'Random_Sample_Mask';
+END;
+```
+
+Replace the example Store alias with the actual registered alias. The sample size must be an integer from 1 through the governed row count. Quote the exact case-sensitive seed (double an embedded apostrophe); no whitespace normalization, column comparison, or WHITESPACE option applies. A fixed seed, unmodified ordered Store population and DS_SAMPLE_V1 yield the same selected positions; a larger sample with the same seed contains the smaller sample's positions. The ordinary row-aligned mask may be combined or used with Build CSV. The governed Work Order and Receipt retain the sample configuration and algorithm identity. No shuffled source-row index or source SHA-256 binding is written. For a runnable compound example, use [09-Compound-Materialize-and-Random-Sample.dsworkflow](examples/09-Compound-Materialize-and-Random-Sample.dsworkflow). See [Create Filter Mask](#feature-mask) for implementation limits and privacy guidance.
+
 ### Combine Filter Masks (ordered existing masks)
 
 Use the exact registered Store and current logical MASK aliases. Binary operators are AND, OR, AND_NOT and XOR. The left-hand accumulated result is combined with the next mask. Unary NOT is a separate one-operand operation and is not a binary operator. Alias values are single-quoted; double embedded single quotes. The expanded grammar accepts exactly 2–32 operands, with explicit left-nested parentheses for three or more. No operator precedence inference, right nesting or 33-mask expression is supported.
@@ -1123,7 +1137,7 @@ After opening a generated workflow, review syntax, explicit inputs, execution or
 
 ## Planned capabilities {#roadmap}
 
-The roadmap does not imply that planned features are available today. Build 80 acceptance is pending and Production is unchanged. Reproducible random row sampling is implemented in the Build 80 candidate, awaiting acceptance; use the documented DS_SAMPLE_V1 syntax in Build 80 only. Horizontal CSV merging (planned side-by-side stitching with equal logical row counts and explicit row alignment checks) remains planned, not implemented. Do not author syntax for planned capabilities. Stats, Finance & Science and GEO remain disabled. DS-TABLE, DS-CHART, DS-REPORT and DS-DASH are planned scientific publication capabilities, not executable commands in Build 79.
+The roadmap does not imply that planned features are available today. Build 80 is the review candidate and Production remains unchanged. Reproducible random row sampling is implemented in the Build 80 candidate; use the documented DS_SAMPLE_V1 syntax in Build 80 only. Horizontal CSV merging (planned side-by-side stitching with equal logical row counts and explicit row alignment checks) remains planned, not implemented. Do not author syntax for planned capabilities. Stats, Finance & Science and GEO remain disabled. DS-TABLE, DS-CHART, DS-REPORT and DS-DASH are planned scientific publication capabilities, not executable commands in Build 79.
 
 ### DS-DASH — planned standalone HTML snapshots with full provenance {#ds-dashboard-planned}
 

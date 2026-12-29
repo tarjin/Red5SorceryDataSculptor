@@ -48,10 +48,18 @@ const {watchReturnDisabled,assertReturnStyle}=require('../release74-production/r
     await id('view').click();const script=await id('workflow-text').textContent();
     assert.match(script,/SAMPLE ROWS 3 SEED '  T’ést''s seed  ' USING 'DS_SAMPLE_V1' AS 'Random_Sample_Mask';/);await id('close-viewer').click();
     const original=await page.evaluate(()=>qaRead('CrimeFixture.csv'));const before=await page.evaluate(()=>qaFiles());
+    let previousReceipt=null;
     async function execute(alias,size){
       await id('alias').fill(alias);await id('sample-size').fill(String(size));await id('run').click();
+      // Changing an already retained Work Order requires an explicit choice.
+      // Keep the name fixed to exercise the governed versioning boundary.
+      if(previousReceipt){
+        const confirmation=page.getByRole('dialog',{name:'Update existing Work Order?'});
+        await confirmation.waitFor({timeout:15000});
+        await confirmation.getByRole('button',{name:'Save and Run',exact:true}).click();
+      }
       await page.waitForFunction(()=>document.getElementById('ds72-execution')?.textContent.includes('Executed; Receipt:')&&!document.getElementById('ds72-run').disabled,{},{timeout:120000});
-      const receiptName=(await id('execution').textContent()).split('Receipt: ')[1];
+      const receiptName=(await id('execution').textContent()).split('Receipt: ')[1];assert.notEqual(receiptName,previousReceipt);previousReceipt=receiptName;
       const receipt=await page.evaluate(n=>qaRead(n),receiptName);
       assert.match(receipt,/MASK_POLICY: DS_SAMPLE_V1/);assert.match(receipt,new RegExp('SAMPLE_SIZE: '+size+'(?:\n|$)'));assert.match(receipt,new RegExp('MATCHED_ROWS: '+size+'(?:\n|$)'));assert.match(receipt,/ORIGINAL_SOURCE_BYTES_READ: 0/);
       const fn=JSON.parse(/^PUBLISHED_MSK_FILENAME: (.+)$/m.exec(receipt)[1]);const content=(await page.evaluate(n=>qaRead(n),fn)).replace(/^\uFEFF/,'');
@@ -59,9 +67,48 @@ const {watchReturnDisabled,assertReturnStyle}=require('../release74-production/r
     }
     const a=await execute('Random_Sample_Mask',3),b=await execute('Repeat',3),one=await execute('One',1),all=await execute('All',4);
     assert.deepEqual(a,b);assert(one.every((bit,i)=>!bit||a[i]));assert.deepEqual(all,[1,1,1,1]);
-    assert(await id('preview-result').isEnabled());await id('preview-result').click();await page.locator('#ds72-return-work-order').waitFor({timeout:30000});await page.locator('#ds72-return-work-order').click();await id('method-condition').check();assert(await id('column').isVisible());assert(await id('mode').isVisible());
+    assert(await id('preview-result').isEnabled());await id('preview-result').click();
+    await page.locator('#ds34Grid').waitFor({timeout:30000});
+    assert.deepEqual((await page.locator('#ds34Grid th').allTextContents()).map(v=>v.trim()),['Row Number','All (mask)']);
+    assert.deepEqual(await page.locator('#ds34Grid tbody tr').evaluateAll(rs=>rs.map(r=>Array.from(r.querySelectorAll('td')).map(c=>c.textContent.trim()))),[['0','1'],['1','1'],['2','1'],['3','1']]);
+    await page.waitForFunction(()=>document.getElementById('ds72-return-work-order')&&!document.getElementById('ds72-return-work-order').disabled,{},{timeout:30000});
+    await page.locator('#ds72-return-work-order').click();await id('method-condition').check();assert(await id('column').isVisible());assert(await id('mode').isVisible());
     const after=await page.evaluate(()=>qaFiles());assert.equal(after.filter(n=>n.startsWith('__DS__SRID__')).length,before.filter(n=>n.startsWith('__DS__SRID__')).length);assert.equal(after.filter(n=>n.startsWith('__DS__COLM__')).length,before.filter(n=>n.startsWith('__DS__COLM__')).length);assert.equal(await page.evaluate(()=>qaRead('CrimeFixture.csv')),original);assert.deepEqual(errors,[]);
-    console.log('PASS: '+width+'px random method, valid seed/size, exact duplicate-free masks, repeated seed, nested/full sample, receipt, preview, original artifacts unchanged, column condition restored');
+    console.log('PASS: '+width+'px random method, valid seed/size, exact duplicate-free masks, repeated seed, nested/full sample, Work Order update confirmation, distinct Receipts, exact preview, original artifacts unchanged, column condition restored');
+    // A random MASK is a normal Store mask. Consume two sampled masks in
+    // Combine Filter Masks and export the exact selected original records.
+    const compose=`REQUIRES
+    STORE 'CrimeFixture.csv';
+BEGIN
+    EXECUTE 'Sample compatibility';
+END;
+MASTER WORK ORDER 'Sample compatibility';
+BEGIN
+    EXECUTE 'Combine sample masks';
+    EXECUTE 'Export sample rows';
+END;
+WORK ORDER 'Combine sample masks';
+BEGIN
+    USE STORE 'CrimeFixture.csv';
+    COMBINE MASKS ('Random_Sample_Mask' AND 'All') AS 'Combined_Sample';
+END;
+WORK ORDER 'Export sample rows';
+BEGIN
+    USE STORE 'CrimeFixture.csv';
+    KEEP ALL SOURCE COLUMNS;
+    APPLY MASKS 'Combined_Sample';
+    OUTPUT 'Sampled.csv';
+    BUILD CSV;
+END;
+`;
+    await page.locator('#ds65-workflow-nav').click();
+    await page.locator('#ds30-file').setInputFiles({name:'Sample_Compatibility.dsworkflow',mimeType:'text/plain',buffer:Buffer.from(compose)});
+    await page.waitForFunction(()=>!document.getElementById('ds30-run').hidden&&!document.getElementById('ds30-run').disabled,{},{timeout:60000});await page.locator('#ds30-run').click();
+    await page.waitForFunction(()=>['completed','failed','stopped','cancelled'].includes(document.getElementById('ds69-monitor').dataset.state)&&!document.getElementById('ds30-unload').disabled,{},{timeout:120000});
+    assert.equal(await page.locator('#ds69-monitor').getAttribute('data-state'),'completed');
+    const sourceRows=original.trimEnd().split('\n'),expected=[sourceRows[0],...sourceRows.slice(1).filter((_,i)=>a[i])].join('\n')+'\n';
+    assert.equal(await page.evaluate(()=>qaRead('Sampled.csv')),expected);assert.equal(await page.evaluate(()=>qaRead('CrimeFixture.csv')),original);assert.deepEqual(errors,[]);
+    console.log('PASS: '+width+'px sampled masks consumed by Combine Filter Masks and full-source Build CSV; exact source records in original order');
    }finally{await context.close();}
   }
  }finally{await browser?.close();await new Promise(r=>server.close(r));}

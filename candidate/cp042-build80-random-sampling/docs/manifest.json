@@ -9,16 +9,16 @@
   "full_feature_pages": 45,
   "language_revision": "2026-12-28 h18-candidate",
   "language_sha256": {
-    "source_sha256": "dee857fa2859db99aafbd7439c61d4153afd869349c9fa7cbc2cdca9da37cc30",
-    "page_sha256": "c760908ecc2d801fca2937ca36801cfec3be2028fcc5bde896499d87bfaf5788",
-    "pdf_sha256": "133341315aaa2045baa44b92f81ccac81c1b0596f5dce0c76c56809b5a7aff65"
+    "source_sha256": "b910a3b24b6c05dc88fd9836980124714422ef013290aac51e4f995950b9591e",
+    "page_sha256": "3acae5b73e3e3ddb1c79615693d7c9debad41efae8e4b6b0dc9f11d4a471ba9e",
+    "pdf_sha256": "1d21e1e8f6917ffb72558dd861fc1ea9450b4431cc8e4911526e16792379c42c"
   },
   "sha256": {
-    "DATA-SCULPTOR-HANDBOOK.md": "dee857fa2859db99aafbd7439c61d4153afd869349c9fa7cbc2cdca9da37cc30",
-    "DATA-SCULPTOR-HANDBOOK.pdf": "133341315aaa2045baa44b92f81ccac81c1b0596f5dce0c76c56809b5a7aff65",
-    "USER-DOCUMENTATION.md": "dee857fa2859db99aafbd7439c61d4153afd869349c9fa7cbc2cdca9da37cc30",
-    "USER-DOCUMENTATION.pdf": "133341315aaa2045baa44b92f81ccac81c1b0596f5dce0c76c56809b5a7aff65",
-    "index.html": "c55bc4ac933cc2bf2d4ed05d3f585dbdc72179b764fb596041f8f900a4c93fff",
+    "DATA-SCULPTOR-HANDBOOK.md": "b910a3b24b6c05dc88fd9836980124714422ef013290aac51e4f995950b9591e",
+    "DATA-SCULPTOR-HANDBOOK.pdf": "1d21e1e8f6917ffb72558dd861fc1ea9450b4431cc8e4911526e16792379c42c",
+    "USER-DOCUMENTATION.md": "b910a3b24b6c05dc88fd9836980124714422ef013290aac51e4f995950b9591e",
+    "USER-DOCUMENTATION.pdf": "1d21e1e8f6917ffb72558dd861fc1ea9450b4431cc8e4911526e16792379c42c",
+    "index.html": "12b87b5225f0c0fa0f1b8420d291c66579e93c4ca6fb00d13c331fcc02b81dc8",
     "page.template.html": "034cd7fc9ff516d9d9feb3631043bc78afc15594108fd2240a86a80b30190c9e",
     "features.tsv": "d10a927436871ccc051799d0eee1939f8aa98a6c311fc63a1489a5cc6349b03f",
     "how-to.tsv": "5c4cc096ade46bb879c48aa532322a0d0fb0e88ab736c21f80bf7cd028a80e4e",
@@ -32,7 +32,7 @@
     "features/feature-page.css": "2cf9438ea3c1f941b11fb33f4fda7d89a5337ffb1f099e3e5af6d3d50b8251fe",
     "features/group-calc.html": "4984e607f3b4efa0348a385bdd7e3ecc75a91c537490bb81f5c50dac08e85f53",
     "features/datastory.html": "b1132a48dedcd03f852ea4274779b3dddb34c59653ea6be80d39ecbdbd192d14",
-    "features/mask.html": "6fa37e8b09a079343f89ec3285ea44e9d98fa6403a8d1dc8dfbae5d50c3eb9dd",
+    "features/mask.html": "6c9178d2e8f57c733a59d8368094206d53e4d86480228d2c4fe4d5a9b0f021b1",
     "features/split-files.html": "e78a04c1913459f1b3cadac06082484ecc11b8d13b4e7f9172783ac2731a80b8",
     "features/validate-utf8.html": "06a637dcceddd5a5e2849b45547e5eae9d2c319536469d8170043f5e980aa731",
     "features/materialize.html": "1d29670858b715412e8d255adafec73072d013ef93bce04f8033c6d1ef4b400a",
