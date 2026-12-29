@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "build": 82,
-  "generatedUtc": "2026-12-29T05:03:11.251Z",
-  "sourceRevision": "8ba41d4a375fef2cb71755ccc29265edec63ca44",
+  "generatedUtc": "2026-12-29T05:06:51.302Z",
+  "sourceRevision": "7934394b297852a0e5a399388354efd508926985",
   "architecture": "Rust / WebAssembly / JavaScript",
   "rust": "1.101.0",
   "target": "wasm32-unknown-unknown",
