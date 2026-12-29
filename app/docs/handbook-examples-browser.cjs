@@ -1,1 +1,1 @@
-require('../../release84-production/handbook-browser.cjs');
+require('../../release85-production/handbook-browser.cjs');

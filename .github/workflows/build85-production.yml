@@ -1,0 +1,51 @@
+name: Build 85 production package acceptance
+on:
+  push:
+    branches: [release/build85-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify release and synchronized documentation
+        run: |
+          mkdir -p release85-production/frozen-format5 release85-production/cross-edition-fixtures
+          base64 -d release85-preview/frozen.zip.b64 > /tmp/format5.zip
+          echo 'f405beafb253e3b894fdc24f7ac22fb5532fb65bf8be9cc2252609e5be0f59ad  /tmp/format5.zip' | sha256sum -c -
+          unzip -q /tmp/format5.zip -d release85-production/frozen-format5
+          if [ ! -f release85-production/frozen-format5/fixture-manifest.json ]; then
+            mv release85-production/frozen-format5/*/* release85-production/frozen-format5/
+          fi
+          base64 -d release85-preview/cross-edition-fixtures.zip.b64 > /tmp/cross-edition.zip
+          echo '3f28c39292a9947cf04618c5ff2e31d13dbdec596e7a5fd0b97a293e92d433ed  /tmp/cross-edition.zip' | sha256sum -c -
+          unzip -q /tmp/cross-edition.zip -d release85-production/cross-edition-fixtures
+          node release85-production/format5-golden.cjs
+          node release85-production/receipt85.cjs
+          node release85-production/adapter85.cjs
+          node release85-production/compose-runtime.cjs /tmp/composed85.html
+          python app/docs/verify-handbook.py
+          cd app && sha256sum -c SHA256SUMS.txt
+      - name: Install pinned Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Production certification and governed workflow
+        run: node release85-production/browser85.cjs
+      - name: Production historical and cross-edition acceptance
+        run: node release85-production/cross-edition85.cjs
+      - name: Production Handbook, AI clipboard and examples
+        run: node release85-production/handbook-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build85-production-browser-evidence
+          path: .build85-test/
+          include-hidden-files: true
+          retention-days: 14

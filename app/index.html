@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Sculptor · CP042 Build 84</title><meta name="theme-color" content="#0b0910"><style>:root{color-scheme:dark;background:#0b0910;color:#eee8f4;font:14px/1.5 'Segoe UI',system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center}#status{max-width:min(36rem,calc(100vw - 48px));margin:24px;overflow-wrap:anywhere;text-align:center}.error{color:#ffb5bb}</style></head><body><p id="status" role="status">Opening Build #84…</p><script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Sculptor · CP042 Build 85</title><meta name="theme-color" content="#0b0910"><style>:root{color-scheme:dark;background:#0b0910;color:#eee8f4;font:14px/1.5 'Segoe UI',system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center}#status{max-width:min(36rem,calc(100vw - 48px));margin:24px;overflow-wrap:anywhere;text-align:center}.error{color:#ffb5bb}</style></head><body><p id="status" role="status">Opening Build #84…</p><script>
 "use strict";
 function cp019StreamBridge(bridge,input,wasmBytes){
   let pos=0,tail=new Uint8Array(0);input.validatedBytes=0;input.complete=false;
@@ -749,11 +749,16 @@ function cp030WorkflowOuter(launcher,normCore,maskCore,buildCore,core,normUI,mas
    }
    return source;
   }));
+  const ds85Assets=await Promise.all([["format5-core.js", "e19ebdf8c43e5002d14614537fa6d3e53fb02eb1ad53d770e24abb8b3d0b2af9"], ["format5-adapter.js", "307dbbe7a2f457ebdcd549c51db324c6f082d841f14dcdaf1be015180aa1998d"], ["format5-patch.js", "dec475a1c7d90d8be22dea787835d454aed9ebdd4c8caa1c279560623e991c1c"], ["build-manifest.json", "f5eed3d37f5408dade87bf277b1c5cc95294cddc5f4d662407bfc77fbf2bdaca"]].map(async ([n,expected])=>{const r=await fetch(new URL("build85/"+n,location.href),{cache:"no-store"});if(!r.ok)throw Error("Build 85 asset unavailable: "+n);const b=await r.arrayBuffer();const actual=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",b)),x=>x.toString(16).padStart(2,"0")).join("");if(actual!==expected)throw Error("Build 85 asset fingerprint mismatch: "+n);return new TextDecoder("utf-8",{fatal:true}).decode(b)}));
   const workflow=cp030WorkflowOuter(decorated,...assets).replaceAll("<title>Data Sculptor · CP042 Build 28","<title>Data Sculptor · CP042 Build 84");
   // Current release announcement; all frozen engine and benchmark assets remain unmodified.
   const announcementWrite="const ds64PriorNotice=\"<summary>Preliminary benchmarks · December 3, 2026</summary><p class=\\\"muted small\\\">Data Sculptor CP036 validated and materialized all 16 columns of a 7.25 GB Statistics Canada CSV (29,014,718 rows) in approximately 3 minutes 26 seconds on an Intel N100 computer with 16 GB RAM. Preliminary comparison with native Polars found a substantially lower sampled incremental private resident memory footprint for the Edge process group, while Polars completed the workload faster. These are workload-specific findings; further validation is ongoing. <a href=\\\"/investors/#benchmarks\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\" style=\\\"color:#c4a0ff;text-decoration:underline\\\">View preliminary benchmark results and methodology notes</a>.</p></details>\";\nconst ds64CurrentNotice=\"<summary>Build 84 · Workflow governance</summary><p class=\\\"muted small\\\"><strong>Data Sculptor Build 84 introduces governed workflow preservation.</strong> Our focus is improving the user interaction model and updating the documentation to match it.</p></details>\";\nif(html.split(ds64PriorNotice).length===2){html=html.replace(ds64PriorNotice,()=>ds64CurrentNotice);}else{console.warn('Build 80 announcement anchor unavailable');}\n"+footerWrite;
   const production=workflow.split(footerWrite).length===2?workflow.replace(footerWrite,()=>announcementWrite):workflow;
-  document.open();document.write(production);document.close();
- }catch(e){status.className="error";status.setAttribute("role","alert");status.textContent="Build 84 refused to start: "+e.message;}
+  const [core85,adapter85,patch85,manifest85]=ds85Assets;
+  const arg85=v=>JSON.stringify(v).replace(/</g,"\\u003c");
+  const inject85="html=("+patch85.replace(/<\/script/gi,"\\u003c/script")+")(html,"+[core85,adapter85,manifest85].map(arg85).join(",")+");\n";
+  if(production.split(footerWrite).length!==2)throw Error("Build 85 final composer boundary mismatch");
+  document.open();document.write(production.replace(footerWrite,()=>inject85+footerWrite));document.close();
+ }catch(e){status.className="error";status.setAttribute("role","alert");status.textContent="Build 85 refused to start: "+e.message;}
 })();
 </script></body></html>
