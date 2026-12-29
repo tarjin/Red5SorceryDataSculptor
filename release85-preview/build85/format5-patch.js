@@ -10,6 +10,9 @@ function ds85PatchHtml(html,core,adapter,manifest){
  exact("function cp040ParseCertificate(name,text){","const ds85HistoricalRenderer=cp040CerHtml;\nfunction cp040ParseCertificate(name,text){");
  exact("if(text!==cp040CerHtml(name,id.utc,id.uuid,ctx))","if(text!==ds85HistoricalRenderer(name,id.utc,id.uuid,ctx))");
  exact("cp040ParseCertificate=function(name,text){","cp040ParseCertificate=function(name,text){\n const format5=ds85Dispatch(name,text);if(format5)return format5;");
+ // Apply the Format 5 validation profile at contemporary form gates; leave historical reader rules unchanged.
+ exact("const validId=s=>{try{D.certifierId(s);return true}catch{return false}};","const validId=s=>{try{DS85.certifierId(s.trim());return true}catch{return false}};");
+ exact("const validProject=s=>{try{D.projectId(s);return true}catch{return false}};","const validProject=s=>{try{DS85.projectId(s);return true}catch{return false}};");
  exact("function snapshotJson(snapshot) {","function snapshotJson(snapshot) {\n if(snapshot?.version===2){DS85.validateEnvironment(snapshot,snapshot.observationSource===\"NATIVE_OS\"?\"DS-CLI\":\"DS-Web\");return DS85.jcs(snapshot)}");
  exact("function certificateFields(id,snapshot,project) {","function certificateFields(id,snapshot,project) {\n if(snapshot?.version===2)return {certifierId:DS85.certifierId(id),environment:JSON.parse(snapshotJson(snapshot)),projectId:DS85.projectId(project)};");
  span('async function observe(id,project=""){','function markup(fields)', 'async function observe(id,project=""){return D.certificateFields(id.trim(),await ds85Observe([CP022_WASM_SHA256,CP025_WASM_SHA256,CP031_WASM_SHA256,CP032_WASM_SHA256]),project)}');
