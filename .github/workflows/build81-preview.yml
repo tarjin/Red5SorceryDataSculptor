@@ -1,0 +1,44 @@
+name: Build 81 build details candidate acceptance
+on:
+  push:
+    branches: [preview/build81-build-details]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify frozen Build 80, regenerate and compare exact candidate
+        run: |
+          set -euo pipefail
+          git diff --exit-code e17869b458045d1a4928346bdfa8ae4623e97b08 HEAD -- app index.html
+          export DS81_SOURCE_REVISION="$(node -p "require('./candidate/cp042-build81-build-details/build-manifest.json').sourceRevision")"
+          export DS81_GENERATED_UTC="$(node -p "require('./candidate/cp042-build81-build-details/build-manifest.json').generatedUtc")"
+          git merge-base --is-ancestor "$DS81_SOURCE_REVISION" HEAD
+          git diff --exit-code "$DS81_SOURCE_REVISION" HEAD -- release81-preview app .github/workflows/build81-preview.yml
+          node release81-preview/generate.cjs
+          git diff --exit-code -- candidate/cp042-build81-build-details
+          node release81-preview/contracts.cjs
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Browser acceptance of build details and certificate
+        run: node release81-preview/browser.cjs
+      - name: Retain preview and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build81-preview-evidence
+          path: |
+            candidate/cp042-build81-build-details/
+            .build81-test/build-details.png
+          include-hidden-files: true
