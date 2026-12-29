@@ -10,7 +10,7 @@ docs=app/'docs'
 manifest=json.loads((docs/'manifest.json').read_text())
 source=(docs/'DATA-SCULPTOR-HANDBOOK.md').read_bytes()
 pdf=(docs/'DATA-SCULPTOR-HANDBOOK.pdf').read_bytes()
-assert manifest['revision']=='2026-12-29 h22-candidate'
+assert manifest['revision']=='2026-12-29 h23-candidate'
 assert b'h18-candidate' not in source and b'Build 80 candidate' not in source and b'Build 79 remains Production' not in source
 assert b'Data Sculptor Build Details' in source and b'format 4' in source and b'82-production' in source
 assert b'Data Sculptor Build Details' in (docs/'features/personal-certification.html').read_bytes()
