@@ -1,0 +1,28 @@
+REQUIRES
+    FILE 'Example_A.csv';
+
+BEGIN
+    EXECUTE 'Workflow definition';
+END;
+
+MASTER WORK ORDER 'Workflow definition';
+BEGIN
+    EXECUTE 'Materialize example A';
+    EXECUTE 'Sample one row';
+END;
+
+WORK ORDER 'Materialize example A';
+BEGIN
+    SOURCE 'Example_A.csv';
+    STORE AS 'Example_A.csv';
+    KEEP
+        COLUMN 1 AS 'Name';
+        COLUMN 2 AS 'ID';
+    MATERIALIZE;
+END;
+
+WORK ORDER 'Sample one row';
+BEGIN
+    USE STORE 'Example_A.csv';
+    SAMPLE ROWS 1 SEED 'Example-A-2026' USING 'DS_SAMPLE_V1' AS 'Random_Sample_Mask';
+END;
