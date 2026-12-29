@@ -44,7 +44,7 @@ const govChanges=[
 let patchedNav=nav,patchedGov=gov;for(const [a,b] of navChanges)patchedNav=exact(patchedNav,a,b);for(const [a,b] of govChanges)patchedGov=exact(patchedGov,a,b);
 const storyChanges=[['"80-production"','"81-preview"']];for(const [a,b] of storyChanges)exact(story,a,b);
 const workflow=read("app/build80/workflow-ui.js");
-const workflowChanges=[['"80-production"','"81-preview"']];
+const workflowChanges=[['"80-production"','"81-preview"'],['$("ds67-credits-open").after(toggle);','$("ds81-build-details-open").after(toggle);']];
 for(const [a,b] of workflowChanges)exact(workflow,a,b);
 if(workflow.split("Build 80 uses the temporary Build 70 workflow grammar.").length!==3)throw Error("Workflow build label anchor mismatch");
 const anchor=' const end=runtime.lastIndexOf("})();");';
