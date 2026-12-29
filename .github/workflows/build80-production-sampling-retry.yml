@@ -1,0 +1,40 @@
+name: Build 80 production sampling browser retry
+on:
+  push:
+    branches: [qa/build80-production-sampling-retry]
+permissions:
+  contents: read
+jobs:
+  sampling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm exact release runtime and documentation
+        run: |
+          git diff --exit-code d55d9c8443a40b60e7f81aa0560644dbf9124f1b HEAD -- app index.html
+          python release80-production/verify-production.py
+          (cd app && grep -E '  (index.html|build80/)' SHA256SUMS.txt | sha256sum -c -)
+          DS79_REQUIRE_KERNEL=1 DS80_REQUIRE_KERNEL=1 node release80-production/verify-candidate.cjs
+          DS80_REQUIRE_KERNEL=1 node release80-production/sample-contracts.cjs
+      - name: Install pinned Playwright and Chromium
+        timeout-minutes: 5
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install chromium
+      - name: Direct Random sample editor
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results80-production-retry
+          node release80-production/sample-browser.cjs 2>&1 | tee qa-results80-production-retry/sampling-browser.log
+      - name: Retain browser acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build80-production-sampling-retry
+          path: qa-results80-production-retry/
