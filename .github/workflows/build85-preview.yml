@@ -1,0 +1,47 @@
+name: Build 85 isolated preview acceptance
+on:
+  push:
+    branches: [release/build85-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Stage isolated candidate (no deployment)
+        run: |
+          mkdir -p staging85/tests
+          cp -a app candidate staging85/
+          cp release85-preview/index.html staging85/app/index.html
+          cp -a release85-preview/build85 staging85/app/
+          cp release85-preview/*.cjs release85-preview/build85-receipt-codec.js staging85/tests/
+          mkdir -p staging85/tests/frozen-format5
+          base64 -d release85-preview/frozen.zip.b64 > /tmp/format5.zip
+          echo 'f405beafb253e3b894fdc24f7ac22fb5532fb65bf8be9cc2252609e5be0f59ad  /tmp/format5.zip' | sha256sum -c -
+          unzip -q /tmp/format5.zip -d staging85/tests/frozen-format5
+          if [ ! -f staging85/tests/frozen-format5/fixture-manifest.json ]; then
+            mv staging85/tests/frozen-format5/*/* staging85/tests/frozen-format5/
+          fi
+          cd staging85
+          node tests/format5-golden.cjs
+          node tests/receipt85.cjs
+          node tests/compose-runtime.cjs /tmp/composed85.html
+      - name: Install pinned Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Browser acceptance — Format 5 certification and governed workflows
+        run: node staging85/tests/browser85.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build85-preview-browser-evidence
+          path: staging85/.build85-test/
+          include-hidden-files: true
+          retention-days: 14
