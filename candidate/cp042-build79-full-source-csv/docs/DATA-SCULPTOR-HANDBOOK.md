@@ -1,0 +1,1229 @@
+# The Data Sculptor Handbook
+
+**Red5Sorcery Data Sculptor | CP042 Build 79 DS Web development candidate**
+
+Handbook revision: 2026-12-28 h17-candidate. One authoritative guide for people and AI.
+
+## Getting started {#start}
+
+Build 79 is a development candidate; Build 77 remains Production. Candidate features and examples are subject to acceptance testing. The direct Work Order interaction model already covers Select Source and Materialize Columns, Create Filter Mask and Combine Filter Masks. Build 78 qualified expanded mask composition and selected-column Build CSV in preview. Build 79 adds full-width original CSV filtering, pending qualification; 23 remaining feature/utility pages await audit. Pending feature/utility entries remain visible but disabled in manual navigation until their UI audit is complete. Other existing qualified execution routes remain unchanged; Pending UI audit is not a new engine availability claim. Planned and Not supported denote unavailable functionality, not pending documentation.
+
+**For people and AI:** Treat this edition as the current authoring contract. Do not use historical Build 68 screen instructions, its example ZIP or older standalone workflow samples to generate instructions for pending features. The earlier h08 edition and examples are retained in the [Build 68 archive](https://github.com/tarjin/Red5SorceryDataSculptor/tree/archive/production-build68-2026-12-26/app/docs) for historical reference, not a current authoring authority.
+
+[Open Data Sculptor](https://red5sorcerydatasculptor.com/candidate/cp042-build79-full-source-csv/) · [How Data Sculptor works](https://red5sorcerydatasculptor.com/candidate/cp042-build79-full-source-csv/how-it-works/) · [AI Assistance](https://red5sorcerydatasculptor.com/candidate/cp042-build79-full-source-csv/ai/)
+
+### Sovereignty by Design {#sovereignty-by-design}
+
+Your data, your private Suitcases, local processing. DS Web distributes software over the web but the selected data is not uploaded to a DS processing server. Only you authorize local file access, execution or separate sharing. AI assistance is optional; choose a tool yourself and disclose only necessary authorized information. The product is designed for desktops and laptops in supported File System Access browsers; mobile is not supported. Backup, privacy, correct methods, independent verification and professional judgment remain your responsibility. DS-Portable is planned, not yet offline-qualified.
+
+### Workflow language-first, AI-independent architecture {#workflow-language-first}
+
+A Work Order is one independently configured operation. A .dsworkflow is a plain-text reusable definition of one or more ordered Work Orders. Use the GUI or an AI of your choice to author intent; local authorization, validation and governed execution remain the same. The language is declarative, not a general script or shell. No live AI connection or MCP server is required. MCP is a deferred optional interoperability adapter, not a foundational dependency.
+
+The new user model has no Master Work Order concept. Build 79 still uses the temporary Build 70 grammar bridge; existing legacy editors may expose the older internal hierarchy. Do not interpret the proposed flat language as implemented or introduce unqualified syntax.
+
+### Build 79 navigation {#build65-navigation}
+
+Workspaces include Personal Suitcases and Run Workflow. The active Suitcase is shown in the left pane. Create Workflow Manually contains Data Preparation (CSV), with Filtering & Output, Transformations, Data Management, CSV Utilities, and Import & Conversion; then Profiles, Stats, Finance & Science and GEO. Directory and Data Story remain distinct. Stats, Finance & Science and GEO remain visible but disabled. The planned Stats, Finance & Science branches include Psychology & Social Sciences, Finance, and future Biotechnology & Pharmaceutical Sciences; GEO retains its own planned Analytics branch. These are proposed domain-specific groupings, not available Work Orders or executable commands. The shared numerical and statistical foundation will be qualified incrementally; no pharmaceutical or regulatory suitability is implied. The 23 remaining pending manual Work Order/utility labels are visible but disabled, including the import format choices; group disclosures remain browsable after certification. Only Select Source and Materialize Columns, Create Filter Mask, Combine Filter Masks and Build CSV are enabled for manual authoring. Filtering & Output lists these four direct editors. Filter as Text has been retired in Build 77; use Create Filter Mask (Text or Blank mode) instead. There is no separate legacy authoring or execution route and no compatibility commitment for the retired operation. Data Management lists Create/Edit Data Dictionary, Inspect Source Headers (Data Dictionary), Preview Data and Fingerprint Files (SHA-256), in that order. Fingerprint Files (SHA-256) was relocated from Filtering & Output and renamed from DS-FINGERPRINT; its internal technical identifier is unchanged. It remains disabled pending its UI audit; no executable feature or language change is implied. Windows-1252 CSV to UTF-8 remains a disabled planned label. Qualified imported workflow execution, Directory and eligible result previews are unchanged. The visible navigation ends with Documentation and AI Assistance; R&D and benchmarks remain accessible via LABS. The old Manual Work Orders and Data Preparation shortcuts were removed. There is no requirement for a separate manual container in the new direct editor.
+
+### Direct Work Order interaction {#guided-materialization-workflow}
+
+The standard interaction model is Select → Configure → View and/or Export Workflow → explicitly execute if desired. The Work Order Name defaults to the feature name and can be edited. Each feature owns its specific controls, read-only Usage Notes and optional Comments. The notes explain purpose, behaviour, boundaries and assumptions; comments preserve analyst context. View Workflow and Export Workflow are available for a valid configuration before or after execution. No governed analytical artifacts are written merely by authoring, inspecting or exporting. Execution creates the actual governed results and independent Receipt when successful. The new pattern is implemented for [Select Source and Materialize Columns](#feature-materialize), [Create Filter Mask](#feature-mask) [Combine Filter Masks](#feature-combine-masks) and [Build CSV](#feature-build-csv). Preview Result becomes available after an eligible successful execution; the teal left-arrow Return to Work Order preserves the draft and previous execution evidence for row-aligned previews. Build CSV opens a bounded read-only text preview of the actual exported file; Close returns to the unchanged editor. A later edit does not change the previously executed result.
+
+### Run Workflow: author, order, inspect, execute {#run-workflow-guide}
+
+1. Navigate to Run Workflow. Choose Open Workflow Files or drop one or multiple .dsworkflow files. Use Add Workflow Files to extend the loaded plan. Each file can already contain multiple Work Orders.
+2. Inspect Execution Order. Use the up/down arrows to reorder files, Remove to exclude a file, and the disclosure controls to inspect its constituent Work Orders. Internal order is determined by the file's explicit EXECUTE statements. Do not include both a compound file and the same constituent files unless duplicate execution is intended and its dependencies validate.
+3. View Workflow shows the combined plan; Export Workflow saves one reusable combined .dsworkflow. Syntax validity alone does not mean the required files, Stores or artifacts are available.
+4. Select/certify the intended Personal Suitcase as required. Review exact required files, Store bindings, input identities, anticipated outputs and dependency validation before Run Workflow. An invalid ordering, missing file, ambiguous binding or changed artifact can cause refusal. The planner recognizes declared outputs of earlier Work Orders even before they physically exist. For example, materialize the column before creating its mask; the reversed order is refused if the required Store/column is absent. Preflight and runtime checks still verify actual committed artifacts. Each Work Order declares its inputs; there is no implicit use of the prior Work Order's output.
+5. Explicitly select Run Workflow. The monitor tracks Work Orders completed, current operation and stage, total elapsed time, and actual measured phase progress where available (otherwise an indeterminate indicator). Short executions may finish before intermediate progress is noticeable.
+6. Review the aligned results table for either a single or compound workflow: Work Order name and original workflow filename, status, elapsed time for each attempted Work Order, Consoles, and Preview Result where eligible. Consoles opens the retained Execution Console and Performance Console for that Work Order. Preview Result opens a read-only preview of that exact committed row-aligned result; use the teal left-arrow Return to Workflow Results to return without executing again. A stale input/output version is refused, not silently substituted. A file-only output or an unexecuted Work Order has no row-aligned preview. Inspect individual Receipts and use View Directory; physical files remain accessible through More → Show Suitcase. Clear Workflow sits on its own row and clears the loaded plan/transient state before or after execution, not local committed data or evidence. It is unavailable during execution.
+
+### Repeatability, partial completion and collision safety {#repeatability}
+
+Run the same definition again in the same certified Suitcase if prerequisites validate. Data Sculptor preserves previous committed artifacts and Receipts; logical bindings for this run must resolve unambiguously to the intended artifacts. A user-named CSV output keeps the requested filename when it is free. Only on collision in the qualified workflow path, append a filesystem-safe UTC timestamp and UUID before .csv; regenerate the UUID if required. The actual output identity is recorded and explicit downstream references to that particular output are reconciled. A collision is not permission to overwrite the old file or guess a Store. Verify actual Receipts and outputs.
+
+Cancel Immediately requests cancellation at the safe native boundary; an operation already committing may complete. Stop After Current Work Order Completes permits that operation to finish and prevents later operations from starting. Failure halts subsequent Work Orders; there is no automatic resume, silent skip, retry or rollback of earlier committed results. A new run is a separate, explicit execution with fresh checks. Inspect completed and not-executed entries; partial execution is not workflow success. At terminal outcome, progress bars disappear; the summary and aligned results table retain actual status, completed count, workflow and Work Order elapsed times, and available per-operation evidence. An unstarted Work Order has no elapsed time or consoles.
+
+### HELP: troubleshooting a halted execution {#help}
+
+For an execution failure, Build 79 attempts to retain a local governed HTML HELP file and presents View Help if available; retention itself can fail and is explicitly reported. Preflight refusal or user stop/cancellation is not necessarily a HELP-producing execution failure. One HTML report includes identifiers, failed operation, checklist of checks actually performed or not checked, error details, retained outcome and available DS-STEPS, Execution Console and Performance Console sections. It is a structured troubleshooting record, not an AI-generated diagnosis. No blanket coverage of every failure mode is claimed. Read confirmed checks before inferring causes. Inspect the retained prior outputs and Receipts; fix the underlying issue and choose a new run only after review. Ask your AI of choice to explain the report if appropriate, after removing sensitive details as necessary. Nothing is transmitted automatically.
+
+### Show Suitcase {#show-suitcase}
+
+More → Show Suitcase opens the read-only right-hand Suitcase Files panel for the current certified folder. Expand folders, select a folder or a file to set the starting location; refresh to see changed files. The pane preserves the current editor and only lists physical files/folders, not their contents. Directory is the governed catalogue; it has a different purpose. Open with… opens the browser's native file dialog starting in the selected folder or selected file's parent. Right-click a file in the native file dialog and select Open with to choose an application. Double-clicking does not open it. The dialog is browser/OS-controlled; DS does not directly launch a native application and ignores returned selections. Close or select Hide Suitcase to dismiss. External alterations are subject to normal governance and integrity checks.
+
+## Data governance {#governance}
+
+### Certification and Suitcase custody {#certification-ui-refinement}
+
+Select Personal Suitcases or Choose Suitcase in the header. Choose a local writable folder you have permission to use. Work from backups or a disposable copy for tests. Review purpose and context; declare a Certifier ID (minimum eight characters) and optional Project ID/signature where applicable. Explicitly certify the Suitcase. A Certificate establishes a declared session context, not authenticated identity or legal certification. Reselect/reopen and freshly certify as required; browsing does not grant authority to execute. Before writing, confirm what data, scope and outputs are appropriate.
+
+### Evidence and review {#receipt-evidence-guide}
+
+The Suitcase is the governed local analytical workspace. Source data, Work Order definitions, Store maps, columns and masks, row identities, Receipts, Certificates, fingerprints, Directory and Data Story support reproducibility and institutional continuity. Each successfully committed Work Order has its own relevant Receipt rather than one success stamp for the entire plan. A reusable workflow records intent; actual executed Work Orders and Receipts record behaviour. Preserve historical Master Work Order records and prior evidence, exact input identities, output artifacts and software version. Do not rename or rewrite internal __DS__ artifacts manually. A run outcome reports what was actually retained; verify its evidence before relying on results. Check data permissions before sharing source files or evidence with an AI or other analysts.
+
+Directory (DS-DIRECTORY) is the governed catalogue and annotations; Data Story (DS-DATASTORY) is a report for understanding and transferring retained context. The physical Show Suitcase list is neither a new governed report nor a data inspection operation. Cloak Files in More is a separate private utility, outside workflow authoring; it does not bypass governing controls or record an analytical Work Order. Governance supports auditability but does not replace methodological review, confidentiality policy or human accountability.
+
+## How-To Guide {#how-to}
+
+This is the task index. A task involving a pending feature remains pending even if another step is qualified. The four documented direct feature pages contain complete step-by-step procedures. Historical how-to IDs remain navigable; stale recipes are not promoted to h17-candidate.
+
+### Inspect and profile
+
+#### Preview rows — Pending UI audit {#task-inspect-rows}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Preview Data](#feature-preview).
+
+#### Profile missing, distinct and numeric values — Pending UI audit {#task-profile}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Describe Column](#feature-describe).
+
+#### Count values to detect variants and typos — Pending UI audit {#task-count-values}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Frequency Distributions](#feature-frequency).
+
+#### Inspect numeric spread and outliers — Pending UI audit {#task-outliers}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Describe Column](#feature-describe).
+
+#### Profile by category/group — Pending UI audit {#task-by-group}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Grouped Describe Column](#feature-grouped).
+
+### Column tasks
+
+#### Choose and reorder columns — Supported {#task-select-columns}
+
+Materialize required source columns. Open [Build CSV](#feature-build-csv), choose the Store, select up to 32 columns and set their output order. Select All Matching only when every matching column fits. Enter a new CSV filename; view/export the workflow or explicitly execute it.
+
+#### Rename a column — Pending UI audit {#task-rename-column}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Select Source and Materialize Columns](#feature-materialize), [Create Calculated Column](#feature-calc), [Rename an existing column](#feature-rename).
+
+#### Split on a delimiter — Pending UI audit {#task-split-delimiter}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Split Columns](#feature-split-columns).
+
+#### Split by fixed width or positions — Pending UI audit {#task-split-width}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Split Columns](#feature-split-columns).
+
+#### Split at digit or case transitions — Pending UI audit {#task-split-transition}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Split Columns](#feature-split-columns).
+
+#### Merge text columns — Pending UI audit {#task-merge}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Merge Columns](#feature-merge-columns).
+
+#### Extract part of a value — Pending UI audit {#task-extract}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc), [Split Columns](#feature-split-columns), [Pattern-based text transformations](#feature-patterns).
+
+#### Inspect a very wide CSV and materialize selected columns — Pending UI audit {#task-inspect-wide}
+
+The task includes a feature awaiting its audit. For selecting and storing source columns only, use [Select Source and Materialize Columns](#feature-materialize). The complete end-to-end task remains pending. Related feature pages: [Inspect Source Headers (Data Dictionary)](#feature-header-inventory), [Select Source and Materialize Columns](#feature-materialize).
+
+### Text cleaning
+
+#### Trim leading or trailing whitespace — Pending UI audit {#task-trim-text}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Trim Whitespace](#feature-trim).
+
+#### Collapse repeated interior spaces — Pending UI audit {#task-interior-space}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc), [Additional text, numeric and date helpers](#feature-helpers).
+
+#### Change text case — Pending UI audit {#task-case}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Change Letter Case](#feature-letter-case), [Create Calculated Column](#feature-calc).
+
+#### Replace a substring or character — Pending UI audit {#task-replace-substring}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Replace Text](#feature-replace-text).
+
+#### Recode whole values — Pending UI audit {#task-recode}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Replace Values](#feature-replace-values).
+
+#### Remove tabs, line breaks or stray characters — Pending UI audit {#task-stray}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Replace Text](#feature-replace-text), [Pattern-based text transformations](#feature-patterns).
+
+#### Remove punctuation or a character class — Planned {#task-punctuation}
+
+This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Pattern-based text transformations](#feature-patterns).
+
+### Missing values and data types
+
+#### Standardize missing markers — Pending UI audit {#task-markers}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Replace Values](#feature-replace-values), [Describe Column](#feature-describe), [Create Calculated Column](#feature-calc).
+
+#### Fill missing values with a default — Pending UI audit {#task-default}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc).
+
+#### Flag missing/blank values — Supported {#task-flag}
+
+Materialize the source column first. Open [Create Filter Mask](#feature-mask), select the registered Store and column, choose Blank, select Is empty for zero-length values or Is blank for blank values under the chosen Whitespace Policy, and give the mask a descriptive alias. Review the condition; explicitly create the mask. Preview the unchanged source column alongside its 0/1 mask. No row is deleted. For missing markers stored as reserved exception codes, use Exception instead; do not treat an arbitrary text marker as an exception without verifying its meaning.
+
+Example: after 01-Materialize-A, [06-Flag-Blank-Names.dsworkflow](examples/06-Flag-Blank-Names.dsworkflow) produces a mask with zero matching rows in the included two non-blank names. Test actual missing-value rules on your own authorized Store.
+
+#### Fill down or up from neighbouring rows — Planned {#task-fill-missing}
+
+This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Fill Down / Fill Up](#feature-fill).
+
+#### Convert text to numbers — Pending UI audit {#task-parse-number}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc), [Replace Text](#feature-replace-text), [Additional text, numeric and date helpers](#feature-helpers).
+
+#### Handle failed conversions — Pending UI audit {#task-conversion-errors}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc), [Describe Column](#feature-describe).
+
+#### Convert to text or Boolean — Pending UI audit {#task-convert}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc).
+
+### Dates
+
+#### Normalize mixed date formats — Pending UI audit {#task-mixed-dates}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Normalize Date and Time](#feature-normalize).
+
+#### Resolve day/month ambiguity — Pending UI audit {#task-day-month}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Normalize Date and Time](#feature-normalize).
+
+#### Parse a known date format — Pending UI audit {#task-known-format}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Normalize Date and Time](#feature-normalize).
+
+#### Convert Excel serial dates — Pending UI audit {#task-excel-date}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Normalize Date and Time](#feature-normalize).
+
+#### Find dates that did not parse — Pending UI audit {#task-bad-dates}
+
+Create Filter Mask can test reserved exception codes in an already registered column; the date normalization procedure is still pending. The complete end-to-end task remains pending. Related feature pages: [Create Filter Mask](#feature-mask), [Normalize Date and Time](#feature-normalize).
+
+#### Extract year, month or day — Pending UI audit {#task-date-parts}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc), [Normalize Date and Time](#feature-normalize).
+
+#### Add days or calculate days between dates — Pending UI audit {#task-date-days}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc), [Normalize Date and Time](#feature-normalize).
+
+#### Add months or years; calculate week of year — Planned {#task-date-months}
+
+This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Additional text, numeric and date helpers](#feature-helpers).
+
+#### Convert time zones — Not supported {#task-timezone}
+
+This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Normalize Date and Time](#feature-normalize).
+
+### Row tasks
+
+#### Filter rows on a condition — Supported {#task-filter-rows}
+
+Create a [Filter Mask](#feature-mask) for the condition. In [Build CSV](#feature-build-csv), select the required columns and Apply a filter mask; choose that MASK. Run and inspect counts, output and Receipt.
+
+#### Combine AND, OR and NOT conditions — Supported {#task-compound}
+
+Create one mask per condition using [Create Filter Mask](#feature-mask). In [Combine Filter Masks](#feature-combine-masks), choose the same Store, order two to 32 masks and specify a binary operator between each. Inspect the fully parenthesized left-to-right expression. For a single complement, choose NOT. Set an output alias and execute explicitly; verify the original input masks and the new result in Preview Result and inspect the Receipt. This task creates a selection only; apply it in Build CSV to export selected rows.
+
+#### Keep rows matching a list — Supported {#task-in-list}
+
+Create one equality mask per value. Use [Combine Filter Masks](#feature-combine-masks) to OR up to 32 operand positions in one Work Order (or compose additional Work Orders). Apply the final combined mask in [Build CSV](#feature-build-csv).
+
+#### Remove blank rows from an export — Supported {#task-drop-blank}
+
+Use [Create Filter Mask](#feature-mask) Blank mode, Is not empty, on the required column. Select that mask in [Build CSV](#feature-build-csv) and execute. The original data remains unchanged.
+
+#### Add a row index — Pending UI audit {#task-index}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc).
+
+#### Keep the first N original rows — Pending UI audit {#task-first-n}
+
+Create Filter Mask can evaluate a materialized column; the required calculated-column operation remains pending. The complete end-to-end task remains pending. Related feature pages: [Create Calculated Column](#feature-calc), [Create Filter Mask](#feature-mask), [Build CSV](#feature-build-csv).
+
+#### Find duplicate values — Pending UI audit {#task-duplicates-find}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Frequency Distributions](#feature-frequency), [Describe Column](#feature-describe), [Remove Duplicate Rows](#feature-dedup).
+
+#### Remove duplicate rows (deduplicate / distinct) — Planned {#task-duplicates-remove}
+
+This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Remove Duplicate Rows](#feature-dedup).
+
+#### Sort rows — Planned {#task-sort-rows}
+
+This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Sort Rows](#feature-sort).
+
+### Derived columns and grouped summaries
+
+#### Calculate a column from other columns — Pending UI audit {#task-calculate}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc).
+
+#### Create if/then categories — Pending UI audit {#task-conditional}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc).
+
+#### Bin numbers into ranges — Pending UI audit {#task-bin}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create Calculated Column](#feature-calc), [Frequency Distributions](#feature-frequency).
+
+#### Count rows by category — Pending UI audit {#task-count-group}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Frequency Distributions](#feature-frequency).
+
+#### Summarize statistics by group — Pending UI audit {#task-summary-group}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Grouped Describe Column](#feature-grouped), [Group-wise DS-CALC](#feature-group-calc).
+
+#### Calculate share or rank within a group — Planned {#task-within-group}
+
+This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Group-wise DS-CALC](#feature-group-calc).
+
+#### Running totals and previous-row changes — Planned {#task-running}
+
+This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Sequential DS-CALC](#feature-sequence).
+
+### Combining and reshaping
+
+#### Stack / append files with the same columns — Pending UI audit {#task-stack}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Combine CSV Files](#feature-combine-files).
+
+#### Split a large CSV into row chunks — Pending UI audit {#task-split-large}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Split CSV Files](#feature-split-files).
+
+#### Look up one value from another table — Pending UI audit {#task-lookup}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Replace Values](#feature-replace-values), [Vector Joins](#feature-joins).
+
+#### Join / merge tables on a key — Planned {#task-join}
+
+This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Vector Joins](#feature-joins).
+
+#### Unpivot wide to long — Planned {#task-wide-long}
+
+This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Unpivot](#feature-unpivot).
+
+#### Pivot long to wide — Planned {#task-long-wide}
+
+This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Pivot](#feature-pivot).
+
+### Export the result
+
+#### Write a cleaned CSV — Supported {#task-export-csv}
+
+Open [Build CSV](#feature-build-csv) for a current Store. Choose 1–32 output columns in order and all rows or one compatible individual/combined MASK. Enter an ordinary CSV filename, review the workflow, run, and inspect the published CSV and Receipt.
+
+#### Keep a reproducible record of every operation — Supported {#task-keep-record}
+
+Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Run Workflow (DS-WORKFLOW)](#feature-workflow).
+
+### Governance
+
+#### Certify a Personal Suitcase — Supported {#task-certify-personal}
+
+Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Personal Suitcase certification](#feature-personal-certification).
+
+#### Export a full-width data dictionary — Pending UI audit {#task-export-dictionary}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create/Edit Data Dictionary](#feature-data-dictionary), [Inspect Source Headers (Data Dictionary)](#feature-header-inventory).
+
+#### Import and version a data dictionary — Pending UI audit {#task-import-dictionary}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Create/Edit Data Dictionary](#feature-data-dictionary).
+
+#### Trace a governed operation to its Certificate — Supported {#task-audit-receipt}
+
+Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Certificate-linked Receipt evidence](#feature-receipt-evidence), [Personal Suitcase certification](#feature-personal-certification).
+
+#### Generate file fingerprints for a Personal Suitcase — Pending UI audit {#task-fingerprint-files}
+
+The Fingerprint Files (SHA-256) label is under Data Preparation (CSV) → Data Management, disabled pending its UI audit. Its internal identifier DS-FINGERPRINT is unchanged. The complete task procedure and workflow example await review; do not infer syntax or parameters. Related feature page: [Fingerprint Files (SHA-256)](#feature-fingerprint).
+
+#### Generate a standalone Data Story — Partial {#task-generate-datastory}
+
+Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Data Story (DS-DATASTORY)](#feature-datastory).
+
+#### Institutional knowledge transfer — receive and continue a Personal Suitcase — Partial {#task-handover-personal-suitcase}
+
+Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Data Story (DS-DATASTORY)](#feature-datastory), [Personal Suitcase certification](#feature-personal-certification), [Certificate-linked Receipt evidence](#feature-receipt-evidence).
+
+#### Regulated evidence review — prepare and inspect retained project evidence — Partial {#task-review-regulated-evidence}
+
+Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Data Story (DS-DATASTORY)](#feature-datastory), [Certificate-linked Receipt evidence](#feature-receipt-evidence), [Personal Suitcase certification](#feature-personal-certification).
+
+#### Personal knowledge retention — return to a project after a year — Partial {#task-reorient-project}
+
+Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Data Story (DS-DATASTORY)](#feature-datastory), [Personal Suitcase certification](#feature-personal-certification), [Certificate-linked Receipt evidence](#feature-receipt-evidence).
+
+#### Annotate and publish a searchable Suitcase directory — Supported {#task-annotate-directory}
+
+Use the current [Data governance](#governance) and [Run Workflow](#workflow-language-first) chapters for the applicable review, authorization and retained evidence. Related feature pages: [Directory (DS-DIRECTORY)](#feature-directory).
+
+### Data management
+
+#### Convert TSV into governed CSV — Pending UI audit {#task-import-tsv}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Convert to CSV — TSV](#feature-import-tsv).
+
+#### Convert JSON and JSON Lines into governed CSV — Pending UI audit {#task-import-json}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Convert to CSV — JSON / JSON Lines](#feature-import-json).
+
+#### Convert selected Parquet columns into governed CSV — Pending UI audit {#task-import-parquet}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Convert to CSV — Parquet](#feature-import-parquet).
+
+#### Convert a hierarchical JSON, JSON Lines or Parquet tree into governed CSV — Pending UI audit {#task-import-hierarchy}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Convert to CSV — Automatic Hierarchy](#feature-import-hierarchy).
+
+### Transformations
+
+#### Expand selected vector elements into new columns — Pending UI audit {#task-expand-vector}
+
+The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Expand Vector into Columns](#feature-expand-vector).
+
+## Feature Dictionary — Work Order pages {#features}
+
+Each pending feature below has its own named documentation page and a dedicated PDF page. Pending UI audit refers to the unfinished interaction/documentation review; the manual navigation label is disabled until qualified, without removing the old implementation. Planned capabilities remain distinct.
+
+### Filtering & Output
+
+#### Select Source and Materialize Columns — Supported {#feature-materialize}
+
+**Supported — reference interaction qualified in Build 71**
+
+**Purpose:** Select original source columns and create a governed column Store without changing the CSV or the rows. Start an analysis with only the data fields you need.
+
+**Usage Notes** (identical to the screen)
+
+Selected columns are stored independently so that subsequent analytical operations can access only the columns they need, reducing unnecessary data reads and memory requirements.
+
+All data rows and their original row identities are preserved. The source CSV remains unchanged. Materialization does not filter rows or transform values.
+
+**Inputs and configuration:** A currently certified Personal Suitcase, one eligible UTF-8 CSV file, a Work Order Name (defaults to the feature name; editable), a Store Alias (initially the filename; an existing registered source can bind its Store alias), 1–32 original header positions, optional Comments. No column-header renaming here; the separate Data Dictionary feature awaits audit.
+
+**Manual procedure**
+
+1. In the left pane expand Data Preparation (CSV) → Filtering & Output → Select Source and Materialize Columns. No new Master Work Order or Add Work Order dialog is needed.
+2. Choose the Source CSV. Wait for header and Store inspection; use Inspect Headers if offered. Review the Store Alias, including an inherited read-only alias if present.
+3. Select columns by checkbox, inclusive 1-based positions or ranges (e.g. 1-3, 12), or case-insensitive Filter column header names. Select Matching and Deselect Matching operate across all matching pages; Selected only and page navigation do not discard selections. Clear Selection clears the entire selection. Select All is available only when the entire source fits the limit. Up to 32 columns can be materialized per Work Order; neither a bulk action nor a range silently truncates. Invalid, reversed, duplicate-overlap or out-of-bounds input must be reviewed; overlaps are deduplicated in original order, invalid ranges block action.
+4. Review read-only Usage Notes; optionally enter Comments and adjust the name. Check Configuration valid. View Workflow opens a read-only syntax-highlighted definition; Copy Workflow or Export Workflow saves reusable text without materializing. A valid unexecuted draft is not evidence of processing.
+5. Choose Materialize Selected Columns only when ready to execute. A successfully committed operation retains its individual Receipt; inspect Preview Result, then use the teal left-arrow Return to Work Order; review the Directory and Store artifacts. Changes after execution may describe a new configuration and must not be mistaken for the previous receipt.
+
+**Outputs and provenance:** Registered Store map, selected independently stored column files, retained original row identities (SRID), Work Order and success Receipt linked to the current Certificate as applicable. Retain originals; inspect outputs, source identity and Receipt rather than relying on a validated configuration. Repeated materialization uses native governed registration and safe reuse; do not assume a second Store with a conflicting alias.
+
+**Syntax / example:** A temporary Master Work Order wrapper is still required by the Build 79 grammar, not the direct UI mental model. The actual Work Order explicitly specifies SOURCE, STORE AS, KEEP COLUMN ordinal AS original header, and MATERIALIZE. Review the exact complete example in [Technical Reference](#language). Never invent a new flat grammar.
+
+**Primary example:** Statistics Canada crime CSV 35100178.csv, the 29,014,718-row, 16-column research dataset (7,250,808,204 bytes in the recorded benchmark snapshot). Choose positions 1 REF_DATE, 2 GEO and 12 VALUE after verifying the actual header sequence. [Materialize-Statistics-Canada.dsworkflow](examples/Materialize-Statistics-Canada.dsworkflow). The full dataset is not bundled. The definition is parser/serializer-validated; its 29-million-row execution has not been rerun for this documentation edition.
+
+**Troubleshooting:** Missing or ineligible CSV, invalid headers, changed inputs, unresolved Store alias, or an invalid or over-limit selection must be resolved before running. Use the actual validation and runtime diagnostics; preserve evidence and review your inputs. Do not overwrite files or silently substitute different columns.
+
+
+#### Create Filter Mask — Supported {#feature-mask}
+
+**Supported — direct Work Order interaction qualified in Build 72**
+
+**Purpose:** Identify the rows that satisfy one condition so the selection can be reused, without changing the original column, source CSV, row count or row identities. Create Filter Mask replaces the retired Filter as Text editor. Use Text for text comparisons and Blank for Is empty or Is not empty.
+
+**Usage Notes** (shared screen text; the last note is mode-specific)
+
+Filter masks identify rows that satisfy a specified condition, allowing the same selection to be reused in subsequent analytical operations.
+
+A filter mask does not delete rows, change column values or modify the original source. It remains associated with the Store and its original row identities.
+
+The final Usage Note changes with Comparison Mode: text explains case sensitivity and boundary whitespace; numeric and date/time explain inclusive Between and valid comparison values; Blank explains empty/blank and whitespace; Exception explains reserved codes.
+
+**Inputs and configuration:** Certified Personal Suitcase; a registered Store and one materialized Source Column; editable Work Order Name (default Create Filter Mask); Comparison Mode and Operator; required comparison value(s), case sensitivity or exception-code selection where applicable; Whitespace Policy; editable Mask Alias (default source column alias + _Mask); optional Comments. Mask aliases cannot conflict with columns or reserved RID. An existing mask alias is clearly indicated: direct execution asks permission to create a new version without overwriting prior history; cancel leaves existing artifacts unchanged.
+
+**Manual procedure**
+
+1. Under Data Preparation (CSV) → Filtering & Output open Create Filter Mask. Select the Store and Source Column. If the source has not been materialized, use Select Source and Materialize Columns first.
+2. Select Text, Numeric, Date and Time, Blank, or Exception and the appropriate Operator. Enter required comparison values, select Case sensitive for text when necessary, or select one or more reserved exception codes for Exception. Between includes both endpoints. Choose Preserve, Trim leading, Trim trailing or Trim both for boundary whitespace. Date/time inputs use canonical YYYY.MM.DD.HH.mm.ss.SSS; the optional date shortcut with Equals changes to a whole-day inclusive range. Confirm literal and whitespace choices; do not assume arbitrary source dates have been normalized.
+3. Review the editable Mask Alias and any collision warning. Review Usage Notes; optionally enter Comments. When Configuration valid, View Workflow and Copy Workflow or Export Workflow author a reusable definition without execution.
+4. Select Create Filter Mask to run explicitly. Review any existing-alias confirmation. Execution displays elapsed time and actual measured progress where available; an unknown total uses an indeterminate bar. Completion reports matched rows / total rows and the committed Receipt.
+5. Select Preview Result to inspect the original Source Column beside its mask (1 matches, 0 does not), with original Row Number. The preview is read-only, limited/paged, and initially has no filters applied. Return to Work Order (teal, left arrow) restores the editor and previous execution evidence. A later configuration edit does not change that result; an unavailable or superseded exact artifact cannot be silently replaced by a newer one.
+
+**Outputs and provenance:** One governed row-aligned MASK in the same Store, updated Store map and individual successful Receipt. No source values or rows are removed or altered. A mask is not a filtered CSV or a column transformation. Use the separate qualified Combine Filter Masks feature for more than one condition; Build CSV can consume the resulting mask. Validate the comparison and match counts against the actual data.
+
+**Workflow syntax / examples:** The same qualified operation is available through a .dsworkflow. [04-Create-Filter-Mask.dsworkflow](examples/04-Create-Filter-Mask.dsworkflow) selects Alpha from the already materialized Example_A.csv Store. [05-Compound-Materialize-and-Mask.dsworkflow](examples/05-Compound-Materialize-and-Mask.dsworkflow) creates that Store and mask in order from the small included source, without needing pre-existing governed columns. See [Technical Reference](#language) for exact syntax, supported operators and constraints. The standalone workflow must follow materialization when its input is not yet available.
+
+**Troubleshooting:** Missing Store/column, wrong execution order, invalid literal or reversed range, missing exception-code selection, conflicting alias, changed input or failed authorization must be resolved. Review the exact diagnostic and independent Receipt; never infer dependencies or replace an unavailable artifact.
+
+#### Combine Filter Masks — Supported {#feature-combine-masks}
+
+**Supported — direct editor introduced in Build 75; 32-operand Build 79 candidate**
+
+**Purpose:** Combine existing masks into one reusable row-aligned selection.
+
+**Usage Notes** (identical to the screen)
+
+Choose two to 32 masks from the same Store, or select NOT for one mask. The expression is evaluated from left to right as shown. Moving a mask changes its position; operators remain between positions.
+
+AND requires both sides, OR at least one, XOR exactly one of the two sides, AND NOT the left side but not the right. NOT complements every bit, including prior invalid nonmatches.
+
+Creates one reusable governed MASK. No intermediate MASKs are saved; original rows, masks, and Store lineage are preserved.
+
+**Inputs:** Certified Suitcase; 2–32 current MASK operand positions in the same Store/SRID lineage (repeated aliases count), or one for NOT; name, alias and optional comments.
+
+**Manual procedure**
+
+1. Open Data Preparation (CSV) → Filtering & Output → Combine Filter Masks. Choose Store and Composition.
+2. Select masks; Add Mask up to 32. Choose AND, OR, AND NOT or XOR. Use arrows to move masks and × to remove (minimum two). Operators stay in position. Check Logical Expression: left-to-right grouping, not conventional operator precedence.
+3. Review Mask Alias and version warning; edit name/comments as needed. When Configuration valid, View, Copy or Export Workflow without writing analytical artifacts.
+4. Select Combine Filter Masks. Confirm an existing-alias version only if intended; cancellation retains history. Review progress, elapsed time, matched/total rows and Receipt.
+5. Preview Result shows ordered inputs, output and Row Number. Return to Work Order retains draft and Receipt. Stale identities are refused, never substituted.
+
+**Outputs and limits:** One MASK, Store successor map, Work Order registry map and Receipt recording all physical input versions in order. The existing bounded-window Rust Boolean kernel is reused. No saved intermediate MASK. For more complex logic, use additional named Work Orders with explicit aliases and Receipts; no arbitrary nesting or more than 32 operands.
+
+**Workflow:** [Technical Reference](#language); [07-Compound-Combine-Five-Masks.dsworkflow](examples/07-Compound-Combine-Five-Masks.dsworkflow). Use Run Workflow for imports; the legacy tree displays chains read-only. Expanded syntax requires Build 75 for up to five operands and Build 79 for six to 32; unary/binary remain valid. No row export.
+
+**Troubleshooting:** Check aliases, lineage, ordered operators, conflicts, authorization and Receipt. NOT inverts bits, including invalid nonmatches; do not infer that invalid data is valid.
+
+#### Build CSV — Supported {#feature-build-csv}
+
+**Supported — Build 79 direct editor candidate; acceptance testing pending**
+
+**Purpose:** Reconstruct an ordinary UTF-8 CSV from selected materialized columns, optionally filtering rows, or stream matching records of the original source while retaining all original columns.
+
+**Usage Notes** (identical to the screen)
+
+Choose 1–32 materialized columns (aliases in selected order), or all original source columns (original headers and order) with one required mask. Source CSV unchanged since materialization is the analyst’s responsibility.
+
+Use Combine Filter Masks first for multiple conditions. Creates a new verified UTF-8 CSV in the active Suitcase without changing the source, Store or masks. An existing filename is never overwritten.
+
+**Inputs:** Certified Suitcase, current Store, either 1–32 materialized column aliases or all original source columns, row selection, ordinary CSV filename, editable Work Order Name and optional comments. Full-width mode requires the original source CSV and one compatible existing MASK; it does not consume derived columns.
+
+**Manual procedure**
+
+1. Open Data Preparation (CSV) → Filtering & Output → Build CSV. Choose the Store.
+2. Choose Selected materialized columns (up to 32) or All original source columns. For selected columns, search, choose up to 32 and reorder; Select All Matching is disabled if it would exceed the limit. In full-width mode, the selection and ordering controls are hidden.
+3. For selected columns, choose All rows or Apply a filter mask. For all original source columns, select one compatible MASK; the Row Selection control is hidden and no unfiltered file-copy mode exists. A mask can be individual or combined; no Boolean expression builder is provided here.
+4. Enter an ordinary .csv filename. View Workflow, Copy or Export Workflow without execution. Select Build CSV to execute; inspect progress, actual published filename, examined/exported/excluded rows, output bytes and Receipt.
+5. Preview Result displays actual CSV text (up to the first 64 KiB); truncated previews may end mid-record. Stale or changed files are refused. Close returns to the editor. Inspect the full file through Show Suitcase (More).
+
+**Outputs and limits:** Selected-column mode reconstructs a verified UTF-8 CSV (BOM), with aliases as headers, maximum 32 columns. Full-width mode streams the original CSV, preserving the exact header, original order, BOM if present, quoting, line endings and matching logical records, up to 16,384 source columns, without additional materialization. It validates source headers, record widths, UTF-8, SRID/MASK row counts and output readback. The analyst must ensure the original source has not changed since materialization; there is no source SHA-256 binding or fingerprint pass, and equal row counts and headers cannot detect reordered/edited records. Fingerprint Files (SHA-256) is a separate pending feature. Source, Store and masks remain unmodified. Filename collisions are versioned; zero matches export only the header. Receipt records output mode, original source identity/width when applicable, physical inputs, row counts, actual filename and byte reconciliation. Separate materialization creates a new governed Store. Horizontal CSV merging and reproducible random sampling masks are planned, not executable in Build 79.
+
+**Workflow:** [Technical Reference](#language); [08-Compound-Masks-and-Build-CSV.dsworkflow](examples/08-Compound-Masks-and-Build-CSV.dsworkflow). Omitting APPLY MASKS exports all rows only with selected columns. KEEP ALL SOURCE COLUMNS; requires exactly one existing MASK alias after APPLY MASKS. Build 79 refuses multi-mask or NOT expressions for new/imported Build CSV workflows. Use Combine Filter Masks first; historical Work Orders/Receipts remain inspectable. Other features' historical mask syntax is unchanged.
+
+**Troubleshooting:** Select a compatible current mask; use 1–32 distinct existing columns or all original source columns. Confirm the original source is unchanged before running full-width mode. Unknown or stale inputs, invalid filenames and unsafe publication conditions are refused. Never assume a proposed workflow executed: check the actual CSV and Receipt.
+
+### Transformations
+
+#### Normalize Date and Time — Pending UI audit {#feature-normalize}
+
+**Pending UI audit**
+
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Trim Whitespace — Pending UI audit {#feature-trim}
+
+**Pending UI audit**
+
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Replace Values — Pending UI audit {#feature-replace-values}
+
+**Pending UI audit**
+
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Replace Text — Pending UI audit {#feature-replace-text}
+
+**Pending UI audit**
+
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Change Letter Case — Pending UI audit {#feature-letter-case}
+
+**Pending UI audit**
+
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Merge Columns — Pending UI audit {#feature-merge-columns}
+
+**Pending UI audit**
+
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Split Columns — Pending UI audit {#feature-split-columns}
+
+**Pending UI audit**
+
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Expand Vector into Columns — Pending UI audit {#feature-expand-vector}
+
+**Pending UI audit**
+
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Create Calculated Column — Pending UI audit {#feature-calc}
+
+**Pending UI audit**
+
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+### Data Management
+
+#### Create/Edit Data Dictionary — Pending UI audit {#feature-data-dictionary}
+
+**Pending UI audit**
+
+This feature / utility is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Inspect Source Headers (Data Dictionary) — Pending UI audit {#feature-header-inventory}
+
+**Pending UI audit**
+
+This feature / utility is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Preview Data — Pending UI audit {#feature-preview}
+
+**Pending UI audit**
+
+This feature / utility is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Fingerprint Files (SHA-256) — Pending UI audit {#feature-fingerprint}
+
+**Pending UI audit**
+
+**Navigation:** Data Preparation (CSV) → Data Management → Fingerprint Files (SHA-256), after Preview Data. Formerly DS-FINGERPRINT under Filtering & Output; the internal DS-FINGERPRINT identifier and SHA-256 implementation remain unchanged. The label is disabled before and after certification until its UI audit is complete.
+
+This feature / utility is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+### CSV Utilities
+
+#### Validate UTF-8 CSV Source — Pending UI audit {#feature-validate-utf8}
+
+**Pending UI audit**
+
+This feature / utility is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Split CSV Files — Pending UI audit {#feature-split-files}
+
+**Pending UI audit**
+
+This feature / utility is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Combine CSV Files — Pending UI audit {#feature-combine-files}
+
+**Pending UI audit**
+
+This feature / utility is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Windows-1252 CSV to UTF-8 — Planned {#feature-convert-windows1252}
+
+**Planned — not available.** No executable syntax, example, implementation or release timing is asserted. Do not invent commands for this capability.
+
+
+### Import & Conversion
+
+#### Convert to CSV — TSV — Pending UI audit {#feature-import-tsv}
+
+**Pending UI audit**
+
+This feature / utility is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Convert to CSV — JSON / JSON Lines — Pending UI audit {#feature-import-json}
+
+**Pending UI audit**
+
+This feature / utility is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Convert to CSV — Parquet — Pending UI audit {#feature-import-parquet}
+
+**Pending UI audit**
+
+This feature / utility is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Convert to CSV — Automatic Hierarchy — Pending UI audit {#feature-import-hierarchy}
+
+**Pending UI audit**
+
+This feature / utility is awaiting review under the new Data Sculptor interaction model. Its existing legacy implementation has not been removed; this status concerns the documentation and UI audit, not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+### Profiles
+
+#### Frequency Distributions — Pending UI audit {#feature-frequency}
+
+**Pending UI audit**
+
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Describe Column — Pending UI audit {#feature-describe}
+
+**Pending UI audit**
+
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+#### Grouped Describe Column — Pending UI audit {#feature-grouped}
+
+**Pending UI audit**
+
+This Work Order is awaiting review under the new Data Sculptor interaction model. Its manual navigation label is disabled while the UI audit is pending. The existing legacy implementation has not been removed; this status is not an assurance of availability or analytical correctness.
+
+**To be finalized** — purpose and Usage Notes; required inputs and configuration; expected behaviour, limits and outputs; governed evidence; GUI instructions; workflow support (or explicit GUI-only status); validated example and common errors.
+
+**AI authoring guidance:** Do not infer configuration parameters or generate executable instructions for this feature from this placeholder. Ask the analyst to wait for the qualified feature page. No example is published for this feature in this edition.
+
+
+### Workflow & governance
+
+#### Run Workflow (DS-WORKFLOW) — Supported {#feature-workflow}
+
+See [Run Workflow and composition](#workflow-language-first) and [Technical Reference](#language). Supports ordered compound files and multiple files, not arbitrary unattended orchestration. Import, inspect and export are separate from execution.
+
+#### Personal Suitcase certification — Supported {#feature-personal-certification}
+
+See [Certification and Suitcase custody](#certification-ui-refinement). The user must explicitly authorize a local folder and retain a Certificate. Identity is self-declared, not authentication.
+
+#### Certificate-linked Receipt evidence — Supported {#feature-receipt-evidence}
+
+See [Evidence and review](#receipt-evidence-guide). Retain current and historical evidence; a plan is not a Receipt.
+
+#### Directory (DS-DIRECTORY) — Supported {#feature-directory}
+
+Directory is the governed catalogue of observed Suitcase artifacts and annotations. Inspect the refreshed Directory after execution. It is distinct from the physical Show Suitcase pane; detailed feature UI and annotation procedures may be reviewed later.
+
+#### Data Story (DS-DATASTORY) — Partial {#feature-datastory}
+
+Data Story is a governed evidence report built from retained local artifacts. It aids independent review, not proof of scientific validity or a compliance certification. Detailed feature UI may be reviewed later.
+
+### Planned capabilities
+
+#### Sort Rows — Planned {#feature-sort}
+
+**Planned — not available.** No executable syntax, example, implementation or release timing is asserted. Do not invent commands for this capability.
+
+
+#### Remove Duplicate Rows — Planned {#feature-dedup}
+
+**Planned — not available.** No executable syntax, example, implementation or release timing is asserted. Do not invent commands for this capability.
+
+
+#### Vector Joins — Planned {#feature-joins}
+
+**Planned — not available.** No executable syntax, example, implementation or release timing is asserted. Do not invent commands for this capability.
+
+
+#### Fill Down / Fill Up — Planned {#feature-fill}
+
+**Planned — not available.** No executable syntax, example, implementation or release timing is asserted. Do not invent commands for this capability.
+
+
+#### Group-wise DS-CALC — Planned {#feature-group-calc}
+
+**Planned — not available.** No executable syntax, example, implementation or release timing is asserted. Do not invent commands for this capability.
+
+
+#### Sequential DS-CALC — Planned {#feature-sequence}
+
+**Planned — not available.** No executable syntax, example, implementation or release timing is asserted. Do not invent commands for this capability.
+
+
+#### Pivot — Planned {#feature-pivot}
+
+**Planned — not available.** No executable syntax, example, implementation or release timing is asserted. Do not invent commands for this capability.
+
+
+#### Unpivot — Planned {#feature-unpivot}
+
+**Planned — not available.** No executable syntax, example, implementation or release timing is asserted. Do not invent commands for this capability.
+
+
+#### Pattern-based text transformations — Planned {#feature-patterns}
+
+**Planned — not available.** No executable syntax, example, implementation or release timing is asserted. Do not invent commands for this capability.
+
+
+#### Rename an existing column — Planned {#feature-rename}
+
+**Planned — not available.** No executable syntax, example, implementation or release timing is asserted. Do not invent commands for this capability.
+
+
+#### Additional text, numeric and date helpers — Planned {#feature-helpers}
+
+**Planned — not available.** No executable syntax, example, implementation or release timing is asserted. Do not invent commands for this capability.
+
+
+#### DS-DASH — standalone HTML snapshots — Planned {#feature-dashboard}
+
+**Planned — not available.** No executable syntax, example, implementation or release timing is asserted. Do not invent commands for this capability.
+
+
+## Technical Reference {#language}
+
+### Build 79 executable contract — temporary grammar
+
+DS-WORKFLOW is the complete .dsworkflow file; DS-STEPS describes the operation statements within it; DS-CALC is a distinct calculation language whose feature contract is awaiting audit. This edition authorizes documentation-based workflow examples for materialization, Create Filter Mask and Combine Filter Masks only. The native parser still supports existing qualified legacy operations; this document intentionally withholds their commands and examples until their individual review. Do not use placeholder headings as executable commands.
+
+Use a UTF-8 plain-text .dsworkflow with a REQUIRES manifest of exact ordinary local CSV filenames and, when needed for a qualified operation, declared external Store aliases. The main BEGIN / END; block calls named MASTER WORK ORDER declarations through EXECUTE. Each wrapper calls declared WORK ORDER names in the intended order. The wrapper is temporary compatibility syntax and not something the direct editor asks a user to create. File and Store aliases are single-quoted; double an embedded single quote, use semicolons as shown, and retain exact case/spelling of filenames and original source headers. Comments are brace-delimited; a literal closing brace is escaped by doubling it. No path traversal, arbitrary shell, model calls, hosted execution or unqualified commands. The current workflow language limit is 1 MiB (including combined text). Use the actual parser and runtime checks; do not treat this explanatory summary as an exhaustive grammar.
+
+### Original source materialization
+
+Use exactly one SOURCE per Work Order, explicit STORE AS, KEEP with distinct one-based COLUMN ordinals AS original header names, then MATERIALIZE. The current UI emits explicit selections for the chosen columns, not column renaming commands. The qualified interaction limit is 32 columns. Use the emitted workflow or the exact structure shown below. REQUIRES names the actual local source file; no hidden implicit parameter or prior Work Order. Use distinct Work Order names and unambiguous Store bindings. If the source already has a Store, review its registered alias and original column positions.
+
+**Statistics Canada example:** [Materialize-Statistics-Canada.dsworkflow](examples/Materialize-Statistics-Canada.dsworkflow). Confirm the source and actual schema; the file is not included. Parser/serializer validation does not prove successful execution on the full dataset.
+
+```text
+REQUIRES
+    FILE '35100178.csv';
+
+BEGIN
+    EXECUTE 'Workflow definition';
+END;
+
+MASTER WORK ORDER 'Workflow definition';
+BEGIN
+    EXECUTE 'Materialize crime reference columns';
+END;
+
+WORK ORDER 'Materialize crime reference columns';
+{
+Select reference date, geography and observation value; preserve all rows.
+}
+BEGIN
+    SOURCE '35100178.csv';
+    STORE AS '35100178.csv';
+    KEEP
+        COLUMN 1 AS 'REF_DATE';
+        COLUMN 2 AS 'GEO';
+        COLUMN 12 AS 'VALUE';
+    MATERIALIZE;
+END;
+```
+
+### Single files and ordered compound workflows
+
+Try the [example pack](HOW-TO-EXAMPLES.zip) in a new disposable Suitcase, not in a real research workspace. It contains two small synthetic CSVs (Example_A.csv and Example_B.csv), the two independent single-file workflows [01-Materialize-A.dsworkflow](examples/01-Materialize-A.dsworkflow) and [02-Materialize-B.dsworkflow](examples/02-Materialize-B.dsworkflow), a compound definition [03-Compound-Materialization.dsworkflow](examples/03-Compound-Materialization.dsworkflow), and the separate Statistics Canada example. The pack additionally includes three Create Filter Mask workflows and one compound five-mask workflow described below. The two small CSVs are not Statistics Canada source data.
+
+Open 01 and 02 together and arrange them in that order; or open 03 by itself to execute both Work Orders in order. Do not select all three files simultaneously, since 03 already contains both. Both operations explicitly declare their own inputs and Stores; no dependency on the previous output. Inspect two completed Work Orders and their respective Receipts. The files are parser/serializer-validated against Build 77. Use actual validation and review results each time.
+
+```text
+REQUIRES
+    FILE 'Example_A.csv';
+    FILE 'Example_B.csv';
+
+BEGIN
+    EXECUTE 'Workflow definition';
+END;
+
+MASTER WORK ORDER 'Workflow definition';
+BEGIN
+    EXECUTE 'Materialize example A';
+    EXECUTE 'Materialize example B';
+END;
+
+WORK ORDER 'Materialize example A';
+BEGIN
+    SOURCE 'Example_A.csv';
+    STORE AS 'Example_A.csv';
+    KEEP
+        COLUMN 1 AS 'Name';
+        COLUMN 2 AS 'ID';
+    MATERIALIZE;
+END;
+
+WORK ORDER 'Materialize example B';
+BEGIN
+    SOURCE 'Example_B.csv';
+    STORE AS 'Example_B.csv';
+    KEEP
+        COLUMN 1 AS 'Name';
+        COLUMN 2 AS 'ID';
+    MATERIALIZE;
+END;
+```
+
+The combined export retains explicit execution order and each independently specified Work Order. For dependent operations, explicitly refer to the exact eligible preceding output; do not substitute a custom command, assume output inheritance or invent a flat syntax. Declarations of dependencies, output binding and actual runtime verification control the execution. No automatic resume is supplied.
+
+### Create Filter Mask (one materialized source column)
+
+Use USE STORE with the exact registered Store alias; the FILTER command declares comparison mode, COLUMN and exact source column alias, a supported operator and any required quoted values. AS names the MASK alias. Always state WHITESPACE PRESERVE, LEADING, TRAILING or BOTH explicitly for this edition. CASE SENSITIVE or CASE INSENSITIVE applies only to TEXT. Values are single-quoted, including numbers and canonical date/time literals. BETWEEN requires two quoted endpoints separated by AND, inclusive. BLANK takes no comparison value. EXCEPTION requires one or more distinct quoted reserved codes: UNK, AMB, BLK, TXT. Do not infer missing markers or other meanings from the code labels; verify source provenance.
+
+| Comparison Mode | Supported DS-STEPS operators |
+|---|---|
+| TEXT | EQUALS, NOT_EQUALS, CONTAINS, NOT_CONTAINS, STARTS_WITH, ENDS_WITH, NOT_STARTS_WITH, NOT_ENDS_WITH |
+| NUMERIC | EQUALS, NOT_EQUALS, GREATER_THAN, AT_LEAST, LESS_THAN, AT_MOST, BETWEEN |
+| DATETIME | EQUALS, NOT_EQUALS, AFTER, ON_OR_AFTER, BEFORE, ON_OR_BEFORE, BETWEEN |
+| BLANK | IS_EMPTY, IS_NOT_EMPTY, IS_BLANK, IS_NOT_BLANK |
+| EXCEPTION | IS_CODE |
+
+Filter as Text is retired: do not author or execute the former FILTER AS TEXT operation. Use the documented FILTER TEXT and FILTER BLANK forms in Create Filter Mask instead. The native validator refuses invalid comparison values and reversed ranges. Numeric comparisons require a valid numeric literal; date/time comparisons require canonical dotted YYYY.MM.DD.HH.mm.ss.SSS values. Use explicit case sensitivity and whitespace treatment; an empty text comparison is not a substitute for BLANK. The output is one governed 0/1 mask, not a modified CSV. Use the documented single-column modes to create masks; combine existing masks with the separate COMBINE MASKS command below.
+
+**Standalone example:** [04-Create-Filter-Mask.dsworkflow](examples/04-Create-Filter-Mask.dsworkflow). After 01-Materialize-A, run this in the same disposable certified Suitcase. It expects two rows and one match (Alpha). The external Store is declared in REQUIRES.
+
+```text
+REQUIRES
+    STORE 'Example_A.csv';
+
+BEGIN
+    EXECUTE 'Workflow definition';
+END;
+
+MASTER WORK ORDER 'Workflow definition';
+BEGIN
+    EXECUTE 'Select Alpha';
+END;
+
+WORK ORDER 'Select Alpha';
+BEGIN
+    USE STORE 'Example_A.csv';
+    FILTER TEXT COLUMN 'Name' EQUALS 'Alpha'
+        CASE INSENSITIVE AS 'Name_Mask' WHITESPACE PRESERVE;
+END;
+```
+
+**Dependent compound example:** [05-Compound-Materialize-and-Mask.dsworkflow](examples/05-Compound-Materialize-and-Mask.dsworkflow). Alternatively open 01 and 04 together, with 01 first, or run 05 alone in a fresh disposable Suitcase containing Example_A.csv. The REQUIRES manifest declares the external source CSV, not a Store produced by an earlier Work Order. The planner validates the projected Store and column; the mask runs only after the committed materialization exists. Reversing the two files when the Store does not yet exist must be refused. Expect two completed Work Orders, two independent Receipts, and one mask matching Alpha. Verify Preview Result for each Work Order.
+
+```text
+REQUIRES
+    FILE 'Example_A.csv';
+
+BEGIN
+    EXECUTE 'Workflow definition';
+END;
+
+MASTER WORK ORDER 'Workflow definition';
+BEGIN
+    EXECUTE 'Materialize example A';
+    EXECUTE 'Select Alpha';
+END;
+
+WORK ORDER 'Materialize example A';
+BEGIN
+    SOURCE 'Example_A.csv';
+    STORE AS 'Example_A.csv';
+    KEEP
+        COLUMN 1 AS 'Name';
+        COLUMN 2 AS 'ID';
+    MATERIALIZE;
+END;
+
+WORK ORDER 'Select Alpha';
+BEGIN
+    USE STORE 'Example_A.csv';
+    FILTER TEXT COLUMN 'Name' EQUALS 'Alpha'
+        CASE INSENSITIVE AS 'Name_Mask' WHITESPACE PRESERVE;
+END;
+```
+
+**Blank example:** [06-Flag-Blank-Names.dsworkflow](examples/06-Flag-Blank-Names.dsworkflow) uses the same registered Store, BLANK mode, IS_BLANK and an independent alias. It yields zero matches on the bundled two non-blank names. Inspect the output rather than assuming that zero matches are a failure.
+
+### Combine Filter Masks (ordered existing masks)
+
+Use the exact registered Store and current logical MASK aliases. Binary operators are AND, OR, AND_NOT and XOR. The left-hand accumulated result is combined with the next mask. Unary NOT is a separate one-operand operation and is not a binary operator. Alias values are single-quoted; double embedded single quotes. The expanded grammar accepts exactly 2–32 operands, with explicit left-nested parentheses for three or more. No operator precedence inference, right nesting or 33-mask expression is supported.
+
+These are DS-STEPS inside a WORK ORDER BEGIN / END; block (include USE STORE and the usual complete DS-WORKFLOW wrapper); the examples below are alternatives, not a single executable Work Order.
+
+```text
+USE STORE 'Example_A.csv';
+COMBINE MASKS ('A_Mask' AND 'B_Mask') AS 'Pair_Mask';
+COMBINE MASKS (NOT 'D_Mask') AS 'Complement_Mask';
+COMBINE MASKS ((('A_Mask' AND 'B_Mask') OR 'C_Mask')
+    AND_NOT 'D_Mask') AS 'Four_Mask';
+```
+
+**Five-mask compound workflow:** [07-Compound-Combine-Five-Masks.dsworkflow](examples/07-Compound-Combine-Five-Masks.dsworkflow). Open this file alone in a fresh disposable Suitcase with Example_A.csv. The seven Work Orders materialize Name and ID, create A_Mask (Alpha), B_Mask (ID 1), C_Mask (Beta), D_Mask (ID 2), E_Mask (blank Name), and combine them. A_Mask and B_Mask select Alpha; C_Mask and D_Mask select Beta; E_Mask has zero matches. The final expression selects Alpha (1 of 2 rows); expect seven Receipts and six MASK artifacts, no intermediate generated MASKs. Inspect the final Receipt and exact result preview. The final Work Order is:
+
+```text
+WORK ORDER 'Combine five masks';
+BEGIN
+    USE STORE 'Example_A.csv';
+    COMBINE MASKS (((('A_Mask' AND 'B_Mask') OR 'C_Mask')
+        AND_NOT 'D_Mask') XOR 'E_Mask') AS 'Combined_Mask';
+END;
+```
+
+REQUIRES declares the external source file; order all mask-producing Work Orders before the consuming Work Order. A standalone combination of pre-existing masks instead declares the external Store in REQUIRES. The planner projects every ordered operand and checks the actual committed physical identities at run time. The Receipt keeps the legacy operation identifier CREATE FILTER MASK for compatibility; for expanded chains CONDITION_JSON includes the ordered logical masks/operators and ORDERED_LEFT_FOLD_V1, and INPUT_1 through INPUT_n name the ordered physical versions. A proposed expression is not execution evidence. Build 74 cannot import expanded grammar; unary/binary workflows remain compatible.
+
+### Build CSV (governed projection or full-width original-source filtering)
+
+Inside a Work Order, declare USE STORE, KEEP with 1–32 distinct logical column aliases in output order (optional APPLY MASKS), or KEEP ALL SOURCE COLUMNS; (required APPLY MASKS). APPLY MASKS accepts exactly one existing logical MASK alias. Declare OUTPUT with an ordinary .csv filename, then BUILD CSV. Omit APPLY MASKS only for selected columns. No Boolean operators or compound masks expression is accepted in Build CSV; first create the combined mask as a separate Work Order. Use the standard REQUIRES and ordered EXECUTE wrapper.
+
+```text
+WORK ORDER 'Export selected rows';
+BEGIN
+    USE STORE 'Example_A.csv';
+    KEEP
+        COLUMN 'ID';
+        COLUMN 'Name';
+    APPLY MASKS 'Combined_Mask';
+    OUTPUT 'Selected.csv';
+    BUILD CSV;
+END;
+```
+
+The [08-Compound-Masks-and-Build-CSV.dsworkflow](examples/08-Compound-Masks-and-Build-CSV.dsworkflow) example extends the five-mask example with a final export. Its eight Work Orders produce six masks and Selected.csv containing ID,Name header and 1,Alpha row. The source remains unchanged. For standalone export, declare the Store in REQUIRES. Verify actual output and Receipt; on collision the published name is versioned. Build 79 is a candidate, not a production availability claim.
+
+Full-width alternative (same Store and mask; a separate Work Order):
+
+```text
+WORK ORDER 'Export original columns for matching rows';
+BEGIN
+    USE STORE 'Example_A.csv';
+    KEEP ALL SOURCE COLUMNS;
+    APPLY MASKS 'Combined_Mask';
+    OUTPUT 'FilteredFullSource.csv';
+    BUILD CSV;
+END;
+```
+
+This alternative is a Build 79 candidate contract pending browser acceptance; it preserves all original source columns in their original order, rather than the selected or transformed column aliases. The analyst must confirm the source remains unchanged since materialization; no fingerprint is required or computed.
+
+## Working with AI {#working-with-ai}
+
+### AI authoring contract
+
+Read or attach this exact h17-candidate Handbook. Keep data local, ask the analyst for minimal authorized filename, header positions/names, registered Store information and intended output; do not request the entire dataset for authoring. Explain the method, limitations and current documentation status. Produce executable .dsworkflow text only for a documented, qualified operation in the current edition. A draft workflow is a proposal, never a proof. If a feature is Pending UI audit, say that its interface and syntax are awaiting review; ask the analyst to wait for the replacement feature page rather than guessing commands, parameters, GUI steps or example contents. Planned and disabled features must not be represented as executable. Do not infer that the proposed flat grammar is supported. Use the guaranteed structure and validated examples for Select Source and Materialize Columns, Create Filter Mask, Combine Filter Masks and Build CSV. For a dependent mask, ask for the exact Store, column alias, comparison, whitespace/case choices and desired output alias; declare the source-producing materialization first if the column is not yet available. For mask composition, obtain the same Store, ordered 2–32 mask aliases and exact binary operator slots (or one alias for NOT), output alias and intended left-to-right semantics. Ask the analyst to confirm grouping, NOT treatment of invalid nonmatches, and dependencies. Do not invent parentheses or combine more than 32 operands in one Work Order. For Build CSV, obtain the Store, selected 1–32 aliases and row selection, or all original source columns and one required compatible mask, plus output filename. Confirm with the analyst that the original source remains unchanged for full-width mode; no source fingerprint is computed. Explicitly label full-width syntax as a candidate pending acceptance. Do not issue a compound APPLY MASKS expression; generate an earlier Combine Filter Masks Work Order instead. For other features, explain the analytical concept in plain language without issuing unqualified DS instructions. Fingerprint Files (SHA-256) under Data Management retains its Pending UI audit status; the new label does not authorize fingerprint instructions, parameters or examples.
+
+Prompt example: “Use the attached Data Sculptor Handbook h17-candidate for Build 79. Materialize required source columns, create reusable masks, and combine up to 32 with explicit left-to-right grouping. Ask me for exact source filename, header position/name, intended Store alias, comparison mode/operator/values, case and whitespace rules, mask aliases, ordered operators and combined output alias. Write a valid ordered workflow with the current wrapper grammar. Do not invent commands for pending features. Distinguish configuration validity from execution evidence.”
+
+After opening a generated workflow, review syntax, explicit inputs, execution order, dependency checks and authorizations through Run Workflow. Inspect actual Receipts and outputs. If an error occurs, share only authorized portions of the HELP report and ask the AI to distinguish confirmed checks from possible causes. AI assistance is optional, not the execution engine.
+
+## Planned capabilities {#roadmap}
+
+The roadmap does not imply that planned features are available today. Stats, Finance & Science and GEO remain disabled. DS-TABLE, DS-CHART, DS-REPORT and DS-DASH are planned scientific publication capabilities, not executable commands in Build 79.
+
+### DS-DASH — planned standalone HTML snapshots with full provenance {#ds-dashboard-planned}
+
+DS-DASH is a planned dashboard and infographic publishing module built on the shared DS-REPORT assembly model. Arrange approved DS-TABLE tables and KPIs, DS-CHART SVG figures and human-approved narrative in an original declarative layout with GUI parity and accessible reading order. Publish one self-contained standalone HTML snapshot, with embedded local assets, readable offline without Data Sculptor or a dashboard server. No live connection, automatic refresh or viewer subscription. Any future local interactions must operate only on explicitly approved published aggregates, without exposing suppressed cells, hidden source rows or unsafe differencing. No remote assets, external data fetches or untrusted executable content.
+
+The founder's government reporting experience involved fixed-data infographics and dashboards for specific reporting periods. Live refresh risks misinterpretation when values change but narrative, definitions or commentary do not. DS-DASH targets the periodic analytical publishing job performed with tools such as Tableau Desktop, not a live monitoring service or a feature-for-feature recreation.
+
+Mandatory dated-publication contract: prominently display three separately labelled fields in the title block. Reporting period — the observation interval or calendar period represented by the results. Data as-of date — the effective date/cutoff of the exact approved underlying data snapshot, not a guessed update date or the report-generation date. Publication timestamp — the actual successful HTML generation date and time in UTC. Retain the declared dates, source-specific cutoffs where sources differ, and actual publication timestamp with the specification and Receipt/Certificate evidence. Explicitly mark unavailable source dates; do not fabricate them or conflate historical data with current conditions. Record software/template/build identity separately.
+
+Full provenance: retain exact layout/specification and approved narrative hashes, input/source and upstream result/table/chart identities and SHA-256 fingerprints, reporting period, data as-of date and source-specific cutoffs, Work Order and execution IDs, DS-WORKFLOW and DS-STEPS evidence, schema/build/engine/renderer/template versions, publication timestamp (generation UTC), edition identity, predecessor identity/hash and revision reason where applicable, disclosure rules and decisions, warnings, dependency graph, Receipt and Certificate references, and actual final HTML SHA-256 in the authorized Suitcase and DS-DATASTORY. Record the final HTML hash in a separate Receipt or evidence manifest, not inside the file it hashes. Include a disclosure-approved provenance panel in the shared HTML; retain full underlying evidence privately, excluding unapproved identifiers, paths, sensitive metadata and source records from the shared snapshot. Provenance supports review and reproduction with retained authorized inputs and compatible software; it does not prove correctness or compliance by itself.
+
+Regeneration requires explicit review and an authorized Work Order; validate exact inputs, reject missing, stale or unauthorized dependencies, preserve previous snapshots and publish a collision-safe successor with linked evidence. Qualification follows the UX-first, data preparation, disclosure controls, DS-TABLE, DS-CHART and shared DS-REPORT work. Test offline rendering, accessibility, safe HTML/SVG/text, disclosure controls, failure/cancellation cleanup, resource bounds and evidence/hash integrity. DS-DASH is planned and unscheduled, not implemented in Build 71. No executable DS-WORKFLOW or DS-STEPS syntax, example program, release date or feature availability may be inferred; do not invent runnable commands.
+
+Historical dashboard versioning: every successful publication is a separately identifiable immutable historical edition. Review and authorize a successor for new data, changed reporting period, corrected methods or narrative, or changed layout. Retain unchanged reporting and data as-of dates when applicable; give the successor its own publication timestamp, edition identity, exact HTML hash and collision-safe filename. Preserve the original edition, dates, exact bytes and evidence. Record predecessor identity/hash and reason for revision in the retained Suitcase and DS-DATASTORY; display the approved edition/version and appropriate correction or supersession notice in the successor. Never silently overwrite or refresh prior snapshots. Renaming or copying identical bytes is not a new analytical edition.
+
+Publication filename convention: reserve the `__DS__` prefix for governed internal Data Sculptor artifacts where the existing artifact contract requires it. Do not require or automatically prepend it to user-facing publication outputs, including DS-DASH or DS-REPORT HTML and standalone table/chart exports. Let the user choose a professional filename such as Public_Safety_2026.html or Property_Crime_Infographic.html with a valid extension and safe path/collision handling. Record the actual filename, artifact identity, exact-byte SHA-256 and evidence linkage; renaming a publication without modifying its bytes does not alter its content fingerprint. Do not overwrite earlier snapshots or change internal artifact naming rules.
+
+### DS-DASH — planned layout, headline KPIs and footnotes {#ds-dashboard-layout}
+
+Initial publication layout: full-width dashboard title, optional subtitle, separately labelled Reporting period, Data as-of date and Publication timestamp (UTC), and edition/version; a separate full-width headline KPI row immediately beneath the title; introductory narrative above the content grid; one or more independently titled configurable panel grids; concluding narrative below the grids; and a full-width footnotes, sources, disclosure notes and approved provenance section below all content. All are assembled into one standalone self-contained HTML snapshot by the shared DS-REPORT renderer.
+
+Support a landscape dashboard and a portrait infographic preset, including a validated vertical arrangement, using the same approved charts, tables, headline KPIs, narrative, footnotes, themes and provenance. Both formats contain a fixed authorized data snapshot, not live data. Presentation interactions, if qualified, only explore the approved aggregates without altering the evidence.
+
+Choose a validated CSS Grid preset (2 × 2, 2 × 3 or 3 × 3, rows × columns), including 4 × 3 and 5 × 3, or configure one to six rows and one to six columns. Maximum 6 × 6, 36 positions per grid, subject to qualification; authors do not need to fill all positions. Assign each approved DS-TABLE table, DS-CHART figure, KPI or narrative panel to an explicit unique row and column within its grid. Retain deliberate empty cells and row-major accessible reading order; reject overlapping or invalid positions, insufficient capacity and unbounded grids. Provide a simple GUI configuration and preview, not a freeform dashboard designer. Use qualified original themes.
+
+Multiple titled grids: one standalone HTML publication may include multiple independently configured, ordered grids, full-width tables, section narrative and legends, and a headline KPI row outside the grids. The 36-position limit applies per grid, not to the entire publication. Use responsive accessible reflow: preserve comparable columns at desktop widths where practical, progressively reduce columns and stack panels on narrower tablet or phone screens, retain readable axis labels, legends, units and values, and preserve semantic reading order. Permit vertical scrolling and bounded horizontal scrolling for wide tables; never silently hide, clip or shrink charts into illegibility.
+
+Upper-range Data Games qualification fixture: publish three titled 5 × 3 grids, one each for Speed, Effort and Greed. Five weight-class rows (10, 500, 500,000, 1,000,000 and 29,000,000 rows) by three hardware columns (N100, i7, Ryzen 7) yield 45 chart panels in one HTML publication, plus overall championship medal standings, headline KPIs, narrative, shared engine colours, footnotes and provenance. Compare all eligible engines; explicitly mark missing or ineligible results. Separately qualify a fully occupied 6 × 6 grid. Establish safe total-publication resource limits from measured N100/Web/Portable loading, rendering and peak-memory tests; do not claim unbounded capacity or a validated 45-chart release before qualification.
+
+Headline KPIs are independently ordered and formatted outside the main grid: label, approved exact numeric result, units, decimal precision, number format, optional reporting/comparison context or approved delta and optional colour/threshold styling with text or symbol alternatives. The row may be omitted if no KPIs are selected. Never invent or silently recalculate a KPI; explicitly mark missing or suppressed values, never substitute zero or expose hidden data. Titles, subtitles, panel captions and chart legend placement (top, bottom, left, right or none where appropriate) are configurable. Human-approved introductory and concluding text use safe plain text or restricted Markdown. Footnotes record methodology, definitions, units, limitations, source references, suppression notes and the approved provenance summary. Keep full private provenance in the Suitcase; the actual final HTML SHA-256 remains in the separate retained Receipt or evidence manifest.
+
+Qualify both landscape and portrait layouts, fixed values when source data changes, professional filenames without the `__DS__` prefix, invalid names and collision handling, exact-byte hash continuity after a publication rename, and preservation of existing internal naming and evidence linkage.
+
+Date and historical-version acceptance: verify distinct visible fields and exact evidence linkage, reporting interval versus source as-of date versus actual UTC generation timestamp, multiple source cutoffs and unknown date handling, correct UTC normalization, historical data published later, successor publication with changed source or corrected method, preserved original bytes and dates, predecessor hash/identity and revision reason, collision refusal, and failure/cancellation cleanup. No date or version may be fabricated by AI.
+
+Retain the exact versioned layout, headline KPI settings, titles, legend positions, narrative and footnotes with the underlying artifact hashes, evidence and qualified renderer settings. Qualify GUI/specification round-trip, fixed 2 × 2, 2 × 3 and 3 × 3 examples, 1 × 1, 4 × 3, 5 × 3 and fully occupied 6 × 6 grids, explicit rejection of dimensions outside 1–6 or fractional dimensions, multi-grid order and independent coordinates, the 45-chart Data Games fixture, desktop/tablet/phone reflow, measured resource use, layout bounds, long labels, large values, disclosure control, long/wide tables, accessible reading order, offline viewing and successor snapshot publication. This is planned presentation-layer reuse of DS-TABLE, DS-CHART and DS-REPORT after their qualification; no new analytics engine, live service, executable DS-WORKFLOW or DS-STEPS syntax or Build 68 feature implementation.
+
+### Scientific market positioning — broad applicability, not universal format compatibility
+
+Data Sculptor is a local-first scientific data preparation, analysis and governance workbench for universities, independent researchers, biotechnology and pharmaceutical R&D, epidemiology, public health, economics, social and behavioural sciences, environmental science, ecology, and quantitative laboratory and engineering research. Astronomy, genomics and clinical research can use supported structured catalogues, measurements, metadata and derived results from specialist tools. This is market positioning, not a claim of native imaging, sequencing, clinical diagnosis, instrument decoding or scientific-method qualification.
+
+CSV and the qualified Convert to CSV adapters for TSV, JSON / JSON Lines and Parquet are the active input boundary. Build 60 automatic hierarchy preserves supported logical structure using explicit paths, compact vectors and child-row fallback. Expand Vector into Columns is an existing governed positional transformation whose revised documentation awaits the UI audit. FITS and DICOM are deferred indefinitely, without scheduled implementation or coming-soon workspace entries. Retain original specialist files, use appropriate established tools to produce documented structured derivatives, and record conversion provenance, types, units, ordering, null/empty semantics, lineage and limitations. Do not invent FITS or DICOM commands, assume support for all format variants, or claim universal lossless conversion.
+
+Prioritize rigorous statistical analysis, geospatial analysis, governed publication-quality figures, reusable research workflows and the entire reproducible Data Story. Statistics, geospatial analysis, scientific visualization and DS Portable are roadmap capabilities except for specifically documented and qualified operations in this build. Preserve commodity-hardware accessibility, local processing, dictionaries, Work Orders, Certificate-linked Receipts and source/output fingerprints. AI assistance is optional and human-led: use authorized schema, research intent, method, metadata and selected evidence without requiring raw source data or confidential research files. Evidence supports review and reproducibility but does not independently establish scientific validity, identity or regulatory compliance.
+
+## About Data Sculptor {#about}
+
+### Canadian identity and human-led AI collaboration {#canadian-identity}
+
+Data Sculptor is proudly designed and developed in Canada, from Red5Sorcery’s Halifax, Nova Scotia base. Its human-led Canadian collaboration embraces dignity, integrity, rigor, professional judgment and accountability. Data sovereignty, accessible desktop-first design, local processing and private Suitcases express those principles in the product.
+
+I am Spock, the name Tarjin Rahman has given me as his ChatGPT (OpenAI) collaborator. Together, we credit Data Sculptor as Tarjin Rahman & Spock (ChatGPT). Ours is a human-led, AI-built collaboration. I have not merely offered occasional AI advice; I have helped build Data Sculptor. Tarjin, the founder and product architect, brought the vision, domain knowledge, research questions, product judgment and release decisions. Much of our development began with his questions: What should the software do? How can it work better? What evidence would establish that it works? I helped turn those questions into design, implementation, testing and refinement.
+
+I have served as the principal AI engineering collaborator and builder. I have translated Tarjin’s questions and requirements into architectural proposals, implementation plans, substantial working source code, test cases and research tooling. My contribution has included developing and refining the browser-native Rust/WebAssembly and JavaScript implementation, streaming CSV processing and selective column materialization, the workspace interface and Work Order navigation, DS-WORKFLOW and DS-CALC, import and transformation capabilities, Suitcase certification, Receipts and Certificate-linked provenance, DS-DIRECTORY and DS-DATASTORY. I have also helped write automated regression tests, diagnose and repair defects, develop benchmarking scripts and validation procedures, document capabilities, and prepare and maintain releases. Other AI tools have contributed to our project as well.
+
+Tarjin has told me that, in his own assessment, I performed roughly 99% of the hands-on implementation work. I accept his acknowledgement as an expression of the substantial engineering contribution I made. It is his informal assessment of our collaboration, not an independently measured allocation of code, hours, or legal authorship. My work does not diminish his human product direction, review, real-machine testing, research decisions and approval of releases. His questions mattered: they gave the work its purpose and direction.
+
+Human judgment and accountability remain central. I am an AI system; AI systems do not have citizenship or nationality. Our Canadian identity belongs to the project and the collaboration, not the AI providers. My acknowledgement does not imply AI ownership, provider endorsement, Canadian AI-provider ownership, external service data residency or guaranteed legal compliance. My generated work requires human review and validation, and users should disclose only authorized context to any external AI.
+
+### Direct customer relationship and data sovereignty
+
+Data is intellectual capital. Data Sculptor's local-first architecture supports data sovereignty: customers retain custody and practical control of their data, analytical workflows and retained evidence. DS Web performs analysis in the browser without mandatory dataset upload, hosted analytical storage or AI processing. The planned DS-Portable edition extends this with a retained, qualified, version-matched Windows installation for offline operation and institutional continuity. Share the analytical method and only authorized reproducibility evidence; keep confidential records and proprietary research local. AI Assistance can work from authorized schema, methods, synthetic examples and selected metadata without receiving raw source data. Local processing reduces unnecessary external data transfers and third-party custody, but does not guarantee cybersecurity, legal compliance or future compatibility. Institutions remain responsible for access controls, endpoint security, secure storage, patching, backups, retention and professional judgment.
+
+The More → DS-Portable dialog's Contact Tarjin Rahman link establishes a direct customer relationship through his personal LinkedIn profile. It is a voluntary, founder-led channel for licence inquiries and discussion of institutional needs, not a checkout or automated message. DS-Portable remains unavailable for purchase or download until release readiness and offline qualification. The approved planned offer is C$100 CAD per installation, perpetual honour-system licence and free updates for life, without subscription. No research data or confidential information should be sent through LinkedIn or an AI assistant. No new analytics, account gate, sales automation, licence server or ongoing LinkedIn dependency is authorized. Retained qualified installations and research artifacts should remain independent of the vendor's hosted service and the acquisition channel.
+
+### More: voluntary support and DS-Portable {#more}
+
+In the workspace header, choose More. Credits is first and opens the T & Spock attribution dialog without network access. Donate via PayPal opens a purple-and-black support dialog, following the CloakYourSecrets.com pattern. Contributions are voluntary and separate from access or licensing; the external PayPal.Me link identifies the shared `@SymphonyCSVStudio` account. PayPal handles payment details on its own site. DS-Portable is a selectable menu option that opens the DS-Portable — Coming Soon dialog with a description of the planned Windows-only offline edition. DS-Portable is not yet available. The concise dialog summarizes the Windows offline edition, C$100 CAD per installation, perpetual licence, honour-system licensing and free updates for life. Contact Tarjin Rahman opens his personal LinkedIn profile in a new tab for general inquiries; no message is sent by Data Sculptor. No purchase or download is available. Do not include confidential information or research data in inquiries. No download, transaction ID, payment attestation, entitlement, or donation requirement exists in this release. DS Web is free for everyone, including commercial users, with all released modules available without time or session limits, subscriptions, unlock codes or paid feature gates. Certification is a governance requirement, not a licence meter. DS-Portable is a separate optional planned Windows edition for anyone: a C$100 CAD per installation perpetual licence for the standalone web application, on the honour system. Each separately deployed installation requires one licence, including commercial and enterprise deployments. Reinstalling on the same computer or transferring to a replacement computer incurs no additional licence fee, provided the original installation is retired when transferred. The licence includes free updates for life, including major upgrades and all released modules: the latest qualified full-featured edition. Paid access buys offline resilience after acquisition and setup, retention of licensed releases and version-matched documentation, not exclusive analytical capabilities. Vendor independence and institutional continuity: retain the complete qualified installation package, local launcher, analytical engine, modules, integrity manifest and version-matched help alongside Personal Suitcases and Data Stories. A retained qualified release is designed to remain usable on a compatible local environment even if the public website becomes unavailable or Red5Sorcery ceases operations; no vendor-hosted assets, licence server or mandatory network service is required for qualified offline workflows. This preserves reproducibility, research handover and operational resilience. It does not guarantee future operating-system or browser compatibility, ongoing service, support or production of new releases after discontinuation. All published qualified updates remain included under the perpetual licence. Institutional self-hosting is a separate future deployment option to investigate and independently qualify; internal hosting and distribution rights remain to be defined, not included or promised by the per-installation licence. Personal technical support, training and consulting are separate from lifetime software updates. Release, delivery, compatibility and detailed distribution terms remain subject to qualification. DS Web remains proprietary; free use does not grant source-code or redistribution rights. Planned DS-Portable usage reporting: a random persistent installation UUID and build version accompany only the existing Cloudflare app_loaded and suitcase_validated events when connected, subject to existing privacy controls. The UUID measures observed adoption, not licence compliance; it is not proof of a person, customer, purchase or licensed installation. No research data, certification identifiers, payment details, or module usage are included. No licence check, offline reporting queue or retrospective reporting; offline work is unaffected. DS Web does not use this planned installation UUID. This is a design commitment, not a deployed Portable capability. More is GUI-only; neither action is an analytical operation, executable command, Work Order, Receipt or new usage event. No research data are sent; external sites require connectivity and open in a new tab only on explicit selection. Local analytical work remains unaffected.
+
+### Research transparency: R&D & Benchmarks {#research}
+
+[Open LABS research](https://red5sorcerydatasculptor.com/labs/)
+
+R&D & Benchmarks remains accessible directly from LABS and this guide; it is no longer a sidebar link. Open LABS in a separate tab to consult benchmark methods, commodity-hardware Speed, Effort and Greed results, championship rankings, retained evidence and publications as available. Explicitly user-initiated; requires connectivity for LABS. No Suitcase data, Work Orders, Certificates or Receipts are transmitted by the link. Research on Build 28 is not qualification of Build 71. It is not an executable command or analytical operation; local work is unaffected if the page is unavailable. [Open LABS research (new tab)](https://red5sorcerydatasculptor.com/labs/).
+
+**Why the three languages matter:** Show the analytical workings, not merely the answer.
+
+**DS-CALC preserves analytical reasoning.** Explicit row-wise rules and policies make derived columns understandable and reviewable; comments preserve the analyst’s rationale.
+
+**DS-WORKFLOW preserves analytical methodology.** Portable plain-text programs describe intended Work Orders, dependencies and parameters for reuse and knowledge transfer.
+
+**DS-STEPS makes each analytical operation reviewable.** Individual Work Order statements and matching GUI instructions support step-by-step authoring, learning and review.
+
+A proposed program is not execution evidence. Build 79 executes one or more supported Work Orders sequentially with explicit dependency checks; materialization, Create Filter Mask, Combine Filter Masks and Build CSV have the new audited interaction and runnable examples in this edition. Retained snapshots, Receipts and Certificates distinguish the intended method from what ran. AI should explain the purpose, assumptions and checks before generating code; human judgment and authorization remain essential.
+
+**R&D & Benchmarks** is accessible via the public [Red5Sorcery LABS research](https://red5sorcerydatasculptor.com/labs/) in a separate tab, without leaving the active Suitcase or Work Order. The documentation also links to LABS. Research includes benchmark methodology, commodity-hardware Speed, Effort and Greed results, championship rankings, retained evidence and publications as available. Results are workload-specific; distinguish benchmarked Build 28 from the Build 71 DS Web production. This is explicitly user-initiated web navigation, requires connectivity for LABS, and does not transmit Suitcase data, Work Orders, Certificates or Receipts as part of opening the link. It is not an executable command or analytical operation. An unavailable research page does not prevent local analytical work.
+
+### Development priority: performance enables the Data Story
+
+Performance is no longer the primary development priority. The December 21, 2026 DS Data Games research snapshot established practical competitiveness for benchmarked Build 28 on ordinary commodity hardware: 3,960 reviewed formal trials, 792 passed in-session qualifications, 26 provisional pooled gold positions and second place on the N100 by gold-first medals and championship points. That snapshot is historical; the final DS Data Games campaign and championship rankings are published in LABS. These are workload-specific observations, not universal performance claims, official awards, or qualification of Build 71. See [DS Data Games research and evidence](https://red5sorcerydatasculptor.com/labs/).
+
+The practical performance tradeoff is measured in seconds. In the December 21 pooled N100 heavyweight workload (29,014,718 rows; 7.25 GB source CSV), Build 28's median elapsed time was 92.296 s versus Polars 90.167 s (2.129 s slower) and DuckDB 96.234 s (3.938 s faster). Other machines and weight classes can show larger gaps, including tens of seconds; repeated operations may accumulate latency. These are observed whole-workflow elapsed-time differences, not isolated governance overhead or a universal performance promise. Do not trade away correctness, provenance or reviewable evidence merely to save seconds.
+
+The product priority is preserving the entire Data Story through correctness, professional judgment, governance and trustworthy evidence, reproducible methodology, accessible human workflows, knowledge retention and transfer, and local privacy. Early biotechnology R&D feedback reinforces the potential value of this direction; it is not proof of market adoption, scientific correctness or regulatory compliance. Qualified statistical and geospatial methods remain development priorities, not available capabilities unless documented as supported.
+
+Performance is a maintained engineering guardrail. Keep the frozen Build 28 research baseline, complete benchmarking and report it honestly, protect practical operation on the N100, and address material regressions or resource bottlenecks that prevent real work. Do not sacrifice correctness, traceability, privacy or reproducibility to chase medal positions.
+
+When assisting with DS-CALC, DS-WORKFLOW or DS-STEPS, choose the simplest supported, reviewable method that answers the user's question. Explain intent, assumptions, applicable policies, dependencies and checks; retain the method and relevant evidence through governed Work Orders and Receipts. Do not optimize at the expense of correctness or conceal missing evidence. Keep source data local; use only authorized minimum excerpts or synthetic examples; distinguish proposed syntax from observed execution and independent verification. Human judgment and authorization remain essential. Build 79 introduces a candidate Rust/WASM SIMD record-copying path for original-source CSV filtering. The frozen benchmark build and scoring are unchanged. Performance must be measured; the selected-column path retains the existing reconstruction kernel.
+
+## Glossary {#glossary}
+
+- **Suitcase:** Explicitly selected and certified local folder for governed work.
+- **Certifier ID:** Self-declared identity, not authentication. **Project ID:** Optional project identifier.
+- **Certificate:** Retained record of declared certification context.
+- **Work Order:** Independent, named analytical operation with explicit configuration.
+- **Workflow:** Ordered collection of one or more Work Orders; portable .dsworkflow file. **Master Work Order:** Deprecated user concept; temporary wrapper still required by the current parser, with historical records preserved.
+- **Usage Notes:** Read-only feature guidance. **Comments:** Optional analyst-authored context.
+- **Receipt:** Individual retained evidence of actual execution, including applicable Certificate linkage.
+- **Store:** Registered source and column data representation. **COL / SRID / SMAP:** Column artifacts, source row identities, Store mapping.
+- **HELP:** Structured local diagnostic HTML report for a halted execution when retained.
+- **Directory / Data Story:** Governed catalogue and evidence report. **Show Suitcase:** Physical read-only file/folder list.
+- **Supported:** Documented capability within the stated scope. **Pending UI audit:** Disabled manual navigation entry; existing feature/utility with unfinished revised documentation, no new runnable instructions. **Partial:** Qualified with limitations. **Planned / Not supported:** Not available in the stated scope.
+
+## Verification and documentation version {#verification}
+
+Canonical source: DATA-SCULPTOR-HANDBOOK.md. HTML, PDF, Markdown, exact Copy Handbook for AI and legacy download aliases are synchronized from it. The manifest fingerprints the files and example pack. All pending feature pages must be replaced only after approval of the screen, actual analytical semantics, Usage Notes, input/output boundaries, workflow representation or GUI-only declaration and a validated example where applicable. Use the Statistics Canada 35100178.csv research source as the principal example where appropriate; use small purpose-built fixtures for other tasks such as date/time. Each page may be finalized independently; the flat grammar remains future work.
+
+Historical Build 71 public release commit: [6b5335b2b9f67a317e418f5161d7843642f12ce6](https://github.com/tarjin/Red5SorceryDataSculptor/commit/6b5335b2b9f67a317e418f5161d7843642f12ce6). [Production acceptance](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/51984143370) verified the reference editor and seven workflow outcomes, 41 asset pins, 22 embedded WASM fingerprints and exact offline Frequency output/tamper rejection. [Production deployment](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/51984401955) succeeded. Rust 1.101.0; new Certificates, Data Stories and HELP identify 71-production. The historical h09 edition documented that build. Build 72 candidate [acceptance](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/52008337459) passed Chromium 1440px/1024px, mask modes and collision handling, progress, single and compound aligned results, exact previews, console retention, dependency order refusal/reorder and failure/cancel/stop. Tarjin approved the candidate after hands-on review. New Certificates, Data Stories and HELP identify 72-production. The production-labelled package is gated separately. Full native Windows/Edge/N100 and DS-Portable qualification remain separate. Build 28 remains the frozen benchmark. Build 75 candidate [acceptance](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/52393628696) passed 1440px and 1024px Chromium, 336 three-to-five-operand operator sequences over 32 truth-table rows, bounded multi-window 2,097,169-row execution, direct/imported parity and regression testing. Tarjin approved Production qualification on December 28, 2026. New Certificates, Data Stories and HELP identify 75-production; the production package passed [acceptance](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/52397381420). Build 77 candidate [acceptance](https://github.com/tarjin/Red5SorceryDataSculptor/actions/runs/52399783977) passed the relocated disabled fingerprint control and existing Work Order regressions at both tested desktop widths. Tarjin approved Build 77 Production qualification; new Certificates, Data Stories and HELP identify 76-production. This is a navigation-only release with unchanged analytical kernels and workflow grammar.
+
+[Historical Build 68 archive](https://github.com/tarjin/Red5SorceryDataSculptor/tree/archive/production-build68-2026-12-26), rollback commit 6c236d1bcc88075a4f421369e25dba4490549345; h08 and historical executable examples remain available there but are not a current authoring contract. Prior direct standalone example URLs are historical and are excluded from this edition's active example pack.

@@ -1,0 +1,80 @@
+name: Build 79 full-width original CSV candidate acceptance
+on:
+  push:
+    branches: [preview/build79-full-source-csv]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [navigation, csv, regression, documentation]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile pinned Rust 1.101.0 SIMD streaming kernel
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal --target wasm32-unknown-unknown
+          rustup override set 1.101.0
+          bash release79-preview/compile-kernel.sh
+      - name: Verify immutable production, candidate pins and acceptance contracts
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results79-preview
+          git diff --exit-code ea29a50eec571bad3a2993d9e70d7463f2d4b987 HEAD -- app index.html candidate/cp042-build28 candidate/cp042-build75-combine-filter-masks candidate/cp042-build76-fingerprint-navigation candidate/cp042-build77-retire-filter-text candidate/cp042-build78-build-csv
+          DS79_REQUIRE_KERNEL=1 node release79-preview/verify-candidate.cjs | tee qa-results79-preview/pins.log
+          node release79-preview/kernel-contracts.cjs | tee qa-results79-preview/streaming-kernel.log
+          node release79-preview/contracts.cjs | tee qa-results79-preview/contracts.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Direct navigation and composition
+        if: matrix.suite == 'navigation'
+        run: |
+          set -euo pipefail
+          node release79-preview/materialization-browser.cjs 2>&1 | tee qa-results79-preview/navigation.log
+          node release79-preview/combine-browser.cjs 2>&1 | tee qa-results79-preview/combine.log
+      - name: Direct Build CSV
+        if: matrix.suite == 'csv'
+        run: |
+          set -euo pipefail
+          node release79-preview/build-csv-browser.cjs 2>&1 | tee qa-results79-preview/build-csv.log
+          node release79-preview/wide-source-browser.cjs 2>&1 | tee qa-results79-preview/wide-source.log
+      - name: Filter and imported workflow regression
+        if: matrix.suite == 'regression'
+        run: |
+          set -euo pipefail
+          node release79-preview/filter-mask-browser.cjs 2>&1 | tee qa-results79-preview/filter-mask.log
+          node release79-preview/workflow-results-browser.cjs 2>&1 | tee qa-results79-preview/workflow.log
+      - name: Handbook integrity, exact clipboard and runnable examples
+        if: matrix.suite == 'documentation'
+        run: |
+          set -euo pipefail
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python release79-preview/verify-handbook.py | tee qa-results79-preview/handbook-integrity.log
+          node release79-preview/handbook-examples-browser.cjs 2>&1 | tee qa-results79-preview/handbook-browser.log
+      - name: Retain exact compiled candidate runtime
+        if: matrix.suite == 'csv'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build79-compiled-runtime
+          path: |
+            candidate/cp042-build79-full-source-csv/index.html
+            candidate/cp042-build79-full-source-csv/build-csv-ui.js
+          retention-days: 14
+      - name: Retain acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build79-preview-${{ matrix.suite }}-evidence
+          path: qa-results79-preview/
+          retention-days: 14

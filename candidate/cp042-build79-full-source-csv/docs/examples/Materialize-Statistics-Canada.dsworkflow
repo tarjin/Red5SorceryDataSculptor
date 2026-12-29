@@ -1,0 +1,25 @@
+REQUIRES
+    FILE '35100178.csv';
+
+BEGIN
+    EXECUTE 'Workflow definition';
+END;
+
+MASTER WORK ORDER 'Workflow definition';
+BEGIN
+    EXECUTE 'Materialize crime reference columns';
+END;
+
+WORK ORDER 'Materialize crime reference columns';
+{
+Select reference date, geography and observation value; preserve all rows.
+}
+BEGIN
+    SOURCE '35100178.csv';
+    STORE AS '35100178.csv';
+    KEEP
+        COLUMN 1 AS 'REF_DATE';
+        COLUMN 2 AS 'GEO';
+        COLUMN 12 AS 'VALUE';
+    MATERIALIZE;
+END;

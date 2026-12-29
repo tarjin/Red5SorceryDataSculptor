@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Combine Filter Masks | Data Sculptor Handbook</title><link rel="stylesheet" href="feature-page.css"></head><body><main><header><a href="../#feature-combine-masks">Back to Handbook</a><span>Build 79 · 2026-12-28 h17-candidate</span><a href="../../ai/">AI Assistance</a></header><h1>Combine Filter Masks</h1><span class="status">Supported</span><article>
+<p><strong>Supported — direct editor introduced in Build 75; 32-operand Build 79 candidate</strong></p>
+<p><strong>Purpose:</strong> Combine existing masks into one reusable row-aligned selection.</p>
+<p><strong>Usage Notes</strong> (identical to the screen)</p>
+<p>Choose two to 32 masks from the same Store, or select NOT for one mask. The expression is evaluated from left to right as shown. Moving a mask changes its position; operators remain between positions.</p>
+<p>AND requires both sides, OR at least one, XOR exactly one of the two sides, AND NOT the left side but not the right. NOT complements every bit, including prior invalid nonmatches.</p>
+<p>Creates one reusable governed MASK. No intermediate MASKs are saved; original rows, masks, and Store lineage are preserved.</p>
+<p><strong>Inputs:</strong> Certified Suitcase; 2–32 current MASK operand positions in the same Store/SRID lineage (repeated aliases count), or one for NOT; name, alias and optional comments.</p>
+<p><strong>Manual procedure</strong></p>
+<ol type="1">
+<li>Open Data Preparation (CSV) → Filtering &amp; Output → Combine Filter Masks. Choose Store and Composition.</li>
+<li>Select masks; Add Mask up to 32. Choose AND, OR, AND NOT or XOR. Use arrows to move masks and × to remove (minimum two). Operators stay in position. Check Logical Expression: left-to-right grouping, not conventional operator precedence.</li>
+<li>Review Mask Alias and version warning; edit name/comments as needed. When Configuration valid, View, Copy or Export Workflow without writing analytical artifacts.</li>
+<li>Select Combine Filter Masks. Confirm an existing-alias version only if intended; cancellation retains history. Review progress, elapsed time, matched/total rows and Receipt.</li>
+<li>Preview Result shows ordered inputs, output and Row Number. Return to Work Order retains draft and Receipt. Stale identities are refused, never substituted.</li>
+</ol>
+<p><strong>Outputs and limits:</strong> One MASK, Store successor map, Work Order registry map and Receipt recording all physical input versions in order. The existing bounded-window Rust Boolean kernel is reused. No saved intermediate MASK. For more complex logic, use additional named Work Orders with explicit aliases and Receipts; no arbitrary nesting or more than 32 operands.</p>
+<p><strong>Workflow:</strong> <a href="../#language">Technical Reference</a>; <a href="../examples/07-Compound-Combine-Five-Masks.dsworkflow" download>07-Compound-Combine-Five-Masks.dsworkflow</a>. Use Run Workflow for imports; the legacy tree displays chains read-only. Expanded syntax requires Build 75 for up to five operands and Build 79 for six to 32; unary/binary remain valid. No row export.</p>
+<p><strong>Troubleshooting:</strong> Check aliases, lineage, ordered operators, conflicts, authorization and Receipt. NOT inverts bits, including invalid nonmatches; do not infer that invalid data is valid.</p>
+</article><footer>Red5Sorcery Data Sculptor · One authoritative guide for people and AI.</footer></main></body></html>
