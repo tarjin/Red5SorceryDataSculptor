@@ -47,11 +47,11 @@
   "select-columns": {
     "steps": [
       {
-        "text": "The task includes a feature awaiting its audit. For selecting and storing source columns only, use [Select Source and Materialize Columns](#feature-materialize). The complete end-to-end task remains pending. Related feature pages: [Select Source and Materialize Columns](#feature-materialize), [Build CSV](#feature-build-csv)."
+        "text": "Materialize required source columns. Open [Build CSV](#feature-build-csv), choose the Store, select up to 32 columns and set their output order. Select All Matching only when every matching column fits. Enter a new CSV filename; view/export the workflow or explicitly execute it."
       }
     ],
-    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
-    "note": "Pending UI audit"
+    "outcome": "Verified CSV and individual successful Receipt after execution.",
+    "note": "Supported and browser-qualified in Build 79."
   },
   "rename-column": {
     "steps": [
@@ -317,11 +317,11 @@
   "filter-rows": {
     "steps": [
       {
-        "text": "Create Filter Mask can identify rows satisfying one condition without deleting or exporting them; Build CSV is still pending. The complete end-to-end task remains pending. Related feature pages: [Create Filter Mask](#feature-mask), [Build CSV](#feature-build-csv)."
+        "text": "Create a [Filter Mask](#feature-mask) for the condition. In [Build CSV](#feature-build-csv), choose selected materialized columns and Apply a filter mask, or All original source columns (one mask required). Select that MASK; run and inspect counts, output and Receipt. For original-source filtering, confirm the source has not changed since materialization."
       }
     ],
-    "outcome": "End-to-end procedure remains pending; only qualified mask creation is documented.",
-    "note": "Pending UI audit"
+    "outcome": "Verified CSV and individual successful Receipt after execution.",
+    "note": "Supported and browser-qualified in Build 79."
   },
   "compound": {
     "steps": [
@@ -336,20 +336,20 @@
   "in-list": {
     "steps": [
       {
-        "text": "Create Filter Mask supports a single condition; Combine Filter Masks can OR up to five existing row-aligned masks. Exporting rows remains pending via Build CSV."
+        "text": "Create one equality mask per value. Use [Combine Filter Masks](#feature-combine-masks) to OR up to 32 operand positions in one Work Order (or compose additional Work Orders). Apply the final combined mask in [Build CSV](#feature-build-csv)."
       }
     ],
-    "outcome": "Mask composition is supported; end-to-end row export remains pending.",
-    "note": "Pending UI audit"
+    "outcome": "Verified CSV and individual successful Receipt after execution.",
+    "note": "Supported and browser-qualified in Build 79."
   },
   "drop-blank": {
     "steps": [
       {
-        "text": "Create Filter Mask can identify blank rows; removing those rows from an export awaits the Build CSV audit. The complete end-to-end task remains pending. Related feature pages: [Create Filter Mask](#feature-mask), [Build CSV](#feature-build-csv)."
+        "text": "Use [Create Filter Mask](#feature-mask) Blank mode, Is not empty, on the required column. Select that mask in [Build CSV](#feature-build-csv) and execute. The original data remains unchanged."
       }
     ],
-    "outcome": "End-to-end procedure remains pending; only qualified mask creation is documented.",
-    "note": "Pending UI audit"
+    "outcome": "Verified CSV and individual successful Receipt after execution.",
+    "note": "Supported and browser-qualified in Build 79."
   },
   "index": {
     "steps": [
@@ -516,11 +516,11 @@
   "export-csv": {
     "steps": [
       {
-        "text": "The complete task procedure and its workflow example are awaiting review. Do not infer syntax or parameters from the task name. Related feature pages: [Build CSV](#feature-build-csv)."
+        "text": "Open [Build CSV](#feature-build-csv) for a current Store. Choose 1–32 materialized columns in order with all rows or one compatible MASK, or All original source columns with one required individual/combined MASK. Enter an ordinary CSV filename, review the workflow, run, and inspect the published CSV and Receipt."
       }
     ],
-    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
-    "note": "Pending UI audit"
+    "outcome": "Verified CSV and individual successful Receipt after execution.",
+    "note": "Supported and browser-qualified in Build 79."
   },
   "keep-record": {
     "steps": [

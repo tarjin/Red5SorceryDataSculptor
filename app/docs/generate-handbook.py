@@ -25,7 +25,7 @@ def main(target):
     tasks=rows(docs/"how-to.tsv");features=rows(docs/"features.tsv")
     assert len(tasks)==75 and len(features)==45
     pending={r["id"] for r in features if r["status"]=="Pending UI audit"}
-    assert len(pending)==24
+    assert len(pending)==23
     feature_fragments={}
     entries={**{"task-"+r["id"]:(r["task"],r["status"]) for r in tasks},**{"feature-"+r["id"]:(r["name"],r["status"]) for r in features}}
     seen=set()
@@ -49,7 +49,7 @@ def main(target):
     # Use the existing verified ZIP, so individual downloads are identical to the bulk examples.
     with zipfile.ZipFile(docs/"HOW-TO-EXAMPLES.zip") as z:
         files={Path(n).name:z.read(n) for n in z.namelist() if n.endswith(".dsworkflow")}
-    assert len(files)==8
+    assert len(files)==9
     used=set()
     def download(m):
         name=m[1];used.add(name);assert (docs/'examples'/name).read_bytes()==files[name]
@@ -57,7 +57,7 @@ def main(target):
     fragment=re.sub(r'<a href="examples/([^"]+\.dsworkflow)">[^<]+</a>',download,fragment)
     assert used==set(files),(set(files)-used)
     fragment=fragment.replace("&#39;","&#x27;")
-    route="https://red5sorcerydatasculptor.com/"+("app/" if root.name=="app" else "candidate/cp042-build65-ui-polish/")
+    route="https://red5sorcerydatasculptor.com/"+("app/" if root.name=="app" else "candidate/"+root.name+"/")
     fragment=fragment.replace('href="'+route+'docs/#','href="#').replace('href="'+route+'docs/HOW-TO-EXAMPLES.zip"','href="HOW-TO-EXAMPLES.zip"').replace('href="'+route+'how-it-works/"','href="../how-it-works/"').replace('href="'+route+'ai/"','href="../ai/"').replace('href="'+route+'"','href="../"')
     fragment=fragment.replace('href="https://red5sorcerydatasculptor.com/labs/"','href="https://red5sorcerydatasculptor.com/labs/" target="_blank" rel="noopener noreferrer"')
     page=(docs/"page.template.html").read_text().replace("__HANDBOOK_CONTENT__",fragment).replace("__REVISION__",revision)
@@ -81,7 +81,7 @@ def main(target):
             if n.get("t")=="Link":
                 target=n["c"][2][0]
                 if target.startswith("#") or target.startswith("examples/") or target=="HOW-TO-EXAMPLES.zip":
-                    n["c"][2][0]="https://red5sorcerydatasculptor.com/app/docs/"+target
+                    n["c"][2][0]=route+"docs/"+target
             for v in n.values():absolutize(v)
         elif isinstance(n,list):
             for v in n:absolutize(v)
