@@ -47,7 +47,7 @@
   "select-columns": {
     "steps": [
       {
-        "text": "Materialize required source columns. Open [Build CSV](#feature-build-csv), choose the Store, select up to 32 columns and set their output order. Select All Matching only when every matching column fits. Enter a new CSV filename; view/export the workflow or explicitly execute it."
+        "text": "Materialize required source columns. Open [Filter & Build CSV](#feature-build-csv), choose the Store, select up to 32 columns and set their output order. Select All Matching only when every matching column fits. Enter a new CSV filename; view/export the workflow or explicitly execute it."
       }
     ],
     "outcome": "Verified CSV and individual successful Receipt after execution.",
@@ -317,7 +317,7 @@
   "filter-rows": {
     "steps": [
       {
-        "text": "Create a [Filter Mask](#feature-mask) for the condition. In [Build CSV](#feature-build-csv), choose selected materialized columns and Apply a filter mask, or All original source columns (one mask required). Select that MASK; run and inspect counts, output and Receipt. For original-source filtering, confirm the source has not changed since materialization."
+        "text": "Create a [Filter Mask](#feature-mask) for the condition. In [Filter & Build CSV](#feature-build-csv), choose selected materialized columns and Apply a filter mask, or All original source columns (one mask required). Select that MASK; run and inspect counts, output and Receipt. For original-source filtering, confirm the source has not changed since materialization."
       }
     ],
     "outcome": "Verified CSV and individual successful Receipt after execution.",
@@ -336,7 +336,7 @@
   "in-list": {
     "steps": [
       {
-        "text": "Create one equality mask per value. Use [Combine Filter Masks](#feature-combine-masks) to OR up to 32 operand positions in one Work Order (or compose additional Work Orders). Apply the final combined mask in [Build CSV](#feature-build-csv)."
+        "text": "Create one equality mask per value. Use [Combine Filter Masks](#feature-combine-masks) to OR up to 32 operand positions in one Work Order (or compose additional Work Orders). Apply the final combined mask in [Filter & Build CSV](#feature-build-csv)."
       }
     ],
     "outcome": "Verified CSV and individual successful Receipt after execution.",
@@ -345,7 +345,7 @@
   "drop-blank": {
     "steps": [
       {
-        "text": "Use [Create Filter Mask](#feature-mask) Blank mode, Is not empty, on the required column. Select that mask in [Build CSV](#feature-build-csv) and execute. The original data remains unchanged."
+        "text": "Use [Create Filter Mask](#feature-mask) Blank mode, Is not empty, on the required column. Select that mask in [Filter & Build CSV](#feature-build-csv) and execute. The original data remains unchanged."
       }
     ],
     "outcome": "Verified CSV and individual successful Receipt after execution.",
@@ -363,7 +363,7 @@
   "first-n": {
     "steps": [
       {
-        "text": "Create Filter Mask can evaluate a materialized column; the required calculated-column and CSV export operations remain pending. The complete end-to-end task remains pending. Related feature pages: [Create Calculated Column](#feature-calc), [Create Filter Mask](#feature-mask), [Build CSV](#feature-build-csv)."
+        "text": "Create Filter Mask can evaluate a materialized column; the required calculated-column and CSV export operations remain pending. The complete end-to-end task remains pending. Related feature pages: [Create Calculated Column](#feature-calc), [Create Filter Mask](#feature-mask), [Filter & Build CSV](#feature-build-csv)."
       }
     ],
     "outcome": "End-to-end procedure remains pending; only qualified mask creation is documented.",
@@ -390,11 +390,11 @@
   "sort-rows": {
     "steps": [
       {
-        "text": "This task is not a supported documented operation for this edition. Do not invent a Work Order or executable syntax. Related feature pages: [Sort Rows](#feature-sort)."
+        "text": "Materialize only the required sort keys. Open [Sort & Build CSV](#feature-sort), choose the current Store, select one to three distinct materialized columns in priority order, assign ASC or DESC to each, name the output CSV and execute. Every original column and row is written; inspect the Receipt and Preview Result. Materialize the newly sorted CSV as a new Store to continue in sorted order. [Runnable example](examples/10-Compound-Materialize-and-Sort.dsworkflow)."
       }
     ],
-    "outcome": "No executable example is supplied for this task index entry; use its qualified feature page.",
-    "note": "Planned"
+    "outcome": "New full-width CSV sorted by one to three text keys; original Store/SRID unchanged.",
+    "note": "Supported — Build 82; 29M-row N100 sorting unvalidated."
   },
   "calculate": {
     "steps": [
@@ -516,7 +516,7 @@
   "export-csv": {
     "steps": [
       {
-        "text": "Open [Build CSV](#feature-build-csv) for a current Store. Choose 1–32 materialized columns in order with all rows or one compatible MASK, or All original source columns with one required individual/combined MASK. Enter an ordinary CSV filename, review the workflow, run, and inspect the published CSV and Receipt."
+        "text": "Open [Filter & Build CSV](#feature-build-csv) for a current Store. Choose 1–32 materialized columns in order with all rows or one compatible MASK, or All original source columns with one required individual/combined MASK. Enter an ordinary CSV filename, review the workflow, run, and inspect the published CSV and Receipt."
       }
     ],
     "outcome": "Verified CSV and individual successful Receipt after execution.",

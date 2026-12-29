@@ -13,16 +13,17 @@ const url='http://127.0.0.1:'+server.address().port;
 try{
  b=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  const docs=await b.newContext({viewport:{width:1440,height:900},permissions:['clipboard-read','clipboard-write']});const doc=await docs.newPage();
- await doc.goto(url+'/app/docs/');assert.match(await doc.locator('body').innerText(),/Build 81/);assert.equal(await doc.locator('#feature-filter-text').count(),0);assert.match(await doc.locator('body').innerText(),/Filter as Text has been retired/);
+ await doc.goto(url+'/app/docs/');assert.match(await doc.locator('body').innerText(),/Build 82/);assert.equal(await doc.locator('#feature-filter-text').count(),0);assert.match(await doc.locator('body').innerText(),/Filter as Text has been retired/);
  await doc.goto(url+'/app/docs/features/mask.html');assert.equal(await doc.locator('h1').innerText(),'Create Filter Mask');assert.equal(await doc.locator('.status').innerText(),'Supported');assert.match(await doc.locator('article').innerText(),/Preview Result/);assert.match(await doc.locator('article').innerText(),/536,870,911 population rows/);assert.match(await doc.locator('article').innerText(),/replaces the retired Filter as Text editor/);
  await doc.goto(url+'/app/docs/features/combine-masks.html');assert.equal(await doc.locator('.status').innerText(),'Supported');assert.match(await doc.locator('article').innerText(),/2–32 current MASK/);assert.match(await doc.locator('article').innerText(),/07-Compound-Combine-Five-Masks/);
  await doc.goto(url+'/app/docs/features/fingerprint.html');assert.equal(await doc.locator('h1').innerText(),'Fingerprint Files (SHA-256)');assert.equal(await doc.locator('.status').innerText(),'Pending UI audit');assert.match(await doc.locator('article').innerText(),/Data Management.*Fingerprint Files/);assert.match(await doc.locator('article').innerText(),/DS-FINGERPRINT/);
  const retired=await doc.request.get(url+'/app/docs/features/filter-text.html');assert.equal(retired.status(),404);
  await doc.goto(url+'/app/docs/features/personal-certification.html');assert.match(await doc.locator('article').innerText(),/Data Sculptor Build Details/);
- await doc.goto(url+'/app/ai/');assert.match(await doc.locator('.subtle').innerText(),/h20 · Build 81/);
+ await doc.goto(url+'/app/docs/features/sort.html');assert.equal(await doc.locator('h1').innerText(),'Sort & Build CSV');assert.equal(await doc.locator('.status').innerText(),'Supported');assert.match(await doc.locator('article').innerText(),/DS_SORT_TEXT_V1/);
+ await doc.goto(url+'/app/ai/');assert.match(await doc.locator('.subtle').innerText(),/h21 · Build 82/);
  await doc.locator('#copy-doc').click();await doc.waitForFunction(()=>document.getElementById('copy-status').textContent.length>0);
  assert.equal(await doc.evaluate(()=>navigator.clipboard.readText()),fs.readFileSync(path.join(root,'app/docs/DATA-SCULPTOR-HANDBOOK.md'),'utf8'));
- await docs.close();console.log('PASS: Handbook, qualified feature page, AI clipboard h20 exact source');
+ await docs.close();console.log('PASS: Handbook, qualified feature page, AI clipboard h21 exact source');
  for(const [label,runs,cols,receipts,matches] of [
   ['single',[[names[0]]],2,1,[]],
   ['multiple files',[names.slice(0,2)],4,2,[]],
@@ -32,18 +33,19 @@ try{
   ['dependent compound',[[names[4]]],2,2,[1]],
   ['five-mask compound',[[names[6]]],2,7,[1,1,1,1,0,1]],
   ['compound CSV export',[[names[7]]],2,8,[1,1,1,1,0,1]],
-  ['compound random sample',[[names[8]]],2,2,[1]]
+  ['compound random sample',[[names[8]]],2,2,[1]],
+  ['compound sort',[['10-Compound-Materialize-and-Sort.dsworkflow']],1,2,[]]
  ]){
  const c=await b.newContext({viewport:{width:1440,height:900}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
  try{
  await p.addInitScript(()=>{let folder;const get=async()=>{if(!folder){folder=await(await navigator.storage.getDirectory()).getDirectoryHandle('Handbook example test',{create:true});if(!folder.queryPermission)Object.defineProperty(folder,'queryPermission',{value:async()=> 'granted'});if(!folder.requestPermission)Object.defineProperty(folder,'requestPermission',{value:async()=> 'granted'});}return folder;};window.showDirectoryPicker=get;window.qaPut=async(n,s)=>{const h=await(await get()).getFileHandle(n,{create:true}),w=await h.createWritable();await w.write(s);await w.close();};window.qaFiles=async()=>{const a=[];for await(const n of(await get()).keys())a.push(n);return a.sort()};window.qaRead=async n=>(await(await get()).getFileHandle(n)).getFile().then(f=>f.text());});
  await p.goto(url+'/app/');await p.locator('#ds65-workflow-nav').waitFor({timeout:60000});
  for(const n of ['Example_A.csv','Example_B.csv'])await p.evaluate(([n,s])=>qaPut(n,s),[n,fs.readFileSync(path.join(ex,n),'utf8')]);
- await p.locator('#chooseSuitcase').click();await p.locator('#cp040Purpose').fill('Build 81 Handbook example qualification');await p.locator('#ds47Certifier').fill('Analyst001');await p.locator('#cp040Certify').click();await p.waitForFunction(()=>!document.getElementById('ds65-workflow-nav').disabled,{},{timeout:60000});await p.locator('#ds65-workflow-nav').click();
+ await p.locator('#chooseSuitcase').click();await p.locator('#cp040Purpose').fill('Build 82 Handbook example qualification');await p.locator('#ds47Certifier').fill('Analyst001');await p.locator('#cp040Certify').click();await p.waitForFunction(()=>!document.getElementById('ds65-workflow-nav').disabled,{},{timeout:60000});await p.locator('#ds65-workflow-nav').click();
  for(const files of runs){
   await p.locator('#ds30-file').setInputFiles(files.map(n=>path.join(ex,n)));await p.waitForFunction(()=>!document.getElementById('ds30-run').hidden&&!document.getElementById('ds30-run').disabled,{},{timeout:90000});await p.locator('#ds30-run').click();
   await p.waitForFunction(()=>['completed','failed','stopped','cancelled'].includes(document.getElementById('ds69-monitor').dataset.state)&&!document.getElementById('ds30-unload').disabled,{},{timeout:120000});assert.equal(await p.locator('#ds69-monitor').getAttribute('data-state'),'completed',await p.locator('#ds69-monitor-error').textContent());
-  const count=files.reduce((n,f)=>n+core.parse(fs.readFileSync(path.join(ex,f),'utf8')).jobs.length,0);
+  const count=label==='compound sort'?2:files.reduce((n,f)=>n+core.parse(fs.readFileSync(path.join(ex,f),'utf8')).jobs.length,0);
   assert.equal(await p.locator('#ds72-results-table tbody tr').count(),count);assert.equal(await p.locator('#ds69-monitor-count').innerText(),count+' of '+count);
   await p.locator('#ds30-unload').click();
  }
@@ -51,6 +53,7 @@ try{
  const rcpts=await p.evaluate(ns=>Promise.all(ns.map(qaRead)),list.filter(n=>n.startsWith('__DS__RCPT__')));
  const found=rcpts.flatMap(t=>[...t.matchAll(/^MATCHED_ROWS: (\d+)\s*$/gm)].map(m=>Number(m[1]))).sort((a,b)=>a-b);assert.deepEqual(found,[...matches].sort((a,b)=>a-b));
  if(label==='five-mask compound'){const combined=rcpts.find(t=>t.includes('ORDERED_LEFT_FOLD_V1'));assert(combined);assert.match(combined,/INPUT_COUNT: 5/);assert.match(combined,/MATCHED_ROWS: 1/);const output=JSON.parse(/^PUBLISHED_MSK_FILENAME: (.+)$/m.exec(combined)[1]);assert.equal(await p.evaluate(n=>qaRead(n),output),'MSK\n1\n0\n');}
+ if(label==='compound sort')assert.equal(await p.evaluate(()=>qaRead('Sorted_Example.csv')),'Name,ID\nBeta,2\nAlpha,1\n');
  if(label==='compound CSV export')assert.equal(await p.evaluate(()=>qaRead('Selected.csv')),'ID,Name\n1,Alpha\n');
  for(const n of ['Example_A.csv','Example_B.csv'])assert.equal(await p.evaluate(n=>qaRead(n),n),fs.readFileSync(path.join(ex,n),'utf8'));assert.deepEqual(errors,[]);console.log('PASS',label,receipts+' Receipts, '+matches.length+' masks, exact match counts and original bytes preserved');
  }finally{await c.close()}}
