@@ -1,0 +1,91 @@
+name: Build 80 reproducible random sampling candidate acceptance
+on:
+  push:
+    branches: [preview/build80-random-sampling]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [sampling, navigation, csv, regression, documentation]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile pinned Rust 1.101.0 random sampling kernel
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal --target wasm32-unknown-unknown
+          rustup override set 1.101.0
+          bash release80-preview/compile-kernel.sh
+      - name: Verify frozen Production, exact runtime pins and acceptance contracts
+        run: |
+          set -euo pipefail
+          mkdir -p qa-results80-preview
+          git diff --exit-code 48b7b91f1f8eafea3074db926ba3374e1ccda463 HEAD -- app index.html candidate/cp042-build28 candidate/cp042-build75-combine-filter-masks candidate/cp042-build76-fingerprint-navigation candidate/cp042-build77-retire-filter-text candidate/cp042-build78-build-csv candidate/cp042-build79-full-source-csv
+          DS79_REQUIRE_KERNEL=1 DS80_REQUIRE_KERNEL=1 node release80-preview/verify-candidate.cjs | tee qa-results80-preview/pins.log
+          node release80-preview/contracts.cjs | tee qa-results80-preview/contracts.log
+          node release80-preview/kernel-contracts.cjs | tee qa-results80-preview/streaming-kernel.log
+      - name: Random sample kernel correctness (no time benchmark)
+        if: matrix.suite == 'sampling'
+        run: |
+          set -euo pipefail
+          DS80_REQUIRE_KERNEL=1 node release80-preview/sample-contracts.cjs | tee qa-results80-preview/sampling-kernel.log
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Direct Random sample editor
+        if: matrix.suite == 'sampling'
+        run: |
+          set -euo pipefail
+          node release80-preview/sample-browser.cjs 2>&1 | tee qa-results80-preview/sampling-browser.log
+      - name: Direct navigation and composition
+        if: matrix.suite == 'navigation'
+        run: |
+          set -euo pipefail
+          node release80-preview/comments-browser.cjs 2>&1 | tee qa-results80-preview/comments.log
+          node release80-preview/materialization-browser.cjs 2>&1 | tee qa-results80-preview/navigation.log
+          node release80-preview/combine-browser.cjs 2>&1 | tee qa-results80-preview/combine.log
+      - name: Direct Build CSV
+        if: matrix.suite == 'csv'
+        run: |
+          set -euo pipefail
+          node release80-preview/build-csv-browser.cjs 2>&1 | tee qa-results80-preview/build-csv.log
+          node release80-preview/wide-source-browser.cjs 2>&1 | tee qa-results80-preview/wide-source.log
+      - name: Filter and imported workflow regression
+        if: matrix.suite == 'regression'
+        run: |
+          set -euo pipefail
+          node release80-preview/filter-mask-browser.cjs 2>&1 | tee qa-results80-preview/filter-mask.log
+          node release80-preview/workflow-results-browser.cjs 2>&1 | tee qa-results80-preview/workflow.log
+      - name: Handbook integrity, exact clipboard and runnable examples
+        if: matrix.suite == 'documentation'
+        run: |
+          set -euo pipefail
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python release80-preview/verify-handbook.py | tee qa-results80-preview/handbook-integrity.log
+          node release80-preview/handbook-examples-browser.cjs 2>&1 | tee qa-results80-preview/handbook-browser.log
+      - name: Retain exact compiled candidate runtime
+        if: always() && matrix.suite == 'sampling'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build80-compiled-runtime
+          path: |
+            candidate/cp042-build80-random-sampling/index.html
+            candidate/cp042-build80-random-sampling/mask-ui.js
+          retention-days: 14
+      - name: Retain acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build80-preview-${{ matrix.suite }}-evidence
+          path: qa-results80-preview/
+          retention-days: 14
