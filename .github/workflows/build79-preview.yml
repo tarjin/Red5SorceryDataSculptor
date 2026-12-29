@@ -41,6 +41,7 @@ jobs:
         if: matrix.suite == 'navigation'
         run: |
           set -euo pipefail
+          node release79-preview/comments-browser.cjs 2>&1 | tee qa-results79-preview/comments.log
           node release79-preview/materialization-browser.cjs 2>&1 | tee qa-results79-preview/navigation.log
           node release79-preview/combine-browser.cjs 2>&1 | tee qa-results79-preview/combine.log
       - name: Direct Build CSV

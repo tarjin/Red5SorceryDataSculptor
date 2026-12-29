@@ -1059,7 +1059,7 @@ function ds72PaintResultRow(m,it,row){
       if(r?.kind==="order"){
         const section=document.createElement("div");
         section.className="section wo-section";
-        section.innerHTML='<div class="sectionhead"><h3>Master Work Order notes</h3></div><div class="sectionbody"><label class="field"><span>Configuration notes (optional)</span><textarea id="ds30-master-notes" class="wo-notes" maxlength="10000"></textarea></label></div>';
+        section.innerHTML='<div class="sectionhead"><h3>Master Work Order notes</h3></div><div class="sectionbody"><label class="field"><span>Configuration notes (optional)</span><textarea id="ds30-master-notes" class="wo-notes ds-work-order-comments" maxlength="10000" rows="4"></textarea></label></div>';
         el("content").append(section);
         const notes=el("ds30-master-notes");
         if(notes){notes.value=r.node.notes||"";notes.disabled=lock()||busy;notes.oninput=e=>{if(!lock()&&!busy){r.node.notes=e.target.value;refreshCurrentPreview();}};}
@@ -1686,6 +1686,14 @@ ds71FinalizeMaterialization=()=>{
     #ds71-editor [hidden]{display:none!important}
     #ds71-editor .ds71-filter{display:grid;gap:7px}
     #ds71-editor .ds71-error{color:#ffc2cb}
+    /* Shared Work Order comment standard. Legacy template IDs remain covered until their UI audits. */
+    label:has(>textarea:is(.ds-work-order-comments,#procNotes,#ds31Notes,#ds32Notes,#ds33Notes,#ds35Notes,#ds37Notes,#ds38Notes,#ds45Notes,#ds62Notes,#ds41Notes,#ds42-comments,#ds43-comments)){
+      display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;grid-column:1/-1
+    }
+    textarea:is(.ds-work-order-comments,#procNotes,#ds31Notes,#ds32Notes,#ds33Notes,#ds35Notes,#ds37Notes,#ds38Notes,#ds45Notes,#ds62Notes,#ds41Notes,#ds42-comments,#ds43-comments){
+      display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;line-height:1.5;padding:9px 10px;
+      height:calc(6em + 20px);min-height:calc(3em + 20px);max-height:none;resize:vertical
+    }
     /* Shared Work Order guidance treatment: lavender, not execution-status teal. */
     .ds71-usage-notes{min-width:0;padding:12px 14px;border:1px solid var(--line);border-color:color-mix(in srgb,var(--line) 68%,var(--purple) 32%);border-radius:8px;display:grid;gap:8px;overflow-wrap:anywhere;background:var(--raised);background:color-mix(in srgb,var(--raised) 95%,var(--purple) 5%)}
     .ds71-usage-notes h3,.ds71-usage-notes p{margin:0}
@@ -1777,7 +1785,7 @@ ds71FinalizeMaterialization=()=>{
         <p>Selected columns are stored independently so that subsequent analytical operations can access only the columns they need, reducing unnecessary data reads and memory requirements.</p>
         <p>All data rows and their original row identities are preserved. The source CSV remains unchanged. Materialization does not filter rows or transform values.</p>
       </section>
-      <label class="field"><span>Comments (optional)</span><textarea id="ds71-comments" maxlength="10000"${disabled(off)}>${esc(r.node.notes)}</textarea></label>
+      <label class="field"><span>Comments (optional)</span><textarea id="ds71-comments" class="ds-work-order-comments" maxlength="10000" rows="4"${disabled(off)}>${esc(r.node.notes)}</textarea></label>
       <div class="ds71-row"><span id="ds71-configuration" aria-live="polite"></span><span id="ds71-execution" class="small muted"></span></div>
       <div class="actions"><button type="button" id="ds71-view">View Workflow</button><button type="button" id="ds71-export">Export Workflow</button><button type="button" id="ds71-run" class="primary">Materialize Selected Columns</button></div>
       ${clockMarkup(s,'materialization')}${stageRows(s,'materialization')}<div class="small muted" role="status">${esc(s.materializationSummary||'')}</div>
@@ -1960,7 +1968,7 @@ ds72FinalizeFilterMask=()=>{
         <p>A filter mask does not delete rows, change column values or modify the original source. It remains associated with the Store and its original row identities.</p>
         <p id="ds72-mode-guidance">${esc(guidance)}</p>
       </section>
-      <label class="field"><span>Comments (optional)</span><textarea id="ds72-comments" maxlength="10000" rows="3"${disabled(off)}>${esc(r.node.notes||'')}</textarea></label>
+      <label class="field"><span>Comments (optional)</span><textarea id="ds72-comments" class="ds-work-order-comments" maxlength="10000" rows="4"${disabled(off)}>${esc(r.node.notes||'')}</textarea></label>
       <div class="ds72-row"><span id="ds72-configuration" aria-live="polite"></span><span id="ds72-execution" class="small muted"></span></div>
       <div class="actions"><button type="button" id="ds72-view">View Workflow</button><button type="button" id="ds72-export">Export Workflow</button><button type="button" class="primary" id="ds72-run">Create Filter Mask</button><button type="button" data-execution-console>View Execution Console</button></div>
       ${ds72DirectMarkup(d)}
@@ -2102,7 +2110,7 @@ ds75FinalizeCombineMasks=()=>{
         <p>AND requires both sides, OR at least one, XOR exactly one of the two sides, AND NOT the left side but not the right. NOT complements every bit, including prior invalid nonmatches.</p>
         <p>Creates one reusable governed MASK. No intermediate MASKs are saved; original rows, masks, and Store lineage are preserved.</p>
       </section>
-      <label class="field"><span>Comments (optional)</span><textarea id="ds72-comments" maxlength="10000" rows="3"${disabled(off)}>${esc(r.node.notes||'')}</textarea></label>
+      <label class="field"><span>Comments (optional)</span><textarea id="ds72-comments" class="ds-work-order-comments" maxlength="10000" rows="4"${disabled(off)}>${esc(r.node.notes||'')}</textarea></label>
       <div class="ds72-row"><span id="ds72-configuration" aria-live="polite"></span><span id="ds72-execution" class="small muted"></span></div>
       <div class="actions"><button type="button" id="ds72-view">View Workflow</button><button type="button" id="ds72-export">Export Workflow</button><button type="button" class="primary" id="ds72-run">Combine Filter Masks</button><button type="button" data-execution-console>View Execution Console</button></div>
       ${ds72DirectMarkup(d)}
@@ -2226,7 +2234,7 @@ ds78FinalizeBuildCsv=()=>{
       <label class="field"><span>Select Filter Mask</span><select id="ds78-mask"${disabled(off||!map||!(d.filtered||d.fullSource))}>${option('','Choose compatible mask…',d.mask)+masks.map(row=>option(row[7],row[6],d.mask)).join('')}</select></label>
       <label class="field"><span>Output CSV Filename</span><input id="ds78-output" maxlength="200" placeholder="Result.csv" value="${esc(p.output)}"${disabled(off)}></label>
       <section class="ds71-usage-notes"><h3>Usage Notes</h3><p>Choose 1–32 materialized columns (aliases in selected order), or all original source columns (original headers and order) with one required mask. Source CSV unchanged since materialization is the analyst’s responsibility.</p><p>Use Combine Filter Masks first for multiple conditions. Creates a new verified UTF-8 CSV in the active Suitcase without changing the source, Store or masks. An existing filename is never overwritten.</p></section>
-      <label class="field"><span>Comments (optional)</span><textarea id="ds78-comments" maxlength="10000" rows="3"${disabled(off)}>${esc(r.node.notes||'')}</textarea></label>
+      <label class="field"><span>Comments (optional)</span><textarea id="ds78-comments" class="ds-work-order-comments" maxlength="10000" rows="4"${disabled(off)}>${esc(r.node.notes||'')}</textarea></label>
       <div class="ds72-row"><span id="ds78-configuration" aria-live="polite"></span><span id="ds78-execution" class="small muted"></span></div>
       <div class="actions"><button type="button" id="ds78-view">View Workflow</button><button type="button" id="ds78-export">Export Workflow</button><button type="button" class="primary" id="ds78-run">Build CSV</button><button type="button" data-execution-console>View Execution Console</button></div>
       ${ds72DirectMarkup(d)}
