@@ -30,7 +30,10 @@ const server=http.createServer((req,res)=>{
   await page.locator("#cp040Purpose").fill("Build 85 governed sorting acceptance");await page.locator("#ds47Certifier").fill("Analyst001");await page.locator("#cp040File").setInputFiles(path.join(root,candidate,"docs/HOW-TO-EXAMPLES.zip"));
   await page.waitForFunction(()=>document.getElementById("cp040ZipName")?.textContent.includes("pending copy"),{},{timeout:60000});
   await page.locator("#cp040Certify").click();
-  await page.waitForFunction(()=>!document.querySelector('[data-ds46-feature="select"]').disabled,{},{timeout:60000});
+  try{
+   await page.waitForFunction(()=>!document.querySelector('[data-ds46-feature="select"]').disabled||document.getElementById("cp040Context")?.innerText.includes("Certification did not complete"),{},{timeout:15000});
+   assert(!await page.locator('[data-ds46-feature="select"]').isDisabled(),"Certification did not unlock Work Orders");
+  }catch(e){console.error("CERTIFICATION DIAGNOSTICS:",(await page.locator("#cp040Context").innerText()).slice(0,5000),await page.evaluate(()=>qaFiles()));console.error("PAGE TEXT:",(await page.locator("body").innerText()).slice(0,4000));await page.screenshot({path:path.join(root,".build85-test","certification-failure.png")});throw e}
   const certFiles=await page.evaluate(()=>qaFiles());assert.equal(certFiles.filter(n=>n.startsWith("__DS__CERT__")).length,1);assert(!certFiles.some(n=>n.startsWith("__DS85_ACCESS_PROBE__")));console.log("PASS fresh Format 5 certification and probe cleanup");
   const group=page.locator("#ds69-filtering-group");if(!await page.locator("#ds65-feature-explorer").evaluate(x=>x.open))await page.locator("#ds65-features-nav").click();if(!await group.evaluate(x=>x.open))await group.locator(":scope > summary").click();
   assert.deepEqual(await group.locator(":scope > button").allTextContents(),["Select Source and Materialize Columns","Sort & Build CSV","Create Filter Mask","Combine Filter Masks","Filter & Build CSV"]);
