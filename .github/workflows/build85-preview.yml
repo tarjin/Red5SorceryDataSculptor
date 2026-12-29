@@ -28,9 +28,14 @@ jobs:
           if [ ! -f staging85/tests/frozen-format5/fixture-manifest.json ]; then
             mv staging85/tests/frozen-format5/*/* staging85/tests/frozen-format5/
           fi
+          mkdir -p staging85/tests/cross-edition-fixtures
+          base64 -d release85-preview/cross-edition-fixtures.zip.b64 > /tmp/cross-edition.zip
+          echo "3f28c39292a9947cf04618c5ff2e31d13dbdec596e7a5fd0b97a293e92d433ed  /tmp/cross-edition.zip" | sha256sum -c -
+          unzip -q /tmp/cross-edition.zip -d staging85/tests/cross-edition-fixtures
           cd staging85
           node tests/format5-golden.cjs
           node tests/receipt85.cjs
+          node tests/adapter85.cjs
           node tests/compose-runtime.cjs /tmp/composed85.html
       - name: Install pinned Chromium
         run: |
@@ -38,6 +43,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Browser acceptance — Format 5 certification and governed workflows
         run: node staging85/tests/browser85.cjs
+      - name: Browser acceptance — historical and native Suitcase roundtrip
+        run: node staging85/tests/cross-edition85.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -97,12 +97,22 @@ const cells=(a,keys)=>a.length?a.map(v=>"<tr>"+keys.map(k=>"<td>"+esc(scalar(v[k
 const observation=o=>o.status+": "+(o.status==="REPORTED"?scalar(o.value):o.reason);
 function platformDisplay(e){const hint=e.platformVersion.value;return e.platform.status==="REPORTED"&&e.platform.value==="Windows"&&e.platformVersion.status==="REPORTED"&&/^[0-9]+(?:\.[0-9]+)*$/.test(hint)&&Number(hint.split(".")[0])>=13?"Windows 11 or later (browser-reported version hint; not independently verified)":observation(e.platform)}
 function environmentRows(e){return [["Environment schema",scalar(e.version)],["Observed UTC",e.observedUtc],["Observation source",e.observationSource],["Platform display",platformDisplay(e)],...RULES.environmentFields.map(([k,l])=>[l,observation(e[k])])]}
+function buildDetailsValues(b){return {BUILD_ROWS:rows([...RULES.buildFields.map(([k,l])=>[l,b[k]]),["Source revision kind",b.sourceRevision.kind],["Source revision",b.sourceRevision.value]]),
+ PROVENANCE_ROWS:cells(b.additionalProvenance,RULES.provenanceColumns),KERNEL_ROWS:cells(b.retainedKernels,RULES.kernelColumns),DEPENDENCY_ROWS:cells(b.dependencies,RULES.dependencyColumns)}} 
+function renderBuildDetails(b){
+ validateBuild(b);
+ // Reuse the exact Build Details section and stylesheet of the frozen Certificate, without manufacturing certification metadata.
+ const begin=TEMPLATE.indexOf('<section>\n<h2>Data Sculptor Build Details</h2>'),end=TEMPLATE.indexOf('</section>',begin);
+ if(begin<0||end<0)fail("Build Details section unavailable");
+ const data=buildDetailsValues(b),section=TEMPLATE.slice(begin,end+10).replace(/\{\{([A-Z_]+)\}\}/g,(_,k)=>own(data,k)?data[k]:fail("Unknown Build Details token "+k));
+ const head=TEMPLATE.slice(0,TEMPLATE.indexOf('<body>')).replace('Red5Sorcery Data Sculptor — Suitcase Certificate','Data Sculptor Build Details');
+ return head+'<body>\n<header><h1>Data Sculptor Build Details</h1><p>Current edition and build provenance</p></header>\n<main>\n'+section+'\n</main>\n</body>\n</html>\n';
+}
 function render(m){
  validate(m);const e=m.environment,b=m.buildDetails,z=m.zip;
  const v={SUITCASE:esc(m.suitcaseName),CERT_NAME:esc(m.certificateName),CERT_UTC:esc(m.certificationUtc),UUID:esc(m.uuid),TEST:esc(m.test),RESULT:esc(m.result),CERTIFIER:esc(m.certifierId),PROJECT:esc(scalar(m.projectId)),PURPOSE:esc(m.purpose),
  ZIP_ROWS:rows(z?[["Status","Referenced"],["Filename",z.name],["Original filename",z.originalName],["Bytes",z.size],["SHA-256",z.sha]]:[["Status","Not supplied"]]),
- ENV_ROWS:rows(environmentRows(e)),BUILD_ROWS:rows([...RULES.buildFields.map(([k,l])=>[l,b[k]]),["Source revision kind",b.sourceRevision.kind],["Source revision",b.sourceRevision.value]]),
- PROVENANCE_ROWS:cells(b.additionalProvenance,RULES.provenanceColumns),KERNEL_ROWS:cells(b.retainedKernels,RULES.kernelColumns),DEPENDENCY_ROWS:cells(b.dependencies,RULES.dependencyColumns),METADATA:esc(jcs(m))};
+ ENV_ROWS:rows(environmentRows(e)),...buildDetailsValues(b),METADATA:esc(jcs(m))};
  const s=TEMPLATE.replace(/\{\{([A-Z_]+)\}\}/g,(_,k)=>own(v,k)?v[k]:fail("Unknown token "+k));if(encoder.encode(s).length>MAX_HTML)fail("HTML byte bound");return s;
 }
 function extract(text){
@@ -132,5 +142,5 @@ async function verify(name,bytes,linked,readZip){
  return out;
 }
 function projection(b){validateBuild(b);return {schemaVersion:1,build:b.build,generatedUtc:b.generatedUtc,sourceRevision:(b.sourceRevision.kind==="BUILD_INPUTS_SHA256"?"sha256:":"")+b.sourceRevision.value,architecture:b.architecture,rust:b.rust,target:b.target,...(b.retainedKernels.length===1&&b.retainedKernels[0].compilerVersion!==null?{retainedKernel:b.retainedKernels[0]}:{}),dependencies:b.dependencies}}
-return Object.freeze({strict,jcs,validate,validateEnvironment,validateBuild,certifierId,projectId,render,extract,structure,verify,sha256,projection,environmentRows,MAX_HTML,safeComponent});
+return Object.freeze({strict,jcs,validate,validateEnvironment,validateBuild,certifierId,projectId,render,renderBuildDetails,extract,structure,verify,sha256,projection,environmentRows,MAX_HTML,safeComponent});
 });
