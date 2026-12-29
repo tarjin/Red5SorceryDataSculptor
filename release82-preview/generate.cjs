@@ -24,19 +24,23 @@ const corePatches=[
     }
     if(d.buildCsv){`]
 ];
+const direct=read("release82-preview/sort-direct-ui.js");
 const uiPatches=[
+ ['let ds71FinalizeMaterialization=()=>{},','let ds82FinalizeSort=()=>{};\nlet ds71FinalizeMaterialization=()=>{},'],
+ ['  update();\n}\nds30Install();',direct+'\n  update();\n}\nds30Install();'],
  ['node.ds33={map:live.map.name,chosen:live.selected.map(x=>x[7]),expr:ds33Core.format(j.expression),output:j.output,mat:null,fullSource:!!j.fullSource};continue;',
   'node.ds33={map:live.map.name,chosen:live.selected.map(x=>x[7]),expr:ds33Core.format(j.expression),output:j.output,mat:null,fullSource:!!j.fullSource,...(j.sortKeys?{sortKeys:live.sortKeys.map(k=>({...k}))}:{})};continue;'],
  ["const routeView='DS78 Direct Build CSV',featureName='Build CSV';","const routeView='DS78 Direct Build CSV',featureName='Filter & Build CSV';"],
  ["$('crumb').textContent='Data Preparation (CSV) / Build CSV';","$('crumb').textContent='Data Preparation (CSV) / Filter & Build CSV';"],
- ['id="ds78-run">Build CSV</button>','id="ds78-run">Filter & Build CSV</button>']
+ ['id="ds78-run">Build CSV</button>','id="ds78-run">Filter & Build CSV</button>'],
+ ['const commands=new Set(["FILE",','const commands=new Set(["SORT","TEXT","ASC","DESC","FILE",']
 ];
 let core=read("app/build80/workflow-core.js"),ui=read("app/build80/workflow-ui.js");for(const [a,b] of corePatches)core=exact(core,a,b);for(const [a,b] of uiPatches)ui=exact(ui,a,b);
 new vm.Script(core);new vm.Script(ui);
 const worker=read("release82-preview/sort-core.js")+"\n"+read("release82-preview/sort-worker.js");
 const overlay=read("release82-preview/sort-core.js")+"\nconst DS82_WORKER_SOURCE="+JSON.stringify(worker)+";\n"+read("release82-preview/sort-ui.js");
 new vm.Script(overlay);
-const anchor=' const end=runtime.lastIndexOf("})();");',insertion='\n // Build 82: preserve all frozen Build 81 inputs; extend only the governed output route.\n for(const [a,b] of '+safe(corePatches)+')core=exact(core,a,b);\n for(const [a,b] of '+safe(uiPatches)+')ui=exact(ui,a,b);\n importRuntime=importRuntime+"\\n"+'+safe(overlay)+';\n';
+const anchor=' const end=runtime.lastIndexOf("})();");',insertion='\n // Build 82: preserve all frozen Build 81 inputs; extend only the governed output route.\n for(const [a,b] of '+safe(corePatches)+')core=exact(core,a,b);\n for(const [a,b] of '+safe(uiPatches)+')ui=exact(ui,a,b);\n storyCore=exact(storyCore,"OPERATION|POLICY|SOURCE_|INPUT_|OUTPUT_|PUBLISHED_|COLUMN|MASKS|FILTER_|PHYSICAL_|RID_|BASE_MAP|SUCCESSOR_MAP|PROGRAM_SHA|DICTIONARY","OPERATION|POLICY|SOURCE_|INPUT_|OUTPUT_|PUBLISHED_|COLUMN|MASKS|FILTER_|PHYSICAL_|RID_|BASE_MAP|SUCCESSOR_MAP|PROGRAM_SHA|DICTIONARY|SORT_KEY_|TIE_BREAKER|ORIGINAL_SOURCE_");\n importRuntime=importRuntime+"\\n"+'+safe(overlay)+';\n';
 launcher=exact(launcher,anchor,insertion+anchor);
 launcher=exact(launcher,"ds73FinalizeNavigation();}\\n","ds73FinalizeNavigation();ds82FinalizeSort();}\\n");
 // No changes to legacy route IDs or the language verb BUILD CSV.
