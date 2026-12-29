@@ -9,16 +9,16 @@
   "full_feature_pages": 45,
   "language_revision": "2026-12-28 h17",
   "language_sha256": {
-    "source_sha256": "6274dc6305898a333b5e94790f4795569ef26566cb6700b9b088bd5a649941f2",
-    "page_sha256": "f0e8c174245219687a5c72c677790339c5e840848d245db0536302c801350573",
-    "pdf_sha256": "311d32df3b5daaeb2f0dc70e52559a58a81c77d36a196031879dad9ef292aa40"
+    "source_sha256": "f371e8dc82acac88b638bd755011c4ef8c9333996eab026f7d899dae8d5fda6e",
+    "page_sha256": "16095f9e00927e1339f37370de8df777b5affa0afab5455a4a947f6689240d85",
+    "pdf_sha256": "610d1c649daeea6b1d5ef713b3d828650e81c2a2de3dbd2d7e9bc9f94b882d42"
   },
   "sha256": {
-    "DATA-SCULPTOR-HANDBOOK.md": "6274dc6305898a333b5e94790f4795569ef26566cb6700b9b088bd5a649941f2",
-    "DATA-SCULPTOR-HANDBOOK.pdf": "311d32df3b5daaeb2f0dc70e52559a58a81c77d36a196031879dad9ef292aa40",
-    "USER-DOCUMENTATION.md": "6274dc6305898a333b5e94790f4795569ef26566cb6700b9b088bd5a649941f2",
-    "USER-DOCUMENTATION.pdf": "311d32df3b5daaeb2f0dc70e52559a58a81c77d36a196031879dad9ef292aa40",
-    "index.html": "253df6bcd174a10d545ff3477d8c8bcdaf6be7bfbd5151c194a0ada2fb25df91",
+    "DATA-SCULPTOR-HANDBOOK.md": "f371e8dc82acac88b638bd755011c4ef8c9333996eab026f7d899dae8d5fda6e",
+    "DATA-SCULPTOR-HANDBOOK.pdf": "610d1c649daeea6b1d5ef713b3d828650e81c2a2de3dbd2d7e9bc9f94b882d42",
+    "USER-DOCUMENTATION.md": "f371e8dc82acac88b638bd755011c4ef8c9333996eab026f7d899dae8d5fda6e",
+    "USER-DOCUMENTATION.pdf": "610d1c649daeea6b1d5ef713b3d828650e81c2a2de3dbd2d7e9bc9f94b882d42",
+    "index.html": "01afc94e075d0a2a26cba6c480a9fa5bddc27a59f00c1e1e80c14c73d300f04d",
     "page.template.html": "fce5096ffff7df46b6f0817220fd4c2dd2258e33fd7dd1b571b2b6c802f006fb",
     "features.tsv": "d10a927436871ccc051799d0eee1939f8aa98a6c311fc63a1489a5cc6349b03f",
     "how-to.tsv": "5c4cc096ade46bb879c48aa532322a0d0fb0e88ab736c21f80bf7cd028a80e4e",

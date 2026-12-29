@@ -14,6 +14,9 @@ assert manifest['revision']=='2026-12-28 h17'
 assert b'h17-candidate' not in source and b'Build 77 remains Production' not in source
 assert b'Comments spans the available editor width' in source and b'no fingerprint is required or computed' in source
 assert b'16,384 original columns' in (docs/'features.tsv').read_bytes()
+assert b'Combine Filter Masks and Build CSV.' in source
+for stale in [b'candidate pending acceptance',b'candidate Rust/WASM',b'Combine Filter Masks only.',b'parser/serializer-validated against Build 77']:
+    assert stale not in source,stale
 assert (docs/'USER-DOCUMENTATION.md').read_bytes()==(app/'DS-WORKFLOW-LANGUAGE-REFERENCE.md').read_bytes()==source
 assert (docs/'USER-DOCUMENTATION.pdf').read_bytes()==(app/'ai/DS-WORKFLOW-LANGUAGE-REFERENCE.pdf').read_bytes()==pdf
 ai=(app/'ai/index.html').read_text()
