@@ -6,6 +6,9 @@ function ds85PatchHtml(html,core,adapter,manifest){
  exact('snapshot.build+"_Details.html"','DS85_BUILD.build+"_Details.html"');
  exact('current:snapshot,validate,section,html,attach','current:DS85_BUILD,validate,section,html,attach');
  exact('cp040CerHtml=function(name,utc,uuid,ctx){return ctx?.certifierId&&ctx.suitcaseName!==undefined?formattedCer(name,utc,uuid,{...ctx,buildDetails:DS81BuildDetails.current},4):legacyCer(name,utc,uuid,ctx);};','cp040CerHtml=function(name,utc,uuid,ctx){return DS85.render(ds85Metadata(name,utc,uuid,ctx));};');
+ // Original parser's canonical readback must call the retained renderer, not the new issuer.
+ exact("function cp040ParseCertificate(name,text){","const ds85HistoricalRenderer=cp040CerHtml;\nfunction cp040ParseCertificate(name,text){");
+ exact("if(text!==cp040CerHtml(name,id.utc,id.uuid,ctx))","if(text!==ds85HistoricalRenderer(name,id.utc,id.uuid,ctx))");
  exact("cp040ParseCertificate=function(name,text){","cp040ParseCertificate=function(name,text){\n const format5=ds85Dispatch(name,text);if(format5)return format5;");
  exact("function snapshotJson(snapshot) {","function snapshotJson(snapshot) {\n if(snapshot?.version===2){DS85.validateEnvironment(snapshot,snapshot.observationSource===\"NATIVE_OS\"?\"DS-CLI\":\"DS-Web\");return DS85.jcs(snapshot)}");
  exact("function certificateFields(id,snapshot,project) {","function certificateFields(id,snapshot,project) {\n if(snapshot?.version===2)return {certifierId:DS85.certifierId(id),environment:JSON.parse(snapshotJson(snapshot)),projectId:DS85.projectId(project)};");
