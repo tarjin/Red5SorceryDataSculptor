@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
+const base='fe40d0287dda50a663bcad15ca6e05be97822486';
+const old=(p)=>execFileSync('git',['show',base+':'+p]);
+const launcher=fs.readFileSync('app/index.html','utf8'),before=old('app/index.html').toString(),a='"Both editions \\u00b7 Perpetual licence"',b='"Introductory price \\u00b7 Both editions \\u00b7 Perpetual licence"';
+assert.equal(before.split(a).length,2);assert.equal(launcher,before.replace(a,b));new vm.Script(launcher.match(/<script>([\s\S]*)<\/script>/)[1]);
+assert.deepEqual(fs.readFileSync('app/build83/build-manifest.json'),old('app/build83/build-manifest.json'));
+const sha=crypto.createHash('sha256').update(launcher).digest('hex');assert(fs.readFileSync('app/SHA256SUMS.txt','utf8').includes(sha+'  index.html'));
+for(const f of ['index.html','investors/index.html'])assert(fs.readFileSync(f,'utf8').includes('C$100 CAD <small>introductory price · both editions</small>'));
+const d=fs.readFileSync('app/docs/DATA-SCULPTOR-HANDBOOK.md','utf8');assert(d.includes('Handbook revision: 2026-12-29 h24.')&&d.includes('C$100 CAD · Introductory price · Both editions · Perpetual licence.'));
+for(const f of fs.readdirSync('app/docs/examples').filter(x=>x.endsWith('.dsworkflow')||x.endsWith('.csv')))assert.deepEqual(fs.readFileSync('app/docs/examples/'+f),old('app/docs/examples/'+f));
+const changed=execFileSync('git',['diff','--name-only',base],{encoding:'utf8'}).trim().split('\n');const fixed=new Set(['README.md','index.html','investors/index.html','app/index.html','app/README.md','app/SHA256SUMS.txt','app/DS-WORKFLOW-LANGUAGE-REFERENCE.md','.github/workflows/build83-introductory-price.yml']);assert.deepEqual(changed.filter(p=>!fixed.has(p)&&!p.startsWith('app/docs/')&&!p.startsWith('app/ai/')&&!p.startsWith('release83-introductory-price/')),[]);
+console.log('PASS exact single-string launcher delta, original build provenance, unchanged analytical assets and examples, synchronized price copy and integrity hash');

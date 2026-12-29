@@ -1,0 +1,36 @@
+name: Build 83 introductory-price copy acceptance
+on:
+  push:
+    branches: [release/build83-introductory-price]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact price qualifier delta and synchronized Handbook
+        run: |
+          node release83-introductory-price/verify.cjs
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python app/docs/verify-handbook.py
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Browser dialog, certified Suitcase and AI clipboard acceptance
+        run: node release83-introductory-price/browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build83-introductory-price-evidence
+          path: .build83-test/
+          include-hidden-files: true
+          if-no-files-found: ignore

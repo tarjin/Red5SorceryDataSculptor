@@ -1,4 +1,4 @@
-Build 83 Production / Handbook h23 — qualified materialization, condition and random sample masks, mask composition and CSV output examples
+Build 83 Production / Handbook h24 — qualified materialization, condition and random sample masks, mask composition and CSV output examples
 The Statistics Canada example expects the user's authentic file 35100178.csv with verified
 positions 1 REF_DATE, 2 GEO and 12 VALUE. The 29,014,718-row research file is not included.
 Example_A.csv and Example_B.csv are small ORIGINAL synthetic teaching fixtures, not Statistics Canada data.

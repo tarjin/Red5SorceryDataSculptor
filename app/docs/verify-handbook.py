@@ -10,7 +10,7 @@ docs=app/'docs'
 manifest=json.loads((docs/'manifest.json').read_text())
 source=(docs/'DATA-SCULPTOR-HANDBOOK.md').read_bytes()
 pdf=(docs/'DATA-SCULPTOR-HANDBOOK.pdf').read_bytes()
-assert manifest['revision']=='2026-12-29 h23'
+assert manifest['revision']=='2026-12-29 h24'
 assert b'h18-candidate' not in source and b'Build 80 candidate' not in source and b'Build 79 remains Production' not in source
 assert b'Data Sculptor Build Details' in source and b'format 4' in source and b'83-production' in source
 assert b'Data Sculptor Build Details' in (docs/'features/personal-certification.html').read_bytes()
@@ -36,6 +36,7 @@ assert next(r for r in features if r['id']=='sort')['status']=='Supported'
 assert next(r for r in tasks if r['id']=='sort-rows')['status']=='Supported'
 assert not (docs/'features/filter-text.html').exists()
 assert b'designed primarily for autonomous AI agents' in source and b'Humans can also use DS-CLI directly' in source
+assert b'Introductory price' in source and b'introductory price' in source
 assert b'Filter as Text has been retired' in source
 assert b'do not author or execute the former FILTER AS TEXT operation' in source
 assert b'feature-filter-text' not in source

@@ -20,10 +20,10 @@ try{
  const retired=await doc.request.get(url+'/app/docs/features/filter-text.html');assert.equal(retired.status(),404);
  await doc.goto(url+'/app/docs/features/personal-certification.html');assert.match(await doc.locator('article').innerText(),/Data Sculptor Build Details/);
  await doc.goto(url+'/app/docs/features/sort.html');assert.equal(await doc.locator('h1').innerText(),'Sort & Build CSV');assert.equal(await doc.locator('.status').innerText(),'Supported');assert.match(await doc.locator('article').innerText(),/DS_SORT_TEXT_V1/);
- await doc.goto(url+'/app/ai/');assert.match(await doc.locator('.subtle').innerText(),/h23 · Build 83 Production/);
+ await doc.goto(url+'/app/ai/');assert.match(await doc.locator('.subtle').innerText(),/h24 · Build 83 Production/);
  await doc.locator('#copy-doc').click();await doc.waitForFunction(()=>document.getElementById('copy-status').textContent.length>0);
  assert.equal(await doc.evaluate(()=>navigator.clipboard.readText()),fs.readFileSync(path.join(root,'app/docs/DATA-SCULPTOR-HANDBOOK.md'),'utf8'));
- await docs.close();console.log('PASS: Handbook, qualified feature page, AI clipboard h23 exact source');
+ await docs.close();console.log('PASS: Handbook, qualified feature page, AI clipboard h24 exact source');
  for(const [label,runs,cols,receipts,matches] of [
   ['single',[[names[0]]],2,1,[]],
   ['multiple files',[names.slice(0,2)],4,2,[]],
