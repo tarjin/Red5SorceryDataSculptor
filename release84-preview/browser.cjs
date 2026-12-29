@@ -24,7 +24,9 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.evaluate(()=>DS81BuildDetails.current.sourceRevision),manifest.sourceRevision);
   const nav=page.locator('[data-ds46-feature="sortbuildcsv"]');assert(await nav.isDisabled());
   await page.evaluate(s=>qaPut("Wide.csv",s),source);await page.locator("#chooseSuitcase").click();
-  await page.locator("#cp040Purpose").fill("Build 84 governed sorting acceptance");await page.locator("#ds47Certifier").fill("Analyst001");await page.locator("#cp040Certify").click();
+  await page.locator("#cp040Purpose").fill("Build 84 governed sorting acceptance");await page.locator("#ds47Certifier").fill("Analyst001");await page.locator("#cp040File").setInputFiles(path.join(root,candidate,"docs/HOW-TO-EXAMPLES.zip"));
+  await page.waitForFunction(()=>document.getElementById("cp040ZipName")?.textContent.includes("pending copy"),{},{timeout:60000});
+  await page.locator("#cp040Certify").click();
   await page.waitForFunction(()=>!document.querySelector('[data-ds46-feature="select"]').disabled,{},{timeout:60000});
   const group=page.locator("#ds69-filtering-group");if(!await page.locator("#ds65-feature-explorer").evaluate(x=>x.open))await page.locator("#ds65-features-nav").click();if(!await group.evaluate(x=>x.open))await group.locator(":scope > summary").click();
   assert.deepEqual(await group.locator(":scope > button").allTextContents(),["Select Source and Materialize Columns","Sort & Build CSV","Create Filter Mask","Combine Filter Masks","Filter & Build CSV"]);
@@ -41,7 +43,12 @@ const server=http.createServer((req,res)=>{
     assert.match(wf,/^DS-WORKFLOW 1\.0;/);assert(wf.includes("WORKFLOW RUN ID '"+id+"'"));
     assert(rc.includes("WORKFLOW_RUN_ID: "+JSON.stringify(id)));assert(rc.includes("WORKFLOW_FILENAME: "+JSON.stringify(name)));
     assert(rc.includes("WORKFLOW_SHA256: "+JSON.stringify(hash)));assert(rc.includes("WORK_ORDER_POSITION: "+position));
-    assert(wf.includes("CERTIFICATE FILE")&&wf.includes("BUILD DETAILS"));return wf;
+    assert(wf.includes("CERTIFICATE FILE")&&wf.includes("BUILD DETAILS"));
+    const z=wf.match(/SUPPORTING ZIP FILE '([^']+)' BYTES (\d+) SHA256 '([a-f0-9]{64})';/);
+    assert(z,"Expected optional governed ZIP reference");
+    const actual=fs.readFileSync(path.join(root,candidate,"docs/HOW-TO-EXAMPLES.zip"));
+    assert.equal(Number(z[2]),actual.length);assert.equal(z[3],createHash("sha256").update(actual).digest("hex"));
+    assert(!wf.includes("BASE64"));return wf;
   }
   const base=await page.evaluate(()=>qaFiles());
   const first=base.filter(n=>workflowFile.test(n));assert.equal(first.length,1);await verifyLink(first[0],base.find(n=>n.startsWith("__DS__RCPT__")),1);
@@ -61,7 +68,7 @@ const server=http.createServer((req,res)=>{
   await page.locator("#ds82-run").click();await page.waitForFunction(()=>document.getElementById("ds82-summary")?.textContent.includes("Executed ·"),{},{timeout:120000}).catch(async e=>{console.error("Sort status:",await page.locator("#ds82-status").innerText());throw e});
   const names=await page.evaluate(()=>qaFiles());assert(names.includes("Sorted.csv"));assert.equal(await page.evaluate(()=>qaRead("Sorted.csv")),expected);assert.equal(await page.evaluate(()=>qaRead("Wide.csv")),source.slice(1));
   assert.deepEqual(await page.evaluate(()=>qaScratch()),[]);assert.deepEqual(await page.evaluate(ns=>Promise.all(ns.map(qaRead)),base.filter(n=>/^__DS__(SRID|COLM|SMAP)__/.test(n))),retained);
-  const additions=names.filter(n=>!base.includes(n));const second=additions.filter(n=>workflowFile.test(n));assert.equal(second.length,1);await verifyLink(second[0],additions.find(n=>n.startsWith("__DS__RCPT__")),1);console.log("Sort additions:",additions);const w=additions.find(n=>n.startsWith("__DS__WORK__")),r=additions.find(n=>n.startsWith("__DS__RCPT__"));assert(w&&r);const ordinary=additions.filter(n=>![w,r,"Sorted.csv"].includes(n));for(const n of ordinary){assert.match(n,/^__DS__SMAP__/,"Only ordinary Work Order registry evidence may be added");assert.match(await page.evaluate(n=>qaRead(n),n),/wko_status,wko_alias,wko_filename/i,"Sort must not create a new Store map");}assert(ordinary.length<=1);assert.match(await page.evaluate(n=>qaRead(n),w),/SORT AND BUILD CSV/);const receipt=await page.evaluate(n=>qaRead(n),r);assert.match(receipt,/OPERATION: SORT AND BUILD CSV/);assert.match(receipt,/RESULT: SUCCESS/);assert.match(receipt,/ORIGINAL_SOURCE_WIDTH: 500/);assert.match(receipt,/ROWS_EXPORTED: 6/);assert.match(receipt,/PERSISTENT_SORT_INDEX_FILES: 0/);
+  const additions=names.filter(n=>!base.includes(n));const second=additions.filter(n=>workflowFile.test(n));assert.equal(second.length,1);await verifyLink(second[0],additions.find(n=>n.startsWith("__DS__RCPT__")),1);console.log("Sort additions:",additions);const w=additions.find(n=>n.startsWith("__DS__WORK__")),r=additions.find(n=>n.startsWith("__DS__RCPT__"));assert(w&&r);const ordinary=additions.filter(n=>![w,r,"Sorted.csv",second[0]].includes(n));for(const n of ordinary){assert.match(n,/^__DS__SMAP__/,"Only ordinary Work Order registry evidence may be added");assert.match(await page.evaluate(n=>qaRead(n),n),/wko_status,wko_alias,wko_filename/i,"Sort must not create a new Store map");}assert(ordinary.length<=1);assert.match(await page.evaluate(n=>qaRead(n),w),/SORT AND BUILD CSV/);const receipt=await page.evaluate(n=>qaRead(n),r);assert.match(receipt,/OPERATION: SORT AND BUILD CSV/);assert.match(receipt,/RESULT: SUCCESS/);assert.match(receipt,/ORIGINAL_SOURCE_WIDTH: 500/);assert.match(receipt,/ROWS_EXPORTED: 6/);assert.match(receipt,/PERSISTENT_SORT_INDEX_FILES: 0/);
   await page.locator("#ds82-preview").click();await page.locator("#ds82-viewer").waitFor();assert.equal(await page.locator("#ds82-text").textContent(),expected);await page.locator("#ds82-close").click();
   console.log("PASS certified browser materialization of three out of 500 columns; stable full-width sort, exact bytes, one SRID, Work Order/Receipt and temporary disk cleanup, preview and workflow export");
   // Existing production workflow importer must recognise and run the sort order.
@@ -83,6 +90,22 @@ const server=http.createServer((req,res)=>{
   const replayed=await page.evaluate(()=>qaFiles()),fourth=replayed.filter(n=>!after.includes(n)&&workflowFile.test(n));assert.equal(fourth.length,1);assert.notEqual(fourth[0],third[0]);await verifyLink(fourth[0],replayed.find(n=>!after.includes(n)&&n.startsWith("__DS__RCPT__")),1);
   assert.equal(await page.evaluate(n=>qaRead(n),third[0]),saved);
   console.log("PASS executed snapshot imported as a fresh workflow; original bytes preserved");
+  await page.locator("#ds30-unload").click();
+  await page.evaluate(async fixtures=>{for(const [n,t] of fixtures)await qaPut(n,t)},["Example_A.csv","Example_B.csv"].map(n=>[n,fs.readFileSync(path.join(root,candidate,"docs/examples",n),"utf8")]));
+  const compound=path.join(root,candidate,"docs/examples/03-Compound-Materialization.dsworkflow");
+  const preCompound=await page.evaluate(()=>qaFiles());
+  await page.locator("#ds30-file").setInputFiles(compound);
+  await page.waitForFunction(()=>!document.getElementById("ds30-run").disabled,{},{timeout:90000});
+  const imported=await page.evaluate(()=>qaFiles());assert.deepEqual(imported,preCompound,"Import must not write artifacts");
+  await page.locator("#ds30-run").click();
+  await page.waitForFunction(()=>["Completed","Failed"].includes(document.getElementById("ds69-monitor-state")?.textContent),{},{timeout:120000});
+  assert.equal(await page.locator("#ds69-monitor-state").textContent(),"Completed",await page.locator("#ds69-monitor-error").textContent());
+  const postCompound=await page.evaluate(()=>qaFiles()),delta=postCompound.filter(n=>!preCompound.includes(n));
+  const compoundFiles=delta.filter(n=>workflowFile.test(n)),receipts=delta.filter(n=>n.startsWith("__DS__RCPT__"));
+  assert.equal(compoundFiles.length,1);assert.equal(receipts.length,2);
+  const positions=[];
+  for(const r of receipts){const t=await page.evaluate(n=>qaRead(n),r);const p=Number(t.match(/WORK_ORDER_POSITION: (\d+)/)?.[1]);positions.push(p);await verifyLink(compoundFiles[0],r,p);}
+  assert.deepEqual(positions.sort(),[1,2]);console.log("PASS compound workflow: one snapshot, two receipts, distinct one-based positions, ZIP metadata without base64");
   assert.deepEqual(errors,[]);console.log("PASS exported workflow replay, collision versioning, exact output, no additional SRID or scratch, Build 84 manifest and navigation verified");
   await context.close();
  }finally{if(browser)await browser.close();server.close()}

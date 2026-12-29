@@ -36,7 +36,7 @@ s=s.replace('Build 83 is a menu-only Production release derived from Build 82.',
 p.write_text(s)
 for path in [dest/'ai-page.template.html',docs/'page.template.html',dest/'how-it-works/index.html']:
  t=path.read_text().replace('Build 83 Production','Build 84 candidate · not Production').replace('Build 83 Certificates','Build 84 Certificates').replace('Build 83</div>','Build 84 candidate</div>')
- if path.name=='ai-page.template.html':t=t.replace('Ask the AI to explain its method and author only documented, qualified workflows.','Ask the AI to explain its method and author DS-WORKFLOW 1.0 definitions, with ordered Work Orders and certification intent only.').replace('Copying the Handbook does not copy','Every explicit workflow or direct Work Order run automatically preserves a new snapshot and linked Receipts; replay never reuses historical run identity. Copying the Handbook does not copy')
+ if path.name=='ai-page.template.html':t=t.replace('Build 83 uses temporary Build 70 grammar; the proposed flat grammar is not yet supported.','Build 84 candidate uses DS-WORKFLOW 1.0. Build 83 Production remains on its legacy grammar until promotion.').replace('Ask the AI to explain its method and author only documented, qualified workflows.','Ask the AI to explain its method and author DS-WORKFLOW 1.0 definitions, with ordered Work Orders and certification intent only.').replace('Copying the Handbook does not copy','Every explicit workflow or direct Work Order run automatically preserves a new snapshot and linked Receipts; replay never reuses historical run identity. Copying the Handbook does not copy')
  path.write_text(t)
 # Rewrite the example archive, retaining all synthetic CSV and readme files.
 zip_path=docs/'HOW-TO-EXAMPLES.zip'

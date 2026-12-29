@@ -2,7 +2,9 @@
 let ds84Run=null;
 function ds84Intent(){
  const c=cp040Context;
- return {purpose:c?.savedPurpose||c?.purpose||"",certifierId:c?.ds47Certifier||"",projectId:c?.ds50Project||undefined};
+ const active=globalThis.DS47UI?.draftIntent(suitcase);
+ if(!active)throw Error("Certify a Suitcase before exporting a workflow.");
+ return {purpose:c?.savedPurpose||"",certifierId:active.certifierId,projectId:active.projectId};
 }
 function ds84Draft(text){return ds30.flatText(text,ds84Intent());}
 function ds84EndRun(){ds84Run=null;}
