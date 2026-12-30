@@ -1,0 +1,35 @@
+name: Build 86 isolated storage acceptance
+on:
+  push:
+    branches: [release/build86-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Stage isolated candidate (no deployment)
+        run: |
+          bash release86-preview/stage86.sh staging86
+          cd staging86
+          node tests/compose-runtime.cjs /tmp/composed86.html
+          node tests/storage86.cjs /tmp/composed86.html
+      - name: Install pinned Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Browser acceptance — naming, certification and governed workflows
+        run: node staging86/tests/browser86.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build86-preview-browser-evidence
+          path: staging86/.build85-test/
+          include-hidden-files: true
+          retention-days: 14

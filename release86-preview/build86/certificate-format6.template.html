@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red5Sorcery Data Sculptor — Suitcase Certificate</title>
+<style>
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #10141e; color: #e7edf6; }
+body { max-width: 960px; margin: 0 auto; padding: 32px 24px; line-height: 1.5; }
+header { border-bottom: 2px solid #47c7b8; padding-bottom: 18px; }
+h1 { margin: 0; font-size: 1.85rem; color: #f4f7fb; }
+header p { margin: 4px 0 0; color: #adc1d7; }
+section { background: #171e2b; border: 1px solid #354155; border-radius: 8px; margin: 20px 0; padding: 16px 20px; }
+h2 { font-size: 1.25rem; color: #78ded0; margin: 0 0 12px; }
+h3 { font-size: 1rem; margin: 18px 0 6px; color: #d1dce9; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid #354155; overflow-wrap: anywhere; white-space: pre-wrap; }
+th { color: #b9cbe0; font-weight: 600; }
+th[scope="row"] { width: 32%; }
+.purpose { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+footer { color: #adc1d7; font-size: 0.9rem; }
+[hidden] { display: none !important; }
+@media print {
+  :root { color-scheme: light; background: white; color: black; }
+  body { max-width: none; margin: 0; padding: 0; }
+  header { border-color: #333; }
+  h1, h2, h3, header p, th, footer { color: black; }
+  section { background: white; border-color: #aaa; }
+  th, td { border-color: #ccc; }
+  h2, h3 { break-after: avoid; }
+  tr { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Suitcase Certificate</h1>
+<p>Red5Sorcery Data Sculptor · Certificate Format 6</p>
+</header>
+<main>
+<section>
+<h2>Suitcase &amp; Certification</h2>
+<table>
+<tbody>
+<tr><th scope="row">Suitcase</th><td>{{SUITCASE}}</td></tr>
+<tr><th scope="row">Certificate</th><td>{{CERT_NAME}}</td></tr>
+<tr><th scope="row">Certification UTC</th><td>{{CERT_UTC}}</td></tr>
+<tr><th scope="row">Certification UUID</th><td>{{UUID}}</td></tr>
+<tr><th scope="row">Test</th><td>{{TEST}}</td></tr>
+<tr><th scope="row">Result</th><td>{{RESULT}}</td></tr>
+</tbody>
+</table>
+</section>
+<section>
+<h2>Research Identity</h2>
+<table>
+<tbody>
+<tr><th scope="row">Certifier ID</th><td>{{CERTIFIER}}</td></tr>
+<tr><th scope="row">Project ID</th><td>{{PROJECT}}</td></tr>
+</tbody>
+</table>
+</section>
+<section>
+<h2>Suitcase Purpose</h2>
+<p class="purpose">{{PURPOSE}}</p>
+</section>
+<section>
+<h2>Supporting Documentation</h2>
+<table>
+<tbody>
+{{ZIP_ROWS}}
+</tbody>
+</table>
+</section>
+<section>
+<h2>Execution Environment</h2>
+<table>
+<tbody>
+{{ENV_ROWS}}
+</tbody>
+</table>
+</section>
+<section>
+<h2>Data Sculptor Build Details</h2>
+<table>
+<tbody>
+{{BUILD_ROWS}}
+</tbody>
+</table>
+<h3>Additional provenance</h3>
+<table>
+<thead><tr><th>Role</th><th>Kind</th><th>Value</th></tr></thead>
+<tbody>
+{{PROVENANCE_ROWS}}
+</tbody>
+</table>
+<h3>Retained kernels</h3>
+<table>
+<thead><tr><th>Component</th><th>Compiler</th><th>Compiler version</th><th>SHA-256</th></tr></thead>
+<tbody>
+{{KERNEL_ROWS}}
+</tbody>
+</table>
+<h3>Dependencies</h3>
+<table>
+<thead><tr><th>Component</th><th>Version</th><th>Licence</th></tr></thead>
+<tbody>
+{{DEPENDENCY_ROWS}}
+</tbody>
+</table>
+</section>
+</main>
+<footer>Certifier identity and purpose are self-declared. This certificate records a successful Suitcase access test, not authenticated identity, analytical execution, or authorization for a future session.</footer>
+<pre id="ds69CertificateMetadata" hidden>{{METADATA}}</pre>
+</body>
+</html>
