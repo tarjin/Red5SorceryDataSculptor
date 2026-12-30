@@ -1,0 +1,114 @@
+{
+  "environmentFields": [
+    [
+      "platform",
+      "Platform"
+    ],
+    [
+      "platformVersion",
+      "Platform version (raw)"
+    ],
+    [
+      "architecture",
+      "Architecture"
+    ],
+    [
+      "bitness",
+      "Bitness"
+    ],
+    [
+      "logicalProcessors",
+      "Logical processors"
+    ],
+    [
+      "browserBrands",
+      "Browser brands (observed order)"
+    ],
+    [
+      "approximateDeviceMemoryGiB",
+      "Approximate device memory (GiB)"
+    ],
+    [
+      "wasmSimd",
+      "WASM SIMD"
+    ],
+    [
+      "wasmThreads",
+      "WASM threads"
+    ],
+    [
+      "engineVariants",
+      "Embedded WASM engine variants (observed order)"
+    ],
+    [
+      "nativeDistribution",
+      "Native distribution"
+    ],
+    [
+      "nativeKernel",
+      "Native kernel"
+    ],
+    [
+      "nativeWslObservation",
+      "Native WSL observation"
+    ],
+    [
+      "nativeExecutionVariant",
+      "Native execution variant"
+    ],
+    [
+      "nativeProcMemTotalKiB",
+      "Native /proc/meminfo MemTotal (KiB)"
+    ]
+  ],
+  "buildFields": [
+    [
+      "schemaVersion",
+      "Build Details schema"
+    ],
+    [
+      "edition",
+      "Edition"
+    ],
+    [
+      "build",
+      "Build"
+    ],
+    [
+      "channel",
+      "Channel"
+    ],
+    [
+      "generatedUtc",
+      "Build details generated UTC"
+    ],
+    [
+      "architecture",
+      "Build architecture"
+    ],
+    [
+      "rust",
+      "Rust"
+    ],
+    [
+      "target",
+      "Target"
+    ]
+  ],
+  "provenanceColumns": [
+    "role",
+    "kind",
+    "value"
+  ],
+  "kernelColumns": [
+    "component",
+    "compiler",
+    "compilerVersion",
+    "sha256"
+  ],
+  "dependencyColumns": [
+    "component",
+    "version",
+    "licence"
+  ]
+}

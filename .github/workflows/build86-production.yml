@@ -1,0 +1,37 @@
+name: Build 86 production package acceptance
+on:
+  push:
+    branches: [release/build86-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify production release and synchronized documentation
+        run: |
+          node release86-production/compose-runtime.cjs /tmp/composed86.html
+          node release86-production/storage86.cjs /tmp/composed86.html
+          python app/docs/verify-handbook.py
+          cd app && sha256sum -c SHA256SUMS.txt
+      - name: Install pinned Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Production certification and governed workflow
+        run: node release86-production/browser86.cjs
+      - name: Production Handbook, AI clipboard and examples
+        run: node release86-production/handbook-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build86-production-browser-evidence
+          path: .build85-test/
+          include-hidden-files: true
+          retention-days: 14

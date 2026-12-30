@@ -63,5 +63,5 @@ END;
 SUITCASE CERTIFICATION;
 BEGIN
     PURPOSE 'Demonstrate the documented example on an authorized local Suitcase.';
-    CERTIFIER ID 'Example Analyst';
+    CERTIFIER ID 'ExampleAnalyst';
 END;
