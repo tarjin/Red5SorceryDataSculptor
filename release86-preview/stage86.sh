@@ -5,7 +5,7 @@ mkdir -p "$target/tests"
 cp -a app candidate "$target/"
 cp release86-preview/index.html "$target/app/index.html"
 cp -a release86-preview/build86 "$target/app/"
-cp release86-preview/*.cjs release86-preview/fixture-format5.json "$target/tests/"
+cp release86-preview/*.cjs release86-preview/fixture-format5.json release86-preview/build86-receipt-codec.js "$target/tests/"
 python3 - "$target" <<'PYZIP'
 from pathlib import Path
 from zipfile import ZipFile,ZIP_DEFLATED,ZipInfo
