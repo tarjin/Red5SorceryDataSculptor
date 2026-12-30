@@ -1,0 +1,23 @@
+DS-WORKFLOW 1.0;
+WORKFLOW 'Extend selected Store';
+
+REQUIRES FILE 'Example.csv';
+
+WORK ORDER 'Materialize Group';
+{
+Extend the existing Store with Group only; retain the earlier columns and canonical row identity.
+}
+BEGIN
+    SOURCE 'Example.csv';
+    STORE AS 'Example Store';
+    KEEP
+        COLUMN 3 AS 'Group';
+    MATERIALIZE;
+END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Extend the synthetic Store to examine group membership without copying the source.';
+    CERTIFIER ID 'AgentAlpha01';
+    PROJECT ID 'SyntheticDocs';
+END;

@@ -1,0 +1,24 @@
+DS-WORKFLOW 1.0;
+WORKFLOW 'Independent grouping question';
+
+REQUIRES FILE 'Example.csv';
+
+WORK ORDER 'Inspect ID and Group';
+{
+Prepare a separate synthetic grouping question under an independent Certifier namespace.
+}
+BEGIN
+    SOURCE 'Example.csv';
+    STORE AS 'Example Store';
+    KEEP
+        COLUMN 2 AS 'ID';
+        COLUMN 3 AS 'Group';
+    MATERIALIZE;
+END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Prepare ID and Group for an independent synthetic research question.';
+    CERTIFIER ID 'AgentBravo01';
+    PROJECT ID 'SyntheticDocs';
+END;

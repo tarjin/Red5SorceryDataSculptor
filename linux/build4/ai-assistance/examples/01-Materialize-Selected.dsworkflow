@@ -1,0 +1,24 @@
+DS-WORKFLOW 1.0;
+WORKFLOW 'Selected columns';
+
+REQUIRES FILE 'Example.csv';
+
+WORK ORDER 'Materialize Name and ID';
+{
+Select the two identifiers needed for the synthetic record inspection; leave Group in the original source.
+}
+BEGIN
+    SOURCE 'Example.csv';
+    STORE AS 'Example Store';
+    KEEP
+        COLUMN 1 AS 'Name';
+        COLUMN 2 AS 'ID';
+    MATERIALIZE;
+END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Prepare two synthetic identifiers for inspecting record alignment.';
+    CERTIFIER ID 'AgentAlpha01';
+    PROJECT ID 'SyntheticDocs';
+END;

@@ -1,0 +1,36 @@
+DS-WORKFLOW 1.0;
+WORKFLOW 'Ordered compound materialization';
+
+REQUIRES FILE 'Example.csv';
+
+WORK ORDER 'Materialize Name and ID';
+{
+Select the two identifiers needed for the synthetic record inspection; leave Group in the original source.
+}
+BEGIN
+    SOURCE 'Example.csv';
+    STORE AS 'Example Store';
+    KEEP
+        COLUMN 1 AS 'Name';
+        COLUMN 2 AS 'ID';
+    MATERIALIZE;
+END;
+
+WORK ORDER 'Materialize Group';
+{
+Extend the existing Store with Group only; retain the earlier columns and canonical row identity.
+}
+BEGIN
+    SOURCE 'Example.csv';
+    STORE AS 'Example Store';
+    KEEP
+        COLUMN 3 AS 'Group';
+    MATERIALIZE;
+END;
+
+SUITCASE CERTIFICATION;
+BEGIN
+    PURPOSE 'Prepare selected identifiers and group membership through two ordered Work Orders.';
+    CERTIFIER ID 'AgentAlpha01';
+    PROJECT ID 'SyntheticDocs';
+END;

@@ -1,0 +1,112 @@
+{
+  "build": 4,
+  "edition": "DS-CLI",
+  "documentationRevision": "cli-h01",
+  "files": [
+    {
+      "path": "ai-assistance/DS-CLI-AI-ASSISTANCE.md",
+      "bytes": 11744,
+      "sha256": "e9a6ba2c065f2009fe0e4470e6fbfb676b034a02ad34a9ce2674848a93a43386"
+    },
+    {
+      "path": "ai-assistance/examples/01-Materialize-Selected.dsworkflow",
+      "bytes": 556,
+      "sha256": "9599a0f59dff43d719afe7f9a5a47ec8b3b6190329b5df48ab42ad686f39f5c2"
+    },
+    {
+      "path": "ai-assistance/examples/02-Materialize-Additional.dsworkflow",
+      "bytes": 537,
+      "sha256": "10451b2aa66569f0e45a7d76db849ce2390b934bbf970c629d413ae583833877"
+    },
+    {
+      "path": "ai-assistance/examples/03-Compound-Materialization.dsworkflow",
+      "bytes": 845,
+      "sha256": "b20530f4e664f95069077fd12944f7d72275dc58f31055b893a52cf91fe2d0e9"
+    },
+    {
+      "path": "ai-assistance/examples/04-Agent-B-Independent.dsworkflow",
+      "bytes": 551,
+      "sha256": "c1e36d53be592817b2898c75226203555ca3a480528308b936987a2ad6f31839"
+    },
+    {
+      "path": "ai-assistance/examples/Example.csv",
+      "bytes": 57,
+      "sha256": "d20abd7c612c9330ce73437dc83db9827c709e7e01e1d1bd33bd3550325075d5"
+    },
+    {
+      "path": "ai-assistance/examples/README.md",
+      "bytes": 1111,
+      "sha256": "efd3a676ffc60d225592a7cd51aca7c922166b0224a1d04fac558610c9bdf826"
+    },
+    {
+      "path": "ai-assistance/examples/index.html",
+      "bytes": 3621,
+      "sha256": "23cfe3d3d6cfb2245b519e9f7316752bc4b3fc361fecf51d9a2c907f3e1c232f"
+    },
+    {
+      "path": "ai-assistance/index.html",
+      "bytes": 15176,
+      "sha256": "4a8d539bfe92d32da5562991961b856402b408221557d45af8de876080132d5d"
+    },
+    {
+      "path": "ai-assistance/manifest.json",
+      "bytes": 1573,
+      "sha256": "a339503e369362c809f0e83b41895929647c69aedd2fe9b286991cc42448a275"
+    },
+    {
+      "path": "handbook/DS-CLI-HANDBOOK.md",
+      "bytes": 12346,
+      "sha256": "3dfa9e94c801460bee94dc6e0d159ec86d0d49adf3102da910f93ec95d13c427"
+    },
+    {
+      "path": "handbook/examples/01-Materialize-Selected.dsworkflow",
+      "bytes": 556,
+      "sha256": "9599a0f59dff43d719afe7f9a5a47ec8b3b6190329b5df48ab42ad686f39f5c2"
+    },
+    {
+      "path": "handbook/examples/02-Materialize-Additional.dsworkflow",
+      "bytes": 537,
+      "sha256": "10451b2aa66569f0e45a7d76db849ce2390b934bbf970c629d413ae583833877"
+    },
+    {
+      "path": "handbook/examples/03-Compound-Materialization.dsworkflow",
+      "bytes": 845,
+      "sha256": "b20530f4e664f95069077fd12944f7d72275dc58f31055b893a52cf91fe2d0e9"
+    },
+    {
+      "path": "handbook/examples/04-Agent-B-Independent.dsworkflow",
+      "bytes": 551,
+      "sha256": "c1e36d53be592817b2898c75226203555ca3a480528308b936987a2ad6f31839"
+    },
+    {
+      "path": "handbook/examples/Example.csv",
+      "bytes": 57,
+      "sha256": "d20abd7c612c9330ce73437dc83db9827c709e7e01e1d1bd33bd3550325075d5"
+    },
+    {
+      "path": "handbook/examples/README.md",
+      "bytes": 1111,
+      "sha256": "efd3a676ffc60d225592a7cd51aca7c922166b0224a1d04fac558610c9bdf826"
+    },
+    {
+      "path": "handbook/examples/index.html",
+      "bytes": 3621,
+      "sha256": "23cfe3d3d6cfb2245b519e9f7316752bc4b3fc361fecf51d9a2c907f3e1c232f"
+    },
+    {
+      "path": "handbook/index.html",
+      "bytes": 15629,
+      "sha256": "b0dbf139f186a8272fdf898d37ce97bbe57546176d027176381074736bb036f3"
+    },
+    {
+      "path": "handbook/manifest.json",
+      "bytes": 1568,
+      "sha256": "48ddbc6eec63b798e964f701e3ac61ec08d5cb48794a5208a1b871e8443c2a1e"
+    },
+    {
+      "path": "index.html",
+      "bytes": 2623,
+      "sha256": "96dc26605fca72355bd0ccff0cb250c97b99d25a4e60b3875ed90b28857bbebc"
+    }
+  ]
+}
