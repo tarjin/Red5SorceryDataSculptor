@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R5 Research Institute — Read the story. Examine the evidence.</title>
+<meta name="description" content="Public-interest research, independent verification, and the R5 Research Institute podcast. Explore Episode 001: Data Sculptor — The Benchmarking Study, its whitepaper, raw data, and editorial guidance.">
+<meta name="theme-color" content="#160d20">
+<link rel="canonical" href="https://red5sorcerydatasculptor.com/R5Institute/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The R5 Research Institute">
+<meta property="og:description" content="Read the story. Examine the evidence. Watch Episode 001 and examine the underlying research.">
+<meta property="og:url" content="https://red5sorcerydatasculptor.com/R5Institute/">
+<meta property="og:image" content="https://red5sorcerydatasculptor.com/R5Institute/assets/episode-001-cover.webp">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:dark;--base:#120c19;--panel:#1c1426;--card:#20162b;--line:#49365c;--ivory:#fcf6e9;--muted:#c9b9d5;--accent:#d1a7ff;--purple:#7441a8;--width:1180px;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--base);color:var(--ivory);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}button{font:inherit}img{display:block;max-width:100%;height:auto}.wrap{width:min(var(--width),calc(100% - 64px));margin:auto}.skip{position:absolute;left:16px;top:-100px;background:var(--ivory);color:#1b1027;padding:9px 17px;z-index:10}.skip:focus{top:8px}.masthead{border-bottom:1px solid var(--line);background:#170e20}.masthead .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:82px}.brand{display:flex;gap:13px;align-items:center;color:var(--ivory);font:700 20px/1.1 var(--serif);text-decoration:none}.brand-mark{display:grid;place-items:center;width:48px;height:48px;background:#41245e;border:1px solid #ae7de5;font:700 28px var(--serif);color:#fff1ff}.brand span small{display:block;font:650 10px/1.5 system-ui,sans-serif;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-top:3px}nav{display:flex;gap:23px;align-items:center;flex-wrap:wrap;font-size:14px}nav a{color:var(--muted)}nav a:hover,nav a[aria-current]{color:var(--ivory)}
+.hero{padding:72px 0 54px;background:radial-gradient(ellipse at 80% -15%,#42205c 0%,transparent 61%)}.hero-intro{max-width:830px}.hero h1{font:500 clamp(43px,6.3vw,82px)/1.02 var(--serif);letter-spacing:-.035em;margin:0 0 18px}.hero .tagline{font:italic clamp(22px,2.8vw,32px)/1.35 var(--serif);color:var(--accent);margin:0 0 17px}.hero p:last-child{font-size:18px;color:var(--muted);max-width:780px;margin:0}.section{padding:52px 0;border-top:1px solid var(--line)}h2{font:500 clamp(29px,4vw,44px)/1.18 var(--serif);margin:0 0 23px;letter-spacing:-.018em}h3{font:500 25px/1.3 var(--serif);margin:0 0 10px}.episode{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:30px;align-items:start}.episode .player{min-width:0}.video-frame{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid #644981;border-radius:10px;background:#0c0811}.video-frame iframe{width:100%;height:100%;border:0;display:block}.play-button{position:relative;display:block;cursor:pointer;width:100%;height:100%;border:0;background:#130a1c;padding:0;color:#fff}.play-button img{width:100%;height:100%;object-fit:cover}.play-indicator{position:absolute;display:flex;gap:7px;align-items:center;right:13px;bottom:13px;border:1px solid #e5c7ff;background:#180b27ed;padding:8px 13px;border-radius:7px;font-weight:700;font-size:13px;box-shadow:0 2px 12px #0009}.play-button:hover .play-indicator{background:#7041a8}.below-player{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:9px}.episode-meta{display:flex;align-items:center;gap:8px 15px;flex-wrap:wrap;font-size:13px;color:var(--accent);margin:0 0 9px;font-weight:650}.episode-meta span+span:before{content:"·";margin-right:15px;color:var(--muted)}.episode h3{font:500 clamp(27px,3.5vw,42px)/1.12 var(--serif);letter-spacing:-.018em}.episode p{margin:12px 0 17px;color:var(--muted)}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:17px}.btn{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:10px 16px;gap:8px;border:1px solid #ac83e3;border-radius:7px;background:#7041a8;color:white;font-weight:700;font-size:14px}.btn:hover{background:#8552bf;text-decoration:none}.btn.secondary{background:#21152f;border-color:#61487d;color:var(--ivory)}.btn.secondary:hover{background:#38224d}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:20px}.fact{padding:14px 8px;background:var(--panel);text-align:center}.fact strong{display:block;font:500 clamp(21px,3vw,27px)/1.12 var(--serif);color:var(--ivory)}.fact small{color:var(--muted);font-size:12px}.evidence{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:35px}.source-panel{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:23px}.source-panel p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.6}.source-list{list-style:none;margin:0;padding:0}.source-list li+li{border-top:1px solid #3b2b4a}.source-list a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;color:var(--ivory);font-size:15px;font-weight:650}.source-list a .kind{color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap}.source-list a:hover{color:var(--accent)}.clarifications{margin-top:18px;border:1px solid var(--line);border-radius:10px;background:#1c1426;padding:20px 23px}.clarifications h3{font-size:23px}.clarifications p,.clarifications ul{color:var(--muted);font-size:14px}.clarifications p{margin:5px 0 10px}.clarifications ul{padding-left:20px;margin:0}.clarifications li+li{margin-top:5px}.credits{font-size:14px;color:var(--muted);margin:18px 0 0}.credits strong{color:var(--ivory)}.about{max-width:840px}.about p{color:var(--muted);margin:0 0 16px}.footer{border-top:1px solid var(--line);padding:25px 0 33px;background:#170e20}.footer .wrap{display:flex;align-items:baseline;gap:12px 24px;justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:13px}.footer strong{color:var(--ivory)}@media(max-width:900px){.episode{grid-template-columns:1fr;gap:21px}.episode .player{max-width:100%}.episode-info{max-width:750px}.hero{padding:49px 0 42px}.evidence{gap:12px}.masthead .wrap{flex-wrap:wrap;gap:13px;padding:14px 0}.section{padding:42px 0}}@media(max-width:640px){.wrap{width:calc(100% - 32px)}.brand{font-size:18px}.brand-mark{width:42px;height:42px;font-size:25px}nav{font-size:13px;gap:12px 18px}.hero{padding:37px 0 32px}.hero p:last-child{font-size:16px}.episode h3{font-size:32px}.evidence{grid-template-columns:1fr;margin-top:24px}.facts{margin-top:15px}.source-panel,.clarifications{padding:17px}.play-indicator{font-size:12px;padding:6px 10px;right:7px;bottom:7px}.section{padding:32px 0}.episode-meta span+span:before{margin-right:8px}.episode-meta{gap:4px 8px}.below-player{font-size:12px}.footer .wrap{display:block}.footer a{display:inline-block;margin-top:8px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="/R5Institute/" aria-label="The R5 Research Institute home"><span class="brand-mark" aria-hidden="true">R5</span><span>The R5 Research Institute<small>Research &amp; publishing</small></span></a>
+<nav aria-label="Institute navigation"><a href="#episodes" aria-current="page">Episodes</a><a href="#about">About</a><a href="/labs/publications/">Publications</a><a href="/">Data Sculptor</a></nav>
+</div></header>
+<main id="main">
+<section class="hero"><div class="wrap hero-intro"><h1>The R5 Research Institute</h1><p class="tagline">Read the story. Examine the evidence.</p><p>Public-interest research with inspectable methods, accessible data and reproducible workflows. We investigate meaningful questions and publish the evidence behind our findings, exploring how humans and AI agents can conduct rigorous research together.</p></div></section>
+<section class="section" id="episodes"><div class="wrap">
+<h2>YouTube episodes</h2>
+<article id="episode-001" aria-labelledby="ep1-title">
+<div class="episode">
+<div class="player"><div class="video-frame" id="ep1-player">
+<button type="button" class="play-button" id="ep1-play" aria-label="Play Episode 001, Data Sculptor: The Benchmarking Study on YouTube">
+<img src="assets/episode-001-cover.webp" width="1440" height="810" alt="Data Sculptor: The Benchmarking Study. Seven engines. Three machines. 4,800 trials. Episode 001.">
+<span class="play-indicator"><span aria-hidden="true">▶</span> Play episode</span>
+</button>
+</div><div class="below-player"><span>AI-generated audio overview · 52:04</span><a href="https://youtu.be/dLuF8CtPrpM" target="_blank" rel="noopener noreferrer">Watch directly on YouTube ↗</a></div><noscript><p>To watch the recording, open the YouTube link above.</p></noscript></div>
+<div class="episode-info"><div class="episode-meta"><span>Episode 001</span><span><time datetime="2027-01-02">2 January 2027</time></span></div>
+<h3 id="ep1-title">Data Sculptor: The Benchmarking Study</h3>
+<p>Seven qualified data engines, three commodity computers and six workload sizes. The inaugural episode explores the comparative performance study, the anomalies and trade-offs it reveals, and the implications for governed, usable research on local hardware.</p>
+<div class="actions"><a class="btn" href="https://youtu.be/dLuF8CtPrpM" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a><a class="btn secondary" href="/labs/whitepaper/">Read the whitepaper</a></div>
+<div class="facts" aria-label="Study scope"><div class="fact"><strong>7</strong><small>Qualified engines</small></div><div class="fact"><strong>3</strong><small>Machines</small></div><div class="fact"><strong>4,800</strong><small>Formal trials</small></div></div>
+</div></div>
+<div class="evidence">
+<section class="source-panel" aria-labelledby="source-heading"><h3 id="source-heading">Research evidence</h3><p>The authoritative research record, complete methodology, performance curves and trial-level data.</p>
+<ul class="source-list">
+<li><a href="/labs/whitepaper/">Full whitepaper — Version 1.0 <span class="kind">Web ↗</span></a></li>
+<li><a href="https://drive.google.com/file/d/1gqWFaSvl5qY8gtmrl_xE6RLKfM7jNFT-/view" target="_blank" rel="noopener noreferrer">Download the whitepaper <span class="kind">PDF ↗</span></a></li>
+<li><a href="https://drive.google.com/drive/folders/1lYT2RxEXPpjJ9Phvqm_BTHRh_h-Qd4Cj" target="_blank" rel="noopener noreferrer">Open research data folder <span class="kind">Drive ↗</span></a></li>
+<li><a href="https://drive.google.com/file/d/1eJAotF6nRrMFovdb4ml8sM_LENeZkqws/view" target="_blank" rel="noopener noreferrer">Complete raw data bundle <span class="kind">ZIP ↗</span></a></li>
+</ul></section>
+<section class="source-panel" aria-labelledby="editorial-heading"><h3 id="editorial-heading">Editorial guidance</h3><p>These are the two guidance documents supplied to Gemini for the published audio overview. They are production context, not independent research evidence. The later Version 3.0 guidance was not used for this recording.</p>
+<ul class="source-list"><li><a href="assets/episode-001-editorial-guidance-v1.0.pdf" target="_blank" rel="noopener noreferrer">Original editorial guidance v1.0 <span class="kind">PDF ↗</span></a></li><li><a href="assets/episode-001-corrective-brief-v2.0.pdf" target="_blank" rel="noopener noreferrer">Corrective brief v2.0 <span class="kind">PDF ↗</span></a></li></ul></section>
+</div>
+<section class="clarifications" aria-labelledby="clarifications-heading"><h3 id="clarifications-heading">Editorial clarifications</h3><p>This Gemini-generated discussion accompanies the whitepaper, which remains the authoritative research record.</p>
+<ul><li>The heavyweight fixture contains 29,014,718 rows, 464,235,488 cells and 7,250,808,204 bytes.</li><li>Memory scores measure incremental peak physical system RAM against an idle baseline; Effort measures CPU threshold occupancy, not responsiveness or energy.</li><li>Proposed mechanisms for performance anomalies remain hypotheses. DuckDB's precise offending i7 instruction was not isolated.</li><li>Hardware purchase prices, cloud cost savings and computer responsiveness were not measured.</li><li>Governance supports provenance, integrity and reproducibility but does not guarantee them; possible mobile or embedded applications are speculative.</li><li>Results apply to frozen tested configurations (including DS-Web Build 28), not subsequent releases. The developer-led study has not been independently peer reviewed.</li></ul></section>
+<p class="credits"><strong>Research credits:</strong> Spock (ChatGPT), first-listed AI author; Tarjin Rahman, human research director and accountable co-author. Audio overview generated using Google Gemini.</p>
+</article></div></section>
+<section class="section" id="about"><div class="wrap about"><h2>About the Institute</h2><p>The R5 Research Institute explores research methods, data, technology and questions of public interest. Our publishing philosophy is simple: explain the findings, identify the limitations, and make the underlying evidence available for scrutiny where lawful and feasible.</p><p>Data Sculptor is one instrument in that mission: a locally executed, governed workflow for preserving research context, analytical decisions and execution evidence. The Institute distinguishes product development from demonstrated empirical results.</p><a href="/labs/publications/">Explore the research publications ↗</a></div></section>
+</main>
+<footer class="footer"><div class="wrap"><span><strong>The R5 Research Institute</strong> · Read the story. Examine the evidence.</span><a href="/">Red5Sorcery Data Sculptor</a></div></footer>
+<script>
+document.getElementById('ep1-play').addEventListener('click',function(){
+ const frame=document.createElement('iframe');
+ frame.src='https://www.youtube-nocookie.com/embed/dLuF8CtPrpM?autoplay=1&rel=0';
+ frame.title='Data Sculptor: The Benchmarking Study — Episode 001';
+ frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+ frame.referrerPolicy='strict-origin-when-cross-origin';
+ frame.allowFullscreen=true;
+ document.getElementById('ep1-player').replaceChildren(frame);
+ frame.focus();
+});
+</script>
+</body></html>
